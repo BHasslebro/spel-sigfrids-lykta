@@ -32,6 +32,13 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - Höga lövträd står mot domkyrkan (Linnéparken, till vänster).
 - Domkyrkotornet går att gå upp i. En utsiktsvy därifrån kan bli en kameravinkel i spelet.
 
+## 5. 1912 – Norra Järnvägsgatan österut vid Klostergatan
+- Det vita hörnhuset i förgrunden, där Systembolaget länge låg, står på norra sidan direkt öster om Klostergatan, alltså sannolikt kvarteret Magnus (Smek). Det har tre våningar, rik fasad med gesimser, balkonger med smidesräcken, takkupor och höga rundbågiga portar i gatuplanet.
+- Längs gatans norra sida står hus i två och tre våningar med butiker och markiser.
+- Över gatan hänger tät tråd för el och telefon. Gatlyktan är en smidd stolpe med svängd arm.
+- Gatan har kullersten och kantstensatt trottoar.
+- På södra sidan (stationssidan) står en tät rad höga lövträd längs hela gatan.
+
 ## Ändringar att göra
 - [ ] Themis/Stadshotellet: synligt från 1884, två våningar, ljus puts, valmat mörkt tak.
 - [ ] Domkyrkan: ett torn fram till okänt år, sedan två spiror. Årtalet behöver bekräftas.
@@ -44,4 +51,7 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - [ ] Smålands museum: synligt från omkring 1900 (bild 2 och 4), ljust klassiskt hus med lanternin, inte från 1940.
 - [ ] Takkupor och brantare tegeltak på putshusen före 1940.
 - [ ] Tågrök som dis över bangården, kraftigare före 1950.
+- [ ] Trädrad längs Norra Järnvägsgatans södra sida från omkring 1900.
+- [ ] Hörnhuset i Magnus vid Klostergatan: vitt, tre våningar, utsmyckat (från omkring 1900).
+- [ ] Ledningar och smidda gatlyktor efter 1900.
 - [ ] Kameravinkel "Från domkyrkotornet".
