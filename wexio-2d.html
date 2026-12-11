@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wexiö 1844</title>
+<meta name="claude:search" content="Ett budspel med tidsresor i en ritad småstad: du bär brev och paket genom samma kvarter år 1844, 1954, 1970 och 2000 och kan byta år mitt på gatan så att staden förvandlas runt dig. Fågelperspektiv med handritade hus, torg, järnväg och sjö; varje epok har egen liggare över platser. Styrs med piltangenter eller genom att trycka på kartan. Liknar ett orienterings- eller äventyrsspel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn, varm, lite högtidlig – ett stadsregister som bläddras genom tiden
+   IDEA: stadsingenjörens kartlåda: samma kvarter på fyra kartblad, och man kan gå omkring i dem
+   PICTURE: staden i fågelperspektiv, som ritas om när du byter år
+   COLOUR and TYPE: papper och sepia, falurött som accent, sjöblått; IM Fell English + Alegreya Sans
+   LAYOUT: tidslinje, sedan spelet stort, ärende och liggare i marginalen bredvid, under på smal skärm */
+:root{color-scheme:light dark;--bg:light-dark(#efe5cc,#1f1913);--card:light-dark(#f8f1de,#2b231b);--ink:light-dark(#2a1f16,#efe3c8);--mute:light-dark(#6f5d48,#b8a585);--red:#a8372f;--line:light-dark(#cdbb95,#4a3d2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:18px max(3vw,14px) 8px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}
+header p{margin:0;color:var(--mute);font-style:italic;font-family:"IM Fell English",Georgia,serif}
+.time{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(3vw,14px) 10px;max-width:1400px}
+.time button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;padding:6px 14px;min-width:110px}
+.time b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:22px}
+.time small{font-size:13px;color:var(--mute)}
+.time button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff8ec}.time button[aria-pressed=true] small{color:#f3d9cf}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 max(3vw,14px) 20px;max-width:1400px}
+.fig{position:relative;height:min(72vh,680px);min-height:380px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#d8cfa6;touch-action:none;box-shadow:0 10px 30px -18px #000}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 150px)}
+.pill{background:#f8f1decc;color:#2a1f16;border:1px solid #cdbb95;border-radius:20px;padding:3px 12px;font-size:14px;backdrop-filter:blur(3px)}
+.pill b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:16px}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+button.main{background:var(--red);border-color:var(--red);color:#fff8ec}
+.tools button{background:#f8f1dee6;color:#2a1f16;border-color:#cdbb95}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#2a1f16e6;color:#f4e9d0;padding:8px 16px;border-radius:6px;font-size:15px;opacity:0;transition:opacity .4s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.card h2{font-size:24px;margin:0 0 6px;line-height:1.1}
+.letter{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:18px;line-height:1.35;margin:4px 0 10px}
+.letter strong{font-style:normal;color:var(--red);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 2px}.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+ol.led{list-style:none;margin:6px 0 0;padding:0;columns:2;column-gap:12px;font-size:14px}
+ol.led li{padding:1px 0;break-inside:avoid;color:var(--mute)}
+ol.led li.got{color:var(--ink)}ol.led li.got::before{content:"✓ ";color:var(--red)}
+ol.led li:not(.got)::before{content:"· "}
+ol.led li.lm{font-style:italic}
+.pad{position:absolute;right:12px;bottom:12px;display:none;grid-template-columns:repeat(3,46px);gap:4px}
+.pad button{padding:0;min-height:46px;background:#f8f1dedd;color:#2a1f16;border-color:#cdbb95;font-size:18px}
+.dlg{position:absolute;inset:0;display:none;place-items:center;background:#2a1f1688;padding:16px}
+.dlg.on{display:grid}.dlg .card{max-width:440px;color:var(--ink)}
+footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width:900px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}ol.led{columns:3}}
+@media(max-width:600px){.fig{height:62vh}ol.led{columns:2}.pad{display:grid}header{padding-top:12px}.time button{min-width:0;flex:1}.time small{display:none}}
+@media(pointer:coarse){.pad{display:grid}}
+@media(prefers-reduced-motion:reduce){.toast,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header><h1 id="title">Wexiö 1844</h1><p id="sub">Springpojkens dag i den nyreglerade staden</p></header>
+<nav class="time" id="time" aria-label="Välj år"></nav>
+<main>
+  <div class="fig" id="fig">
+    <canvas id="cv" tabindex="0" aria-label="Spelplan"></canvas>
+    <div class="hud"><span class="pill" id="street"><b>Wexiö</b></span><span class="pill" id="clock">Ärende 0/8</span></div>
+    <div class="tools"><button id="mapBtn">Karta</button></div>
+    <div class="pad" id="pad">
+      <span></span><button data-d="0,-1" aria-label="Upp">▲</button><span></span>
+      <button data-d="-1,0" aria-label="Vänster">◀</button><button data-d="0,1" aria-label="Ner">▼</button><button data-d="1,0" aria-label="Höger">▶</button>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="dlg on" id="dlg"><div class="card" id="dlgBody"></div></div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Dagens ärende</h2>
+      <div class="letter" id="letter">Tryck på <strong>Börja dagen</strong> för att få ditt första ärende.</div>
+      <div class="row"><button id="hintBtn">Fråga om vägen</button><span class="small" id="reward"></span></div>
+      <div class="small" style="margin-top:8px">Styr med piltangenter eller WASD, eller tryck där du vill gå. Byt år med 1–4 – du står kvar på samma plats.</div>
+    </div>
+    <div class="card">
+      <h2 id="ledH">Liggaren 1844</h2>
+      <div class="small"><span id="ledN">0</span> av <span id="ledT">0</span> platser funna · <span id="coins">0</span></div>
+      <div class="meter"><i id="ledBar"></i></div>
+      <ol class="led" id="led"></ol>
+    </div>
+  </aside>
+</main>
+<footer>Staden är fritt omritad efter kartor från Växjö kommun: tomtregleringskartan 1844, stadsingenjörens kartor 1948 och 1954, turistkartorna 1965 och 1970 och kommunkartan 2000. Platser och namn är lästa ur kartorna. Avstånden är förenklade så att alla epoker passar på 1844 års rutnät. Inga kartbilder ingår i spelet.</footer>
+<script>
+{
+const S=5,OX=60,OY=285,WW=(760-OX)*S,WH=(800-OY)*S;
+const X=v=>(v-OX)*S,Y=v=>(v-OY)*S;
+const $=id=>document.getElementById(id);
+// ---------- data, i 1844-kartans koordinater ----------
+const Q44=[["Hornet",247,347,298,380],["Stenbocken",308,347,401,380],["Thor",407,348,465,380],["Gripen",480,350,587,381],["Inge",609,352,655,383],
+["Munken",308,390,401,457],["Vinaman",407,392,465,458],["Gunnar Gröpe",480,392,540,460],["Nordstjernan",557,395,592,460],["Dacke",609,395,655,460],
+["Nunnan",247,468,298,532],["Klostret",308,468,400,532],["Sunaman",407,469,465,532],["Residenset",490,471,532,512],["Lyckan",557,469,590,532],["Djeknen",609,469,655,532],
+["Stormen",247,548,298,617],["Blända",308,548,400,617],["Unaman",407,549,465,617],["Themis",489,575,531,617],["Lejonet",557,550,590,617],["Sigfredskvarteret",612,550,672,578],
+["Lugnet",247,628,298,676],["Sjögren",310,628,400,676],["Magnus",407,628,465,676],["Linné",480,634,532,674],["Christina",557,628,590,674]];
+const QLATE=[["Ansgarius",192,340,226,380],["Teatern",192,390,226,458],["Tullen",192,468,226,532],["",192,548,226,617],["Dockan",130,340,176,380],["Tegnér",130,468,176,532],["Ödman",130,548,176,617],
+["",70,340,118,380],["",70,390,118,458],["",70,468,118,522],["",70,585,118,690],["",192,292,226,318],["",247,292,298,318],["",308,292,401,318],["",407,292,465,318],["",480,292,540,318],["",557,292,592,318],["",609,292,655,318],
+["Norrtull",682,395,740,447],["Ling",682,457,740,532],["",682,340,740,385]];
+const BASEST=[["Nygatan",232,380,672,390],["Norrgatan",232,458,672,468],["Storgatan",200,532,672,548],["Sandgärdsgatan",232,617,609,628],["Sjögatan",232,676,609,692],
+["Västergatan",226,330,247,692],["Bäckgatan",298,330,308,628],["Klostergatan",400,330,407,692],["Kringelgatan",465,330,480,692],["Kronobergsgatan",540,390,557,692],["Kanalgatan",592,330,609,712],["Skolgatan",655,330,672,560]];
+const LATE_ST=[["Västra Esplanaden",176,320,192,692],["Norra Esplanaden",176,320,760,338],["Fabriksgatan",118,320,130,692],["Södra Järnvägsgatan",60,722,548,734],["Strandvägen",534,692,550,800]];
+const LAKE44=[[536,800],[546,764],[560,742],[578,724],[596,714],[612,714],[628,702],[660,690],[688,668],[702,668],[716,684],[740,700],[760,702],[760,800]];
+const LAKELATE=[[552,800],[554,762],[566,742],[600,734],[640,736],[700,750],[760,756],[760,800]];
+const POND=[[180,372],[196,380],[214,402],[226,430],[218,448],[180,452]];
+// landmärken: namn, x0,y0,x1,y1, typ (open|park|bld|church), fakta
+const CH=["Domkyrkan",630,606,670,630,"church","Stadens äldsta byggnad, med rötter i medeltiden."];
+const LP=["Linnéparken",609,586,700,712,"park","Parken runt domkyrkan, ner mot sjön."];
+const TT=["Teatertorget",247,390,298,452,"open","Hette Nya Torget på 1844 års karta."];
+const STT=["Stortorget",480,548,540,574,"open","Torget vid Residenset, mitt i stan."];
+const TK=["Tegnérkyrkogården",130,628,226,692,"park","Begravningsplatsen från 1844 års karta, nu med eget namn."];
+const SM=["Smålands museum",440,738,490,762,"bld","Museet söder om järnvägen."];
+const NT=["Norrtullskolan",682,470,702,512,"bld","Skolan öster om Skolgatan."];
+const EP={
+1844:{title:"Wexiö 1844",sub:"Springpojkens dag i den nyreglerade staden",tag:"Tomtregleringen",role:"springpojke",bike:0,speed:150,cur:"skilling",pay:30,
+  pal:{g:"#cfd2a0",st:"#e3d4ae",side:null,lot:"#e6cfc2",yard:"#c9c79a",roofs:["#a8372f","#b24a34","#9c3a30","#c0603e","#8f4a3a","#b98a5a"],map:"#efe3c4"},style:"wood",
+  ren:{},late:false,
+  lm:[CH,["Nya Torget",247,390,298,452,"open","Ett öppet torg i stadens nordvästra hörn."],["Sjötorget",540,692,588,712,"open","Torget vid stranden, dit Smackarebäcken rinner."],
+   ["Lasarettet",502,698,516,724,"bld","Stadens sjukhus, nere vid sjön."],["Domprostgården",492,734,512,752,"bld","Gården där domprosten bor."],["Gymnasiet",640,580,668,588,"bld","Linné gick i skola i Växjö på 1720-talet."],
+   ["Fattighuset",688,372,700,392,"bld","Här bor stadens fattiga."],["Gymnastikhuset",688,452,700,466,"bld","Gymnasisternas övningshus."],["Skolan",688,498,700,520,"bld","Stadens skolhus, längst ut mot östra vägen."]],
+  riddle:[["Nya Torget","torget som hundra år senare kallas Teatertorget"],["Sigfredskvarteret","kvarteret som senare bara kallas Sigfrid"],["Sjötorget","torget vid stranden där järnvägen senare dras fram"]],
+  from:["Handlanden i Stenbocken","Gästgivaren vid Storgatan","En piga från Residenset","Klockaren vid Domkyrkan","Skräddarmästaren","Postmästaren","Änkan på Sjögatan","En gymnasist","Bokbindaren","Apotekaren"],
+  what:["ett brev","ett paket","en räkning","en inbjudan till kalas","ett bud om marknaden","en psalmbok","en korg med ägg","ett recept"]},
+1954:{title:"Växjö 1954",sub:"Tidningsbudet cyklar genom efterkrigsstaden",tag:"Stadsingenjörens karta",role:"tidningsbud",bike:1,speed:190,cur:"kronor",pay:12,
+  pal:{g:"#cbc8a6",st:"#c7c0ae",side:"#ddd5c2",lot:"#d9c8b4",yard:"#bdb996",roofs:["#a5523a","#b8683f","#8e8a80","#c49a5a","#7a5040","#b07a52"],map:"#f0d9a8"},style:"town",
+  ren:{Kringelgatan:"Kungsgatan",Kanalgatan:"Linnégatan",Sjögatan:"Norra Järnvägsgatan",Sigfredskvarteret:"Sigfrid"},late:true,
+  lm:[CH,LP,TT,STT,TK,SM,NT,["Västra torget",86,535,118,575,"open","Torget vid Storgatans västra ände."],["Stadsbiblioteket",636,578,668,586,"bld","Biblioteket intill domkyrkan."],
+   ["Järnvägsstationen",440,694,490,704,"bld","Järnvägen går nu där Sjögatan låg."],["Stadsteatern",204,446,226,458,"bld","Teatern i kvarteret Teatern."],["Varmbadhuset",204,390,226,402,"bld","Stadens varmbadhus."],
+   ["Sjögrenska skolan",500,392,540,402,"bld","Skolan i kvarteret Gunnar Gröpe."],["Polisstationen",489,604,531,617,"bld","Polisen håller till i kvarteret Themis."],["Telestationen",612,520,640,532,"bld","Telefonstationen vid Storgatan."]],
+  riddle:[["Teatertorget","torget som 1844 hette Nya Torget"],["Sigfrid","kvarteret som 1844 hette Sigfredskvarteret"],["Tegnérkyrkogården","platsen som 1844 bara hette begravningsplatsen"],["Järnvägsstationen","huset där Sjögatan gick 1844"]],
+  from:["Redaktionen","Fröken på Telestationen","Konstapeln i Themis","Rektorn på Sjögrenska","Handlanden i Gripen","Stinsen","En student","Vaktmästaren på teatern"],
+  what:["dagens tidning","ett telegram","en filmaffisch","ett paket från postorder","biljetter till teatern","ett kuvert med fotografier","en tårtkartong"]},
+1970:{title:"Växjö 1970",sub:"Budcykeln i rekordårens stad",tag:"Turistkartan",role:"cykelbud",bike:1,speed:195,cur:"kronor",pay:20,
+  pal:{g:"#c3c7a3",st:"#aaa79f",side:"#cfcabe",lot:"#cfc7b6",yard:"#b5b796",roofs:["#9a958c","#b4afa5","#8a5a44","#c7c1b5","#6f7378","#a06a4a"],map:"#d6d7b8"},style:"modern",
+  ren:{Kringelgatan:"Kungsgatan",Kanalgatan:"Linnégatan",Sjögatan:"Norra Järnvägsgatan",Sigfredskvarteret:"Sigfrid",Fabriksgatan:"Liedbergsgatan"},late:true,
+  lm:[CH,LP,TT,STT,TK,SM,NT,["Västra torget",86,535,118,575,"open","Torget vid Storgatans västra ände."],["Biblioteket",136,396,170,452,"bld","Biblioteket i parken vid Västra Esplanaden."],
+   ["Teatern",192,390,226,412,"bld","Teatern vid Teatertorget."],["Polisstationen",204,436,226,458,"bld","Polisen har flyttat till kvarteret Teatern."],["Rådhuset",412,392,452,404,"bld","Rådhuset i kvarteret Vinaman."],
+   ["Posten",500,448,540,460,"bld","Posten i kvarteret Gunnar Gröpe."],["Tingshuset",322,347,382,358,"bld","Tingshuset vid Norra Esplanaden."],["Församlingshemmet",492,350,532,361,"bld","Församlingshemmet i kvarteret Gripen."],
+   ["Lantmäterikontoret",612,352,646,363,"bld","Lantmätarna – de som ritar kartorna."],["Försäkringskassan",612,395,646,406,"bld","Försäkringskassan i kvarteret Dacke."],["Telestationen",557,469,590,480,"bld","Telestationen i kvarteret Lyckan."],
+   ["Stadskansliet",489,575,531,592,"bld","Stadens kansli vid Stortorget."],["Järnvägsstationen",440,694,490,704,"bld","Stationen vid Norra Järnvägsgatan."],["Busstationen",496,694,526,704,"bld","Bussarna går från stationen."],
+   ["Emigrantinstitutet",496,738,532,762,"bld","Här samlas minnet av dem som utvandrade."]],
+  riddle:[["Teatertorget","torget som 1844 hette Nya Torget"],["Rådhuset","huset i kvarteret Vinaman"],["Stadskansliet","huset i kvarteret Themis"],["Lantmäterikontoret","kontoret i kvarteret Inge"]],
+  from:["Stadskansliet","Lantmätaren","Turistbyrån","Bibliotekarien","Posten","Ett reklamföretag","Domkyrkokören","Museet"],
+  what:["en ritning","ett rekommenderat brev","en låda med vykort","en hålkortslåda","ett vinylpaket","en blankett i tre exemplar","en karta"]},
+2000:{title:"Växjö 2000",sub:"Cykelbudet på gågatan vid millennieskiftet",tag:"Kommunkartan",role:"cykelbud",bike:1,speed:210,cur:"kronor",pay:60,
+  pal:{g:"#c4cea4",st:"#b8b4ab",side:"#ddd8cc",lot:"#d4cdbf",yard:"#b3be93",roofs:["#a24a36","#9a958c","#c2bcb0","#b5653f","#7a7f84","#d0a070"],map:"#fbf6e8"},style:"modern",
+  ren:{Kringelgatan:"Kungsgatan",Kanalgatan:"Linnégatan",Sjögatan:"Norra Järnvägsgatan",Sigfredskvarteret:"Sigfrid",Fabriksgatan:"Liedbergsgatan"},late:true,gagata:true,
+  q:{Lugnet:[264,628,298,676],"":null},
+  lm:[CH,LP,TT,STT,TK,SM,NT,["Oxtorget",86,535,118,575,"open","Hette Västra torget på 1970 års karta."],["Biblioteket",136,396,170,452,"bld","Biblioteket vid Västra Esplanaden."],
+   ["Kommunförvaltningen",192,340,226,380,"bld","Kommunens kontor vid Norra Esplanaden."],["Konserthuset",192,390,226,410,"bld","Konserthuset vid Nygatan."],["Teatern",204,440,226,458,"bld","Teatern vid Teatertorget."],
+   ["Polisen",204,508,226,532,"bld","Polishuset vid Storgatan."],["Willans park",192,548,226,617,"park","En park där det förr stod hus."],["Båtsmanstorget",247,628,262,676,"open","Ett litet torg vid Sandgärdsgatan."],
+   ["Tingsrätten",490,392,540,412,"bld","Tingsrätten och länsstyrelsen i Gunnar Gröpe."],["Posten",557,440,592,460,"bld","Posten i kvarteret Nordstjernan."],["Apoteket",440,469,465,492,"bld","Apoteket vid Kungsgatan."],
+   ["Försäkringskassan",330,347,390,358,"bld","Försäkringskassan i Stenbocken."],["Församlingshemmet",492,350,532,361,"bld","Församlingshemmet i Gripen."],["Vattentorget",556,712,580,726,"open","Torget vid sjön, nedanför Linnéparken."],
+   ["Järnvägsstationen",462,694,496,704,"bld","Stationen och turistbyrån."],["Bussterminalen",300,694,400,708,"open","Bussarna går härifrån."],["Utvandrarnas hus",496,738,532,762,"bld","Huset om utvandringen till Amerika."],
+   ["Lasarettet",440,770,530,792,"bld","Sjukhuset söder om Södra Järnvägsgatan."]],
+  riddle:[["Oxtorget","torget som 1970 hette Västra torget"],["Teatertorget","torget som 1844 hette Nya Torget"],["Willans park","kvarteret väster om Västergatan som var bebyggt 1970"],["Utvandrarnas hus","huset som 1970 hette Emigrantinstitutet"]],
+  from:["Turistbyrån","Kommunförvaltningen","Konserthuset","Ett IT-företag","Universitetet","Tingsrätten","En pizzeria","Bokhandeln"],
+  what:["ett paket med CD-skivor","en diskett","ett rekommenderat brev","nya visitkort","en tårta","programblad","en mobiltelefon som ska lagas","en bukett blommor"]}};
+const YEARS=Object.keys(EP);
+// ---------- tillstånd ----------
+let store={};try{store=JSON.parse(localStorage.getItem("wexio-v2")||"{}")}catch(e){}
+try{const ob=+localStorage.getItem("wexio1844best");if(ob&&!store.best)store.best={1844:ob}}catch(e){}
+store.seen=store.seen||{};store.best=store.best||{};
+const save=()=>{try{localStorage.setItem("wexio-v2",JSON.stringify(store))}catch(e){}};
+let year="1844",W=null;const day={};YEARS.forEach(y=>day[y]={done:0,coins:0,errand:null,started:false,paused:0});
+const DAY=8;
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if((b>y)!=(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c}
+const R=a=>({x0:X(a[1]),y0:Y(a[2]),x1:X(a[3]),y1:Y(a[4])});
+function build(y){const e=EP[y],rn=n=>e.ren[n]||n;let seed=1844;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const qs=[...Q44,...(e.late?QLATE:[])].map(q=>{const o=e.q&&e.q[q[0]];return o?[q[0],...o]:q}).filter(q=>!(e.late&&!q[0]&&q[1]===192&&q[2]===548&&y==="2000"));
+  const quarters=qs.map(q=>({n:rn(q[0]),...R(q),k:"q",solid:true}));
+  const marks=e.lm.map(l=>({n:l[0],...R(l),t:l[5],solid:l[5]==="bld"||l[5]==="church",fact:l[6],k:"l"}));
+  const streets=[...BASEST.map(s=>{const a=[rn(s[0]),...s.slice(1)];if(e.late&&["Nygatan","Storgatan","Sandgärdsgatan"].includes(s[0]))a[1]=s[0]==="Storgatan"?70:118;return a}),...(e.late?LATE_ST.map(s=>[rn(s[0]),...s.slice(1)]):[])]
+    .map(s=>({n:s[0],...R(s)}));
+  if(y==="1844")streets.push(...[["Vägen åt Åreda",655,300,680,340],["Vägen åt Ingelstad",672,548,760,600],["Vägen från Öhr",160,532,232,575],["Begravningsplatsen",90,575,230,760]].map(s=>({n:s[0],...R(s)})));
+  if(y==="1970"||y==="2000")streets.push({n:"Teleborgsvägen",...R(["",672,548,760,600])});
+  const lake=(e.late?LAKELATE:LAKE44).map(p=>[X(p[0]),Y(p[1])]);const pond=e.late?null:POND.map(p=>[X(p[0]),Y(p[1])]);
+  const solids=[...quarters,...marks.filter(m=>m.solid)];
+  const named=[...quarters.filter(q=>q.n),...marks];
+  const w={y,e,quarters,marks,streets,lake,pond,solids,named,rnd};
+  w.blocked=(x,yy)=>{if(x<8||yy<8||x>WW-8||yy>WH-8)return true;for(const s of solids)if(x>s.x0-4&&x<s.x1+4&&yy>s.y0-4&&yy<s.y1+4)return true;return inPoly(x,yy,lake)||(pond&&inPoly(x,yy,pond))};
+  w.base=paint(w);
+  const sts=streets.slice(0,12);w.folk=[];for(let i=0;i<(e.late?30:22);i++){const s=sts[(rnd()*sts.length)|0];const car=e.late&&rnd()<(y==="1954"?.25:.4)&&!(e.gagata&&s.n==="Storgatan");
+    w.folk.push({x:(s.x0+s.x1)/2,y:(s.y0+s.y1)/2,s,vx:0,vy:0,t:0,car,bike:e.late&&!car&&rnd()<.3,c:["#3d5a80","#7a4b2a","#5a6b3c","#6b3a5a","#30302c","#a0703a"][i%6]})}
+  return w}
+function paint(w){const e=w.e,p=e.pal,rnd=w.rnd;const c=document.createElement("canvas");c.width=WW;c.height=WH;const g=c.getContext("2d");
+  g.fillStyle=p.g;g.fillRect(0,0,WW,WH);g.globalAlpha=.45;for(let i=0;i<2400;i++){g.fillStyle=rnd()<.5?"#00000014":"#ffffff22";g.fillRect(rnd()*WW,rnd()*WH,2+rnd()*8,2+rnd()*3)}g.globalAlpha=1;
+  const rect=(a,f)=>{g.fillStyle=f;g.fillRect(a.x0,a.y0,a.x1-a.x0,a.y1-a.y0)};
+  const line=(pts,col,wd)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineJoin=g.lineCap="round";g.beginPath();pts.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke()};
+  const tree=(x,y,r)=>{g.fillStyle="#00000028";g.beginPath();g.arc(x+3,y+3,r,0,7);g.fill();g.fillStyle=rnd()<.5?"#6f8a4a":"#7d9654";g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle="#ffffff22";g.beginPath();g.arc(x-r/3,y-r/3,r/2,0,7);g.fill()};
+  const poly=(P,f,s)=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=s;g.lineWidth=4;g.stroke()};
+  // vägar
+  if(w.y==="1844"){line([[668,384],[668,300]],p.st,30);line([[672,512],[760,500]],p.st,30);line([[650,552],[700,572],[760,594]],p.st,30);line([[240,540],[160,566]],p.st,30);
+    g.save();g.translate(X(160),Y(660));g.rotate(-.22);g.fillStyle="#b9c48a";g.fillRect(-310,-380,620,760);g.strokeStyle="#8a8a5a";g.lineWidth=3;g.strokeRect(-310,-380,620,760);
+    g.strokeStyle="#9a8f72";g.lineWidth=2;for(let i=-270;i<300;i+=50)for(let j=-340;j<360;j+=60){g.beginPath();g.moveTo(i,j-7);g.lineTo(i,j+7);g.moveTo(i-4,j-3);g.lineTo(i+4,j-3);g.stroke()}g.restore();
+    rect(R(["",607,590,690,652]),"#bfc98f")}
+  else{line([[672,556],[700,572],[760,600]],p.side,60);line([[672,556],[700,572],[760,600]],p.st,44)}
+  for(const s of w.streets.filter(s=>s.n!=="Begravningsplatsen")){if(p.side)rect({x0:s.x0-6,y0:s.y0-6,x1:s.x1+6,y1:s.y1+6},p.side)}
+  for(const s of w.streets.filter(s=>s.n!=="Begravningsplatsen"&&!s.n.startsWith("Vägen")))rect(s,p.st);
+  g.fillStyle="#00000018";for(const s of w.streets.slice(0,12)){const n=(s.x1-s.x0)*(s.y1-s.y0)/500;for(let i=0;i<n;i++)g.fillRect(s.x0+rnd()*(s.x1-s.x0),s.y0+rnd()*(s.y1-s.y0),3,2)}
+  if(e.late){for(const n of["Västra Esplanaden","Norra Esplanaden"]){const s=w.streets.find(t=>t.n===n);const v=s.y1-s.y0>s.x1-s.x0;for(let t=0;t<(v?s.y1-s.y0:s.x1-s.x0);t+=34)tree(v?s.x0+6:s.x0+t,v?s.y0+t:s.y0+6,9)}
+    if(!e.gagata)for(const s of w.streets.slice(0,5)){g.strokeStyle="#ffffff70";g.setLineDash([14,14]);g.lineWidth=2;g.beginPath();g.moveTo(s.x0,(s.y0+s.y1)/2);g.lineTo(s.x1,(s.y0+s.y1)/2);g.stroke();g.setLineDash([])}}
+  if(e.gagata){const s=w.streets[2];const a={x0:X(247),y0:s.y0,x1:X(480),y1:s.y1};rect(a,"#d8c6a6");g.strokeStyle="#b9a588";g.lineWidth=1;for(let x=a.x0;x<a.x1;x+=10){g.beginPath();g.moveTo(x,a.y0);g.lineTo(x,a.y1);g.stroke()}for(let x=a.x0+40;x<a.x1;x+=120)tree(x,(a.y0+a.y1)/2,10)}
+  // järnväg
+  if(e.late){rect(R(["",60,694,548,720]),"#bdb5a5");g.strokeStyle="#5d5448";for(const o of[700,707,714]){g.lineWidth=3;g.beginPath();g.moveTo(X(60),Y(o));g.lineTo(X(560),Y(o));g.bezierCurveTo(X(620),Y(o),X(680),Y(o+20),X(760),Y(o+42));g.stroke()}
+    g.strokeStyle="#5d544855";g.lineWidth=2;for(let x=X(60);x<X(560);x+=8){g.beginPath();g.moveTo(x,Y(697));g.lineTo(x,Y(717));g.stroke()}}
+  // vatten
+  poly(w.lake,"#86afbd","#5f8794");if(w.pond)poly(w.pond,"#86afbd","#5f8794");
+  if(w.y==="1844"){line([[600,300],[600,712]],"#6f9eae",8);line([[285,497],[285,578],[433,584],[433,662],[510,662],[540,700],[574,716]],"#6f9eae",5);line([[214,440],[240,440],[248,452]],"#6f9eae",5)}
+  // öppna platser
+  for(const m of w.marks){if(m.t==="park"){rect(m,"#a9bf86");g.strokeStyle="#e8dcc0";g.lineWidth=6;g.beginPath();g.moveTo(m.x0,m.y0);g.lineTo(m.x1,m.y1);g.moveTo(m.x1,m.y0);g.lineTo(m.x0,m.y1);g.stroke();
+      const n=(m.x1-m.x0)*(m.y1-m.y0)/4000;for(let i=0;i<n;i++)tree(m.x0+12+rnd()*(m.x1-m.x0-24),m.y0+12+rnd()*(m.y1-m.y0-24),9+rnd()*9);
+      if(m.n==="Tegnérkyrkogården"){g.strokeStyle="#8a8070";g.lineWidth=2;for(let x=m.x0+20;x<m.x1;x+=30)for(let y=m.y0+20;y<m.y1;y+=36){g.beginPath();g.moveTo(x,y-5);g.lineTo(x,y+5);g.stroke()}}}
+    if(m.t==="open"){rect(m,w.y==="1844"?"#dccba0":"#d9ccb2");g.strokeStyle="#00000014";g.lineWidth=1;for(let x=m.x0;x<m.x1;x+=12){g.beginPath();g.moveTo(x,m.y0);g.lineTo(x,m.y1);g.stroke()}
+      g.fillStyle="#7d7c74";g.beginPath();g.arc((m.x0+m.x1)/2,(m.y0+m.y1)/2,8,0,7);g.fill()}}
+  // kvarter
+  const roof=()=>p.roofs[(rnd()*p.roofs.length)|0];
+  const house=(x,y,w2,h,col,flat)=>{g.fillStyle="#00000030";g.fillRect(x+4,y+4,w2,h);g.fillStyle=col||roof();g.fillRect(x,y,w2,h);
+    if(flat){g.fillStyle="#00000022";for(let i=0;i<w2*h/900;i++)g.fillRect(x+4+rnd()*(w2-12),y+4+rnd()*(h-12),6,6)}else{g.fillStyle="#ffffff26";if(w2>h)g.fillRect(x,y,w2,h/2);else g.fillRect(x,y,w2/2,h)}
+    g.strokeStyle="#3a2a20";g.lineWidth=1.3;g.strokeRect(x,y,w2,h)};
+  for(const q of w.quarters){const wq=q.x1-q.x0,hq=q.y1-q.y0;rect(q,p.lot);
+    if(e.style!=="wood"&&rnd()<(e.style==="modern"?.4:.12)&&wq>120){house(q.x0+6,q.y0+6,wq-12,hq*.55,e.style==="modern"?"#b9b4aa":"#c49a6a",true);rect({x0:q.x0+6,y0:q.y0+hq*.6+6,x1:q.x1-6,y1:q.y1-6},"#9d9a92");
+      g.strokeStyle="#ffffff88";g.lineWidth=1.5;for(let x=q.x0+14;x<q.x1-14;x+=16){g.beginPath();g.moveTo(x,q.y0+hq*.62+6);g.lineTo(x,q.y0+hq*.62+22);g.stroke()}g.strokeStyle="#6a5a4c";g.lineWidth=2;g.strokeRect(q.x0,q.y0,wq,hq);continue}
+    const d=e.style==="wood"?20:28;rect({x0:q.x0+d+4,y0:q.y0+d+4,x1:q.x1-d-4,y1:q.y1-d-4},p.yard);
+    for(let i=0;i<wq*hq/(e.style==="wood"?7000:14000);i++)tree(q.x0+d+12+rnd()*Math.max(1,wq-2*d-24),q.y0+d+12+rnd()*Math.max(1,hq-2*d-24),6+rnd()*7);
+    const side=(len,f)=>{let t=2;const mn=e.style==="wood"?16:24,mx=e.style==="wood"?24:40;while(t<len-12){const L=mn+rnd()*mx;if(t+L>len-2){if(len-2-t>12)f(t,len-2-t);break}if(rnd()<(e.style==="wood"?.8:.95))f(t,L);t+=L+(e.style==="wood"?2+rnd()*6:1)}};
+    side(wq,(t,L)=>house(q.x0+t,q.y0+2,L,d-2+rnd()*4));side(wq,(t,L)=>house(q.x0+t,q.y1-d,L,d-2));
+    side(hq-2*d-4,(t,L)=>house(q.x0+2,q.y0+d+2+t,d-2,L));side(hq-2*d-4,(t,L)=>house(q.x1-d,q.y0+d+2+t,d-2,L));
+    g.strokeStyle="#7b5f4f";g.lineWidth=2;g.strokeRect(q.x0,q.y0,wq,hq)}
+  for(const m of w.marks.filter(m=>m.solid)){if(m.t==="church"){const cx=(m.x0+m.x1)/2,cy=(m.y0+m.y1)/2;g.fillStyle="#00000033";g.fillRect(m.x0+6,m.y0+6,m.x1-m.x0,m.y1-m.y0);
+      g.fillStyle="#d9d1c0";g.fillRect(m.x0,m.y0,m.x1-m.x0,m.y1-m.y0);g.fillStyle=w.y==="1844"?"#6a7d86":"#4f7a6e";g.fillRect(m.x0+5,m.y0+5,m.x1-m.x0-10,m.y1-m.y0-10);
+      g.fillStyle="#3b4f4a";g.fillRect(cx-24,m.y0-20,48,m.y1-m.y0+40);g.fillStyle="#2f3a3f";g.beginPath();g.arc(m.x1-20,cy-12,12,0,7);g.arc(m.x1-20,cy+12,12,0,7);g.fill()}
+    else{house(m.x0,m.y0,m.x1-m.x0,m.y1-m.y0,w.y==="1844"?null:"#d98a5a",w.y!=="1844");g.strokeStyle="#7a2a22";g.lineWidth=3;g.strokeRect(m.x0,m.y0,m.x1-m.x0,m.y1-m.y0)}}
+  for(let i=0;i<260;i++){const x=rnd()*WW,y=rnd()*WH;if(!w.blocked(x,y)&&!w.streets.some(s=>s.n!=="Begravningsplatsen"&&x>s.x0-12&&x<s.x1+12&&y>s.y0-12&&y<s.y1+12)&&!w.marks.some(m=>x>m.x0-8&&x<m.x1+8&&y>m.y0-8&&y<m.y1+8)&&!(e.late&&y>Y(690)&&y<Y(740)))tree(x,y,9+rnd()*10)}
+  return c}
+// ---------- spel ----------
+const cv=$("cv"),ctx=cv.getContext("2d"),fig=$("fig");
+const P={x:X(273),y:Y(421),dir:1,step:0};let target=null,keys={},padDir=null,showMap=false,fade=null;
+let view={w:1,h:1,z:1,cx:0,cy:0,d:1};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),2800)}
+const seenSet=()=>store.seen[year]||(store.seen[year]=[]);
+function ledger(){const s=seenSet(),list=W.named.map(n=>n.n).filter((n,i,a)=>a.indexOf(n)===i);const lm=new Set(W.marks.map(m=>m.n));
+  list.sort((a,b)=>(lm.has(b)-lm.has(a))||a.localeCompare(b,"sv"));
+  $("led").innerHTML=list.map(n=>`<li class="${s.includes(n)?"got":""} ${lm.has(n)?"lm":""}">${n}</li>`).join("");
+  const n=list.filter(x=>s.includes(x)).length;$("ledN").textContent=n;$("ledT").textContent=list.length;$("ledBar").style.width=(100*n/list.length)+"%";
+  $("coins").textContent=`${day[year].coins} ${W.e.cur}`;$("ledH").textContent="Liggaren "+year}
+function letter(){const d=day[year];if(!d.errand){$("letter").innerHTML=d.started?"Dagen är slut.":`Tryck på <strong>Börja dagen</strong> för att få ditt första ärende.`;$("hintBtn").disabled=true;$("clock").textContent=`Ärende ${d.done}/${DAY}`;return}
+  const r=d.errand;$("letter").innerHTML=r.clue?`${r.from} ber dig bära ${r.what} till <strong>${r.clue}</strong>. Vet du vad det heter nu?`:`${r.from} ber dig bära ${r.what} till <strong>${r.to.n}</strong>.`;
+  $("clock").textContent=`Ärende ${d.done+1}/${DAY}`;$("hintBtn").disabled=r.hinted;$("hintBtn").textContent=r.hinted?"En pil visar vägen":"Fråga om vägen"}
+function newErrand(){const d=day[year],e=W.e;let to,clue=null;
+  if(Math.random()<.28){const r=e.riddle[(Math.random()*e.riddle.length)|0];to=W.named.find(n=>n.n===r[0]);if(to&&d.errand?.to!==to)clue=r[1];else to=null}
+  if(!to){const pool=W.named.filter(a=>a!==d.errand?.to&&Math.hypot((a.x0+a.x1)/2-P.x,(a.y0+a.y1)/2-P.y)>450);to=pool[(Math.random()*pool.length)|0]}
+  d.errand={to,clue,from:e.from[(Math.random()*e.from.length)|0],what:e.what[(Math.random()*e.what.length)|0],hinted:false,t0:performance.now()};letter()}
+function reward(){const r=day[year].errand,s=(performance.now()-r.t0)/1000,b=W.e.pay;let v=Math.max(Math.round(b/6),Math.round(b-s*b/90));if(r.clue)v*=2;return r.hinted?Math.ceil(v/2):v}
+function dialog(h,fn){$("dlgBody").innerHTML=h;$("dlg").classList.add("on");const b=$("go");if(b){b.onclick=fn;b.focus()}}
+function startDay(){const d=day[year];Object.assign(d,{done:0,coins:0,errand:null,started:true});$("dlg").classList.remove("on");newErrand();ledger();cv.focus()}
+function intro(){const e=W.e,d=day[year];
+  if(d.started&&d.errand){$("dlg").classList.remove("on");return}
+  const first=year==="1844"?`<p>Staden har just fått sin nya tomtreglering, med raka gator och namngivna kvarter. Du är stadens springpojke.</p>`:`<p>Samma kvarter som 1844, men en annan stad. Du är stadens ${e.role} och tar dig fram på cykel.</p>`;
+  dialog(`<h2>${e.title}</h2>${first}<p>Bär ut ${DAY} ärenden så fort du kan. Ibland får du bara en gåta om platsen – då dubblas betalningen. Byt år när du vill; du står kvar på samma plats och dagen väntar.</p>${store.best[year]?`<p class="small">Ditt rekord: ${store.best[year]} ${e.cur}.</p>`:""}<button class="main" id="go">Börja dagen</button>`,startDay)}
+function endDay(){const d=day[year],e=W.e;d.errand=null;const isBest=d.coins>(store.best[year]||0);if(isBest){store.best[year]=d.coins;save()}letter();
+  dialog(`<h2>Dagen är slut</h2><p>Du bar ut ${DAY} ärenden och tjänade <b>${d.coins} ${e.cur}</b>.${isBest?" Det är ditt bästa hittills det här året!":` Ditt rekord är ${store.best[year]}.`}</p><p class="small">Liggaren ${year}: ${seenSet().length} platser funna. Prova ett annat år i tidslinjen ovanför.</p><button class="main" id="go">En dag till</button>`,startDay)}
+function free(x,y){if(!W.blocked(x,y))return[x,y];for(let r=6;r<600;r+=6)for(let a=0;a<6.28;a+=.3){const nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(!W.blocked(nx,ny))return[nx,ny]}return[X(273),Y(421)]}
+function setYear(y,first){if(y===year&&!first)return;const d0=day[year];if(d0.errand)d0.paused=performance.now();
+  if(!first&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const s=document.createElement("canvas");s.width=cv.width;s.height=cv.height;s.getContext("2d").drawImage(cv,0,0);fade={c:s,t:performance.now()}}
+  year=y;W=build(y);const d=day[y];if(d.errand&&d.paused){d.errand.t0+=performance.now()-d.paused;d.paused=0}
+  [P.x,P.y]=free(P.x,P.y);target=null;lastStreet="";
+  for(const b of $("time").children)b.setAttribute("aria-pressed",b.dataset.y===y);
+  $("title").textContent=W.e.title;$("sub").textContent=W.e.sub;ledger();letter();if(!first){intro();if(!d.started)return}toast(`${y} – ${W.e.tag.toLowerCase()}`)}
+$("time").innerHTML=YEARS.map((y,i)=>`<button data-y="${y}" aria-pressed="false"><b>${y}</b><small>${EP[y].tag}</small></button>`).join("");
+for(const b of $("time").children)b.onclick=()=>setYear(b.dataset.y);
+$("hintBtn").onclick=()=>{const r=day[year].errand;if(!r)return;r.hinted=true;letter();toast(r.clue?`”Det är ${r.to.n} du söker. Åt det hållet!” Halva betalningen.`:"”Åt det hållet!” Halva betalningen.")};
+$("mapBtn").onclick=()=>{showMap=!showMap;$("mapBtn").textContent=showMap?"Stäng kartan":"Karta"};
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)&&document.activeElement.tagName!=="BUTTON")e.preventDefault();keys[k]=true;
+  if(k==="m")$("mapBtn").click();if("1234".includes(k)&&k.length===1&&!$("dlg").classList.contains("on"))setYear(YEARS[+k-1])});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);addEventListener("blur",()=>keys={});
+const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:view.cx+(e.clientX-r.left-view.w/2)/view.z,y:view.cy+(e.clientY-r.top-view.h/2)/view.z}};
+let held=false;cv.addEventListener("pointerdown",e=>{if(showMap){showMap=false;$("mapBtn").textContent="Karta";return}held=true;target=toWorld(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(held)target=toWorld(e)});cv.addEventListener("pointerup",()=>held=false);
+for(const b of document.querySelectorAll("#pad button")){const d=b.dataset.d.split(",").map(Number);b.addEventListener("pointerdown",e=>{e.preventDefault();padDir=d;target=null});for(const ev of["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,()=>padDir=null)}
+function resize(){const r=fig.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;view.w=r.width;view.h=r.height;view.d=d;view.z=Math.max(.7,Math.min(1.3,r.width/760))}
+const ro=new ResizeObserver(resize);ro.observe(fig);resize();
+const near=(a,x,y,m)=>x>a.x0-m&&x<a.x1+m&&y>a.y0-m&&y<a.y1+m;
+let lastStreet="",last=performance.now();
+function update(dt){let dx=0,dy=0;if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;
+  if(padDir){dx=padDir[0];dy=padDir[1]}
+  if(dx||dy)target=null;else if(target){const tx=target.x-P.x,ty=target.y-P.y,l=Math.hypot(tx,ty);if(l<4)target=null;else{dx=tx/l;dy=ty/l}}
+  const l=Math.hypot(dx,dy),open=$("dlg").classList.contains("on");
+  if(l&&!open){const sp=W.e.speed*dt/l;const nx=P.x+dx*sp,ny=P.y+dy*sp;let moved=false;if(!W.blocked(nx,P.y)){P.x=nx;moved=true}if(!W.blocked(P.x,ny)){P.y=ny;moved=true}if(!moved)target=null;P.step+=dt*10;if(dx)P.dir=Math.sign(dx)}
+  const s=seenSet();let changed=false;
+  for(const q of W.named)if(!s.includes(q.n)&&near(q,P.x,P.y,60)){s.push(q.n);changed=true;toast(q.k==="q"?`Nytt i liggaren: kvarteret ${q.n}`:`${q.n}. ${q.fact}`)}
+  if(changed){save();ledger()}
+  const st=W.streets.find(t=>near(t,P.x,P.y,0));const sn=st?st.n:W.e.title.split(" ")[0];if(sn!==lastStreet){lastStreet=sn;$("street").firstChild.textContent=sn}
+  const d=day[year];
+  if(d.errand&&!open&&near(d.errand.to,P.x,P.y,d.errand.to.solid?24:0)){const r=reward(),to=d.errand.to;d.coins+=r;d.done++;toast(`Framme vid ${to.n}! +${r} ${W.e.cur}`);ledger();if(d.done>=DAY)endDay();else newErrand()}
+  $("reward").textContent=d.errand?`Betalning nu: ${reward()} ${W.e.cur}`:"";
+  for(const f of W.folk){f.t-=dt;if(f.t<=0){const sp=f.car?70:f.bike?45:28;f.t=2+Math.random()*4;const h=f.s.x1-f.s.x0>f.s.y1-f.s.y0;const v=(Math.random()<.5?-1:1)*(sp+Math.random()*sp*.6);if(f.car){f.vx=h?v:0;f.vy=h?0:v}else{const a=Math.random()<.5;f.vx=a?v:0;f.vy=a?0:v}}
+    const nx=f.x+f.vx*dt,ny=f.y+f.vy*dt;if(near(f.s,nx,ny,-6)&&!W.blocked(nx,ny)){f.x=nx;f.y=ny}else{f.t=0;if(f.car){f.vx*=-1;f.vy*=-1}}}}
+function person(x,y,c,bob,cap,bike,dir){ctx.fillStyle="#00000035";ctx.beginPath();ctx.ellipse(x+2,y+7,bike?11:7,4,0,0,7);ctx.fill();
+  if(bike){ctx.strokeStyle="#2a2520";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x-8,y+5,4,0,7);ctx.moveTo(x+12,y+5);ctx.arc(x+8,y+5,4,0,7);ctx.moveTo(x-8,y+5);ctx.lineTo(x,y);ctx.lineTo(x+8,y+5);ctx.stroke();bob=0}
+  ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y+bob,7,0,7);ctx.fill();ctx.fillStyle="#e9c9a5";ctx.beginPath();ctx.arc(x,y-3+bob,4.2,0,7);ctx.fill();if(cap){ctx.fillStyle=cap;ctx.beginPath();ctx.arc(x,y-4.5+bob,4.4,Math.PI,0);ctx.fill()}}
+function car(f){const h=f.vx!==0,w=h?30:16,l=h?16:30;ctx.fillStyle="#00000035";ctx.fillRect(f.x-w/2+3,f.y-l/2+3,w,l);ctx.fillStyle=f.c;ctx.beginPath();ctx.roundRect(f.x-w/2,f.y-l/2,w,l,5);ctx.fill();
+  ctx.fillStyle="#cfe0e8cc";h?ctx.fillRect(f.x-5,f.y-6,10,12):ctx.fillRect(f.x-6,f.y-5,12,10)}
+function label(t,x,y,size,col){ctx.font=`${size}px "IM Fell English",Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#f4ead2dd";ctx.strokeText(t,x,y);ctx.fillStyle=col||"#2a1f16";ctx.fillText(t,x,y)}
+function draw(now){const d=view.d,z=view.z,s=seenSet(),r=day[year].errand;ctx.setTransform(d,0,0,d,0,0);
+  view.cx=Math.max(view.w/2/z,Math.min(WW-view.w/2/z,P.x));view.cy=Math.max(view.h/2/z,Math.min(WH-view.h/2/z,P.y));
+  if(showMap){const k=Math.min(view.w/WW,(view.h-40)/WH);const ox=(view.w-WW*k)/2,oy=(view.h-WH*k)/2+20;ctx.fillStyle=W.e.pal.map;ctx.fillRect(0,0,view.w,view.h);ctx.drawImage(W.base,ox,oy,WW*k,WH*k);
+    ctx.strokeStyle="#2a1f16";ctx.lineWidth=1.5;ctx.strokeRect(ox,oy,WW*k,WH*k);label(`Karta över ${W.e.title.replace(" "," år ")}`,view.w/2,oy-14,18);
+    for(const q of W.named)if(s.includes(q.n))label(q.n,ox+(q.x0+q.x1)/2*k,oy+(q.y0+q.y1)/2*k,Math.max(10,Math.min(14,k*60)),q.k==="q"?"#2a1f16":"#7a2a22");
+    if(r&&r.hinted){const t=r.to;ctx.strokeStyle="#a8372f";ctx.lineWidth=3;ctx.beginPath();ctx.arc(ox+(t.x0+t.x1)/2*k,oy+(t.y0+t.y1)/2*k,14,0,7);ctx.stroke()}
+    ctx.fillStyle="#a8372f";ctx.beginPath();ctx.arc(ox+P.x*k,oy+P.y*k,6,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();drawFade(now);return}
+  ctx.setTransform(d*z,0,0,d*z,d*(view.w/2-view.cx*z),d*(view.h/2-view.cy*z));
+  const vw=view.w/z,vh=view.h/z,sx=Math.max(0,view.cx-vw/2),sy=Math.max(0,view.cy-vh/2);ctx.drawImage(W.base,sx,sy,Math.min(vw,WW-sx),Math.min(vh,WH-sy),sx,sy,Math.min(vw,WW-sx),Math.min(vh,WH-sy));
+  ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;for(let i=0;i<40;i++){const x=X(560)+((i*137)%1000),y=Y(730)+((i*89)%300)+Math.sin(now/700+i)*4;if(inPoly(x,y,W.lake)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+10+Math.sin(now/500+i)*4,y);ctx.stroke()}}
+  for(const q of W.named)if(s.includes(q.n)){const cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2;if(q.k==="q")label(q.n,cx,cy,Math.min(26,(q.x1-q.x0)/q.n.length*1.6));else label(q.n,cx,q.solid?q.y0-12:cy,15,"#7a2a22")}
+  for(const f of W.folk)f.car?car(f):person(f.x,f.y,f.c,f.bike?0:Math.sin(now/120+f.x)*.8,"#3a2c20",f.bike);
+  if(r){const t=r.to;if(s.includes(t.n)&&!r.clue||r.hinted){ctx.strokeStyle="#a8372f";ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeRect(t.x0-7,t.y0-7,t.x1-t.x0+14,t.y1-t.y0+14);ctx.setLineDash([])}
+    if(r.hinted){const a=Math.atan2((t.y0+t.y1)/2-P.y,(t.x0+t.x1)/2-P.x);ctx.save();ctx.translate(P.x+Math.cos(a)*32,P.y+Math.sin(a)*32);ctx.rotate(a);ctx.fillStyle="#a8372f";ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-8);ctx.lineTo(-2,0);ctx.lineTo(-6,8);ctx.fill();ctx.restore()}}
+  if(target){ctx.strokeStyle="#a8372f90";ctx.lineWidth=2;ctx.beginPath();ctx.arc(target.x,target.y,8,0,7);ctx.stroke()}
+  person(P.x,P.y,"#a8372f",W.e.bike?0:Math.abs(Math.sin(P.step))*-2,"#2b3d52",W.e.bike,P.dir);if(!W.e.bike){ctx.fillStyle="#7a5a32";ctx.fillRect(P.x+P.dir*5-2,P.y-1,4,6)}
+  ctx.setTransform(d,0,0,d,0,0);drawFade(now)}
+function drawFade(now){if(!fade)return;const a=1-(now-fade.t)/900;if(a<=0){fade=null;return}ctx.globalAlpha=a;ctx.drawImage(fade.c,0,0,view.w,view.h);ctx.globalAlpha=1}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
+setYear("1844",true);intro();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
