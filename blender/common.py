@@ -194,3 +194,38 @@ def render(path, target=(0, 0, 8), dist=70, yaw=-35, pitch=25, size=(1200, 800),
     bpy.ops.render.render(write_still=True)
     for o in (ground, so, co):
         bpy.data.objects.remove(o)
+
+
+def beam(name, p1, p2, t=0.25, material=None):
+    """Fyrkantig balk mellan två punkter (för fackverk, stag och räcken)."""
+    from mathutils import Vector
+    a, b = Vector(p1), Vector(p2)
+    d = b - a
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1)
+    bmesh.ops.scale(bm, vec=(t, t, d.length), verts=bm.verts)
+    rot = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=rot)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(a + b) / 2)
+    return _obj(name, bm, material)
+
+
+def frustum(name, r1, r2, h, x=0, y=0, z=0, material=None, seg=8):
+    """Stympad kon (huv, lanternin, kupol), z = underkant."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r1, radius2=r2, depth=h)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(x, y, z + h / 2))
+    return _obj(name, bm, material)
+
+
+def stepped_gable(prefix, width, height, steps, x, y, z, material, face="W", t=0.8):
+    """Trappgavel: trappstegade lådor i fasadplanet. face N/S spänner längs x, W/E längs y."""
+    out = []
+    sh = height / steps
+    for i in range(steps):
+        w = width * (1 - i / steps)
+        if face in "NS":
+            out.append(box(f"{prefix}{i}", w, t, sh, x, y, z + i * sh, material))
+        else:
+            out.append(box(f"{prefix}{i}", t, w, sh, x, y, z + i * sh, material))
+    return out

@@ -71,16 +71,46 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - Ledningsstolpar för elektrisk tågdrift står över spåren.
 - Höstträden i Linnéparken är gula.
 
+## 11. Omkring 1900 – domkyrkan, vykort i vinterljus
+- Ett västtorn med trappgavelkrön, urtavla och flöjel, och ljudgluggar i par.
+- Långhusets sida har trappgavlar med blinderingar. Kyrkan står bakom staket och träd.
+
+## 12. Juni 1821 – teckning av N. J. Löfgren från södra sidan
+- Kyrkan är vitputsad med ett torn i väster. Tornet har en kopparklädd huv, en lanternin och ett kors.
+- Taken över kyrkan och strävpelarna är täckta med rödfärgad spån.
+- Långhuset och koret har stora rundbågiga fönster och strävpelare.
+- Till vänster står Gymnasiehuset med eget torn, med fasaden åt kyrkogården norr om kyrkan.
+
+## 13. 1966 – Sandgärdsgatan mot domkyrkan
+- Domkyrkans västfasad och torn är i rött tegel, med två mörka spiror. Mittgaveln har urtavla och ett rundfönster.
+- Längs gatan står låga putshus i två våningar, gula och grå, med butiksskyltar (Konditori, Blomster, Scheeles, Järnbolaget Kol). Ett hus är rivet.
+- Gatlampan hänger i vajer över gatan. Där står bilar från 1960-talet.
+
+## 14. 1956 – södra fasaden under restaurering
+- Tornet står i byggnadsställning, och tegel syns under putsen.
+- Trappgavlarna har blinderingar och spetsbågiga fönsterpar. Långhusets väggar är ljust putsade med en tandsnittsfris.
+
+## 15. 1955 – domkyrkan från väster
+- Tornet är ljust putsat, med trappgavelkrön, urtavla och flöjel. Det har ett rundfönster ovanför portalen.
+- Höga lövträd står på båda sidor. Platsen framför är stenlagd.
+- Domkyrkan renoverades 1957–1959 (enligt användaren).
+
+## 16. 1870–1875 – från Växjösjön mot domkyrkan
+- Fem trappgavlar längs långhusets södra sida, samt tornet med trappgavelkrön och urtavla. Trappgavelversionen fanns alltså redan omkring 1870.
+- Tegeltaket är mörkt. Fönstren är rundbågiga med strävpelare emellan.
+- Längs stranden går en stenmur med en stensatt kaj.
+- Till höger står stadens klapphus, ett trähus vid vattnet, med ett växthus bredvid.
+- Till vänster syns en del av dåvarande Kanalgatan med en prästbostad (vitt hus i två våningar).
+
 ## Ändringar att göra
-- [ ] Themis/Stadshotellet: synligt från 1884, två våningar, ljus puts, valmat mörkt tak.
+- [x] Themis/Stadshotellet: synligt från 1884, två våningar, ljus puts, valmat mörkt tak.
 - [x] Domkyrkan: modell med ett torn och modell med spiror (Blender). Bytet är satt till 1959 efter bild 9–10, vilket syns från epoken 1965.
-- [ ] Gångbro över bangården från 1900-talets början.
 - [x] Stationshuset (Blender): mittdel i två våningar med valmat tak och flaggstång, envåningsflyglar, långt perrongtak på stolpar österut.
 - [ ] Stationsplan: öppen plats mellan stationen och kvarteret Linné, staket mot spåren.
 - [ ] Kvarteret Linné: fler hus i två och tre våningar av puts redan runt 1905.
 - [ ] Gaslyktor på Stortorget och kullersten före 1940-talet.
 - [ ] Trädrad längs gatan mellan Stortorget och stationen.
-- [ ] Smålands museum: synligt från omkring 1900 (bild 2 och 4), ljust klassiskt hus med lanternin, inte från 1940.
+- [x] Smålands museum: synligt från 1918 (bild 2 och 4), ljust klassiskt hus med lanternin.
 - [ ] Takkupor och brantare tegeltak på putshusen före 1940.
 - [ ] Tågrök som dis över bangården, kraftigare före 1950.
 - [ ] Trädrad längs Norra Järnvägsgatans södra sida från omkring 1900.
@@ -89,8 +119,12 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - [ ] 1940: kärror och tidiga lastbilar längs Norra Järnvägsgatan.
 - [ ] Kameravinkel "Från domkyrkotornet".
 - [x] Stationen ockragul med grönt tak (bild 9–10).
-- [ ] Domkyrkans tornvariant före 1959: kanske två tornfötter med platt avslutning och urtavla, i stället för pyramidtak (bild 9).
-- [ ] Gångbron i stål med fackverk och trappor (bild 8–10).
+- [x] Domkyrkan i tre versioner: 1821 (huv och lanternin), trappgavel (från ca 1850, exakt år okänt), spiror (från 1959).
+- [x] Gångbron i stål med fackverk och trappor (bild 8–10). Visas 1918–1970.
 - [ ] Björkrad och staket längs Södra Järnvägsgatans spårsida (bild 7).
 - [ ] Bilar och buss på stationsplanen 1954–1970.
 - [ ] Kontaktledningsstolpar över spåren från 1950-talet.
+- [ ] Klapphuset och växthuset vid sjön, stenkaj nedanför domkyrkan (bild 16).
+- [ ] Prästbostad vid Kanalgatan (bild 16).
+- [ ] Gymnasiehuset med eget torn norr om kyrkan 1844 (bild 12).
+- [ ] Sandgärdsgatan: låga putshus med butiker 1954–1970 (bild 13).

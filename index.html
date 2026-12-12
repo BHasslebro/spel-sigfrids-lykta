@@ -136,7 +136,7 @@ const LD=[
 ["gym",[[1844,"Gymnasiet"]],640,578,668,588,1844,1918,"bld",7,"#d9c7a2","Linné gick i skola i Växjö på 1720-talet."],
 ["bib",[[1918,"Biblioteket"],[1954,"Stadsbiblioteket"]],640,578,668,588,1918,1965,"bld",8,"#c9784e","Biblioteket intill domkyrkan."],
 ["res",[[1875,"Residenset"]],494,475,528,508,1875,0,"bld",11,"#e3cf96","Landshövdingens residens."],
-["themis",[[1918,"Stadshuset"],[1940,"Stadshotellet"],[1954,"Polisstationen"],[1970,"Stadskansliet"],[2000,""]],491,577,529,615,1918,0,"bld",14,"#c66a45","Kvarteret Themis är uppkallat efter rättvisans gudinna."],
+["themis",[[1884,"Stadshotellet"],[1918,"Stadshuset"],[1940,"Stadshotellet"],[1954,"Polisstationen"],[1970,"Stadskansliet"],[2000,""]],491,577,529,615,1884,0,"bld",14,"#e8dcc2","Kvarteret Themis är uppkallat efter rättvisans gudinna."],
 ["stn",[[1875,"Järnvägsstationen"]],468,696,522,708,1875,0,"bld",9,"#b8553c","Järnvägen går längs Norra Järnvägsgatan, där Sjögatan låg 1844."],
 ["gods",[[1918,"Godsmagasinet"]],300,697,360,707,1918,1965,"bld",5,"#d8b45a","Här lastas varorna på tåget."],
 ["cell",[[1875,""],[1918,"Cellfängelset"],[1954,"Fångvårdsanstalten"]],255,292,292,325,1875,1965,"bld",10,"#b04a35","Stadens fängelse norr om Norra Esplanaden."],
@@ -144,7 +144,8 @@ const LD=[
 ["bad",[[1918,"Varmbadhuset"]],198,392,224,410,1918,1965,"bld",9,"#c55a40","Stadens varmbadhus."],
 ["konsert",[[2000,"Konserthuset"]],150,392,196,410,2000,0,"bld",12,"#d47c4c","Konserthuset vid Nygatan."],
 ["buss",[[1940,"Busstationen"]],262,440,284,449,1940,1965,"bld",4,"#7f8a8f","Bussarna går från Teatertorget."],
-["mus",[[1940,"Smålands museum"]],470,772,520,798,1940,0,"bld",10,"#b5553c","Museet söder om järnvägen."],
+["mus",[[1918,"Smålands museum"]],470,772,520,798,1918,0,"bld",10,"#ebe3d1","Museet söder om järnvägen."],
+["bro",[[1918,"Gångbron"]],447,700,453,768,1918,2000,"bld",8,"#3b3d3f","Gångbron av stål över bangården. Härifrån har många fotograferat stationen."],
 ["emi",[[1970,"Emigrantinstitutet"],[2000,"Utvandrarnas hus"]],525,772,552,798,1970,0,"bld",8,"#c9a173","Här samlas minnet av dem som reste till Amerika."],
 ["rest",[[1884,"Järnvägsrestaurangen"]],490,778,528,798,1884,1940,"bld",6,"#d6b26a","Restaurang och park vid stationen, enligt 1884 års förslag."],
 ["las44",[[1844,"Lasarettet"]],502,698,516,724,1844,1875,"bld",6,"#c9a27a","Stadens sjukhus, nere vid sjön."],
@@ -238,6 +239,7 @@ function spec(l,y){const q=l.q;if(!alive(q.from,q.to,y))return null;const sh=sha
   let type=l.u<sh[0]?"stone":l.u<sh[0]+sh[1]?"plaster":"wood";if(y===1844)type="wood";
   const depth={wood:7,plaster:9,stone:11}[type];const fl={wood:1+(l.h>.6),plaster:2+(l.h>.5),stone:3+(l.h>.55)}[type];const h=fl*3.4+.6;
   let x0,y0,x1,y1;const t=l.t,L=l.L;if(l.side===0){x0=q.x0+t;x1=x0+L;y0=q.y0+.8;y1=y0+depth}else if(l.side===2){x0=q.x0+t;x1=x0+L;y1=q.y1-.8;y0=y1-depth}else if(l.side===1){y0=q.y0+t;y1=y0+L;x0=q.x0+.8;x1=x0+depth}else{y0=q.y0+t;y1=y0+L;x1=q.x1-.8;x0=x1-depth}
+  if(LD.some(d=>d[8]!=="church"&&alive(d[6],d[7],y)&&x0<d[4]&&x1>d[2]&&y0<d[5]&&y1>d[3]))return null;// inga hus inuti landmärken
   const pw=PALW[type],pr=PALR[type];return{type,x0,y0,x1,y1,h,wc:pw[(l.c*pw.length)|0],rc:pr[(l.d*pr.length)|0],rh:type==="wood"?3.2:type==="plaster"?2.6:1.8,rot:l.side===1||l.side===3}}
 const dummy=new THREE.Object3D(),tmpC=new THREE.Color();
 function place(i,s,f){if(!s||f<=0.001){dummy.scale.set(0,0,0);dummy.position.set(0,-50,0);dummy.rotation.set(0,0,0);dummy.updateMatrix();walls.setMatrixAt(i,dummy.matrix);roofs.setMatrixAt(i,dummy.matrix);return}
@@ -267,7 +269,8 @@ const marks=LD.map(d=>{const [id,h,x0,y0,x1,y1,from,to,type,ht,color,info]=d;con
   g.position.set((ax+bx)/2,.6,(az+bz)/2);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData={kind:"l",id,h,info,from,to,def:h[0][1]}}});scene.add(g);
   g.traverse(o=>{if(o.isMesh)pick.push(o)});return{id,from,to,g,f:0,x:(ax+bx)/2,z:(az+bz)/2,top:type==="church"?40:ht+4}});
 // Blender-modeller (glTF). Lådorna ovan står kvar tills modellen har laddats.
-const DOM_SPIROR=1959;// spirorna finns (med byggnadsställning) på färgbild 1959, inte på bild 1956
+const DOM_TRAPPGAVEL=1850;// teckningen 1821 visar barockhuven, fotot 1870–75 trappgavlarna; exakt år okänt
+const DOM_SPIROR=1959;// renoveringen 1957–59 gav spirorna
 const MODELS={};
 function loadModels(){if(!THREE.GLTFLoader)return;const ld=new THREE.GLTFLoader();
   const get=(file,ok,bad)=>{const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[file.split("/").pop()];
@@ -276,8 +279,9 @@ function loadModels(){if(!THREE.GLTFLoader)return;const ld=new THREE.GLTFLoader(
     const u=m.g.children[0]?.userData;root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData=u;pick.push(o)}});
     root.position.set(x-m.g.position.x,0,z-m.g.position.z);if(!MODELS[markId]){MODELS[markId]={};for(const c of[...m.g.children]){m.g.remove(c);const i=pick.indexOf(c);if(i>=0)pick.splice(i,1)}}
     MODELS[markId][key]=root;m.g.add(root);showVariants()},e=>console.warn("modell saknas",file));
-  put("models/domkyrkan_torn.glb","dom",645.6,618,"torn");put("models/domkyrkan_spiror.glb","dom",645.6,618,"spiror");put("models/stationen.glb","stn",482,712,"hus")}
-function showVariants(){const d=MODELS.dom;if(d){if(d.torn)d.torn.visible=year<DOM_SPIROR;if(d.spiror)d.spiror.visible=year>=DOM_SPIROR}}
+  for(const v of["1821","trappgavel","spiror"])put(`models/domkyrkan_${v}.glb`,"dom",645.6,618,v);
+  put("models/stationen.glb","stn",482,712,"hus");put("models/gangbron.glb","bro",450,734,"hus");put("models/museet.glb","mus",495,785,"hus");put("models/stadshotellet.glb","themis",510,596,"hus")}
+function showVariants(){const d=MODELS.dom;if(!d)return;const v=year>=DOM_SPIROR?"spiror":year>=DOM_TRAPPGAVEL?"trappgavel":"1821";for(const k in d)d[k].visible=k===v}
 // tåg
 const train=new THREE.Group();{const lm=new THREE.MeshLambertMaterial({color:0x2b2b2b}),cm=new THREE.MeshLambertMaterial({color:0x7a3328});
   const loco=new THREE.Mesh(new THREE.BoxGeometry(14,6,5),lm);loco.position.set(0,3.6,0);train.add(loco);const ch=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4),lm);ch.position.set(4,8,0);train.add(ch);
