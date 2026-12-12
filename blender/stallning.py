@@ -40,6 +40,16 @@ def build():
         ya = y0 + j * (y1 - y0) / 5
         yb = y0 + (j + 1) * (y1 - y0) / 5
         beam(f"stagW{j}", (x0, ya, 0), (x0, yb, top - 1), 0.08, wood)
+    # stegar på utsidan av sydsidan, varannan till vänster och höger, mellan plankgolven (var fjärde meter)
+    for i in range(7):
+        lx = -21.4 if i % 2 == 0 else -15.4
+        ly = y0 - 0.2
+        for sx in (-0.25, 0.25):
+            beam(f"stege{i}{sx}", (lx + sx, ly, i * 4), (lx + sx, ly, i * 4 + 5), 0.08, wood)
+        for k in range(1, 14):
+            beam(f"pinne{i}_{k}", (lx - 0.25, ly, i * 4 + k * 0.33), (lx + 0.25, ly, i * 4 + k * 0.33), 0.05, wood)
+    # räcke på översta planet
+    beam("racke_topp", (x0, y0, 29.1), (x1, y0, 29.1), 0.08, wood)
     return join_all("stallning")
 
 

@@ -229,3 +229,36 @@ def stepped_gable(prefix, width, height, steps, x, y, z, material, face="W", t=0
         else:
             out.append(box(f"{prefix}{i}", t, w, sh, x, y, z + i * sh, material))
     return out
+
+
+def pitched_roof(name, sx, sy, h, x=0, y=0, z=0, material=None, along="x", overhang=0.35, t=0.18):
+    """Sadeltak av två tunna takfall (öppna gavlar). Gavelröstet byggs separat med gable_wall."""
+    bm = bmesh.new()
+    if along == "x":
+        hx, hy = sx / 2 + overhang, sy / 2 + overhang
+        dz = overhang * h / (sy / 2)
+        q = [[(-hx, -hy, -dz), (hx, -hy, -dz), (hx, 0, h), (-hx, 0, h)], [(hx, hy, -dz), (-hx, hy, -dz), (-hx, 0, h), (hx, 0, h)]]
+    else:
+        hx, hy = sx / 2 + overhang, sy / 2 + overhang
+        dz = overhang * h / (sx / 2)
+        q = [[(hx, -hy, -dz), (hx, hy, -dz), (0, hy, h), (0, -hy, h)], [(-hx, hy, -dz), (-hx, -hy, -dz), (0, -hy, h), (0, hy, h)]]
+    faces = []
+    for quad in q:
+        faces.append(bm.faces.new([bm.verts.new((x + a, y + b, z + c)) for a, b, c in quad]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=t)
+    return _obj(name, bm, material)
+
+
+def gable_wall(name, sx, sy, h, x=0, y=0, z=0, material=None, along="x"):
+    """Gavelröste: triangulärt prisma i väggens färg under ett pitched_roof."""
+    return gable_roof(name, sx, sy, h, x, y, z, material, along, overhang=0)
+
+
+def smooth(ob):
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return ob
