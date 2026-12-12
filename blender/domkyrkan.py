@@ -120,7 +120,7 @@ def build(variant):
     else:
         tx = -18.5
         box("vastfasad", 9, 7, 22, tx, 0, 0, gable_wall)
-        stepped_gable("vast_trapp", 7, 6, 4, tx - 3.5, 0, 22, gable_wall, "W")
+        stepped_gable("vast_trapp", 7.6, 6.2, 5, tx - 4.6, 0, 22, gable_wall, "W")
         gable_roof("vastfasad_tak", 9, 7, 5, tx, 0, 22, roof, "x")
         for yy in (-6.5, 6.5):
             box(f"torn{yy}", 7, 6.5, 30, tx, yy, 0, gable_wall)

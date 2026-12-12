@@ -279,6 +279,11 @@ def pitched_roof(name, sx, sy, h, x=0, y=0, z=0, material=None, along="x", overh
         if f.normal.z < 0:
             f.normal_flip()
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=t)
+    # Solidify bygger tjockleken nedåt, så takfallets ovansida hamnar i samma plan som gavelröstets
+    # sneda sidor och de två ytorna flimrar om varandra. Lyft takfallet så att undersidan vilar på röstet.
+    half = sy / 2 if along == "x" else sx / 2
+    lift = t * math.sqrt(1 + (h / half) ** 2) + 0.02
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, lift))
     return _obj(name, bm, material)
 
 

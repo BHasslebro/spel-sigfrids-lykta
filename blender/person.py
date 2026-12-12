@@ -3,7 +3,7 @@
 Delarna är egna objekt med origo i leden, så att three.js kan vrida dem:
   ben_v, ben_h (höft), arm_v, arm_h (axel), huvud (nacke). Allt hänger under 'person'.
 Material med fasta namn som spelet färgar om per person: rock, byxor, skjorta, hy, har, hatt, skor.
-Tillbehör som spelet visar eller döljer: hatt, keps, har_kort, har_knut, rulle, forklade, kjol.
+Tillbehör som spelet visar eller döljer: hatt, keps, har_kort, har_knut, rulle, forklade, kjol, slips.
 
 Kör:  python person.py <utmapp> [rendermapp]
 """
@@ -69,52 +69,115 @@ def cyl(r1, r2, h, x=0, y=0, z=0, seg=12):
     return bm
 
 
+def lathe(profile, seg=16, sx=1.0, sy=1.0, x=0.0, y=0.0, cap=True):
+    """Svarvad form: profile är [(radie, z), ...] nerifrån och upp. sx/sy plattar till tvärsnittet."""
+    bm = bmesh.new()
+    rings = []
+    for r, z in profile:
+        ring = [bm.verts.new((x + math.cos(2 * math.pi * i / seg) * r * sx, y + math.sin(2 * math.pi * i / seg) * r * sy, z)) for i in range(seg)]
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(seg):
+            j = (i + 1) % seg
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    if cap:
+        for ring, z in ((rings[0], profile[0][1]), (rings[-1], profile[-1][1])):
+            c = bm.verts.new((x, y, z))
+            for i in range(seg):
+                bm.faces.new((ring[i], ring[(i + 1) % seg], c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def bend(bm, below, angle, pivot_z):
+    """Böj allt under below framåt (mot -Y) kring en led i pivot_z: armbåge eller knä."""
+    from mathutils import Matrix, Vector
+    R = Matrix.Rotation(angle, 3, "X")
+    for v in bm.verts:
+        if v.co.z < below:
+            k = min(1.0, (below - v.co.z) / 0.06)
+            p = Vector((v.co.x, v.co.y, v.co.z - pivot_z))
+            q = R @ p
+            v.co = p.lerp(q, k) + Vector((0, 0, pivot_z))
+    return bm
+
+
 def build():
     reset()
     M = {n: mat(n, c) for n, c in (("rock", "#3b4a5a"), ("byxor", "#30343a"), ("skjorta", "#f1ece0"), ("hy", "#e3b896"),
-                                    ("har", "#5b3b22"), ("hatt", "#2a2a2a"), ("skor", "#1e1a17"), ("papper", "#efe8d6"), ("ogon", "#1a1a1a"))}
+                                    ("har", "#5b3b22"), ("hatt", "#2a2a2a"), ("skor", "#1e1a17"), ("papper", "#efe8d6"), ("ogon", "#1a1a1a"),
+                                    ("slips", "#5a2a2a"), ("kjol", "#5b6b82"), ("mun", "#a8655a"), ("knapp", "#2a2622"))}
     root = part("person", None, (0, 0, 0))
-    # bål: jacka, skjortkrage, bälte
+    # bål: rundad jacka med axlar, skört, skjortbröst, slips, knappar
     body = part("kropp", root, (0, 0, 0))
-    mesh_from("jacka", taper(0.36, 0.22, 0.44, 0.25, 0.86, 1.5), M["rock"], body)
-    mesh_from("jackskort", taper(0.38, 0.235, 0.36, 0.22, 0.72, 0.88), M["rock"], body)
-    mesh_from("krage", taper(0.2, 0.06, 0.24, 0.07, 1.36, 1.5, 0, -0.105), M["skjorta"], body)
-    mesh_from("kjol", cyl(0.32, 0.2, 0.55, 0, 0, 0.36, 16), M["byxor"], body, True)
-    mesh_from("forklade", taper(0.34, 0.03, 0.3, 0.03, 0.55, 1.25, 0, -0.13), M["papper"], body)
-    # huvud med nacke, näsa, öron, ögon, hår och huvudbonader
+    mesh_from("jacka", lathe([(0.165, 0.86), (0.18, 0.95), (0.185, 1.1), (0.2, 1.26), (0.215, 1.38), (0.205, 1.45), (0.16, 1.5), (0.07, 1.53)], 18, 1, 0.62), M["rock"], body, True)
+    mesh_from("jackskort", lathe([(0.19, 0.7), (0.186, 0.77), (0.17, 0.9)], 18, 1, 0.74), M["rock"], body, True)
+    mesh_from("krage", taper(0.15, 0.02, 0.05, 0.02, 1.49, 1.2, 0, -0.128), M["skjorta"], body)
+    mesh_from("slips", taper(0.032, 0.012, 0.048, 0.012, 1.47, 1.14, 0, -0.136), M["slips"], body)
+    for i, z in enumerate((1.08, 0.97, 0.86)):
+        mesh_from(f"knapp{i}", ball(0.012, 1, 0.5, 1, 0, -0.125, z, 1), M["knapp"], body, True)
+    mesh_from("kjol", lathe([(0.26, 0.42), (0.25, 0.5), (0.215, 0.75), (0.185, 0.92)], 22, 1, 0.8), M["kjol"], body, True)
+    mesh_from("forklade", taper(0.34, 0.02, 0.3, 0.02, 0.5, 1.28, 0, -0.13), M["papper"], body)
+    # huvud: haka, näsa, öron, ögon, bryn, mun, hår och huvudbonader
     head = part("huvud", root, (0, 0, 1.52))
-    mesh_from("hals", cyl(0.06, 0.055, 0.08, 0, 0, -0.02), M["hy"], head)
-    mesh_from("ansikte", ball(0.125, 0.92, 1.0, 1.12, 0, 0, 0.16), M["hy"], head, True)
-    mesh_from("nasa", taper(0.035, 0.05, 0.02, 0.02, 0.11, 0.18, 0, -0.125), M["hy"], head)
+    mesh_from("hals", lathe([(0.055, -0.03), (0.05, 0.05), (0.055, 0.09)], 12), M["hy"], head, True)
+    hb = ball(0.125, 0.9, 1.0, 1.12, 0, 0, 0.16, 3)
+    for v in hb.verts:  # smalare käke och haka
+        if v.co.z < 0.15:
+            t = (0.15 - v.co.z) / 0.13
+            v.co.x *= 1 - 0.22 * t
+            if v.co.y < 0:
+                v.co.y *= 1 - 0.08 * t
+    mesh_from("ansikte", hb, M["hy"], head, True)
+    nb = ball(0.022, 0.8, 1.1, 1.6, 0, -0.118, 0.145, 2)
+    mesh_from("nasa", nb, M["hy"], head, True)
+    mesh_from("mun", taper(0.04, 0.008, 0.05, 0.008, 0.088, 0.096, 0, -0.106), M["mun"], head)
     for s in (-1, 1):
-        mesh_from(f"ora{s}", ball(0.03, 0.6, 1, 1.4, s * 0.115, 0, 0.16, 1), M["hy"], head)
-        mesh_from(f"oga{s}", ball(0.014, 1, 0.5, 1, s * 0.042, -0.112, 0.18, 1), M["ogon"], head)
-    mesh_from("har_kort", ball(0.135, 0.98, 1.0, 0.95, 0, 0.035, 0.19), M["har"], head, True)
-    hk = ball(0.132, 0.96, 1.04, 0.85, 0, 0.012, 0.21)
-    mesh_from("har_knut", hk, M["har"], head, True)
-    mesh_from("har_knut_knut", ball(0.06, 1, 1, 1, 0, 0.12, 0.23), M["har"], head, True)
-    mesh_from("hatt", cyl(0.2, 0.2, 0.02, 0, 0, 0.26, 20), M["hatt"], head)
-    mesh_from("hatt_kulle", cyl(0.12, 0.11, 0.13, 0, 0, 0.27, 16), M["hatt"], head)
-    mesh_from("keps", ball(0.137, 1, 1.05, 0.55, 0, 0.005, 0.24), M["hatt"], head, True)
-    mesh_from("keps_skarm", taper(0.2, 0.12, 0.2, 0.12, 0.23, 0.25, 0, -0.15), M["hatt"], head)
-    # ben (höftled)
+        mesh_from(f"ora{s}", ball(0.03, 0.5, 0.9, 1.4, s * 0.112, 0.005, 0.16, 2), M["hy"], head, True)
+        mesh_from(f"oga{s}", ball(0.013, 1, 0.5, 0.8, s * 0.04, -0.108, 0.178, 2), M["ogon"], head, True)
+        mesh_from(f"bryn{s}", taper(0.04, 0.01, 0.034, 0.01, 0.2, 0.208, s * 0.042, -0.106), M["har"], head)
+    mesh_from("har_kort", ball(0.135, 0.98, 1.0, 0.95, 0, 0.035, 0.19, 3), M["har"], head, True)
+    mesh_from("har_knut", ball(0.134, 0.97, 1.04, 0.88, 0, 0.018, 0.205, 3), M["har"], head, True)
+    mesh_from("har_knut_knut", ball(0.06, 1, 0.9, 0.9, 0, 0.125, 0.22, 2), M["har"], head, True)
+    mesh_from("hatt", lathe([(0.12, 0.255), (0.19, 0.258), (0.205, 0.275), (0.12, 0.27)], 24), M["hatt"], head, True)
+    mesh_from("hatt_kulle", lathe([(0.122, 0.26), (0.118, 0.33), (0.105, 0.39), (0.06, 0.4), (0.0, 0.385)], 20, 1, 1.12), M["hatt"], head, True)
+    mesh_from("keps", ball(0.138, 1, 1.05, 0.55, 0, 0.005, 0.24, 3), M["hatt"], head, True)
+    kb = lathe([(0.11, 0.235), (0.1, 0.245)], 16, 1, 0.7, 0, -0.16)
+    mesh_from("keps_skarm", kb, M["hatt"], head, True)
+    # ben (höftled): byxben med lätt knäböj och rundade skor
     for s, nm in ((1, "ben_v"), (-1, "ben_h")):
         leg = part(nm, root, (s * 0.1, 0, 0.9))
-        mesh_from(nm + "_lar", taper(0.15, 0.17, 0.12, 0.13, -0.48, 0.02), M["byxor"], leg)
-        mesh_from(nm + "_ben", taper(0.11, 0.12, 0.13, 0.14, -0.84, -0.47), M["byxor"], leg)
-        mesh_from(nm + "_sko", taper(0.12, 0.26, 0.12, 0.22, -0.9, -0.82, 0, -0.04), M["skor"], leg)
-    # armar (axelled)
+        lb = lathe([(0.07, -0.82), (0.062, -0.7), (0.06, -0.52), (0.068, -0.44), (0.08, -0.2), (0.085, -0.02), (0.07, 0.05)], 14, 1, 1.0)
+        bend(lb, -0.46, 0.08, -0.46)
+        mesh_from(nm + "_lar", lb, M["byxor"], leg, True)
+        mesh_from(nm + "_ben", lathe([(0.072, -0.84), (0.072, -0.8)], 14), M["byxor"], leg, True)
+        mesh_from(nm + "_sko", ball(0.06, 0.95, 2.1, 0.75, 0, -0.045, -0.86, 3), M["skor"], leg, True)
+    # armar (axelled): ärm med armbåge, manschett, hand med tumme
     for s, nm in ((1, "arm_v"), (-1, "arm_h")):
-        arm = part(nm, root, (s * 0.25, 0, 1.44))
-        mesh_from(nm + "_ovre", taper(0.1, 0.11, 0.11, 0.12, -0.32, 0.03, s * 0.02), M["rock"], arm)
-        mesh_from(nm + "_nedre", taper(0.085, 0.095, 0.1, 0.11, -0.6, -0.3, s * 0.02), M["rock"], arm)
-        mesh_from(nm + "_axel", ball(0.07, 1, 1.1, 0.9, s * 0.0, 0, 0.0, 1), M["rock"], arm, True)
-        mesh_from(nm + "_hand", ball(0.05, 0.8, 1, 1.2, s * 0.02, 0, -0.65, 1), M["hy"], arm, True)
+        arm = part(nm, root, (s * 0.205, 0, 1.43))
+        ab = lathe([(0.048, -0.56), (0.052, -0.5), (0.055, -0.3), (0.06, -0.12), (0.062, -0.02), (0.045, 0.04)], 14, 1, 1.05, s * 0.015)
+        bend(ab, -0.29, -0.3, -0.29)
+        mesh_from(nm + "_ovre", ab, M["rock"], arm, True)
+        cb = lathe([(0.043, -0.585), (0.046, -0.555)], 12, 1, 1, s * 0.015)
+        bend(cb, -0.29, -0.3, -0.29)
+        mesh_from(nm + "_nedre", cb, M["skjorta"], arm, True)
+        mesh_from(nm + "_axel", ball(0.062, 1, 1.05, 0.8, s * 0.005, 0, -0.01, 2), M["rock"], arm, True)
+        hb2 = ball(0.045, 0.6, 1, 1.35, s * 0.015, 0, -0.64, 2)
+        bend(hb2, -0.29, -0.3, -0.29)
+        mesh_from(nm + "_hand", hb2, M["hy"], arm, True)
+        tb = ball(0.018, 1, 1, 1.6, s * 0.015 - s * 0.03, -0.025, -0.62, 1)
+        bend(tb, -0.29, -0.3, -0.29)
+        mesh_from(nm + "_tumme", tb, M["hy"], arm, True)
+        from mathutils import Matrix
+        for ch in arm.children:  # armen hänger lite utåt från axeln i stället för rakt ner
+            ch.data.transform(Matrix.Rotation(-s * 0.07, 4, "Y"))
     # ritningsrulle i högra handen
-    r = cyl(0.04, 0.04, 0.55, 0, 0, 0, 10)
-    bmesh.ops.rotate(r, verts=r.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, "X"))
-    bmesh.ops.translate(r, verts=r.verts, vec=(0.02, 0.27, -0.62))
-    mesh_from("rulle", r, M["papper"], bpy.data.objects["arm_h"])
+    r = cyl(0.03, 0.03, 0.5, 0, 0, -0.25, 14)
+    bmesh.ops.rotate(r, verts=r.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(0.45, 3, "X"))
+    bmesh.ops.translate(r, verts=r.verts, vec=(-0.015, 0.0, -0.64))
+    bend(r, -0.29, -0.3, -0.29)
+    rl = mesh_from("rulle", r, M["papper"], bpy.data.objects["arm_h"], True)
+    rl.data.transform(__import__("mathutils").Matrix.Rotation(0.07, 4, "Y"))
     return root
 
 

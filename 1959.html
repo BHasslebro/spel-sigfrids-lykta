@@ -263,12 +263,12 @@ const CARS=[["#2b2d2f",-40,-47.6,-Math.PI/2],["#d6ccb0",18,-47.6,-Math.PI/2],["#
 for(const [,x,z] of CARS)COL.push([x-2.3,x+2.3,z-1,z+1]);
 let movingCar=null;
 // ---------- figurer ----------
-const PARTS_OPT={kjol:["kjol"],hatt:["hatt","hatt_kulle"],keps:["keps","keps_skarm"],har_kort:["har_kort"],har_knut:["har_knut","har_knut_knut"],rulle:["rulle"],forklade:["forklade"]};
+const PARTS_OPT={kjol:["kjol"],hatt:["hatt","hatt_kulle"],keps:["keps","keps_skarm"],har_kort:["har_kort"],har_knut:["har_knut","har_knut_knut"],rulle:["rulle"],forklade:["forklade"],slips:["slips"]};
 const ALLOPT=new Set(Object.values(PARTS_OPT).flat()),FIGS=[];let PERSON=null;
 function figure(o){const g=new THREE.Group();g.userData.legs=[];g.userData.arms=[];scene.add(g);FIGS.push([g,o]);if(PERSON)dress(g,o);return g}
 function dress(g,o){const p=PERSON.clone(true),show=new Set(o.acc.flatMap(a=>PARTS_OPT[a]));
   p.traverse(m=>{if(ALLOPT.has(m.name))m.visible=show.has(m.name);if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const c=o.col[m.material.name];if(c){m.material=m.material.clone();m.material.color.set(c)}}});
-  g.add(p);const n=x=>p.getObjectByName(x);g.userData.legs=[n("ben_v"),n("ben_h")];g.userData.arms=[n("arm_v"),n("arm_h")];if(g.userData.slev){g.userData.slev.position.set(0,-.66,0);n("arm_v").add(g.userData.slev)}}
+  g.add(p);const n=x=>p.getObjectByName(x);g.userData.legs=[n("ben_v"),n("ben_h")];g.userData.arms=[n("arm_v"),n("arm_h")];if(g.userData.slev){g.userData.slev.position.set(.04,-.62,.1);n("arm_v").add(g.userData.slev)}}
 function swing(f,a,b){const u=f.userData;if(!u.legs.length)return;u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=b;u.arms[1].rotation.x=-b}
 const player=figure({acc:["har_kort"],col:{rock:"#3f6f8f",byxor:"#4a4136",har:"#7a5230",skjorta:"#f4efe2"}});
 player.position.set(40,0,32);player.rotation.y=Math.PI;
@@ -322,7 +322,7 @@ const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=12
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(7,7,1);halo.position.copy(lantern.position);scene.add(halo);
 const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));beacon.scale.set(1.6,1.6,1);scene.add(beacon);
 
-const arch=figure({acc:["hatt","rulle","har_kort"],col:{rock:"#3b4a5a",byxor:"#30343a",hatt:"#2a2a2a",har:"#4a3a2a"}});arch.position.set(-7,0,16.5);arch.rotation.y=.4;
+const arch=figure({acc:["hatt","rulle","har_kort","slips"],col:{rock:"#3b4a5a",byxor:"#30343a",hatt:"#2a2a2a",har:"#4a3a2a"}});arch.position.set(-7,0,16.5);arch.rotation.y=.4;
 const vakt=figure({acc:["keps","har_kort"],col:{rock:"#2f3a2f",byxor:"#2f3a2f",hatt:"#24282a",har:"#9a948a",hy:"#dcae8c"}});vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;
 const murare=figure({acc:["keps","forklade","har_kort"],col:{rock:"#c9c3b2",byxor:"#5a5f68",hatt:"#ece6d4",papper:"#a89c86",har:"#3a2a1c"}});murare.position.set(-17,12.08,10.4);murare.rotation.y=Math.PI;// vänd mot tornväggen
 {const tm=lam("#8a8f94"),wm=lam("#6b5a44");const slev=new THREE.Group();slev.name="slev";{const bl=new THREE.Mesh(new THREE.BoxGeometry(.15,.012,.28),tm);bl.position.set(0,-.12,.04);bl.castShadow=true;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,8),wm);sk.position.y=-.05;const hl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.08,6),tm);hl.position.set(0,-.1,.0);slev.add(bl,sk,hl)}murare.userData.slev=slev;
@@ -336,8 +336,8 @@ const pram=new THREE.Group();{const bl=lam("#26344a"),wh=lam("#1b1b1b"),ch=lam("
   for(const sx of[-.3,.3])for(const sz of[-.35,.35]){const w=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,14),wh);w.rotation.y=Math.PI/2;w.position.set(sx,.18,sz);pram.add(w)}
   const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.6,6),ch);h.rotation.z=Math.PI/2;h.position.set(0,1.05,-.75);pram.add(h);pram.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(pram)}
 const WALKERS=[
- {f:figure({acc:["kjol","har_knut"],col:{rock:"#7a8fa6",byxor:"#5b6b82",har:"#c8a05a",skjorta:"#f1ece0"}}),path:[[-30,15],[40,15],[40,-15],[-30,-15]],i:0,v:1.1,pram:true},
- {f:figure({acc:["hatt","har_kort"],col:{rock:"#5a4f45",byxor:"#3f3a35",hatt:"#3a332c"}}),path:[[-90,-44.8],[90,-44.8]],i:0,v:1.3}];
+ {f:figure({acc:["kjol","har_knut"],col:{rock:"#7a8fa6",kjol:"#5b6b82",byxor:"#c49a80",slips:"#7a8fa6",har:"#c8a05a",skjorta:"#f1ece0"}}),path:[[-30,15],[40,15],[40,-15],[-30,-15]],i:0,v:1.1,pram:true},
+ {f:figure({acc:["hatt","har_kort","slips"],col:{rock:"#5a4f45",slips:"#2c3a52",byxor:"#3f3a35",hatt:"#3a332c"}}),path:[[-90,-44.8],[90,-44.8]],i:0,v:1.3}];
 for(const w of WALKERS){w.f.position.set(w.path[0][0],0,w.path[0][1]);w.t=0}
 function walkers(dt){for(const w of WALKERS){const [tx,tz]=w.path[(w.i+1)%w.path.length],p=w.f.position,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
   if(d<.3){w.i=(w.i+1)%w.path.length;continue}const sp=Math.min(d,w.v*dt);p.x+=dx/d*sp;p.z+=dz/d*sp;let da=Math.atan2(dx,dz)-w.f.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));w.f.rotation.y+=da*Math.min(1,dt*4);
