@@ -96,6 +96,7 @@ footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width
 <footer>Modellen är fritt byggd efter tio kartor från Växjö kommun (Samhällsbyggnadsförvaltningen): 1844, 1875, 1884, 1918, 1940, 1948, 1954, 1965, 1970 och 2000. Kvartersnamn, torg, byggnader och husens material är lästa ur kartorna. Avstånden är förenklade så att alla epoker passar på 1844 års rutnät, och de enskilda husen är påhittade. Legenden om Sigfrid återges som legend, inte som historia.</footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="models/modeller.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -269,10 +270,12 @@ const marks=LD.map(d=>{const [id,h,x0,y0,x1,y1,from,to,type,ht,color,info]=d;con
 const DOM_SPIROR=1965;// årtalet då spirorna visas är inte bekräftat
 const MODELS={};
 function loadModels(){if(!THREE.GLTFLoader)return;const ld=new THREE.GLTFLoader();
-  const put=(file,markId,mx,my,key)=>ld.load(file,g=>{const m=marks.find(m=>m.id===markId),root=g.scene;const [x,z]=P(mx,my);root.scale.setScalar(1);
+  const get=(file,ok,bad)=>{const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[file.split("/").pop()];
+    if(!b64)return ld.load(file,ok,undefined,bad);const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);ld.parse(buf.buffer,"",ok,bad)};
+  const put=(file,markId,mx,my,key)=>get(file,g=>{const m=marks.find(m=>m.id===markId),root=g.scene;const [x,z]=P(mx,my);root.scale.setScalar(1);
     const u=m.g.children[0]?.userData;root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData=u;pick.push(o)}});
     root.position.set(x-m.g.position.x,0,z-m.g.position.z);if(!MODELS[markId]){MODELS[markId]={};for(const c of[...m.g.children]){m.g.remove(c);const i=pick.indexOf(c);if(i>=0)pick.splice(i,1)}}
-    MODELS[markId][key]=root;m.g.add(root);showVariants()},undefined,e=>console.warn("modell saknas",file));
+    MODELS[markId][key]=root;m.g.add(root);showVariants()},e=>console.warn("modell saknas",file));
   put("models/domkyrkan_torn.glb","dom",645.6,618,"torn");put("models/domkyrkan_spiror.glb","dom",645.6,618,"spiror");put("models/stationen.glb","stn",482,712,"hus")}
 function showVariants(){const d=MODELS.dom;if(d){if(d.torn)d.torn.visible=year<DOM_SPIROR;if(d.spiror)d.spiror.visible=year>=DOM_SPIROR}}
 // tåg
