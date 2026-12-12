@@ -3,7 +3,7 @@
 Delarna är egna objekt med origo i leden, så att three.js kan vrida dem:
   ben_v, ben_h (höft), arm_v, arm_h (axel), huvud (nacke). Allt hänger under 'person'.
 Material med fasta namn som spelet färgar om per person: rock, byxor, skjorta, hy, har, hatt, skor.
-Tillbehör som spelet visar eller döljer: hatt, keps, har_kort, har_knut, rulle, forkläde.
+Tillbehör som spelet visar eller döljer: hatt, keps, har_kort, har_knut, rulle, forklade, kjol.
 
 Kör:  python person.py <utmapp> [rendermapp]
 """
@@ -79,6 +79,7 @@ def build():
     mesh_from("jacka", taper(0.36, 0.22, 0.44, 0.25, 0.86, 1.5), M["rock"], body)
     mesh_from("jackskort", taper(0.38, 0.235, 0.36, 0.22, 0.72, 0.88), M["rock"], body)
     mesh_from("krage", taper(0.2, 0.06, 0.24, 0.07, 1.36, 1.5, 0, -0.105), M["skjorta"], body)
+    mesh_from("kjol", cyl(0.32, 0.2, 0.55, 0, 0, 0.36, 16), M["byxor"], body, True)
     mesh_from("forklade", taper(0.34, 0.03, 0.3, 0.03, 0.55, 1.25, 0, -0.13), M["papper"], body)
     # huvud med nacke, näsa, öron, ögon, hår och huvudbonader
     head = part("huvud", root, (0, 0, 1.52))
