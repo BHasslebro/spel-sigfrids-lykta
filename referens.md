@@ -45,9 +45,35 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - Gatan har fortfarande kullersten.
 - Trädraden på södra sidan står kvar, nu med höga kala träd (vinter eller tidig vår).
 
+## 7. Södra Järnvägsgatan västerut från Värendsgatan (omkring 1930–40-tal)
+- Norra sidan av gatan (till vänster) har ett stort tegelhus i fyra–fem våningar med burspråk, balkonger på konsoler och rundbågiga portar.
+- Därefter följer ljusa putshus i två–tre våningar med branta tak, takkupor och tvärgavlar.
+- På spårsidan (till höger) står en rad unga björkar i en gräsremsa, och ett staket mot bangården.
+- Gatan är bred och grusad eller asfalterad, med stenlagd rännsten.
+
+## 8. 1949 – perrongen och gångbron
+- Gångbron över bangården är en stålkonstruktion med fackverk och gallerräcke. Den står på stålbockar med sneda stag och har trappor ner till perrongerna. Lyktor sitter på bron.
+- Personvagnarna är mörka (gröna eller bruna) med rundat tak. Där står bagagekärror på perrongen.
+- Höga, gamla lövträd (lönn eller alm) står vid stationen.
+- Spårskyltar hänger på stolpar.
+
+## 9. 1956 – från gångbron mot stationen och Norra Järnvägsgatan
+- Stationshuset är ockragult eller orange med grönmålade valmade plåttak. Det har skylten "VÄXJÖ" på fasaden och en klocka. Ett lägre utbyggt väntrum eller godsmagasin i samma färg står vid perrongen 1–2.
+- Ett perrongtak på stålstolpar har vit takkant. Perrongerna har nummerskyltar.
+- Ett högt tornhus med vita och gula band och urtavla syns bakom Norra Järnvägsgatan. Det är troligen domkyrkans västtorn sett i längsled, alltså före spirorna. Det behöver bekräftas.
+- Norra Järnvägsgatans hus är ljusgula eller vita med röda tegeltak, takkupor, tvärgavlar och markiser.
+- Stationsplanen är en stor öppen grusplan med parkerade bilar från 1950-talet och en buss.
+- Godsvagnar är rödbruna.
+
+## 10. 1959 – från gångbron mot domkyrkan
+- Domkyrkan har de två höga spirorna, med byggnadsställning på tornen. Spirorna fanns alltså senast 1959 men inte 1956, vilket stämmer med renoveringen i slutet av 1950-talet.
+- Stationen är tegelröd eller orange med grönt tak och ljusare putsade detaljer i mitten.
+- Ledningsstolpar för elektrisk tågdrift står över spåren.
+- Höstträden i Linnéparken är gula.
+
 ## Ändringar att göra
 - [ ] Themis/Stadshotellet: synligt från 1884, två våningar, ljus puts, valmat mörkt tak.
-- [x] Domkyrkan: modell med ett torn och modell med spiror (Blender). Årtalet för bytet behöver fortfarande bekräftas (nu 1965).
+- [x] Domkyrkan: modell med ett torn och modell med spiror (Blender). Bytet är satt till 1959 efter bild 9–10, vilket syns från epoken 1965.
 - [ ] Gångbro över bangården från 1900-talets början.
 - [x] Stationshuset (Blender): mittdel i två våningar med valmat tak och flaggstång, envåningsflyglar, långt perrongtak på stolpar österut.
 - [ ] Stationsplan: öppen plats mellan stationen och kvarteret Linné, staket mot spåren.
@@ -62,3 +88,9 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - [ ] Ledningar och smidda gatlyktor efter 1900.
 - [ ] 1940: kärror och tidiga lastbilar längs Norra Järnvägsgatan.
 - [ ] Kameravinkel "Från domkyrkotornet".
+- [x] Stationen ockragul med grönt tak (bild 9–10).
+- [ ] Domkyrkans tornvariant före 1959: kanske två tornfötter med platt avslutning och urtavla, i stället för pyramidtak (bild 9).
+- [ ] Gångbron i stål med fackverk och trappor (bild 8–10).
+- [ ] Björkrad och staket längs Södra Järnvägsgatans spårsida (bild 7).
+- [ ] Bilar och buss på stationsplanen 1954–1970.
+- [ ] Kontaktledningsstolpar över spåren från 1950-talet.

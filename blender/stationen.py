@@ -14,10 +14,10 @@ from common import (reset, mat, box, hip_roof, cylinder, window_row, join_all, e
 
 def build():
     reset()
-    wall = mat("puts", "#e6dcc4")
-    trim = mat("lister", "#f5efe0")
+    wall = mat("puts", "#d49a5c")  # ockra enligt färgbilderna 1956 och 1959
+    trim = mat("lister", "#ecd2a8")
     base = mat("sockel", "#8f8a80")
-    roof = mat("tak", "#3f3d3a", 0.7)
+    roof = mat("tak", "#5d7a66", 0.7)  # grönmålad plåt 1956–59
     glass = mat("glas", "#27303a", 0.3)
     wood = mat("tra", "#5a4636")
     plat = mat("perrong", "#9c978e")
