@@ -125,23 +125,52 @@ def cylinder(name, r, h, x=0, y=0, z=0, material=None, seg=12, axis="z"):
 
 
 def window_row(prefix, face, length, n, z, w, h, frame, glass, x0=0, y0=0, arch=False):
-    """En rad fönster på en fasad. face: 'N','S','E','W'. x0,y0 = fasadens mittpunkt."""
+    """En rad fönster på en fasad. face: 'N','S','E','W'. x0,y0 = fasadens mittpunkt.
+    Riktiga fönster (glasmaterial som heter glas*) får spröjs (korspost) och fönsterbleck."""
     out = []
     step = length / n
+    real = glass.name.startswith("glas")
     for i in range(n):
         t = -length / 2 + step * (i + 0.5)
         if face in "NS":
-            x, y = x0 + t, y0 + (0.06 if face == "N" else -0.06)
+            sgn = 1 if face == "N" else -1
+            x, y = x0 + t, y0 + 0.06 * sgn
             out.append(box(f"{prefix}_ram{i}", w + 0.24, 0.14, h + 0.24, x, y, z - 0.12, frame))
             out.append(box(f"{prefix}_glas{i}", w, 0.2, h, x, y, z, glass))
             if arch:
                 out.append(cylinder(f"{prefix}_bage{i}", w / 2, 0.2, x, y, z + h, glass, 10, "y"))
+            if real:
+                yy = y + 0.07 * sgn
+                out.append(box(f"{prefix}_post{i}", 0.07, 0.12, h + (w / 2 if arch else 0), x, yy, z, frame))
+                out.append(box(f"{prefix}_tvar{i}", w, 0.12, 0.07, x, yy, z + h * 0.62, frame))
+                out.append(box(f"{prefix}_bleck{i}", w + 0.3, 0.26, 0.06, x, y + 0.12 * sgn, z - 0.18, frame))
         else:
-            x, y = x0 + (0.06 if face == "E" else -0.06), y0 + t
+            sgn = 1 if face == "E" else -1
+            x, y = x0 + 0.06 * sgn, y0 + t
             out.append(box(f"{prefix}_ram{i}", 0.14, w + 0.24, h + 0.24, x, y, z - 0.12, frame))
             out.append(box(f"{prefix}_glas{i}", 0.2, w, h, x, y, z, glass))
             if arch:
                 out.append(cylinder(f"{prefix}_bage{i}", w / 2, 0.2, x, y, z + h, glass, 10, "x"))
+            if real:
+                xx = x + 0.07 * sgn
+                out.append(box(f"{prefix}_post{i}", 0.12, 0.07, h + (w / 2 if arch else 0), xx, y, z, frame))
+                out.append(box(f"{prefix}_tvar{i}", 0.12, w, 0.07, xx, y, z + h * 0.62, frame))
+                out.append(box(f"{prefix}_bleck{i}", 0.26, w + 0.3, 0.06, x + 0.12 * sgn, y, z - 0.18, frame))
+    return out
+
+
+def gutters(prefix, W, D, H, along="x", m=None):
+    """Takrännor längs långsidorna och stuprör i hörnen."""
+    out = []
+    if along == "x":
+        for y in (-D / 2 - 0.35, D / 2 + 0.35):
+            out.append(cylinder(f"{prefix}_ranna{y}", 0.1, W + 0.6, 0, y, H - 0.1, m, 8, "x"))
+    else:
+        for x in (-W / 2 - 0.35, W / 2 + 0.35):
+            out.append(cylinder(f"{prefix}_ranna{x}", 0.1, D + 0.6, x, 0, H - 0.1, m, 8, "y"))
+    for x in (-W / 2 - 0.15, W / 2 + 0.15):
+        for y in (-D / 2 - 0.15, D / 2 + 0.15):
+            out.append(cylinder(f"{prefix}_stupror{x}{y}", 0.06, H - 0.1, x, y, 0.15, m, 8))
     return out
 
 

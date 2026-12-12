@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import (reset, mat, box, hip_roof, gable_roof, pitched_roof, gable_wall, cylinder, window_row, join_all, export, render)
+from common import (reset, mat, box, hip_roof, gable_roof, pitched_roof, gable_wall, cylinder, window_row, join_all, export, render, gutters)
 
 
 def dormer(prefix, x, y, z, w, wall, roof, frame, glass):
@@ -37,12 +37,13 @@ def putshus2():
         window_row(f"fN{z}", "N", W - 2, 5, z, 1.1, 1.7, frame, glass, 0, D / 2)
     window_row("fW", "W", D - 3, 2, 4.4, 1.0, 1.6, frame, glass, -W / 2, 0)
     window_row("fE", "E", D - 3, 2, 4.4, 1.0, 1.6, frame, glass, W / 2, 0)
-    box("dorr", 1.4, 0.2, 2.4, 0, -D / 2 - 0.05, 0.7, door)
+    box("dorr", 1.4, 0.6, 2.4, 0, -D / 2, 0.7, door)
     box("trappa", 2.2, 0.9, 0.5, 0, -D / 2 - 0.45, 0, base)
     for x in (-3.5, 3.5):
         dormer(f"kupa{x}", x, -D / 4, H + 0.4, 2.2, wall, roof, frame, glass)
     for x in (-4, 4):
         box(f"skorsten{x}", 0.8, 0.8, 2.2, x, 1, H + 3.2, brick)
+    gutters("p2", W, D, H, "x", mat("platgra", "#6f706c", 0.5, 0.4))
     return join_all("putshus2")
 
 
@@ -65,10 +66,11 @@ def putshus3():
         window_row(f"fE{z}", "E", D - 2, 3, z, 1.0, 1.8, frame, glass, W / 2, 0)
     box("balkong", 3.4, 1.1, 0.2, 0, -D / 2 - 0.55, 4.3, base)
     box("racke", 3.4, 0.06, 0.9, 0, -D / 2 - 1.08, 4.5, iron)
-    box("dorr", 1.6, 0.2, 2.7, 0, -D / 2 - 0.05, 0.9, door)
+    box("dorr", 1.6, 0.6, 2.7, 0, -D / 2, 0.9, door)
     box("trappa", 2.6, 1.0, 0.9, 0, -D / 2 - 0.5, 0, base)
     for x in (-4, 4):
         box(f"skorsten{x}", 0.8, 0.8, 2.0, x, 0, H + 1.4, brick)
+    gutters("p3", W, D, H, "x", mat("platgra", "#6f706c", 0.5, 0.4))
     return join_all("putshus3")
 
 
@@ -89,10 +91,11 @@ def trahus():
     window_row("fN", "N", W - 2, 4, 1.3, 1.0, 1.5, frame, glass, 0, D / 2)
     window_row("fW", "W", 2, 1, H + 0.5, 0.9, 1.3, frame, glass, -W / 2, 0)
     window_row("fE", "E", 2, 1, H + 0.5, 0.9, 1.3, frame, glass, W / 2, 0)
-    box("dorr", 1.1, 0.2, 2.2, 0, -D / 2 - 0.05, 0.6, door)
+    box("dorr", 1.1, 0.6, 2.2, 0, -D / 2, 0.6, door)
     box("farstukvist", 2.4, 1.6, 0.5, 0, -D / 2 - 0.8, 0, base)
     gable_roof("farstutak", 2.6, 1.8, 0.8, 0, -D / 2 - 0.8, 2.9, roof, "y", 0.1)
     box("skorsten", 0.8, 0.8, 2.6, 2, 0.6, H + 2.4, brick)
+    gutters("th", W, D, H, "x", mat("platgra", "#6f706c", 0.5, 0.4))
     return join_all("trahus")
 
 
@@ -112,8 +115,9 @@ def bibliotek():
         window_row(f"o{side}", side, W - 3, 8, 5.4, 1.2, 2.3, frame, glass, 0, y, arch=True)
     box("risalit", 6, 0.6, H + 1.2, 0, -D / 2 - 0.3, 0, wall)
     gable_roof("fronton", 6.4, 1.0, 1.6, 0, -D / 2 - 0.3, H + 1.2, frame, "y", 0.1)
-    box("port", 2.0, 0.3, 3.2, 0, -D / 2 - 0.65, 1.0, door)
+    box("port", 2.0, 0.6, 3.2, 0, -D / 2 - 0.65, 1.0, door)
     box("trappa", 3.6, 1.6, 1.0, 0, -D / 2 - 1.2, 0, base)
+    gutters("bi", W, D, H, "x", mat("platgra", "#6f706c", 0.5, 0.4))
     return join_all("bibliotek")
 
 

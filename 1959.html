@@ -186,7 +186,7 @@ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmic
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog("#dfe5e2",150,420);
 const camera=new THREE.PerspectiveCamera(45,1,.3,1400);
-scene.add(new THREE.HemisphereLight(0xd6e4ff,0x5e5a3e,.7));
+scene.add(new THREE.HemisphereLight(0xd6e4ff,0x5e5a3e,.55));
 const sun=new THREE.DirectionalLight(0xffefd2,2.1);sun.position.set(70,120,60);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:1,far:420});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);
 const lam=c=>new THREE.MeshLambertMaterial({color:c});
@@ -268,7 +268,7 @@ const ALLOPT=new Set(Object.values(PARTS_OPT).flat()),FIGS=[];let PERSON=null;
 function figure(o){const g=new THREE.Group();g.userData.legs=[];g.userData.arms=[];scene.add(g);FIGS.push([g,o]);if(PERSON)dress(g,o);return g}
 function dress(g,o){const p=PERSON.clone(true),show=new Set(o.acc.flatMap(a=>PARTS_OPT[a]));
   p.traverse(m=>{if(ALLOPT.has(m.name))m.visible=show.has(m.name);if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const c=o.col[m.material.name];if(c){m.material=m.material.clone();m.material.color.set(c)}}});
-  g.add(p);const n=x=>p.getObjectByName(x);g.userData.legs=[n("ben_v"),n("ben_h")];g.userData.arms=[n("arm_v"),n("arm_h")]}
+  g.add(p);const n=x=>p.getObjectByName(x);g.userData.legs=[n("ben_v"),n("ben_h")];g.userData.arms=[n("arm_v"),n("arm_h")];if(g.userData.slev){g.userData.slev.position.set(0,-.66,0);n("arm_v").add(g.userData.slev)}}
 function swing(f,a,b){const u=f.userData;if(!u.legs.length)return;u.legs[0].rotation.x=a;u.legs[1].rotation.x=-a;u.arms[0].rotation.x=b;u.arms[1].rotation.x=-b}
 const player=figure({acc:["har_kort"],col:{rock:"#3f6f8f",byxor:"#4a4136",har:"#7a5230",skjorta:"#f4efe2"}});
 player.position.set(40,0,32);player.rotation.y=Math.PI;
@@ -324,7 +324,11 @@ const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:
 
 const arch=figure({acc:["hatt","rulle","har_kort"],col:{rock:"#3b4a5a",byxor:"#30343a",hatt:"#2a2a2a",har:"#4a3a2a"}});arch.position.set(-7,0,16.5);arch.rotation.y=.4;
 const vakt=figure({acc:["keps","har_kort"],col:{rock:"#2f3a2f",byxor:"#2f3a2f",hatt:"#24282a",har:"#9a948a",hy:"#dcae8c"}});vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;
-const murare=figure({acc:["keps","forklade","har_kort"],col:{rock:"#c9c3b2",byxor:"#5a5f68",hatt:"#ece6d4",papper:"#a89c86",har:"#3a2a1c"}});murare.position.set(-17,12.08,10.05);
+const murare=figure({acc:["keps","forklade","har_kort"],col:{rock:"#c9c3b2",byxor:"#5a5f68",hatt:"#ece6d4",papper:"#a89c86",har:"#3a2a1c"}});murare.position.set(-17,12.08,10.4);murare.rotation.y=Math.PI;// vänd mot tornväggen
+{const tm=lam("#8a8f94"),wm=lam("#6b5a44");const slev=new THREE.Group();slev.name="slev";{const bl=new THREE.Mesh(new THREE.BoxGeometry(.15,.012,.28),tm);bl.position.set(0,-.12,.04);bl.castShadow=true;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,8),wm);sk.position.y=-.05;const hl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.08,6),tm);hl.position.set(0,-.1,.0);slev.add(bl,sk,hl)}murare.userData.slev=slev;
+  const balja=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.3,14),lam("#4a4a4a"));balja.position.set(-16.2,12.23,10.3);balja.castShadow=true;scene.add(balja);
+  const bruk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.02,14),lam("#c9c4b6"));bruk.position.set(-16.2,12.36,10.3);scene.add(bruk);
+  const lagad=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.3),lam("#d8d3c6"));lagad.position.set(-17.3,13.7,9.73);scene.add(lagad)}
 CIR.push([-7,16.5,.6],[14,-21,.6]);
 // folk som promenerar: en mamma med barnvagn runt kyrkan och en herre på trottoaren
 const pram=new THREE.Group();{const bl=lam("#26344a"),wh=lam("#1b1b1b"),ch=lam("#c9c9c9");const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.45,1),bl);body.position.y=.65;pram.add(body);
@@ -353,11 +357,40 @@ const IT={
 const VERB={arch:"Prata med arkitekten",vakt:"Prata med vaktmästaren",murare:"Ropa upp till muraren",key:"Ta upp det som glänser",door:"Öppna sakristian",stone:"Titta på runstenen",ladder:"Klättra upp i ställningen",lantern:"Ta lyktan"};
 for(const k in IT)IT[k].obj.traverse(o=>{o.userData.it=k});
 
+// ---------- ytor: detaljtexturer som läggs på Blender-modellerna efter hur ytan är riktad ----------
+const dtex=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+const gray=(v)=>{v=Math.max(0,Math.min(255,v|0));return`rgb(${v},${v},${v})`};
+const speck=(g,w,h,n,lo,hi,sz)=>{for(let i=0;i<n;i++){g.fillStyle=gray(lo+R()*(hi-lo));const s=sz*(.5+R());g.fillRect(R()*w,R()*h,s,s)}};
+const DT={
+ puts:dtex(512,512,(g,w,h)=>{g.fillStyle=gray(214);g.fillRect(0,0,w,h);for(let i=0;i<90;i++){const x=R()*w,y=R()*h,r=20+R()*90,v=R()<.6?150:255,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${v},${v},${v},.45)`);gr.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=gr;g.fillRect(0,0,w,h)}for(let i=0;i<26;i++){const x=R()*w,y=R()*h,l=40+R()*160;const gr=g.createLinearGradient(0,y,0,y+l);gr.addColorStop(0,"rgba(120,115,105,.22)");gr.addColorStop(1,"rgba(120,115,105,0)");g.fillStyle=gr;g.fillRect(x,y,2+R()*5,l)}speck(g,w,h,22000,165,250,1.8)}),
+ tegel:dtex(512,512,(g,w,h)=>{g.fillStyle=gray(238);g.fillRect(0,0,w,h);const bw=w/4,bh=h/13;for(let r=0;r<13;r++)for(let c=-1;c<5;c++){const x=(c+(r%2)*.5)*bw,y=r*bh;g.fillStyle=gray(165+R()*55);g.fillRect(x+3,y+3,bw-6,bh-6)}speck(g,w,h,6000,140,230,1.4)}),
+ pannor:dtex(512,512,(g,w,h)=>{const rows=3,cols=4;for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const x=c*w/cols,y=r*h/rows,gr=g.createLinearGradient(x,0,x+w/cols,0);const v=200+R()*40;gr.addColorStop(0,gray(v-55));gr.addColorStop(.35,gray(v));gr.addColorStop(.7,gray(v+10));gr.addColorStop(1,gray(v-40));g.fillStyle=gr;g.fillRect(x,y,w/cols,h/rows)}
+   const sh=g.createLinearGradient(0,(r+1)*h/rows-26,0,(r+1)*h/rows);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.45)");g.fillStyle=sh;g.fillRect(0,(r+1)*h/rows-26,w,26)}speck(g,w,h,5000,150,235,1.4)}),
+ plat:dtex(512,512,(g,w,h)=>{g.fillStyle=gray(224);g.fillRect(0,0,w,h);
+   for(let x=0;x<w;x+=w/2){g.fillStyle=gray(150);g.fillRect(x,0,5,h);g.fillStyle=gray(255);g.fillRect(x+5,0,4,h)}for(let i=0;i<30;i++){g.fillStyle="rgba(120,120,120,.08)";g.fillRect(R()*w,0,20+R()*60,h)}speck(g,w,h,4000,190,240,1.2)}),
+ panel:dtex(512,512,(g,w,h)=>{const n=7;for(let i=0;i<n;i++){g.fillStyle=gray(200+R()*35);g.fillRect(i*w/n,0,w/n,h);for(let k=0;k<26;k++){g.fillStyle="rgba(90,90,90,.12)";g.fillRect(i*w/n+R()*w/n,0,1.5,h)}g.fillStyle=gray(110);g.fillRect(i*w/n,0,4,h)}speck(g,w,h,3000,170,230,1.2)}),
+ sten:dtex(512,512,(g,w,h)=>{g.fillStyle=gray(170);g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=-1;c<4;c++){const x=(c+(r%2)*.5)*w/3,y=r*h/4;g.fillStyle=gray(185+R()*55);g.fillRect(x+4,y+4,w/3-8,h/4-8)}speck(g,w,h,9000,150,240,1.8)}),
+ tra:dtex(256,256,(g,w,h)=>{g.fillStyle=gray(215);g.fillRect(0,0,w,h);for(let k=0;k<60;k++){g.fillStyle="rgba(80,80,80,.12)";g.fillRect(0,R()*h,w,1+R()*2)}speck(g,w,h,1500,170,235,1)})};
+// materialnamn från Blender -> [textur, meter per textur, styrka]
+const SURF={puts:["puts",3,1],gavel:["puts",3,1],tegel:["tegel",1,.9],tegeltak:["pannor",1,1],spantak:["pannor",1,1],tak:["plat",1.2,.8],platak:["plat",1.2,.8],plat:["plat",1.2,.8],koppar:["plat",1.2,.8],skiffer:["pannor",.6,.7],
+  panel:["panel",1.1,1],sockel:["sten",2.4,1],sandsten:["sten",3,.5],virke:["tra",1.5,.8],plank:["tra",1.5,.8],dorr:["panel",1.2,.6],lister:["puts",3,.4],snickeri:["puts",3,.3],omfattning:["puts",3,.4]};
+function surface(m){const s=SURF[m.name];if(!s||m.userData.tp)return;m.userData.tp=1;const [tn,sc,st]=s;
+  m.onBeforeCompile=sh=>{sh.uniforms.tpMap={value:DT[tn]};sh.uniforms.tpScale={value:1/sc};sh.uniforms.tpStr={value:st};
+    sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vTpPos;varying vec3 vTpN;").replace("#include <worldpos_vertex>","#include <worldpos_vertex>\nvTpPos=(modelMatrix*vec4(transformed,1.)).xyz;vTpN=normalize(mat3(modelMatrix)*objectNormal);");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tpMap;uniform float tpScale;uniform float tpStr;varying vec3 vTpPos;varying vec3 vTpN;").replace("#include <map_fragment>",
+      "#include <map_fragment>\n{vec3 w=pow(abs(vTpN),vec3(4.));w/=(w.x+w.y+w.z);vec3 q=vTpPos*tpScale;vec3 t=texture2D(tpMap,q.zy).rgb*w.x+texture2D(tpMap,q.xz).rgb*w.y+texture2D(tpMap,q.xy).rgb*w.z;diffuseColor.rgb*=mix(vec3(1.),t*1.14,tpStr);}")};
+  m.needsUpdate=true}
+function finish(root){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;surface(m);if(m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
+// omgivningsljus och reflexer från en enkel himmel
+{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();const sk=sky.clone();es.add(sk);
+  const gr=new THREE.Mesh(new THREE.CircleGeometry(800,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:"#4c5a36"}));gr.position.y=-2;es.add(gr);
+  scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}
+
 // ---------- modeller från Blender ----------
 const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;let pending=0;
 function loadGLB(name,done,opt={}){const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[name];if(!loader||!b64)return;pending++;
   const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});if(opt.add!==false)scene.add(g.scene);if(opt.block!==false&&opt.add!==false)BLOCK.push(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
+  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});finish(g.scene);if(opt.add!==false)scene.add(g.scene);if(opt.block!==false&&opt.add!==false)BLOCK.push(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
 loadGLB("domkyrkan_spiror.glb");loadGLB("stallning.glb",null,{block:false});
 for(const t in HT)loadGLB(t+".glb",sc=>{for(const [tt,x,z,r] of HOUSES){if(tt!==t)continue;const c=sc.clone(true);c.position.set(x,0,z);c.rotation.y=r;scene.add(c);BLOCK.push(c)}},{add:false});
 loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:false});
@@ -421,7 +454,8 @@ function goalText(){return["Gå bort till arkitekten vid byggnadsställningen p�
  "Något lyser högst upp i ställningen. Klättra upp dit – stegen står vid sydvästra hörnet.",
  "Kapitel 1 är klart. Kapitel 2 – år 1050 – kommer snart."][S.st]}
 const NEXT=["arch","vakt","key","vakt","door","stone","stone","ladder",null];
-function act(k){target=null;pendingAct=null;const st=S.st;
+let talkTo=null;
+function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   if(k==="arch"){
     if(st===0)say("Arkitekten",["Där är du ju! Välkommen till ditt första sommarjobb. Och vi har redan ett problem.",
       "Runstenen vid koret – den gamla stenen som en gång satt inmurad i kyrkväggen – ska målas upp innan kyrkan återinvigs. Men färgen är så sliten att ingen säkert vet vilka runor som står var.",
@@ -584,11 +618,14 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   else if(pendingAct){pr.hidden=false;pr.classList.add("walk");$("ptxt").textContent="Går till "+IT[pendingAct].name.toLowerCase()+" …"}else pr.hidden=true;
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
-  if(murare.userData.arms.length)murare.userData.arms[1].rotation.x=-1.2+Math.sin(now/180)*.5;
+  if(murare.userData.arms.length){const a=murare.userData.arms,t=now/1000;// stryker bruk på väggen med sleven
+    if(talkTo==="murare"&&!$("dlg").hidden){let da=Math.atan2(player.position.x-murare.position.x,player.position.z-murare.position.z)-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0}
+    else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.35+Math.sin(t*2.2)*.28;a[0].rotation.z=Math.cos(t*2.2)*.22;a[1].rotation.x=-.35;a[1].rotation.z=-.15}}
   // fyren över nästa mål
   const nx=NEXT[S.st];if(!climb&&nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   walkers(dt);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st>=7?1.4+Math.sin(now/170)*.25:0;
   // kamera
+  if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   if(climb){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
     for(const [c] of CROWNS)c.visible=true;renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,Math.min(1,dt*6));const cp=Math.cos(camS.pitch);
@@ -604,7 +641,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0)intro();
-window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},openPaint,get PT(){return PT},stroke,measure,renderPaint};
+window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},openPaint,get PT(){return PT},stroke,measure,renderPaint,scene};
 $("prompt").onclick=()=>{if(near)act(near)};
 </script>
 </body>

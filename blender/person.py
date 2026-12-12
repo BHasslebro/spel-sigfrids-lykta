@@ -89,7 +89,7 @@ def build():
     for s in (-1, 1):
         mesh_from(f"ora{s}", ball(0.03, 0.6, 1, 1.4, s * 0.115, 0, 0.16, 1), M["hy"], head)
         mesh_from(f"oga{s}", ball(0.014, 1, 0.5, 1, s * 0.042, -0.112, 0.18, 1), M["ogon"], head)
-    mesh_from("har_kort", ball(0.132, 0.96, 1.04, 0.8, 0, 0.012, 0.22), M["har"], head, True)
+    mesh_from("har_kort", ball(0.135, 0.98, 1.0, 0.95, 0, 0.035, 0.19), M["har"], head, True)
     hk = ball(0.132, 0.96, 1.04, 0.85, 0, 0.012, 0.21)
     mesh_from("har_knut", hk, M["har"], head, True)
     mesh_from("har_knut_knut", ball(0.06, 1, 1, 1, 0, 0.12, 0.23), M["har"], head, True)
