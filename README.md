@@ -22,3 +22,9 @@ Andra argumentet är valfritt. Med det renderas provbilder.
 - `domkyrkan_torn.glb`: ett västtorn med urtavla, som på fotona från 1900 och 1905.
 - `domkyrkan_spiror.glb`: två spiror. Årtalet då spelet byter version (`DOM_SPIROR` i `index.html`) är inte bekräftat.
 - `stationen.glb`: stationshuset efter fotot från 1905.
+
+## Kapitel 1 – 1959 (prototyp)
+
+`1959.html` är en spelbar prototyp av äventyrsversionen: domkyrkan i byggnadsställning sommaren 1959,
+en figur man styr, tre personer att prata med och ett runpussel kring runstenen Sm 10 (Tyke Vikings sten).
+Modellerna läses från `models/modeller1959.js` (`python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb`).

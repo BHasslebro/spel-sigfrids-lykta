@@ -1,10 +1,17 @@
-"""Packar models/*.glb till models/modeller.js (base64), eftersom artefaktsidan inte serverar .glb.
+"""Packar .glb-filer till en .js-fil (base64), eftersom artefaktsidan inte serverar .glb.
 
-Kör:  python blender/packa.py
+Kör:  python blender/packa.py                         -> models/modeller.js med alla utom 1959-filerna
+      python blender/packa.py modeller1959.js a.glb b.glb  -> bara de angivna filerna
 """
-import base64, glob, json, os
+import base64, glob, json, os, sys
 root = os.path.join(os.path.dirname(__file__), "..", "models")
-data = {os.path.basename(p): base64.b64encode(open(p, "rb").read()).decode() for p in sorted(glob.glob(os.path.join(root, "*.glb")))}
-with open(os.path.join(root, "modeller.js"), "w") as f:
-    f.write("// Genereras av blender/packa.py – redigera inte för hand.\nwindow.SIGFRID_MODELS=" + json.dumps(data) + ";\n")
-print({k: len(v) for k, v in data.items()})
+ONLY_1959 = {"stallning.glb"}
+if len(sys.argv) > 2:
+    out, files = sys.argv[1], [os.path.join(root, f) for f in sys.argv[2:]]
+else:
+    out = "modeller.js"
+    files = [p for p in sorted(glob.glob(os.path.join(root, "*.glb"))) if os.path.basename(p) not in ONLY_1959]
+data = {os.path.basename(p): base64.b64encode(open(p, "rb").read()).decode() for p in files}
+with open(os.path.join(root, out), "w") as f:
+    f.write("// Genereras av blender/packa.py – redigera inte för hand.\nwindow.SIGFRID_MODELS=Object.assign(window.SIGFRID_MODELS||{}," + json.dumps(data) + ");\n")
+print(out, {k: len(v) for k, v in data.items()})
