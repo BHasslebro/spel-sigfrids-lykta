@@ -42,6 +42,10 @@ button.main{background:var(--red);border-color:var(--red);color:#fff8ec}
 .dlg button{background:#f8f1de;color:#2a1f16;border-color:#cdbb95}
 .dlg button.main{background:var(--red);border-color:var(--red);color:#fff8ec}
 .hint{position:absolute;right:10px;top:10px;max-width:260px;background:#f8f1dee6;color:#2a1f16;border:1px solid #cdbb95;border-radius:6px;padding:6px 10px;font-size:13px;pointer-events:none}
+.prompt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1c1712ee;color:#f4e9d0;border:2px solid var(--gold);border-radius:999px;padding:0 18px 0 8px;min-height:48px;font-size:17px;box-shadow:0 8px 24px -8px #000}
+.prompt kbd{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1f16;font:700 15px "Alegreya Sans",sans-serif}
+.prompt.walk{border-color:#cdbb95;pointer-events:none}.prompt.walk kbd{display:none}
+.prompt[hidden]{display:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#fff8ec;font-family:"IM Fell English",Georgia,serif;font-size:24px;background:#1d2a33;transition:opacity .8s}
 aside{display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
@@ -86,7 +90,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <canvas id="cv" aria-label="Domkyrkan i byggnadsställning 1959 i 3D. Klicka för att gå och prata."></canvas>
     <div class="era"><b>1959</b><span>Domkyrkan renoveras. Västtornen står i ställning och får spiror.</span></div>
     <div id="labels"></div>
-    <div class="hint" id="hint">Klicka på marken för att gå, eller använd WASD/piltangenterna. Dra för att vrida, rulla för att zooma. Klicka på personer och saker.</div>
+    <div class="hint" id="hint">↑/W: gå · ←/→: sväng · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
+    <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="opts" id="opts"></div></div>
     <div class="load" id="load">Bygger domkyrkan …</div>
   </div>
@@ -167,9 +172,10 @@ for(const [x0,x1,z0,z1] of [[-32,42,13,17],[-32,42,-17,-13],[-32,-28,-17,17],[38
 mesh(new THREE.BoxGeometry(400,.4,160),lam("#6f8fa0"),0,-.1,126,false);
 mesh(new THREE.BoxGeometry(200,1.4,1.6),lam("#8d877c"),0,.3,45.6);
 // kollisioner: [xmin,xmax,zmin,zmax]
+const CROWNS=[],BLOCK=[];
 const COL=[[-23.6,-13.2,-11,11],[-14.2,33.2,-10.2,10.2],[20,28,-11.5,-5.8],[33,33.7,3,4.1],[-200,200,44.5,200]],CIR=[];
 // biblioteket och husen runt omkring
-function house(x,z,w,d,h,wall,roof){mesh(new THREE.BoxGeometry(w,h,d),lam(wall),x,h/2,z);
+function house(x,z,w,d,h,wall,roof){BLOCK.push(mesh(new THREE.BoxGeometry(w,h,d),lam(wall),x,h/2,z));
   const r=mesh(new THREE.ConeGeometry(1,1,4,1),lam(roof),x,h+1.6,z);r.rotation.y=Math.PI/4;r.scale.set(w*.74,3.2,d*.74);COL.push([x-w/2,x+w/2,z-d/2,z+d/2])}
 house(8.5,-35,27,10,9,"#c9784e","#5a5550");
 const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
@@ -179,7 +185,7 @@ for(let z=-40;z<=30;z+=16)house(72,z,10,12,7+rnd()*4,WALLS[(rnd()*6)|0],ROOFS[(r
 // träd: Linnéparken i väster och björkar längs gången
 const trunkM=lam("#5a4636"),leafA=new THREE.MeshLambertMaterial({color:"#5e7a40",flatShading:true}),leafB=new THREE.MeshLambertMaterial({color:"#7d9a52",flatShading:true});
 const crownG=new THREE.IcosahedronGeometry(1,0),trunkG=new THREE.CylinderGeometry(.25,.35,1,6);
-function tree(x,z,s,birch){mesh(trunkG,birch?lam("#e8e4da"):trunkM,x,s*1.4,z).scale.set(1,s*2.8,1);const c=mesh(crownG,birch?leafB:leafA,x,s*3.6,z);c.scale.set(s*1.7,s*2.1,s*1.7);CIR.push([x,z,.5])}
+function tree(x,z,s,birch){mesh(trunkG,birch?lam("#e8e4da"):trunkM,x,s*1.4,z).scale.set(1,s*2.8,1);const c=mesh(crownG,birch?leafB:leafA,x,s*3.6,z);c.scale.set(s*1.7,s*2.1,s*1.7);CROWNS.push([c,s*2]);CIR.push([x,z,.5])}
 for(let i=0;i<46;i++){const x=-95+rnd()*60,z=-55+rnd()*95;if(Math.abs(z)<3)continue;tree(x,z,1.2+rnd()*.9,false)}
 for(let x=-20;x<=32;x+=7)tree(x,22+rnd()*2,1+rnd()*.3,true);
 for(let i=0;i<10;i++)tree(48+rnd()*16,-50+rnd()*90,1.1+rnd()*.7,false);
@@ -260,22 +266,27 @@ const IT={
  key:{obj:keyRing,name:"Något glänser",reach:[-25.4,13.6],show:()=>S.st===2},
  door:{obj:door,name:"Sakristian",reach:[24,-13.4]},
  stone:{obj:stone,name:"Runstenen",reach:[35.6,3.55]},
- lantern:{obj:lantern,name:"Lyktan",far:true,show:()=>S.st>=7}};
+ lantern:{obj:lantern,name:"Lyktan",reach:[-18.4,13.4],show:()=>S.st>=7}};
+const VERB={arch:"Prata med arkitekten",vakt:"Prata med vaktmästaren",murare:"Ropa upp till muraren",key:"Ta upp det som glänser",door:"Öppna sakristian",stone:"Titta på runstenen",lantern:"Klättra upp till lyktan"};
 for(const k in IT)IT[k].obj.traverse(o=>{o.userData.it=k});
 
 // ---------- modeller från Blender ----------
 const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;let pending=0;
 function loadGLB(name,done){const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[name];if(!loader||!b64)return;pending++;
   const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});scene.add(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
+  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});scene.add(g.scene);BLOCK.push(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
 loadGLB("domkyrkan_spiror.glb");loadGLB("stallning.glb");
 function ready(){const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
 // ---------- kamera och styrning ----------
-const camS={yaw:.9,pitch:.38,dist:22};let camT=new THREE.Vector3().copy(player.position);
-let target=null,pendingAct=null,stuck=0;const keys={};
-addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;if(k.startsWith("arrow"))e.preventDefault()}});
+const camS={yaw:Math.PI/2,pitch:.32,dist:13,off:0};let camT=new THREE.Vector3().copy(player.position);
+let target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
+addEventListener("keydown",e=>{if(!$("puz").hidden)return;const k=e.key.toLowerCase();
+  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;e.preventDefault();return}
+  const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
+  if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();useKey()}});
+function useKey(){if(!$("dlg").hidden){const b=$("opts").querySelector("button.main")||$("opts").querySelector("button");b&&b.click();return}if(near)act(near)}
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),groundP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let drag=null;const ptrs=new Map();
@@ -284,14 +295,14 @@ function dist2(){const p=[...ptrs.values()];return p.length>1?Math.hypot(p[0].x-
 cv.addEventListener("pointermove",e=>{if(!drag||!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size>1){const d=dist2();if(drag.pinch){camS.dist=Math.min(60,Math.max(6,camS.dist*drag.pinch/d))}drag.pinch=d;drag.moved=99;return}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
-  if(drag.moved>6){camS.yaw-=dx*.006;camS.pitch=Math.min(1.35,Math.max(.08,camS.pitch+dy*.004))}});
+  if(drag.moved>6){camS.off-=dx*.006;camS.pitch=Math.min(1.35,Math.max(.08,camS.pitch+dy*.004))}});
 cv.addEventListener("pointerup",e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved<=6&&ptrs.size===0)click(e);if(ptrs.size===0)drag=null});
 cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener("wheel",e=>{e.preventDefault();camS.dist=Math.min(60,Math.max(6,camS.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
-function click(e){if(!$("dlg").hidden&&!dlgOpen.free)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
   const objs=Object.keys(IT).filter(k=>!IT[k].show||IT[k].show()).map(k=>IT[k].obj);
   const hit=ray.intersectObjects(objs,true)[0];
-  if(hit){const k=hit.object.userData.it;const it=IT[k];if(it.far){act(k);return}target=new THREE.Vector3(it.reach[0],0,it.reach[1]);pendingAct=k;stuck=0;return}
+  if(hit){const k=hit.object.userData.it;const it=IT[k];target=new THREE.Vector3(it.reach[0],0,it.reach[1]);pendingAct=k;stuck=0;return}
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p)){target=p;pendingAct=null;stuck=0}}
 function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p.z>b[2]-r&&p.z<b[3]+r){const d=[p.x-(b[0]-r),b[1]+r-p.x,p.z-(b[2]-r),b[3]+r-p.z],m=Math.min(...d);
     if(m===d[0])p.x=b[0]-r;else if(m===d[1])p.x=b[1]+r;else if(m===d[2])p.z=b[2]-r;else p.z=b[3]+r}}
@@ -396,26 +407,38 @@ const v3=new THREE.Vector3();
 function placeLabels(){const w=fig.clientWidth,h=fig.clientHeight,nx=NEXT[S.st];
   for(const k in labels){const o=IT[k].obj;v3.copy(o.position);v3.y+=2.5;v3.project(camera);const d=labels[k];
     if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){d.style.display="none";continue}d.style.display="";
-    d.style.transform=`translate(${(v3.x*.5+.5)*w}px,${(-v3.y*.5+.5)*h}px) translate(-50%,-100%)`;d.classList.toggle("now",k===nx);d.textContent=IT[k].name+(k===nx?" !":"")}}
+    d.style.transform=`translate(${(v3.x*.5+.5)*w}px,${(-v3.y*.5+.5)*h}px) translate(-50%,-100%)`;d.classList.toggle("now",k===nx||k===near);d.textContent=IT[k].name+(k===near?" – tryck E":k===nx?" !":"")}}
 function intro(){say("",["Sommaren 1959. Domkyrkan i Växjö har stått i byggnadsställning i två år. Västtornen får spiror, och du har fått sommarjobb hos arkitekten som leder arbetet.",
-  "Klicka på marken för att gå, och på personer och saker för att prata eller titta. Börja med arkitekten vid ställningen."],[["Börja",null]])}
+  "Gå med ↑ och sväng med ← →, eller använd en spelkontroll. När du står nära någon visas en gul ruta: tryck <b>E</b> (eller A på kontrollen) för att prata. Börja med arkitekten vid ställningen – följ det gyllene skenet."],[["Börja",null]])}
 
 // ---------- loop ----------
 function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?56:45;camera.updateProjectionMatrix()}
 addEventListener("resize",resize);resize();
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  // rörelse
-  let mx=0,mz=0;const fx=-Math.sin(camS.yaw),fz=-Math.cos(camS.yaw);
-  if(keys.w||keys.arrowup){mx+=fx;mz+=fz}if(keys.s||keys.arrowdown){mx-=fx;mz-=fz}if(keys.d||keys.arrowright){mx+=-fz;mz+=fx}if(keys.a||keys.arrowleft){mx-=-fz;mz-=fx}
-  if(target&&!mx&&!mz){const dx=target.x-player.position.x,dz=target.z-player.position.z,d=Math.hypot(dx,dz);
-    if(d<.35){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;const o=IT[k].obj.position;player.rotation.y=Math.atan2(o.x-player.position.x,o.z-player.position.z);act(k)}}else{mx=dx/d;mz=dz/d}}
-  const moving=(mx||mz)&&$("dlg").hidden;
-  if(moving){const l=Math.hypot(mx,mz),sp=6.5*dt;const before=player.position.clone();player.position.x+=mx/l*sp;player.position.z+=mz/l*sp;collide(player.position);
+  // styrning: framåt/bakåt längs figurens riktning, sväng med vänster/höger; kameran ligger bakom
+  let fwd=0,turn=0;
+  if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;if(keys.a||keys.arrowleft)turn+=1;if(keys.d||keys.arrowright)turn-=1;
+  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
+  if(gp){const dz=v=>Math.abs(v)<.18?0:v;const lx=dz(gp.axes[0]||0),ly=dz(gp.axes[1]||0),rx=dz(gp.axes[2]||0),ry=dz(gp.axes[3]||0);
+    if(lx||ly){fwd-=ly;turn-=lx;target=null;pendingAct=null}camS.off-=rx*dt*2.2;camS.pitch=Math.min(1.2,Math.max(.08,camS.pitch+ry*dt*1.2));
+    const a=gp.buttons[0]&&gp.buttons[0].pressed;if(a&&!padA){if(!$("puz").hidden){}else useKey()}padA=a}
+  let mx=0,mz=0;const blocked=!$("dlg").hidden||!$("puz").hidden;
+  if(!blocked&&(fwd||turn)){player.rotation.y+=turn*2.6*dt;mx=Math.sin(player.rotation.y)*fwd;mz=Math.cos(player.rotation.y)*fwd}
+  else if(!blocked&&target){const dx=target.x-player.position.x,dz=target.z-player.position.z,d=Math.hypot(dx,dz);
+    if(d<.35){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;const o=IT[k].obj.position;player.rotation.y=Math.atan2(o.x-player.position.x,o.z-player.position.z);act(k)}}
+    else{mx=dx/d;mz=dz/d;const want=Math.atan2(mx,mz);let da=want-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*10)}}
+  const moving=!!(mx||mz);
+  if(moving){const l=Math.hypot(mx,mz),sp=(fwd<0?3.5:6.5)*dt*Math.min(1,l);const before=player.position.clone();player.position.x+=mx/l*sp;player.position.z+=mz/l*sp;collide(player.position);
     const prog=player.position.distanceTo(before);if(target&&prog<sp*.2){stuck+=dt;if(stuck>.6){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;act(k)}}}else stuck=0;
-    const want=Math.atan2(mx,mz);let da=want-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12);walkT+=dt*9}
-  else walkT*=.8;
+    walkT+=dt*9*(fwd<0?-1:1);camS.off*=Math.max(0,1-dt*2.5)}
+  else{walkT*=.8;if(turn)camS.off*=Math.max(0,1-dt*2.5)}
   const sw=Math.sin(walkT)*(moving?.6:0);player.userData.legs[0].rotation.x=sw;player.userData.legs[1].rotation.x=-sw;player.userData.arms[0].rotation.x=-sw*.8;player.userData.arms[1].rotation.x=sw*.8;
+  // närmaste sak att använda
+  near=null;let best=1e9;for(const k in IT){const it=IT[k];if(it.show&&!it.show())continue;const p=player.position,o=it.obj.position;
+    const d=Math.min(Math.hypot(p.x-it.reach[0],p.z-it.reach[1]),Math.hypot(p.x-o.x,p.z-o.z)-.6);if(d<2.6&&d<best){best=d;near=k}}
+  const pr=$("prompt");if(blocked){pr.hidden=true}else if(near){pr.hidden=false;pr.classList.remove("walk");$("pkey").textContent=gp?"A":"E";$("ptxt").textContent=VERB[near]}
+  else if(pendingAct){pr.hidden=false;pr.classList.add("walk");$("ptxt").textContent="Går till "+IT[pendingAct].name.toLowerCase()+" …"}else pr.hidden=true;
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
   murare.userData.arms[1].rotation.x=-1.2+Math.sin(now/180)*.5;
@@ -424,12 +447,20 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st>=7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   camT.lerp(player.position,Math.min(1,dt*6));const cp=Math.cos(camS.pitch);
+  {let want=player.rotation.y+Math.PI+camS.off,da=want-camS.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));camS.yaw+=da*Math.min(1,dt*5)}
   camera.position.set(camT.x+Math.sin(camS.yaw)*cp*camS.dist,camT.y+1.6+Math.sin(camS.pitch)*camS.dist,camT.z+Math.cos(camS.yaw)*cp*camS.dist);
+  // inget får skymma figuren: kameran glider närmare väggar, trädkronor göms
+  const head=new THREE.Vector3(camT.x,camT.y+1.6,camT.z),dir=camera.position.clone().sub(head),full=dir.length();dir.normalize();
+  ray.set(head,dir);ray.far=full;const hb=ray.intersectObjects(BLOCK,true)[0];ray.far=Infinity;
+  if(hb)camera.position.copy(head).addScaledVector(dir,Math.max(2.5,hb.distance-.6));
+  const seg=camera.position.clone().sub(head),sl=seg.length();
+  for(const [c,r] of CROWNS){const t=Math.max(0,Math.min(1,c.position.clone().sub(head).dot(seg)/(sl*sl)));c.visible=c.position.distanceTo(head.clone().addScaledVector(seg,t))>r*1.1}
   camera.lookAt(camT.x,camT.y+1.6,camT.z);
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0)intro();
-window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes};
+window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near}};
+$("prompt").onclick=()=>{if(near)act(near)};
 </script>
 </body>
 </html>
