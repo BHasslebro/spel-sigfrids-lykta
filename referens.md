@@ -39,11 +39,17 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - Gatan har kullersten och kantstensatt trottoar.
 - På södra sidan (stationssidan) står en tät rad höga lövträd längs hela gatan.
 
+## 6. Slutet av 1930-talet – Norra Järnvägsgatan österut
+- Samma vy som bild 5, men nu i ett annat decennium. Huset till vänster har rusticerad bottenvåning, höga rundbågiga fönster och balkonger med smidesräcken på konsoler. Markiser sitter över butikerna.
+- Längs gatan står en rad hästkärror och vagnar uppställda, kanske torgdag, och tidiga lastbilar från 1930-talet.
+- Gatan har fortfarande kullersten.
+- Trädraden på södra sidan står kvar, nu med höga kala träd (vinter eller tidig vår).
+
 ## Ändringar att göra
 - [ ] Themis/Stadshotellet: synligt från 1884, två våningar, ljus puts, valmat mörkt tak.
-- [ ] Domkyrkan: ett torn fram till okänt år, sedan två spiror. Årtalet behöver bekräftas.
+- [x] Domkyrkan: modell med ett torn och modell med spiror (Blender). Årtalet för bytet behöver fortfarande bekräftas (nu 1965).
 - [ ] Gångbro över bangården från 1900-talets början.
-- [ ] Stationshuset: mittdel i två våningar med valmat tak och flaggstång, envåningsflyglar, långt perrongtak på stolpar österut.
+- [x] Stationshuset (Blender): mittdel i två våningar med valmat tak och flaggstång, envåningsflyglar, långt perrongtak på stolpar österut.
 - [ ] Stationsplan: öppen plats mellan stationen och kvarteret Linné, staket mot spåren.
 - [ ] Kvarteret Linné: fler hus i två och tre våningar av puts redan runt 1905.
 - [ ] Gaslyktor på Stortorget och kullersten före 1940-talet.
@@ -54,4 +60,5 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - [ ] Trädrad längs Norra Järnvägsgatans södra sida från omkring 1900.
 - [ ] Hörnhuset i Magnus vid Klostergatan: vitt, tre våningar, utsmyckat (från omkring 1900).
 - [ ] Ledningar och smidda gatlyktor efter 1900.
+- [ ] 1940: kärror och tidiga lastbilar längs Norra Järnvägsgatan.
 - [ ] Kameravinkel "Från domkyrkotornet".

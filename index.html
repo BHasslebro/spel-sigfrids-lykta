@@ -95,6 +95,7 @@ footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width
 </main>
 <footer>Modellen är fritt byggd efter tio kartor från Växjö kommun (Samhällsbyggnadsförvaltningen): 1844, 1875, 1884, 1918, 1940, 1948, 1954, 1965, 1970 och 2000. Kvartersnamn, torg, byggnader och husens material är lästa ur kartorna. Avstånden är förenklade så att alla epoker passar på 1844 års rutnät, och de enskilda husen är påhittade. Legenden om Sigfrid återges som legend, inte som historia.</footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -264,11 +265,21 @@ const marks=LD.map(d=>{const [id,h,x0,y0,x1,y1,from,to,type,ht,color,info]=d;con
     if(ht<14){const r=new THREE.Mesh(roofG,new THREE.MeshLambertMaterial({color:0x6b3a2e,side:THREE.DoubleSide}));if(w<dd){r.rotation.y=Math.PI/2;r.scale.set(dd,4,w)}else r.scale.set(w,4,dd);r.position.y=ht;g.add(r)}}
   g.position.set((ax+bx)/2,.6,(az+bz)/2);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData={kind:"l",id,h,info,from,to,def:h[0][1]}}});scene.add(g);
   g.traverse(o=>{if(o.isMesh)pick.push(o)});return{id,from,to,g,f:0,x:(ax+bx)/2,z:(az+bz)/2,top:type==="church"?40:ht+4}});
+// Blender-modeller (glTF). Lådorna ovan står kvar tills modellen har laddats.
+const DOM_SPIROR=1965;// årtalet då spirorna visas är inte bekräftat
+const MODELS={};
+function loadModels(){if(!THREE.GLTFLoader)return;const ld=new THREE.GLTFLoader();
+  const put=(file,markId,mx,my,key)=>ld.load(file,g=>{const m=marks.find(m=>m.id===markId),root=g.scene;const [x,z]=P(mx,my);root.scale.setScalar(1);
+    const u=m.g.children[0]?.userData;root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData=u;pick.push(o)}});
+    root.position.set(x-m.g.position.x,0,z-m.g.position.z);if(!MODELS[markId]){MODELS[markId]={};for(const c of[...m.g.children]){m.g.remove(c);const i=pick.indexOf(c);if(i>=0)pick.splice(i,1)}}
+    MODELS[markId][key]=root;m.g.add(root);showVariants()},undefined,e=>console.warn("modell saknas",file));
+  put("models/domkyrkan_torn.glb","dom",645.6,618,"torn");put("models/domkyrkan_spiror.glb","dom",645.6,618,"spiror");put("models/stationen.glb","stn",482,712,"hus")}
+function showVariants(){const d=MODELS.dom;if(d){if(d.torn)d.torn.visible=year<DOM_SPIROR;if(d.spiror)d.spiror.visible=year>=DOM_SPIROR}}
 // tåg
 const train=new THREE.Group();{const lm=new THREE.MeshLambertMaterial({color:0x2b2b2b}),cm=new THREE.MeshLambertMaterial({color:0x7a3328});
   const loco=new THREE.Mesh(new THREE.BoxGeometry(14,6,5),lm);loco.position.set(0,3.6,0);train.add(loco);const ch=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4),lm);ch.position.set(4,8,0);train.add(ch);
-  for(let i=1;i<4;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(14,6,5),cm);c.position.set(-i*16,3.6,0);train.add(c)}train.traverse(o=>o.castShadow=true);scene.add(train)}
-const tracks=[];for(const dz of[-4,4]){const m=box(-140,746+dz-.6,560,746+dz+.6,.5,0x4a4038);tracks.push(m)}
+  for(let i=1;i<4;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(14,6,5),cm);c.position.set(-i*16,3.6,0);train.add(c)}train.traverse(o=>o.castShadow=true);train.scale.setScalar(.6);scene.add(train)}
+const tracks=[];for(const dz of[-4,4]){const m=box(-140,732+dz-.6,560,732+dz+.6,.5,0x4a4038);tracks.push(m)}
 const smoke=[];const smokeM=new THREE.MeshLambertMaterial({color:0xdddddd,transparent:true,opacity:.6});for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.6,6,5),smokeM);s.visible=false;scene.add(s);smoke.push({m:s,t:i/14})}
 // lykta
 const lt=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(255,246,210,1)");gr.addColorStop(.25,"rgba(255,206,110,.9)");gr.addColorStop(1,"rgba(255,170,60,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
@@ -288,7 +299,7 @@ function applyYear(y,instant){year=y;$("eraY").textContent=y;$("eraT").textConte
   for(const l of lots){l.nxt=spec(l,y);l.chg=JSON.stringify(l.nxt)!==JSON.stringify(l.cur)}
   T=instant?1:0;if(instant){lots.forEach((l,i)=>{l.cur=l.nxt;paint(i,l.cur);place(i,l.cur,1)});walls.instanceMatrix.needsUpdate=roofs.instanceMatrix.needsUpdate=true;if(walls.instanceColor)walls.instanceColor.needsUpdate=roofs.instanceColor.needsUpdate=true}
   for(const b of $("time").children)b.setAttribute("aria-pressed",+b.dataset.y===y);
-  if(names)buildLabels();refreshInfo()}
+  showVariants();if(names)buildLabels();refreshInfo()}
 function stepAnim(dt){if(T>=1)return;T=Math.min(1,T+dt/1.4);const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;if(reduce)T=1;
   lots.forEach((l,i)=>{if(!l.chg)return;const t=Math.min(1,Math.max(0,T*1.5-l.d*.5));if(t<.5){place(i,l.cur,1-t*2)}else{if(l.cur!==l.nxt){l.cur=l.nxt;paint(i,l.cur)}place(i,l.cur,(t-.5)*2)}});
   if(T>=1)lots.forEach((l,i)=>{if(l.chg){l.cur=l.nxt;paint(i,l.cur);place(i,l.cur,1);l.chg=false}});
@@ -298,7 +309,7 @@ function stepTrees(dt){let ch=false;trees.forEach((t,i)=>{const want=alive(t.fro
   if(ch)treeM.instanceMatrix.needsUpdate=true;
   for(const m of marks){const want=alive(m.from,m.to,year)?1:0;if(m.f!==want){m.f+=Math.sign(want-m.f)*Math.min(Math.abs(want-m.f),dt*1.2);m.g.scale.set(1,Math.max(.001,m.f),1);m.g.visible=m.f>.01}}}
 // ---------- kamera ----------
-const cam={yaw:-.55,pitch:.72,dist:820,tx:0,tz:-40,goal:null};
+const cam={yaw:-.55,pitch:.72,dist:820,tx:0,tz:-40,goal:null};window.sigfridCam=cam;
 function applyCam(){const p=Math.max(.18,Math.min(1.45,cam.pitch));cam.pitch=p;cam.dist=Math.max(90,Math.min(1500,cam.dist));
   camera.position.set(cam.tx+Math.sin(cam.yaw)*Math.cos(p)*cam.dist,Math.sin(p)*cam.dist,cam.tz+Math.cos(cam.yaw)*Math.cos(p)*cam.dist);camera.lookAt(cam.tx,0,cam.tz)}
 const ptrs=new Map();let drag=null,moved=0;
@@ -382,11 +393,11 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
   L.pos.lerp(L.to,1-Math.pow(.15,dt));const bob=Math.sin(tt*2.2)*2;lantern.position.set(L.pos.x,L.pos.y+bob,L.pos.z);lLight.position.copy(lantern.position);
   const pulse=solved||st.done?1.4+Math.sin(tt*5)*.4:1;lantern.scale.setScalar(26*pulse*(burst>0?1+burst*.6:1));lLight.intensity=1.6*pulse;if(burst>0)burst=Math.max(0,burst-dt*.6);
   // tåg
-  if(train.visible){const s=(tt*.05)%2,f=s<1?s:2-s;const x=-120+f*660;const [,z]=P(0,746);train.position.set(x,.6,z);train.rotation.y=s<1?0:Math.PI;
+  if(train.visible){const s=(tt*.05)%2,f=s<1?s:2-s;const x=-120+f*660;const [,z]=P(0,732);train.position.set(x,.6,z);train.rotation.y=s<1?0:Math.PI;
     const steam=year<1965;smoke.forEach(p=>{p.t=(p.t+dt*.5)%1;p.m.visible=steam;p.m.position.set(x+(s<1?4:-4)-(s<1?1:-1)*p.t*20,9+p.t*18,z+Math.sin(p.t*6)*2);p.m.scale.setScalar(.6+p.t*2.2)});smokeM.opacity=.55}
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 applyYear(st.done?2000:RIDDLES[st.i].y,true);trees.forEach((t,i)=>{t.f=alive(t.from,t.to,year)?.999:0.001});marks.forEach(m=>m.f=alive(m.from,m.to,year)?.999:0);
-seals();requestAnimationFrame(loop);
+seals();loadModels();requestAnimationFrame(loop);
 dialog(`<h2>Sigfrids lykta</h2><p>Enligt legenden kom biskopen Sigfrid till Värend för att predika kristendomen. Hans tre systersöner – <b>Unaman, Sunaman och Vinaman</b> – stannade vid kyrkan när han reste bort. De mördades, och huvudena sänktes i sjön. Ett ljus över vattnet visade var de låg.</p><p>Brödernas namn lever kvar i stadens kvarter. Följ lyktan genom tio kartor över Växjö, från 1844 till 2000, och lös en gåta i varje.</p><p class="small">Dra för att vrida modellen, rulla eller nyp för att zooma, högerdra eller dra med två fingrar för att flytta. Byt år med tidslinjen eller piltangenterna.</p><button class="main" id="ok">${st.i||st.done?"Fortsätt resan":"Tänd lyktan"}</button>`);
 showRiddle();
 }
