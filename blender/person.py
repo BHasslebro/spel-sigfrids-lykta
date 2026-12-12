@@ -1,7 +1,7 @@
 """En ledad person i låg polygon för 1959-kapitlet.
 
 Delarna är egna objekt med origo i leden, så att three.js kan vrida dem:
-  ben_v, ben_h (höft), arm_v, arm_h (axel), huvud (nacke). Allt hänger under 'person'.
+  ben_v, ben_h (höft), kna_v, kna_h (knä), arm_v, arm_h (axel), armb_v, armb_h (armbåge), huvud (nacke). Allt hänger under 'person'.
 Material med fasta namn som spelet färgar om per person: rock, byxor, skjorta, hy, har, hatt, skor.
 Tillbehör som spelet visar eller döljer: hatt, keps, har_kort, har_knut, rulle, forklade, kjol, slips.
 
@@ -144,40 +144,40 @@ def build():
     mesh_from("keps", ball(0.138, 1, 1.05, 0.55, 0, 0.005, 0.24, 3), M["hatt"], head, True)
     kb = lathe([(0.11, 0.235), (0.1, 0.245)], 16, 1, 0.7, 0, -0.16)
     mesh_from("keps_skarm", kb, M["hatt"], head, True)
-    # ben (höftled): byxben med lätt knäböj och rundade skor
-    for s, nm in ((1, "ben_v"), (-1, "ben_h")):
+    from mathutils import Matrix, Vector
+
+    def moved(bm, off):
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(-off[0], -off[1], -off[2]))
+        return bm
+
+    # ben: höftled (ben_v/ben_h) och knäled (kna_v/kna_h) så att spelet kan böja knäna när man går
+    for s, nm, kn in ((1, "ben_v", "kna_v"), (-1, "ben_h", "kna_h")):
         leg = part(nm, root, (s * 0.1, 0, 0.9))
-        lb = lathe([(0.07, -0.82), (0.062, -0.7), (0.06, -0.52), (0.068, -0.44), (0.08, -0.2), (0.085, -0.02), (0.07, 0.05)], 14, 1, 1.0)
-        bend(lb, -0.46, 0.08, -0.46)
-        mesh_from(nm + "_lar", lb, M["byxor"], leg, True)
-        mesh_from(nm + "_ben", lathe([(0.072, -0.84), (0.072, -0.8)], 14), M["byxor"], leg, True)
-        mesh_from(nm + "_sko", ball(0.06, 0.95, 2.1, 0.75, 0, -0.045, -0.86, 3), M["skor"], leg, True)
-    # armar (axelled): ärm med armbåge, manschett, hand med tumme
-    for s, nm in ((1, "arm_v"), (-1, "arm_h")):
+        mesh_from(nm + "_lar", lathe([(0.064, -0.5), (0.068, -0.44), (0.08, -0.2), (0.085, -0.02), (0.07, 0.05)], 14), M["byxor"], leg, True)
+        K = (0, 0, -0.46)
+        knee = part(kn, leg, K)
+        mesh_from(nm + "_ben", moved(lathe([(0.072, -0.84), (0.072, -0.8), (0.062, -0.7), (0.06, -0.52), (0.066, -0.43)], 14), K), M["byxor"], knee, True)
+        mesh_from(nm + "_sko", moved(ball(0.06, 0.95, 2.1, 0.75, 0, -0.045, -0.86, 3), K), M["skor"], knee, True)
+    # armar: axelled (arm_v/arm_h) och armbåge (armb_v/armb_h); armen hänger lite utåt från axeln
+    for s, nm, eb in ((1, "arm_v", "armb_v"), (-1, "arm_h", "armb_h")):
         arm = part(nm, root, (s * 0.205, 0, 1.43))
-        ab = lathe([(0.048, -0.56), (0.052, -0.5), (0.055, -0.3), (0.06, -0.12), (0.062, -0.02), (0.045, 0.04)], 14, 1, 1.05, s * 0.015)
-        bend(ab, -0.29, -0.3, -0.29)
-        mesh_from(nm + "_ovre", ab, M["rock"], arm, True)
-        cb = lathe([(0.043, -0.585), (0.046, -0.555)], 12, 1, 1, s * 0.015)
-        bend(cb, -0.29, -0.3, -0.29)
-        mesh_from(nm + "_nedre", cb, M["skjorta"], arm, True)
-        mesh_from(nm + "_axel", ball(0.062, 1, 1.05, 0.8, s * 0.005, 0, -0.01, 2), M["rock"], arm, True)
-        hb2 = ball(0.045, 0.6, 1, 1.35, s * 0.015, 0, -0.64, 2)
-        bend(hb2, -0.29, -0.3, -0.29)
-        mesh_from(nm + "_hand", hb2, M["hy"], arm, True)
-        tb = ball(0.018, 1, 1, 1.6, s * 0.015 - s * 0.03, -0.025, -0.62, 1)
-        bend(tb, -0.29, -0.3, -0.29)
-        mesh_from(nm + "_tumme", tb, M["hy"], arm, True)
-        from mathutils import Matrix
-        for ch in arm.children:  # armen hänger lite utåt från axeln i stället för rakt ner
-            ch.data.transform(Matrix.Rotation(-s * 0.07, 4, "Y"))
-    # ritningsrulle i högra handen
-    r = cyl(0.03, 0.03, 0.5, 0, 0, -0.25, 14)
-    bmesh.ops.rotate(r, verts=r.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(0.45, 3, "X"))
-    bmesh.ops.translate(r, verts=r.verts, vec=(-0.015, 0.0, -0.64))
-    bend(r, -0.29, -0.3, -0.29)
-    rl = mesh_from("rulle", r, M["papper"], bpy.data.objects["arm_h"], True)
-    rl.data.transform(__import__("mathutils").Matrix.Rotation(0.07, 4, "Y"))
+        tilt = Matrix.Rotation(-s * 0.07, 4, "Y")
+        E = tilt @ Vector((s * 0.015, 0, -0.29))
+        elbow = part(eb, arm, tuple(E))
+        def tilted(bm):
+            bmesh.ops.transform(bm, verts=bm.verts, matrix=tilt, space=Matrix.Identity(4))
+            return bm
+        mesh_from(nm + "_ovre", tilted(lathe([(0.05, -0.32), (0.055, -0.28), (0.06, -0.12), (0.062, -0.02), (0.045, 0.04)], 14, 1, 1.05, s * 0.015)), M["rock"], arm, True)
+        mesh_from(nm + "_axel", tilted(ball(0.062, 1, 1.05, 0.8, s * 0.005, 0, -0.01, 2)), M["rock"], arm, True)
+        mesh_from(nm + "_nedre", moved(tilted(lathe([(0.048, -0.56), (0.052, -0.5), (0.055, -0.3), (0.05, -0.26)], 14, 1, 1.05, s * 0.015)), E), M["rock"], elbow, True)
+        mesh_from(nm + "_manschett", moved(tilted(lathe([(0.043, -0.585), (0.046, -0.555)], 12, 1, 1, s * 0.015)), E), M["skjorta"], elbow, True)
+        mesh_from(nm + "_hand", moved(tilted(ball(0.045, 0.6, 1, 1.35, s * 0.015, 0, -0.64, 2)), E), M["hy"], elbow, True)
+        mesh_from(nm + "_tumme", moved(tilted(ball(0.018, 1, 1, 1.6, s * 0.015 - s * 0.03, -0.025, -0.62, 1)), E), M["hy"], elbow, True)
+        if nm == "arm_h":  # ritningsrulle i högra handen
+            r = cyl(0.03, 0.03, 0.5, 0, 0, -0.25, 14)
+            bmesh.ops.rotate(r, verts=r.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(0.45, 3, "X"))
+            bmesh.ops.translate(r, verts=r.verts, vec=(-0.015, 0.0, -0.64))
+            mesh_from("rulle", moved(tilted(r), E), M["papper"], elbow, True)
     return root
 
 
