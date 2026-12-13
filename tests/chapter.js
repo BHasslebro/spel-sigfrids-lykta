@@ -54,6 +54,11 @@
   finishDialog();
   check(game.S.st===5,'Exit sacristy');
   walk();
+  const grid=byId('pkeys');
+  const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  grid.children[0].focus();
+  for(const key of ['ArrowRight','ArrowDown'])window.dispatchEvent(new KeyboardEvent('keydown',{key}));
+  check(document.activeElement===grid.children[columns+1],'Move by column and row');
   for(const i of [0,1,2]){
     for(const rune of byId('pword').textContent.replaceAll(' ','')){
       [...document.querySelectorAll('#pkeys .r')].find(el=>el.textContent===rune).click();

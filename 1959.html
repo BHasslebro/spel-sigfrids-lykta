@@ -138,7 +138,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <div class="location">Växjö<small>Juni 1959</small></div>
       <p>– Stanna! Såg du vem som tände lyktan?</p>
     </div>
-    <div class="hint" id="hint">↑/W: gå · ←/→: sväng · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
+    <div class="hint" id="hint">WASD eller piltangenterna för att gå · Z/X för att rotera kameran · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><span id="stopIcon" aria-hidden="true">×</span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="speechTop">
       <div class="who" id="who"></div><div id="speechProgress"></div>
@@ -156,7 +156,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <div id="roofMenu">
         <div><small>Västra tornet · 1959</small><h2 id="roofTitle"></h2>
           <p id="roofGoal"></p>
-          <p id="roofKeys">Håll en pil för att springa. Hoppa över glappen. Vid stegen klättrar du automatiskt.</p>
+          <p id="roofKeys">Håll en pil för att springa. Glid mellan pilarna för att vända. Hoppa över glappen. Vid stegen klättrar du automatiskt.</p>
           <label><input id="roofEasy" type="checkbox"> Lugn bana med hela plankor</label>
           <div class="roofActions">
             <button id="roofGo" class="action primary" data-icon="play">Börja klättra</button>
@@ -264,6 +264,16 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <dialog id="journal" aria-label="Dagbok och inställningar">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <div class="card"><h2>Min dagbok</h2><p id="saveIssue" hidden>Lagringen är full eller avstängd. Framstegen finns bara kvar i den här fliken.</p><p id="entry"></p><p id="journalGoal"></p></div>
+<details class="card" id="steering">
+  <summary>Styrning</summary>
+  <div class="sensitivity"><label for="sensitivity">Kamerakänslighet</label><output id="sensitivityValue" for="sensitivity"></output></div>
+  <input id="sensitivity" type="range" min="40" max="200" step="10" value="100">
+  <label><input id="tapWalk" type="checkbox">Gå dit jag trycker på marken</label>
+  <label><input id="floating" type="checkbox">Flyttbar styrspak</label>
+  <label><input id="mirror" type="checkbox">Styr med höger tumme</label>
+  <small>Dra nedtill på spakens sida för att gå. Dra längre för att springa. Svep med andra tummen för att vrida kameran. På ställningen kan du glida mellan pilarna.</small>
+  <button class="action" id="defaultControls">Återställ styrningen</button>
+</details>
 <div class="card"><h2>De tre lågorna</h2><p id="tale"></p><img id="keepsake" class="sketch" src="assets/teckning.svg" alt="Arkitektens barndomsteckning" hidden><small>Enligt sägnen visade ett ljus över sjön Sigfrid vägen till hans tre systersöner. Båten och sigillen är en fri tolkning.</small></div>
 <div class="card" id="beamCard" hidden><h2>Svalans märke</h2><p id="beamNote"></p></div>
 <div class="card"><h2>Fotoalbum</h2><p id="filmStatus"></p><button id="showAlbum" class="action">Öppna album</button></div>
@@ -283,8 +293,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </ul>
     <p class="src">Källor: <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
   </div>
-  <div class="card"><h2>Styrning</h2>
-<p>Tryck på kamerasymbolen eller använd C för att ta bilder. Den runda pilen eller R flyttar vyn bakom figuren. Tryck på uppdraget eller använd J för att välja vad du vill följa. M öppnar kartan. Ledtråd ger en vink. Visa vägen avslöjar nästa delmål. Dra styrspaken för att gå eller springa, svep för att se dig omkring och tryck på marken för att gå dit.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och dra med musen för att se dig omkring. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p>
+  <div class="card"><h2>Spelhjälp</h2>
+<p>Tryck på kamerasymbolen eller använd C för att ta bilder. Den runda pilen eller R flyttar vyn bakom figuren. Tryck på uppdraget eller använd J för att välja vad du vill följa. M öppnar kartan. Ledtråd ger en vink. Visa vägen avslöjar nästa delmål. Dra styrspaken för att gå eller springa, svep för att se dig omkring och tryck på marken för att gå dit.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och vrid kameran med musen eller Z och X. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p><p>Med handkontroll går du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.</p>
 <label><input type="checkbox" id="easy"> Lugn bana med hela plankor</label></div>
 <div class="card"><button class="action" id="recall" hidden>Lyft lyktan igen</button> <button id="reset">Börja om kapitlet</button></div>
 <small>Personerna från 1959, skylten, avritningen och anteckningen från 1813 är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
@@ -754,7 +764,7 @@ if(!pending)ready();
 // ---------- kamera och styrning ----------
 const initialCam={yaw:Math.PI/2+.03,pitch:.1,dist:4.8};
 const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
-let route=[],target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
+let route=[],target=null,pendingAct=null,stuck=0,near=null;const keys={};
 addEventListener("keydown",e=>{if(press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
   if(movie.active){movie.end();e.preventDefault();return}
@@ -774,6 +784,7 @@ addEventListener("keydown",e=>{if(press.active||ascent.current||$("journal").ope
     return;
   }
   if(freeRoam()&&!e.repeat){
+    if(k==="z"||k==="x"){e.preventDefault();keys[k]=1;return}
     if(k==="c"){e.preventDefault();press.open();return}
     if(k==="r"){e.preventDefault();explore.center();return}
     if(k==="escape"&&target){stopWalking();return}
@@ -786,10 +797,10 @@ addEventListener("keydown",e=>{if(press.active||ascent.current||$("journal").ope
   if(inSak&&$("dlg").hidden){if(k==="arrowleft"||k==="a"){roomControls.cycle(-1);e.preventDefault()}else if(k==="arrowright"||k==="d"){roomControls.cycle(1);e.preventDefault()}else if(k==="escape")exitSak();
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
   if(!$("pnt").hidden){if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," ","e"].includes(k)){keys[k]=1;e.preventDefault()}if(k==="escape")closePaint();return}
-  if(!$("puz").hidden)return;
-  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;e.preventDefault();return}
+  if(!$("puz").hidden){if(moveRuneFocus(k))e.preventDefault();return}
+  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;stopWalking();e.preventDefault();return}
   const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
-  if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();useKey()}});
+  if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();if(!e.repeat)useKey()}});
 function stopWalking(){target=null;pendingAct=null;route=[];stuck=0}
 function walkTo(point,key=null){
   if(!freeRoam())return;
@@ -804,13 +815,16 @@ function visit(key){
   walkTo({x,z},key);
 }
 $("walk").onclick=()=>{if(pendingAct)stopWalking();else if(mystery.target())visit(mystery.target())};
-const stick=Summer.joystick($("stick"),stopWalking);
+const preferences=controlSettings();
+const stick=Summer.joystick($("stick"),stopWalking,preferences);
 function releaseKeys(){
-  stick.reset();explore.cancel();
+  explore.cancel();
   for(const k in keys)keys[k]=0;
 
 }
 addEventListener("blur",releaseKeys);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseKeys()});
+window.addEventListener("resize",()=>{if(stick.active)explore.cancel()});
 $("inventory").addEventListener("click",()=>{releaseKeys();ui()});
 function useKey(){if(!$("dlg").hidden){const b=$("opts").querySelector("button.main")||$("opts").querySelector("button");b&&b.click();return}if(!$("lock").hidden){lockTry();return}if(inSak){sakUse(SAK.sel);return}if(target)stopWalking();else if(near)act(near)}
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
@@ -819,7 +833,7 @@ function freeRoam(){
   return !inSak&&!movie.active&&!remembering&&!ascent.current&&!mystery.modal&&!mystery.crossing&&
     !press.active&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
 }
-const explore=createExploration({canvas:cv,scene,player,cam:camS,defaults:initialCam,state:()=>S,save,click,free:freeRoam,collide});
+const explore=createExploration({options:preferences,stick,canvas:cv,scene,player,cam:camS,defaults:initialCam,state:()=>S,save,click,free:freeRoam,collide});
 camT.copy(player.position);
 function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   if(ascent.current)return;
@@ -828,6 +842,7 @@ function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)ret
   const objs=Object.keys(IT).filter(k=>!IT[k].show||IT[k].show()).map(k=>IT[k].obj);
   const hit=ray.intersectObjects(objs,true)[0];
   if(hit){let o=hit.object;while(o&&!o.userData.it)o=o.parent;if(o){visit(o.userData.it);return}}
+  if(!preferences.tapWalk)return;
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p))walkTo(p)}
 function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p.z>b[2]-r&&p.z<b[3]+r){const d=[p.x-(b[0]-r),b[1]+r-p.x,p.z-(b[2]-r),b[3]+r-p.z],m=Math.min(...d);
     if(m===d[0])p.x=b[0]-r;else if(m===d[1])p.x=b[1]+r;else if(m===d[2])p.z=b[2]-r;else p.z=b[3]+r}}
@@ -1047,17 +1062,21 @@ function cmsg(text,d){mystery.notice("Kyrkplatsen",text,d)}
 
 // ---------- runpusslet ----------
 let pz={w:0,i:0,done:false};
-function openPuz(){pz={w:Math.min(S.solved,2),i:0,done:false};$("puz").hidden=false;renderPuz();$("pclose").focus()}
+function openPuz(){releaseKeys();pz={w:Math.min(S.solved,2),i:0,done:false};$("puz").hidden=false;renderPuz();$("pclose").focus()}
 function closePuz(){$("puz").hidden=true;ui()}
 $("pclose").onclick=closePuz;
 function renderPuz(){const w=WORDS[pz.w],chars=[...w.r];
   [...$("prog").children].forEach((s,i)=>s.classList.toggle("ok",i<S.solved));
   $("pword").textContent=w.r;
   const sl=$("pslots");sl.innerHTML="";let n=0;chars.forEach(ch=>{const d=document.createElement("div");if(ch===" "){d.className="slot gap"}else{d.className="slot"+(n===pz.i&&!pz.done?" on":"");d.textContent=n<pz.i?R2L[ch]:"";n++}sl.append(d)});
-  const kb=$("pkeys");kb.innerHTML="";FUTH.forEach(([r,l])=>{const b=document.createElement("button");b.innerHTML=`<span class="r run">${r}</span><span class="l">${l==="o"?"ą/o":l}</span>`;b.setAttribute("aria-label",`runan ${l}`);b.disabled=pz.done;b.onclick=()=>pick(r,b);kb.append(b)});
+  const kb=$("pkeys"),selected=Array.from(kb.children).indexOf(document.activeElement);
+  kb.innerHTML="";FUTH.forEach(([r,l])=>{const b=document.createElement("button");b.innerHTML=`<span class="r run">${r}</span><span class="l">${l==="o"?"ą/o":l}</span>`;b.setAttribute("aria-label",`runan ${l}`);b.disabled=pz.done;b.onclick=()=>pick(r,b);kb.append(b)});
   const q=$("pq");q.innerHTML="";
   if(pz.done){const p=document.createElement("p");p.textContent=w.q;q.append(p);const o=document.createElement("div");o.className="opts";
-    w.opts.forEach((t,i)=>{o.append(btn(t,()=>answer(i,o),false))});q.append(o)}}
+    w.opts.forEach((t,i)=>{o.append(btn(t,()=>answer(i,o),false))});q.append(o);
+    if(selected>=0)o.firstElementChild.focus();
+  }else if(selected>=0)kb.children[selected].focus();
+}
 function pick(r,b){const w=WORDS[pz.w],need=[...w.r].filter(c=>c!==" ")[pz.i];
   if(r!==need){b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");return}
   pz.i++;if(pz.i>=[...w.r].filter(c=>c!==" ").length)pz.done=true;renderPuz()}
@@ -1335,9 +1354,9 @@ function openLock(){$("lock").hidden=false;$("lockMsg").textContent="";lockDraw(
 function closeLock(){$("lock").hidden=true}
 function lockTry(){if(DIAL.join("")===CODE){closeLock();S.sak.open=1;save();say("Skrinet",["Klick! Locket går upp. Överst ligger ett gulnat kort med sexton runor och deras ljud: runradskortet."],[["Ta kortet",()=>{S.inv.push("card");save();sakUI()}]])}
   else{const b=$("lockBox");b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("lockMsg").textContent="Låset sitter fast. Fel kod."}}
-function lockKey(k,e){if(["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(k))e.preventDefault();
+function lockKey(k,e){if(["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(k))e?.preventDefault();
   if(k==="arrowleft"||k==="a")dialSel=(dialSel+2)%3;else if(k==="arrowright"||k==="d")dialSel=(dialSel+1)%3;else if(k==="arrowup"||k==="w")DIAL[dialSel]=(DIAL[dialSel]+1)%10;else if(k==="arrowdown"||k==="s")DIAL[dialSel]=(DIAL[dialSel]+9)%10;
-  else if(k==="escape"){closeLock();return}else if(k==="e"||(k==="enter"&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();lockTry();return}else return;lockDraw()}
+  else if(k==="escape"){closeLock();return}else if(k==="e"||(k==="enter"&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e?.preventDefault();lockTry();return}else return;lockDraw()}
 $("lockTry").onclick=lockTry;$("lockClose").onclick=closeLock;$("sakOut").onclick=exitSak;
 function sakFrame(dt,turn){const f=S.sak,A=SAK.anim,k=Math.min(1,dt*2.5);
   if($("dlg").hidden&&$("lock").hidden){const t=Math.sign(Math.round(turn));if(t&&t!==SAK.prevTurn)roomControls.cycle(-t);SAK.prevTurn=t}
@@ -1350,13 +1369,55 @@ function sakFrame(dt,turn){const f=S.sak,A=SAK.anim,k=Math.min(1,dt*2.5);
 // ---------- loop ----------
 function resize(){if(press.active){press.refresh();return}const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?57:50;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(fig);resize();
+const readPad=gamepadReader();
+function handlePad(pad,dt){
+  if(movie.active){if(pad.pressed(0))movie.end();return}
+  if(mystery.crossing){if(pad.pressed(0))$("stay").click();return}
+  if(!$("dlg").hidden){
+    if(pad.pressed(1)&&!$("speechBack").hidden)$("speechBack").click();
+    else padSelect($("opts"),pad);
+    return;
+  }
+  if(!$("lock").hidden){
+    const which=[12,13,14,15,0,1].findIndex(i=>pad.pressed(i));
+    if(which>=0)lockKey(["arrowup","arrowdown","arrowleft","arrowright","e","escape"][which]);
+    return;
+  }
+  if(inSak){
+    if(pad.pressed(1))exitSak();
+    else if(pad.pressed(0))sakUse(SAK.sel);
+    return;
+  }
+  if(!$("puz").hidden){
+    if(pad.pressed(1))closePuz();
+    else padSelect($("puz"),pad);
+    return;
+  }
+  if(PT){
+    if(pad.pressed(1))closePaint();
+    else if(pad.pressed(2))$("pdone").click();
+    return;
+  }
+  if(!freeRoam())return;
+  if(pad.pressed(11))explore.center();
+  if(pad.pressed(1))stopWalking();
+  if(pad.rx||pad.ry){
+    explore.manualTurn();
+    const gain=preferences.sensitivity/100*dt;
+    camS.yaw-=pad.rx*gain*2.7;
+    camS.pitch=THREE.MathUtils.clamp(camS.pitch+pad.ry*gain*1.65,-.26,1.35);
+  }
+  if(pad.pressed(0))useKey();
+}
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   player.visible=true;
   if(camera.view?.enabled)camera.clearViewOffset();
+  const gp=readPad();
   if(press.active){press.frame();requestAnimationFrame(loop);return}
   if($("journal").open||$("sakList").open||mystery.modal||document.hidden){requestAnimationFrame(loop);return}
-  if(ascent.current){ascent.frame(dt);requestAnimationFrame(loop);return}
+  if(ascent.current){ascent.frame(dt,gp);requestAnimationFrame(loop);return}
+  if(gp)handlePad(gp,dt);
   if(mystery.crossing){
     mystery.frame(dt,camera,now/1000);updateWeather(dt,now);renderer.render(scene,camera);
     requestAnimationFrame(loop);return
@@ -1383,17 +1444,20 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   // Rörelsen på marken följer kameran. På ställningen gäller riktningsknapparna.
   let fwd=0,turn=0;
   if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;if(keys.a||keys.arrowleft)turn+=1;if(keys.d||keys.arrowright)turn-=1;
-  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
-  if(gp){const dz=v=>Math.abs(v)<.18?0:v;const lx=dz(gp.axes[0]||0),ly=dz(gp.axes[1]||0),rx=dz(gp.axes[2]||0),ry=dz(gp.axes[3]||0);
-    if(rx||ry)explore.manualTurn();
-    if(lx||ly){fwd-=ly;turn-=lx;target=null;pendingAct=null}camS.yaw-=rx*dt*2.2;camS.pitch=Math.min(1.2,Math.max(-.26,camS.pitch+ry*dt*1.2));
-    const a=gp.buttons[0]&&gp.buttons[0].pressed;if(a&&!padA&&$("puz").hidden&&$("pnt").hidden)useKey();padA=a}
-  if(PT){const gx=gp?(Math.abs(gp.axes[0])>.18?gp.axes[0]:0):0,gy=gp?(Math.abs(gp.axes[1])>.18?gp.axes[1]:0):0;
-    paintPad(dt,turn*-1+gx,-fwd+gy,!!(keys[" "]||keys.e||(gp&&gp.buttons[0]&&gp.buttons[0].pressed)))}
+  if(gp){
+    turn-=gp.x+Number(!!gp.held(15))-Number(!!gp.held(14));
+    fwd-=gp.y+Number(!!gp.held(13))-Number(!!gp.held(12));
+  }
+  if(PT)paintPad(dt,-turn,-fwd,!!(keys[" "]||keys.e||gp?.held(0)));
   if(inSak){sakFrame(dt,turn);requestAnimationFrame(loop);return}
   let mx=0,mz=0;const blocked=!$("dlg").hidden||!$("puz").hidden||!$("pnt").hidden;
   $("stick").hidden=blocked||!TOUCH;
-  if(!blocked){turn-=stick.x;fwd-=stick.y}
+  if(!blocked){
+    turn-=stick.x;fwd-=stick.y;
+    const orbit=(keys.z||0)-(keys.x||0);
+    if(orbit){explore.manualTurn();camS.yaw+=orbit*dt*2.35*preferences.sensitivity/100}
+    if(target&&(turn||fwd))stopWalking();
+  }
   if(!blocked&&(fwd||turn)){
     const sn=Math.sin(camS.yaw),cs=Math.cos(camS.yaw);
     mx=-sn*fwd-cs*turn;mz=-cs*fwd+sn*turn;
@@ -1410,7 +1474,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     }}
     else{mx=dx/d;mz=dz/d;const want=Math.atan2(mx,mz);let da=want-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*10)}}
   const moving=!!(mx||mz);
-  const sprint=keys.shift||gp?.buttons[1]?.pressed?1:THREE.MathUtils.smoothstep(Math.hypot(stick.x,stick.y),.68,1);
+  const sprint=keys.shift||gp?.held(1)||gp?.held(10)?1:THREE.MathUtils.smoothstep(Math.hypot(stick.x,stick.y),.68,1);
   const speed=target?5.3:3.3+2.9*sprint;
   let stride=0;
   if(moving){const l=Math.hypot(mx,mz),sp=speed*dt*Math.min(1,l);const step=target?Math.min(sp,Math.hypot(target.x-player.position.x,target.z-player.position.z)):sp;const before=player.position.clone();player.position.x+=mx/l*step;player.position.z+=mz/l*step;collide(player.position);

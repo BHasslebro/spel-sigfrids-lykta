@@ -110,3 +110,42 @@
   .conversation #who{font-size:23px}
   #dlg.conversation .opts{margin-top:10px}
 }
+
+/* Markeringar för tumgrepp och löpning */
+#stick{
+  background:radial-gradient(circle,#0c283668 39%,#0419228a 40% 42%,#0a1a246b 43%);
+  border:1px solid #fff4d6aa;box-shadow:0 2px 10px #0004,inset 0 0 0 5px #0f20295c;
+  -webkit-touch-callout:none;user-select:none
+}
+#stick:before,#stick:after{
+  content:"";position:absolute;top:11%;width:11%;aspect-ratio:1;transform:rotate(45deg);
+  border-left:2px solid #fff6d5bd;border-top:2px solid #fff6d5bd;pointer-events:none
+}
+#stick:after{top:17%}
+#stick i{z-index:1;background:radial-gradient(circle at 35% 25%,#fff5d5,#c6bda8);box-shadow:0 3px 9px #0007,inset 0 0 0 3px #fffae358}
+#stick.active{pointer-events:none;border-color:#ffeab3}
+#stick.running{border-color:#ffe19a;box-shadow:0 0 0 3px #ffc44d6b,inset 0 0 20px #ffca638c}
+#stick.running i{background:#ffbf4e;box-shadow:0 0 14px #ffbd4f}
+#stick.running:before,#stick.running:after{border-color:#ffdf89;top:-19%;filter:drop-shadow(0 1px 3px #321900)}
+#stick.running:after{top:-12%}
+#stick:not([hidden])~#prompt{min-height:54px;line-height:1.35;font-weight:750}
+#stick:not([hidden])~#prompt:not(.walk){background:linear-gradient(#ffe8b1,#eeb45d);color:#32220f;border-color:#ffebbe;box-shadow:0 3px 12px #0005}
+.mirrored #stick{left:auto;right:max(6vmin,env(safe-area-inset-right))}
+.mirrored #stick:not([hidden])~#prompt{right:auto;left:max(var(--edge),env(safe-area-inset-left))}
+.mirrored :is(#compass,#centerView,#photoMode){right:auto;left:max(var(--edge),env(safe-area-inset-left))}
+.mirrored #roofPad [data-move=jump]{order:-1;margin-left:0;margin-right:auto}
+@media(max-height:340px){.mirrored #centerView{left:calc(var(--edge) + 58px)}}
+#journal #steering{border:1px solid var(--border);border-radius:12px;background:#07172075;padding:0 15px}
+#steering summary{display:flex;align-items:center;justify-content:space-between;font:700 23px var(--serif);color:var(--gold);min-height:54px;cursor:pointer}
+#steering summary::-webkit-details-marker{display:none}
+#steering summary:after{content:"";width:9px;height:9px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px}
+#steering[open] summary:after{transform:rotate(225deg)}
+#steering label{display:flex;align-items:center;gap:12px;font:650 14px var(--sans);min-height:44px}
+#steering input{margin:0;cursor:pointer;flex:none}
+#steering .sensitivity{display:flex;justify-content:space-between;align-items:center}
+#steering output{font:700 14px var(--sans);color:var(--gold)}
+#steering input[type=range]{width:100%;height:34px}
+#steering small{margin:8px 0 14px}
+#defaultControls{margin-bottom:16px}
+
+:is(#opts,#puz,#roofMenu) :is(button,input):focus{outline:3px solid #fff3b7;outline-offset:3px}

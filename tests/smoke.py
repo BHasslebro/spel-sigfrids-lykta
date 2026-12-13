@@ -309,6 +309,96 @@ def chapter(page, url):
     page.evaluate((ROOT / "tests/chapter.js").read_text())
 
 
+def controls(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+    page.evaluate("""window.g=sigfrid1959;window.time=performance.now();
+        window.tick=()=>nextFrame(time+=50);tick()""")
+    client = page.context.new_cdp_session(page)
+
+    def send(event, *points):
+        client.send("Input.dispatchTouchEvent", {"type": "touch" + event, "touchPoints": [
+            dict(x=x, y=y, id=i) for i, (x, y) in enumerate(points)]})
+
+    # Start clear of the stick, then steer the camera independently with thumb two.
+    yaw = page.evaluate("g.camS.yaw")
+    send("Start", (126, 633))
+    send("Move", (128, 565))
+    page.evaluate("tick();tick()")
+    assert page.evaluate("g.player.position.x<24.5 && g.camS.pitch===.1")
+    assert page.locator("#stick.running").is_visible()
+    send("Start", (128, 565), (310, 402))
+    send("Move", (128, 565), (248, 402))
+    # Chromium may coalesce touchmove events until the next display refresh.
+    page.wait_for_function("before=>g.camS.yaw>before", arg=yaw, polling=20, timeout=3000)
+    page.evaluate("tick()")
+    assert page.evaluate("g.camS.yaw") > yaw
+    send("End")
+    page.evaluate("tick()")
+    assert page.locator("#stick.active").count() == 0
+    assert page.locator("#prompt.walk").count() == 0
+    page.tap("#inventory")
+    page.tap("#steering summary")
+    page.tap("#mirror")
+    page.tap("#tapWalk")
+    page.locator("#sensitivity").focus()
+    page.keyboard.press("End")
+    page.keyboard.press("Escape")
+    page.reload()
+    page.evaluate("""window.g=sigfrid1959;window.time=performance.now();
+        window.tick=()=>nextFrame(time+=50);tick()""")
+    assert page.locator("#stick").bounding_box()["x"] > 195
+    assert page.locator("#sensitivity").input_value() == "200"
+    page.touchscreen.tap(200, 540)
+    page.evaluate("tick()")
+    assert page.locator("#prompt.walk").count() == 0
+    yaw = page.evaluate("g.camS.yaw")
+    page.keyboard.down("z")
+    page.evaluate("tick()")
+    page.keyboard.up("z")
+    assert abs(page.evaluate("g.camS.yaw") - yaw - .235) < .001
+
+    # Slide the same finger across both arrows while airborne.
+    page.evaluate("g.startClimb()")
+    page.tap("#roofGo")
+    left, right, jump = [page.locator(f'[data-move="{key}"]').bounding_box()
+                         for key in ("arrowleft", "arrowright", "jump")]
+    assert jump["x"] < left["x"] < right["x"]
+    r, l = (right["x"]+30, right["y"]+30), (left["x"]+30, left["y"]+30)
+    j = (jump["x"]+39, jump["y"]+39)
+    send("Start", r)
+    page.evaluate("tick();tick();tick()")
+    assert page.evaluate("g.climb.vx>0")
+    send("Start", r, j)
+    page.evaluate("tick()")
+    send("Move", l, j)
+    page.wait_for_selector('[data-move=arrowleft].pressed', timeout=3000)
+    page.evaluate("tick();tick();tick()")
+    assert page.evaluate("g.climb.vx<0 && g.climb.y>0")
+    send("End")
+    assert page.locator("#roofPad .pressed").count() == 0
+
+    # Simulate standard Gamepad API input including held A across the start screen.
+    page.evaluate("""g.startClimb();
+        window.pad={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
+        navigator.getGamepads=()=>[pad];
+        pad.buttons[0].pressed=true;tick();tick()""")
+    assert page.evaluate("!g.climb.paused && g.climb.y===0")
+    page.evaluate("pad.buttons[0].pressed=false;tick();pad.buttons[0].pressed=true;tick()")
+    assert page.evaluate("g.climb.y>0")
+    page.evaluate("pad.buttons[9].pressed=true;tick()")
+    assert page.evaluate("g.climb.paused")
+    page.tap("#roofExit")
+    page.evaluate("pad.axes=[.11,.1,.07,-.12];tick()")
+    pose = page.evaluate("[g.player.position.x,g.player.position.z,g.camS.yaw,g.camS.pitch]")
+    page.evaluate("tick();tick()")
+    assert page.evaluate("[g.player.position.x,g.player.position.z,g.camS.yaw,g.camS.pitch]") == pose
+    page.evaluate("pad.axes=[0,-1,1,0];tick();tick()")
+    assert page.evaluate("g.camS.yaw") < pose[2]
+    assert page.evaluate("g.player.position.x") < pose[0]
+
+
 def mobile(page, url):
     page.emulate_media(reduced_motion="reduce")
     fixed_clock(page)
@@ -430,8 +520,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (mobile, sacristy, flames, scaffold, photographer)
+        for test in (controls, photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (controls, mobile, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

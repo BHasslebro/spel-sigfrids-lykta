@@ -39,36 +39,63 @@ const Summer = (() => {
     p.userData.bag=bag;
   }
 
-  function joystick(el, cancelWalk) {
-    let owner=null;
-    const stick={x:0,y:0,reset(){
-      stick.x=stick.y=0;
-      owner=null;
-      el.firstElementChild.style.transform='';
-      el.classList.remove('active');
-    }};
-    function move(e) {
-      if(owner!==e.pointerId)return;
-      const box=el.getBoundingClientRect(),radius=box.width*.34;
-      const x=e.clientX-box.left-box.width/2,y=e.clientY-box.top-box.height/2;
-      const length=Math.hypot(x,y), factor=length<radius*.1?0:1/Math.max(radius,length);
-      stick.x=x*factor;
-      stick.y=y*factor;
-      el.firstElementChild.style.transform='translate('+stick.x*radius+'px,'+stick.y*radius+'px)';
+  function joystick(el,cancelWalk,options){
+    const knob=el.firstElementChild;
+    let owner=null,origin,base,radius;
+    const stick={
+      x:0,y:0,
+      get active(){return owner!==null},
+      owns(e){return owner===e.pointerId},
+      reset(){
+        owner=null;stick.x=stick.y=0;
+        knob.style.transform=el.style.transform='';
+        el.classList.remove('active','running');
+      },
+      start(e,point){
+        if(owner!==null||el.hidden)return;
+        owner=e.pointerId;
+        const box=el.getBoundingClientRect();
+        radius=box.width*.34;
+        base={x:box.left+box.width/2,y:box.top+box.height/2};
+        // En tumme på själva knoppen ska kunna vila utan att figuren rör sig.
+        const center=Math.hypot(e.clientX-base.x,e.clientY-base.y)<radius*.53;
+        origin=point||(center&&options.floating?{x:e.clientX,y:e.clientY}:{...base});
+        cancelWalk();el.classList.add('active');
+        move(e);
+      },
+      move
+    };
+    function move(e){
+      if(!stick.owns(e))return;
+      let x=e.clientX-origin.x,y=e.clientY-origin.y;
+      const length=Math.hypot(x,y);
+      // Låt basen följa långa drag. Det ska gå snabbt att vända även då.
+      if(options.floating){
+        const excess=length-radius*1.22;
+        if(excess>0){
+          origin.x+=x*excess/length;origin.y+=y*excess/length;
+        }
+        el.style.transform='translate('+(origin.x-base.x)+'px,'+(origin.y-base.y)+'px)';
+      }
+      const amount=THREE.MathUtils.clamp((length/radius-.13)/.87,0,1);
+      const visual=1/Math.max(radius,length);
+      knob.style.transform='translate('+x*visual*radius+'px,'+y*visual*radius+'px)';
+      el.classList.toggle('running',amount>.85);
+      // Tåla lite sidledsfel när tummen pekar rakt fram.
+      const trim=n=>Math.sign(n)*Math.max(0,Math.abs(n)-length*.085);
+      x=trim(x);y=trim(y);
+      const gain=amount/(Math.hypot(x,y)||1);
+      stick.x=x*gain;stick.y=y*gain;
     }
     el.onpointerdown=e=>{
-      if(owner!==null)return;
-      e.preventDefault();
-      owner=e.pointerId;
-      el.setPointerCapture(owner);
-      cancelWalk();
-      el.classList.add('active');
-      move(e);
+      if(stick.active||e.button!==0)return;
+      e.preventDefault();el.setPointerCapture(e.pointerId);stick.start(e);
     };
     el.onpointermove=move;
     el.onpointercancel=el.onlostpointercapture=el.onpointerup=e=>{
-      if(owner===e.pointerId)stick.reset();
+      if(stick.owns(e))stick.reset();
     };
+    el.oncontextmenu=e=>e.preventDefault();
     return stick;
   }
 

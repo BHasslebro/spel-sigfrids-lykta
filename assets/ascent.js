@@ -16,7 +16,7 @@ function createAscent({save,state,leave,arrive}){
   ];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const held=new Set(),pads=new Map();
-  let run=null,lastPad=false,lag=0;
+  let run=null,lag=0;
   const easy=$('easy');
   easy.checked=!!Lykta.read('lugn-klattring');
   function setting(value){
@@ -87,15 +87,30 @@ function createAscent({save,state,leave,arrive}){
     }
   });
   window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()));
-  for(const btn of panel.querySelectorAll('[data-move]')){
+  const buttons=Array.from(panel.querySelectorAll('[data-move]'));
+  function updatePad(id,direction){
+    if(direction)pads.set(id,direction);
+    else pads.delete(id);
+    const active=new Set(pads.values());
+    for(const button of buttons)button.classList.toggle('pressed',active.has(button.dataset.move));
+  }
+  for(const btn of buttons){
     btn.onpointerdown=e=>{
+      if(!run||run.paused||e.button!==0)return;
       e.preventDefault();btn.setPointerCapture(e.pointerId);
-      pads.set(e.pointerId,btn.dataset.move);btn.classList.add('pressed');
+      updatePad(e.pointerId,btn.dataset.move);
       if(btn.dataset.move==='jump')jump();
     };
-    btn.onpointercancel=btn.onpointerup=btn.onlostpointercapture=e=>{
-      pads.delete(e.pointerId);btn.classList.remove('pressed');
+    btn.onpointermove=e=>{
+      const dir=pads.get(e.pointerId);
+      if(!dir||dir==='jump')return;
+      // Behåll riktningen i mellanrummet tills tummen tydligt passerat mitten.
+      const left=buttons[0].getBoundingClientRect(),right=buttons[1].getBoundingClientRect();
+      const midpoint=(left.right+right.left)/2;
+      if(dir==='arrowleft'&&e.clientX>midpoint+4)updatePad(e.pointerId,'arrowright');
+      if(dir==='arrowright'&&e.clientX<midpoint-4)updatePad(e.pointerId,'arrowleft');
     };
+    btn.onpointercancel=btn.onpointerup=btn.onlostpointercapture=e=>updatePad(e.pointerId,null);
     btn.oncontextmenu=e=>e.preventDefault();
   }
   function platforms(level=run.lvl){
@@ -122,7 +137,8 @@ function createAscent({save,state,leave,arrive}){
     if(c.ride&&floor[2]&&old[2])c.x+=floor[2][0]-old[2][0];
     const drive=c.lvl%2?-axis:axis;
     if(drive)c.face=Math.sign(drive);
-    const push=(c.ground?1550:1040)*dt;
+    const reversing=drive*c.vx<0;
+    const push=(c.ground?1550:1040)*(reversing?2:1)*dt;
     c.vx+=clamp(drive*169-c.vx,-push,push);
     if(c.buffer>0&&c.coyote>0){
       c.vy=354;c.ground=false;c.ride=false;c.buffer=c.coyote=0;
@@ -156,15 +172,17 @@ function createAscent({save,state,leave,arrive}){
       c.x=385;c.rise=.001;c.buffer=0;
     }
   }
-  function frame(dt){
-    if(!run||run.paused)return;
-    const pad=navigator.getGamepads&&Array.from(navigator.getGamepads()).find(Boolean);
-    const pressed=i=>!!pad?.buttons[i]?.pressed;
-    if(pressed(0)&&!lastPad)jump();
-    lastPad=pressed(0);
+  function frame(dt,pad){
+    if(!run)return;
+    if(pad?.pressed(9)){if(run.paused)resume();else pause();return}
+    if(run.paused){
+      if(pad)padSelect(menu,pad);
+      return;
+    }
+    if(pad?.pressed(0))jump();
     const down=(d,k)=>held.has(d)||held.has(k)||Array.from(pads.values()).includes(d);
-    const axis=Number(down('arrowright','d')||pressed(15)||pad?.axes[0]>.25)-
-      Number(down('arrowleft','a')||pressed(14)||pad?.axes[0]<-.25);
+    const axis=Number(down('arrowright','d')||pad?.held(15)||pad?.x>.12)-
+      Number(down('arrowleft','a')||pad?.held(14)||pad?.x<-.12);
     lag+=Math.min(.1,dt);
     while(run&&lag>=1/120){step(1/120,axis);lag-=1/120}
     if(run)draw();

@@ -6,9 +6,11 @@
 
 Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller har kommit en bit in i något uppdrag.
 
-- På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Tryck på centreringsknappen eller R för att få kameran bakom figuren igen. Under klättringen visas separata knappar.
+- På mobil kan du dra nedtill till vänster för att gå. Spaken följer tummen vid långa drag. När ringen blir gul springer du. Svep med andra tummen för att se dig omkring och nyp med två fingrar över bilden för att zooma. Tryck på centreringsknappen eller R för att få kameran bakom figuren igen. Under klättringen visas separata knappar.
+- Under *Dagbok → Styrning* kan du justera kamerans känslighet, välja en fast spak, flytta spaken och klätterpilarna till höger eller slå av gång med tryck på marken. Du kan fortfarande trycka på personer och föremål. Inställningarna sparas lokalt i webbläsaren.
+- Med handkontroll styr du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
-- På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Dra för att vrida kameran, använd E för att prata och mellanslag för att hoppa på ställningen.
+- På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Vrid kameran med musen eller Z och X. Använd E för att prata och mellanslag för att hoppa på ställningen. Flytta mellan runorna med pilarna och välj med Enter.
 - Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
 
@@ -31,7 +33,7 @@ Under *Album* sparas den senaste bilden av varje uppdragsmotiv och ett eget moti
 
 ### Över taken
 
-Stegen vid ställningen öppnar en separat actionbana med en egen startskärm. Håll vänster eller höger för att springa. Använd A och D eller piltangenterna på dator. Hoppa med mellanslag eller med *Hoppa* på mobilen. Du klättrar automatiskt vid stegarna. På högre våningar finns rörliga hissflak. Ett fall tar dig tillbaka till början av samma våning.
+Stegen vid ställningen öppnar en separat actionbana med en egen startskärm. Håll vänster eller höger för att springa. Glid mellan pilarna för att vända utan att släppa. Använd A och D eller piltangenterna på dator. Hoppa med mellanslag eller med *Hoppa* på mobilen. Du klättrar automatiskt vid stegarna. På högre våningar finns rörliga hissflak. Ett fall tar dig tillbaka till början av samma våning.
 
 Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en lugn bana med hela plankor eller gå ner till marken. Om du lämnar banan får du börja från marken nästa gång.
 
@@ -75,4 +77,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning. Fototestet kontrollerar tre motiv, sidouppdragets avslut, nedladdningslänken till tidningen och att bilder och position finns kvar när spelet laddas om.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Styrningen testas med samtidiga svep, sparade inställningar, spegelvända knappar, vändning under hopp och en simulerad handkontroll. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning. Fototestet kontrollerar tre motiv, sidouppdragets avslut, nedladdningslänken till tidningen och att bilder och position finns kvar när spelet laddas om.
