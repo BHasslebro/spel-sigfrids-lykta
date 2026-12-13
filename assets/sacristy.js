@@ -42,8 +42,25 @@ function sacristyControls(room, use) {
     $('sakInspect').setAttribute('aria-label','Undersök '+h.name.toLowerCase());
     for(const [index,b] of buttons)b.setAttribute('aria-pressed',String(index===room.sel));
   }
-  $('sakPrev').onclick=()=>cycle(-1);
-  $('sakNext').onclick=()=>cycle(1);
+  // Direkt efter ett svep kan webbläsaren utelämna klicket på nästa tryck.
+  function arrow(button,step){
+    let press=null;
+    button.addEventListener('touchstart',e=>{
+      press=e.touches.length===1?e.touches[0].identifier:null;
+    },{passive:true});
+    button.addEventListener('touchcancel',()=>{press=null});
+    button.addEventListener('touchend',e=>{
+      const touch=e.changedTouches[0];
+      if(touch.identifier!==press||!e.cancelable)return;
+      press=null;
+      e.preventDefault(); // Endast ett steg även om trycket annars skulle ge ett klick.
+      const r=button.getBoundingClientRect();
+      if(touch.clientX>=r.left&&touch.clientX<=r.right&&touch.clientY>=r.top&&touch.clientY<=r.bottom)cycle(step);
+    },{passive:false});
+    button.onclick=()=>cycle(step);
+  }
+  arrow($('sakPrev'),-1);
+  arrow($('sakNext'),1);
   $('sakInspect').onclick=()=>use(room.sel);
   $('sakBrowse').onclick=()=>{
     list.showModal();

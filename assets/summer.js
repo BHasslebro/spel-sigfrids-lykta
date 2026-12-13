@@ -274,15 +274,36 @@ const Summer = (() => {
       src.start(start,Math.random());src.stop(start+.16);
       note(wood?192:103,0,wood?.36:.1,wood?.063:.03,.004);
     }
-    let distance=0,nextPhrase=0,bar=0;
+    // Ett dämpat knarr följt av årbladet som går genom vattnet.
+    function oar(){
+      const start=ac.currentTime;
+      note(153,0,.24,.026,.015);
+      note(121,.045,.4,.014,.025);
+      const splash=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+      splash.buffer=noise;
+      filter.type='bandpass';filter.Q.value=.75;
+      filter.frequency.setValueAtTime(370,start);
+      filter.frequency.linearRampToValueAtTime(1350,start+.24);
+      filter.frequency.exponentialRampToValueAtTime(260,start+1.1);
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(.14,start+.23);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+1.5);
+      splash.connect(filter).connect(gain).connect(bus);
+      splash.start(start,Math.random()*.4);splash.stop(start+1.6);
+    }
+    let distance=0,nextPhrase=0,bar=0,nextOar=0;
     const phrases=[
       [293.66,440,523.25,493.88,440],
       [261.63,392,440,329.63],
       [220,293.66,349.23,440,392],
       [196,293.66,329.63,293.66]
     ];
-    return (step,stage,vision)=>{
+    return (step,stage,vision,crossing=false)=>{
       if(!Lykta.sound||ac.state!=='running')return;
+      if(crossing){
+        if(ac.currentTime>=nextOar){oar();nextOar=ac.currentTime+2.55}
+        return;
+      }
       distance+=step;
       if(distance>.91||vision){distance=0;knock(vision)}
       if(ac.currentTime<nextPhrase)return;

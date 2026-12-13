@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 245">
+  <title>Arkitektens teckning av båten med tre ljus</title>
+  <defs>
+    <linearGradient id="papper" x2="0.9" y2="0.35">
+      <stop stop-color="#b99761"/><stop offset=".18" stop-color="#e8d1a0"/>
+      <stop offset=".8" stop-color="#f2dfa9"/><stop offset="1" stop-color="#d8bb81"/>
+    </linearGradient>
+    <filter id="krita">
+      <feTurbulence baseFrequency=".17" numOctaves="3" type="fractalNoise" result="brus"/>
+      <feDisplacementMap in="SourceGraphic" in2="brus" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <path id="ljus" d="M0 0Q-16 -5 0 -29Q17 -7 0 0Z" fill="#ffdb3b" stroke="#dc7c23" stroke-width="3"/>
+  </defs>
+  <path fill="url(#papper)" d="M5 8L223 5L239 10L241 4L472 7L476 190L467 194L475 199L472 238L30 240L6 218Z"/>
+  <g filter="url(#krita)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="#456979" stroke-width="3" opacity=".8">
+      <path d="M28 178L46 105L62 167L76 93L91 175M393 156L415 90L420 161L444 113L454 167"/>
+      <path d="M26 197Q44 186 63 193T102 194M367 193Q385 185 405 193T451 194M46 210L138 208L111 217L238 210L205 220L324 211L291 220L429 207M78 224L136 222M350 222L410 218"/>
+      <circle cx="378" cy="50" r="22" fill="#f3d288"/>
+      <path d="M98 28L114 50M96 48L114 29M104 25L105 53M50 64L69 77M53 80L64 58M335 76L348 94M348 77L333 95"/>
+    </g>
+    <path d="M238 22L244 179M110 143L238 30L370 148" stroke="#78513a" stroke-width="4"/>
+    <path d="M157 39L311 35Q294 85 315 128L162 122Q148 75 157 39Z" fill="#f7e9be" stroke="#6b4c37" stroke-width="4"/>
+    <path d="M167 47L171 114L180 49L185 114M208 47L204 114L218 45L220 114M253 45L248 116L265 49L269 118M293 44L285 117L299 120" stroke="#b53f29" stroke-width="9"/>
+    <path d="M96 136Q136 173 245 170Q357 171 384 135L339 195L143 193Z" stroke="#6b432c" fill="#a96c42" stroke-width="4"/>
+    <path d="M105 150Q84 110 86 136M377 148Q402 108 398 138M140 176Q275 196 350 171" stroke="#67452b" stroke-width="4"/>
+    <use href="#ljus" x="170" y="160"/><use href="#ljus" x="241" y="164"/><use href="#ljus" x="309" y="160"/>
+  </g>
+  <path stroke="#745426" opacity=".25" stroke-width="3" d="M240 9L236 238M5 126L473 120M6 218L33 213L30 240" fill="none"/>
+  <path stroke="#fffae8" opacity=".45" d="M242 9L238 238M5 128L473 122"/>
+</svg>

@@ -105,6 +105,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/adventures.css">
 <link rel="stylesheet" href="assets/chapter.css">
+<link rel="stylesheet" href="assets/mystery.css">
 </head>
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
@@ -118,6 +119,21 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <canvas id="cv" aria-label="Domkyrkan i byggnadsställning 1959 i 3D. Klicka för att gå och prata."></canvas>
     <div class="era"><b>1959</b><span>Domkyrkan renoveras. Västtornen står i ställning och får spiror.</span></div>
     <div id="labels"></div>
+    <button id="compass" aria-label="Karta" aria-haspopup="dialog">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" stroke="currentColor" fill="none" stroke-width="3" stroke-dasharray="1 3.32"/>
+        <g transform="rotate(20 32 32)" fill="currentColor">
+          <path d="M32 5L39 32 32 59 25 32Z"/><path d="M32 6L32 32 25 32Z M32 32L39 32 32 58Z" fill="#987339"/>
+          <path d="M6 32L25 28V36Z M58 32L39 28V36Z"/>
+          <circle cx="32" cy="32" r="5" stroke="#ffe199" fill="#113444"/>
+        </g>
+      </svg><em>Karta</em>
+    </button>
+    <div id="whisper" role="status"><small></small><span></span></div>
+    <div id="voyage" hidden>
+      <p>Tre lågor över Växjösjön. När du viskar de tre namnen hörs årslagen igen.</p>
+      <button id="stay" class="action">Tillbaka till äventyret</button>
+    </div>
     <div id="stick" hidden aria-label="Styrspak"><i></i></div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
@@ -146,6 +162,30 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <div class="card"><h2 id="mission">Uppdrag</h2><p id="goal" aria-live="polite"></p><button class="action" id="walk" data-icon="pin">Gå till målet</button></div>
   </aside>
 </main>
+<dialog id="atlas" aria-labelledby="mapTitle">
+  <button class="close" data-icon="close" aria-label="Stäng kartan"></button>
+  <span class="legend">Växjö · 1959</span>
+  <h2 id="mapTitle">Kyrkplatsen</h2>
+  <div class="mapTabs">
+    <button class="action" id="mapMain">Huvudäventyret</button>
+    <button class="action" id="mapSide">Lågorna</button>
+  </div>
+  <canvas id="mapArt" width="1000" height="804" role="img" aria-label="Karta över domkyrkan. Blå punkt visar din plats, streckad linje visar vägen."></canvas>
+  <p id="mapText"></p>
+  <div class="mapActions">
+    <button class="action primary" id="mapTrack" data-icon="pin">Följ spåret</button>
+    <button class="action primary" id="mapReplay" hidden>Se båten igen</button>
+    <button class="action" id="mapLight" hidden>Skymning</button>
+  </div>
+</dialog>
+<dialog id="seal" aria-labelledby="sealTitle">
+  <button class="close" data-icon="close" aria-label="Stäng sigillet"></button>
+  <span id="sealNumber"></span><h2 id="sealTitle"></h2>
+  <div id="disc" role="group" aria-label="Sigill"></div>
+  <p id="sealHint" aria-live="polite"></p>
+  <button id="again" class="action" hidden>Spela igen</button>
+  <button id="sealDone" class="action primary" hidden>Fortsätt</button>
+</dialog>
 <dialog id="sakList" aria-labelledby="roomTitle">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <h2 id="roomTitle">Sakristian</h2>
@@ -157,6 +197,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <dialog id="journal" aria-label="Dagbok och inställningar">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <div class="card"><h2>Min dagbok</h2><p id="entry"></p><p id="journalGoal"></p></div>
+<div class="card"><h2>De tre lågorna</h2><p id="tale"></p><img id="keepsake" class="sketch" src="assets/teckning.svg" alt="Arkitektens barndomsteckning" hidden><small>Välj Lågorna på kartan för att följa sidospåret. Enligt sägnen visade ett ljus över sjön Sigfrid vägen till hans tre systersöner. Båten och sigillen är en fri tolkning.</small></div>
 <div class="card"><h2>Fickan</h2><ul id="inv"></ul></div>
   <div class="card wx"><h2>Väder</h2><p id="wxNow"></p>
     <div id="wxBtns"><button data-w="auto">Växlande</button><button data-w="sol">Sol</button><button data-w="halv">Halvklart</button><button data-w="mulet">Mulet</button><button data-w="regn">Regn</button><button data-w="skur">Skur</button></div>
@@ -224,6 +265,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/characters.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy.js"></script>
+<script src="assets/twilight.js"></script>
+<script src="assets/seals.js"></script>
+<script src="assets/mystery.js"></script>
 <script>
 "use strict";
 if(Lykta.webgl()){
@@ -266,20 +310,9 @@ function mesh(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.positio
 // himmel med moln
 const CLOUDS=[];
 const sky=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{light:{value:1},top:{value:new THREE.Color("#427ca2")},hor:{value:new THREE.Color("#ffdbb0")}},
+  uniforms:{clock:{value:0},dusk:{value:0},light:{value:1},top:{value:new THREE.Color("#427ca2")},hor:{value:new THREE.Color("#ffdbb0")}},
   vertexShader:"varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:`uniform vec3 top,hor;
-    uniform float light;
-    varying vec3 p;
-    void main(){
-      vec3 dir=normalize(p);
-      float t=smoothstep(-.05,.69,dir.y);
-      float s=max(0.,dot(dir, normalize(vec3(-.9,.34,.38))));
-      vec3 sky=mix(hor,top,pow(t,.48));
-      sky+=light*(vec3(.49,.19,.04)*pow(s,6.)+vec3(1.,.55,.18)*pow(s,54.)+vec3(2.)*smoothstep(.9996,.99982,s));
-      gl_FragColor=vec4(sky,1.);
-      #include <encodings_fragment>
-    }`}));
+  fragmentShader:Twilight.skyShader}));
 sky.renderOrder=-1;scene.add(sky);
 const ctex=(w,h,draw,rep)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}t.anisotropy=8;return t};
 const R=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
@@ -646,9 +679,13 @@ if(!pending)ready();
 const initialCam={yaw:Math.PI/2+.03,pitch:.1,dist:4.8};
 const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
 let route=[],target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
-addEventListener("keydown",e=>{if($("journal").open||$("sakList").open)return;
+addEventListener("keydown",e=>{if($("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
   if(movie.active){movie.end();e.preventDefault();return}
+  if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
+  if(k==="m"&&!inSak&&!climb&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden){
+    e.preventDefault();mystery.showMap();return
+  }
   if(k==="shift")keys.shift=1;
   if(!$("lock").hidden){lockKey(k,e);return}
   if(inSak&&$("dlg").hidden){if(k==="arrowleft"||k==="a"){roomControls.cycle(-1);e.preventDefault()}else if(k==="arrowright"||k==="d"){roomControls.cycle(1);e.preventDefault()}else if(k==="escape")exitSak();
@@ -672,7 +709,7 @@ function visit(key){
   const [x,z]=IT[key].reach;
   walkTo({x,z},key);
 }
-$("walk").onclick=()=>{if(pendingAct)stopWalking();else if(NEXT[S.st])visit(NEXT[S.st])};
+$("walk").onclick=()=>{if(pendingAct)stopWalking();else if(mystery.target())visit(mystery.target())};
 const stick=Summer.joystick($("stick"),stopWalking);
 function releaseKeys(){
   stick.reset();
@@ -730,6 +767,10 @@ function goalText(){if(inSak)return sakGoal();return["Prata med arkitekten vid s
  "Något lyser högst upp i ställningen. Klättra upp dit – stegen står vid sydvästra hörnet.",
  "Du har hittat lyktan! Läs om den verkliga runstenen i dagboken."][S.st]}
 const NEXT=["arch","vakt","key","vakt","door","stone","stone","ladder",null];
+const mystery=createMystery({
+  scene,player,items:IT,verbs:VERB,mainTarget:()=>NEXT[S.st],state:()=>S,save,ui,release:releaseKeys,
+  stop:stopWalking,texture:ctex,path:goal=>walkingPath(player.position,goal,COL,CIR)
+});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
@@ -747,22 +788,40 @@ $("recall").onclick=()=>{
   say("Lyktans minne",["Tyke står kvar vid stenen. Långt borta hörs slag mot trä."],[["Tillbaka till 1959",returnToTown]]);
 };
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
+  if(k==="flame"){mystery.touch();return}
   if(k==="arch"||k==="vakt"||k==="murare"){
     const actor=IT[k].obj;
     actor.rotation.y=k==="murare"?0:Math.atan2(player.position.x-actor.position.x,player.position.z-actor.position.z);
   }
   if(k==="arch"){
-    if(st===0)say("Arkitekten",["Du måste vara min nya sommarhjälp. Ser du stenen där borta vid koret? Titta på de sista tecknen.",
+    const answers=[
+      ["Ser du det blå ljuset?", "Du ser det också? När jag var liten ritade jag av det i gruset. Då hörde jag någon viska mitt namn.",
+       "En dag frågade jag mor varför hon kallade på mig. Hon såg så konstig ut. Sedan frågade hon om jag var säker på att det var mitt namn."],
+      ["Vem var Unaman?", "Unaman … Det var det jag hörde! Jag var sju år. Jag trodde att mor ropade på mig.",
+       "Hon berättade att Sigfrid hade tre systersöner. Unaman var en av dem. Vill du höra vad de andra hette får du gå runt hörnet till västporten."],
+      ["Hör du årorna?", "Ja. Lyssna noga. Ett årtag, och så en paus. Sedan ett till. Varje kväll sedan vi reste ställningen.",
+       "Gå ner till sjön och se efter. Är det någon där ute så hälsa från mig."],
+      ["Jag såg en båt på sjön.", "Med tre ljus? Vänta lite. Jag har en teckning här i fickan. Jag gjorde den när jag var sju.",
+       '<img class="sketch" src="assets/teckning.svg" alt="Ett randigt segel och tre små lågor i gult"><i>Han vecklar ut ett nött papper.</i>',"Jag har aldrig visat den för någon förut. Ta den du. Lägg den i din dagbok."]
+    ][mystery.count()];
+    const accept=st===0?["Jag ska ta reda på det",()=>{S.st=1;save();ui()}]:["Tack",null];
+    const ask=[answers[0],()=>say("Arkitekten",answers.slice(1),[accept],line=>{
+      if(line===1&&mystery.count()===3){S.sketch=true;save();ui()}
+    })];
+    const lines=st===0?["Du måste vara min nya sommarhjälp. Ser du stenen där borta vid koret? Titta på de sista tecknen.",
       "Målaren vill fylla i dem i morgon. Men här står ett namn, och jag tänker inte låta honom gissa. Någon högg det i sten för tusen år sedan.",
-      "Fråga vaktmästaren efter <b>runradskortet</b>. I sakristian finns också en gammal avritning. Kan du ta reda på vem stenen restes efter?"],[["Jag ska ta reda på det",()=>{S.st=1;save();ui()}]]);
-    else if(st<5)say("Arkitekten",["Har du hittat runradskortet och avritningen? Vaktmästaren vet var sakerna finns."]);
-    else if(st<7)say("Arkitekten",["Vet du vad det står? Gå till stenen vid korets östra vägg."]);
-    else say("Arkitekten",["<i>Tyke reste stenen efter Gunnar, Grims son.</i> Nästan tusen år sedan …","Undrar vem de var. Vänta – vad är det som lyser där uppe i ställningen?"])}
+      "Fråga vaktmästaren efter <b>runradskortet</b>. I sakristian finns också en gammal avritning. Kan du ta reda på vem stenen restes efter?"]:
+      st<5?["Har du hittat runradskortet och avritningen? Vaktmästaren vet var sakerna finns."]:
+      st<7?["Vet du vad det står? Gå till stenen vid korets östra vägg."]:
+      st===7?["<i>Tyke reste stenen efter Gunnar, Grims son.</i> Nästan tusen år sedan …","Undrar vem de var. Vänta – vad är det som lyser där uppe i ställningen?"]:
+      ["Så det var en lykta! Du får behålla den. Jag tror att det var dig den väntade på."];
+    say("Arkitekten",lines,[ask,accept]);
+  }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",["Arkitekten letar efter dig. Han står vid ställningen på västsidan."]);
     else if(st===1)say("Vaktmästaren",["Runradskortet? Det ligger inlåst i sakristian. Men jag har tappat hela nyckelknippan!",
       "Jag var uppe vid ställningen i morse och pratade med muraren. Den måste ha ramlat ur fickan där, vid sydvästra hörnet. Hittar du den, så får du låna nyckeln till sakristian."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
-    else if(st===2)say("Vaktmästaren",["Titta vid foten av ställningen, i sydvästra hörnet. Den glänser i solen."]);
+    else if(st===2)say("Vaktmästaren",["Titta vid foten av ställningen, i sydvästra hörnet. Den glänser i gruset."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
       "Koden till skrinet skrev jag på en lapp i skrivbordslådan. Och den lilla lådnyckeln … den gömde jag där tiden står still. Det får du klura på!"],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
@@ -1013,6 +1072,7 @@ function ui(){
     "Högst upp, ovanför hela Växjö, hittade jag lyktan."
   ][S.st];
   $("goal").textContent=goalText();$("journalGoal").textContent=goalText();
+  mystery.sync();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
   carried.visible=S.st===8; $("recall").hidden=S.st!==8||inSak||!!climb||!$("dlg").hidden;
@@ -1021,14 +1081,14 @@ $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort dina fynd i 1959?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(climb)endClimb();
   $("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
-  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;DIAL.fill(0);CL.seen={};Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;ui();intro()};
+  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);CL.seen={};Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;ui();intro()};
 const marker=document.createElement("button");
 marker.className="lbl now";
-marker.onclick=()=>{if(NEXT[S.st])visit(NEXT[S.st])};
+marker.onclick=()=>{if(mystery.target())visit(mystery.target())};
 $("labels").append(marker);
 const v3=new THREE.Vector3();
 function placeLabels(){
-  const nx=NEXT[S.st], w=fig.clientWidth, h=fig.clientHeight;
+  const nx=mystery.target(), w=fig.clientWidth, h=fig.clientHeight;
   marker.hidden=true;
   if(climb||!nx||near===nx||!$("dlg").hidden)return;
   const it=IT[nx];
@@ -1084,6 +1144,7 @@ let AUD=null;function startAudio(){if(AUD||!(window.AudioContext||window.webkitA
 function setWeather(mode){WX.mode=mode;if(mode!=="auto"){WX.state=mode}WX.next=90+R()*90;wxUI()}
 function wxUI(){const P=WX_PRESET[WX.state];$("wxNow").textContent=P.ic+" "+P.name+(WX.mode==="auto"?" · växlande":"");for(const b of document.querySelectorAll("#wxBtns button"))b.classList.toggle("on",b.dataset.w===WX.mode);$("wxSnd").textContent=WX.sound?"Väderljud på":"Väderljud av"}
 const summerDay=Summer.landscape({scene,people:FIGS,crowns:CROWNS,water,time:WEATHER_U.uTime,software,texture:ctex});
+const twilight=Twilight.build({scene,sky,sun,hemi,water,glow:glowTex,texture:ctex,player,clouds:CLOUDS,overcast});
 function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt;if(WX.next<=0){const o=WX_NEXT[WX.state];WX.state=o[(R()*o.length)|0];WX.next=70+R()*110;wxUI()}}
   const P=WX_PRESET[WX.state],c=WX.cur;c.c+=(P.c-c.c)*Math.min(1,dt*.05);c.w+=(P.w-c.w)*Math.min(1,dt*.08);const rt=c.c>.85?P.r:0;c.r+=(rt-c.r)*Math.min(1,dt*(rt>c.r?.12:.2));
   WX.wet=Math.max(0,Math.min(1,WX.wet+(c.r>.05?dt*.05*c.r:-dt*.006)));// marken blir våt fort och torkar långsamt
@@ -1102,7 +1163,8 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   water.material.color.copy(wxCol("#538197","#3d4d55","#36444b",cov,rr));water.material.shininess=60-cov*35;
   rain.material.uniforms.uRain.value=rr;rain.material.uniforms.uWindR.value=c.w;rain.material.uniforms.uCam.value.copy(camera.position);rain.visible=rr>.01;
   for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
-  if(AUD){AUD.score(0,S.st,false);const on=WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
+  twilight(dt,t,!!S.dusk,mystery.count()===3);
+  if(AUD){AUD.score(0,S.st,false,mystery.crossing);const on=WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
 $("wxSnd").onclick=()=>{if(!Lykta.sound)$("audio").click();WX.sound=!WX.sound;if(WX.sound){startAudio();AUD?.ac.resume()}wxUI()};
 function unlockAudio(){
@@ -1240,7 +1302,7 @@ function enterSak(){
   SAK.anim.lucka=S.sak.lucka?1:0;SAK.anim.lada=S.sak.lada?1:0;SAK.anim.lock=has("card")?1:0;sakUI();
   if(!S.sak.seen){S.sak.seen=1;save();say("Sakristian",["Det är halvmörkt. Fönsterluckan är stängd, och dagsljuset kommer bara in genom dörren bakom dig.","Svep åt sidan eller använd pilarna för att se dig omkring. Välj <b>Undersök</b> när du vill titta närmare. Du kan också välja ur <b>Alla föremål</b>."])}}
 function exitSak(){if(!$("lock").hidden)closeLock();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
-  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("",["Du kliver ut i solen igen, med runradskortet och avritningen i fickan.","Nu kan du tyda runstenen vid korets östra vägg."])}ui()}
+  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("",["Du kliver ut på kyrkbacken igen, med runradskortet och avritningen i fickan.","Nu kan du tyda runstenen vid korets östra vägg."])}ui()}
 function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock").hidden)return;const f=S.sak,done=()=>{save();sakUI()};
   switch(h.id){
   case "lucka":if(!f.lucka)say("Fönsterluckan",["Du lyfter av järnhaken och skjuter upp de tunga ekluckorna. Junisolen faller in över golvet, och nu ser du rummet ordentligt."],[["Bra",()=>{f.lucka=1;done()}]]);
@@ -1283,7 +1345,11 @@ function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,
 new ResizeObserver(resize).observe(fig);resize();
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if($("journal").open||$("sakList").open||document.hidden){requestAnimationFrame(loop);return}
+  if($("journal").open||$("sakList").open||mystery.modal||document.hidden){requestAnimationFrame(loop);return}
+  if(mystery.crossing){
+    mystery.frame(dt,camera,now/1000);updateWeather(dt,now);renderer.render(scene,camera);
+    requestAnimationFrame(loop);return
+  }
   if(remembering){
     const t=Summer.reduced.matches?0:now/1000;
     WEATHER_U.uTime.value=t;
@@ -1298,7 +1364,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     }
     requestAnimationFrame(loop);return
   }
-  $("walk").hidden=!!climb||inSak||!NEXT[S.st]||!$("dlg").hidden;
+  $("walk").hidden=!!climb||inSak||!mystery.target()||!$("dlg").hidden;
   if($("walk").dataset.walking!==String(!!pendingAct)){
     $("walk").dataset.walking=String(!!pendingAct);
     $("walk").innerHTML=Lykta.icon(pendingAct?"close":"pin")+(pendingAct?"Stanna":"Gå till målet");
@@ -1356,7 +1422,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     if(talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;a[0].rotation.z=Math.cos(t*2.2)*.22;murare.userData.elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   // fyren över nästa mål
-  const nx=NEXT[S.st];if(!climb&&nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
+  const nx=mystery.target();if(!climb&&nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
+  mystery.tick(dt,now/1000,!blocked&&!climb);
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st===7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
@@ -1386,7 +1453,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   hideCrowns(head);camera.lookAt(head);
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
-if(S.st===0)intro();
+if(S.st===0&&!mystery.count())intro();
 window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},CL,LOOSE,BUCKETS,startClimb,toPlank,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
 $("prompt").onclick=()=>{if(near)act(near)};
 }

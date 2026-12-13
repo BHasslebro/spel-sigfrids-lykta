@@ -92,6 +92,81 @@ def fixed_clock(page):
         """))
 
 
+def flames(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+
+    def start():
+        page.evaluate("""window.time=performance.now();window.step=()=>nextFrame(time+=50);
+                         window.game=sigfrid1959;step()""")
+
+    def walk():
+        page.evaluate("step()")
+        page.tap("#walk")
+        page.evaluate("for(let i=0;i<900&&!document.getElementById('seal').open;i++)step()")
+        assert page.locator("#seal").is_visible()
+
+    start()
+    page.tap("#compass")
+    page.tap("#mapSide")
+    page.tap("#mapTrack")
+    walk()
+    client = page.context.new_cdp_session(page)
+    for i, button in enumerate(page.locator("#disc .starNode").all()):
+        rect = button.bounding_box()
+        point = {"x": rect["x"]+rect["width"]/2, "y": rect["y"]+rect["height"]/2}
+        client.send("Input.dispatchTouchEvent", {"type": "touchMove" if i else "touchStart",
+                                                "touchPoints": [point]})
+    client.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.tap("#sealDone")
+    page.reload()
+    start()
+    assert page.evaluate("game.S.flames===1 && game.S.dusk && game.S.trackFlame")
+    page.tap("#compass")
+    page.tap("#mapMain")
+    page.tap("#mapTrack")
+    assert page.evaluate("!game.S.trackFlame && game.S.st===0")
+    page.tap("#compass")
+    page.tap("#mapSide")
+    page.tap("#mapTrack")
+    walk()
+    for i, count in enumerate([3, 1, 2]):
+        for _ in range(count):
+            page.locator(".stoneWheel").nth(i).tap()
+    page.tap("#sealDone")
+    assert page.evaluate("game.S.flames===2")
+    walk()
+    page.wait_for_function("document.querySelector('#sealHint').textContent.startsWith('Svara')", polling=100)
+    for i in [0, 2, 1, 2]:
+        page.locator(".echoNote").nth(i).tap()
+    page.tap("#sealDone")
+    page.wait_for_selector("#voyage:visible")
+    page.evaluate("step()")
+    page.tap("#stay")
+    assert page.evaluate("game.S.st===0 && game.S.flames===3 && !game.S.trackFlame")
+    page.tap("#compass")
+    page.tap("#mapLight")
+    assert page.evaluate("!game.S.dusk")
+    page.tap("#compass")
+    page.tap("#mapSide")
+    page.tap("#mapReplay")
+    page.tap("#stay")
+    page.evaluate("step()")
+    page.tap("#walk")
+    page.evaluate("for(let i=0;i<900&&document.getElementById('dlg').hidden;i++)step()")
+    page.tap("#opts .main")
+    page.tap("#opts .main")
+    page.get_by_text("Jag såg en båt på sjön.", exact=True).tap()
+    assert "tre ljus" in page.locator("#txt").inner_text()
+    for _ in range(3):
+        page.tap("#opts .main")
+    assert page.evaluate("game.S.st===1 && game.S.flames===3 && game.S.sketch")
+    page.tap("#inventory")
+    assert page.locator("#keepsake").is_visible()
+    assert page.evaluate("document.getElementById('keepsake').naturalWidth>0")
+
+
 def chapter(page, url):
     fixed_clock(page)
     page.goto(url)
@@ -208,8 +283,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (mobile, sacristy)
+        for test in (flames, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (mobile, sacristy, flames)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []
