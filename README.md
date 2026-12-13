@@ -7,6 +7,7 @@
 Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller redan har fått ditt första uppdrag.
 
 - På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Under klättringen visas separata knappar.
+- I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
 - På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Dra för att vrida kameran, använd E för att prata och mellanslag för att hoppa på ställningen.
 - Tryck på en plats eller välj *Gå till målet* för att gå automatiskt. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
@@ -22,7 +23,7 @@ Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön 
 
 Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
 
-- `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
+- `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/characters.js` bygger ansiktsdrag, kläddetaljer, gester och gångcykler för huvudpersonerna. `assets/sacristy.js` styr sakristians kameravinklar och navigering. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
 - `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
 - `vendor/` innehåller three.js r147 och GLTFLoader under MIT-licens. Typsnitten Cinzel, Cormorant Garamond, Manrope och Noto Sans Runic kommer från Fontsource. Licenstexterna ligger intill filerna.
 
@@ -48,4 +49,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. För att testa 1959 från start till mål stegar testet fram tiden, stänger av bildritningen och väljer lugn klättring.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltestet löser också sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. För att testa 1959 från start till mål stegar testet fram tiden, stänger av bildritningen och väljer lugn klättring.

@@ -1,0 +1,254 @@
+/* Detaljer för de fyra huvudpersonerna. Modellen från Blender har ledpunkter i meter. */
+const Characters=(()=>{
+  const V=THREE.Vector3;
+  const skinMaterial=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const orb=new THREE.SphereGeometry(1,14,10),cube=new THREE.BoxGeometry();
+  // En gemensam geometri per rörlig del, även för tygveck, stickningar och ansiktsdrag.
+  function batch(parent,name) {
+    const positions=[],indices=[],normals=[],colors=[];
+    function add(geo,color,x=0,y=0,z=0,w=1,h=1,d=1,tilt=0,yaw=0) {
+      const offset=positions.length/3, tint=new THREE.Color(color);
+      const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,tilt));
+      const v=new V(),a=geo.attributes;
+      for(let i=0;i<a.position.count;i++){
+        v.fromBufferAttribute(a.position,i);
+        v.set(v.x*w,v.y*h,v.z*d).applyQuaternion(q);
+        positions.push(x+v.x,y+v.y,z+v.z);
+        v.fromBufferAttribute(a.normal,i);
+        v.set(v.x/w,v.y/h,v.z/d).normalize().applyQuaternion(q);
+        normals.push(v.x,v.y,v.z);
+        colors.push(tint.r,tint.g,tint.b);
+      }
+      if(geo.index)for(const i of geo.index.array)indices.push(offset+i);
+      else for(let i=0;i<a.position.count;i++)indices.push(offset+i);
+    }
+    function seam(color,r,...points){
+      const path=new THREE.CatmullRomCurve3(points.map(p=>new V(...p)));
+      add(new THREE.TubeGeometry(path,points.length*3,r,6),color);
+    }
+    function panel(color,...points){
+      const geo=new THREE.BufferGeometry().setFromPoints(points.map(p=>new V(...p)));
+      const faces=[];
+      for(let i=1;i<points.length-1;i++)faces.push(0,i,i+1);
+      geo.setIndex(faces);geo.computeVertexNormals();add(geo,color);
+    }
+    function finish(){
+      const geo=new THREE.BufferGeometry();
+      for(const [key,data] of Object.entries({position:positions,normal:normals,color:colors})){
+        geo.setAttribute(key,new THREE.Float32BufferAttribute(data,3));
+      }
+      geo.setIndex(indices);
+      const mesh=new THREE.Mesh(geo,skinMaterial);
+      mesh.name=name;mesh.receiveShadow=true;parent.add(mesh);
+      return mesh;
+    }
+    return {add,seam,panel,finish,oval:(...args)=>add(orb,...args),box:(...args)=>add(cube,...args)};
+  }
+
+  function build(actor,role){
+    const u=actor.userData,p=u.body,part=name=>p.getObjectByName(name);
+    const head=part('huvud'),hero=role==='hero',architect=role==='arch',keeper=role==='vakt';
+    const skin=hero?0xf3bd92:architect?0xe5ad83:keeper?0xdda17c:0xc9865f;
+    const hair=hero?0x542619:keeper?0x9d8d79:architect?0x493027:0x442721;
+    const brow=keeper?0x716153:hair;
+    for(const id of ['ansikte','nasa','mun','ora-1','ora1','oga-1','oga1','bryn-1','bryn1','har_kort']){
+      const original=part(id);if(original)original.visible=false;
+    }
+    const skull=batch(head,'ansiktsform');
+    // Käke, kinder och panna. Käkens form varierar mellan personerna.
+    const rows=[
+      [.038,.022,.026,.057],[.048,.052,.059,.037],[.077,keeper?.095:.078,.092,.017],
+      [.118,.106,.113,.002],[.151,.115,.121,0],[.179,.116,.118,-.002],
+      [.205,.116,.124,-.004],[.241,.109,.117,-.006],[.279,.088,.089,-.007],
+      [.304,.048,.052,-.007],[.309,.001,.001,0]
+    ];
+    const pts=[],faces=[],segments=32;
+    rows.forEach(([y,width,depth,shift],i)=>{
+      for(let j=0;j<segments;j++){
+        const a=j*Math.PI*2/segments,m=i*segments+j,n=i*segments+(j+1)%segments;
+        pts.push(new V(Math.sin(a)*width,y,Math.cos(a)*depth+shift));
+        if(i)faces.push(m-segments,n-segments,m,m,n-segments,n);
+      }
+    });
+    const form=new THREE.BufferGeometry().setFromPoints(pts);
+    form.setIndex(faces);form.computeVertexNormals();
+    skull.add(form,skin);
+    skull.oval(skin,0,.151,.117,.013,.033,.014);
+    skull.oval(hero?0xe6a078:0xd08b67,0,.134,.128,keeper?.022:.017,.014,.017);
+    const eyes=batch(head,'ögon'),brows=batch(head,'ögonbryn');
+    for(const s of [-1,1]){
+      skull.oval(skin,s*.113,.145,-.004,.019,.032,.019,-s*.2);
+      skull.oval(0xc17a5b,s*.121,.145,.009,.009,.017,.007);
+      skull.oval(hair,s*.106,.204,-.018,.022,.058,.068,s*.13);
+      skull.oval(hair,s*.104,.175,.038,.011,.034,.023,s*.06);
+      skull.oval(0x9e5e46,s*.011,.128,.139,.004,.002,.003);
+      const x=s*.047;
+      eyes.oval(0x452a24,x,.002,.109,.023,.013,.008,0,s*.36);
+      eyes.oval(0xffefd7,x,-.0005,.11,.022,.011,.008,0,s*.36);
+      eyes.oval(hero?0x33564b:architect?0x344256:0x593725,x-s*.002,0,.117,.0105,.011,.004,0,s*.36);
+      eyes.oval(0x231914,x-s*.002,0,.120,.006,.008,.003);
+      eyes.oval(0xfff6df,x-.004,.004,.123,.0027,.0027,.002);
+      brows.seam(brow,keeper?.006:.005,[s*.022,.002,.120],[s*.046,.008,.113],[s*.073,.002,.094]);
+      if(architect){
+        const metal=0x493126;
+        skull.add(new THREE.TorusGeometry(.034,.0028,7,32),metal,x,.172,.134);
+        skull.seam(metal,.0025,[s*.081,.176,.134],[s*.112,.178,.081],[s*.124,.17,-.004]);
+      }
+      if(keeper||role==='murare'){
+        skull.oval(keeper?0xa29580:hair,s*.023,.113,.116,.031,.013,.015,-s*.31,s*.18);
+      }
+      if(hero)for(let i=0;i<4;i++){
+        const a=.048+i*.009;
+        skull.oval(0xb87550,s*a,.143+Math.sin(i*2)*.005,.122*Math.sqrt(1-(a/.115)**2),.0025,.002,.002);
+      }
+    }
+    skull.oval(hair,0,.193,-.061,.124,.125,.095);
+    skull.oval(hair,0,.267,.004,.122,.058,.129);
+    if(hero){
+      for(let i=0;i<14;i++){
+        const a=i*2.4,r=i<9?.094:.046;
+        skull.oval(i%3===0?0x72371e:hair,Math.sin(a)*r,.289-r*.55,.077*Math.cos(a)-.024,.049,.073,.058,.65+Math.cos(i)*.45);
+      }
+      for(let i=-2;i<=2;i++)skull.oval(i%2?0x632b18:0x74391c,i*.036,.272+i*.008,.093-.006*i*i,.036,.062,.032,-.86);
+    }else if(architect){
+      skull.seam(0x654431,.003,[-.014,.175,.133],[0,.18,.137],[.014,.175,.133]);
+      skull.add(new THREE.CylinderGeometry(.123,.127,.032,32),0x6a4635,0,.29,0,1,1,1.12);
+      skull.box(0xb89757,.109,.291,.062,.018,.02,.025);
+    }else{
+      skull.oval(keeper?0x414739:0xe2d7bd,0,.275,-.012,.144,.056,.153);
+      skull.oval(0x6a5842,0,.33,-.006,.013,.006,.013);
+    }
+    const lips=batch(head,'munrörelse');
+    lips.oval(0x672e29,0,0,.113,.029,.0033,.006);
+    lips.oval(0xc8846b,0,-.004,.111,.021,.0027,.004);
+    skull.finish().castShadow=true;
+    const eye=eyes.finish(),eyebrow=brows.finish(),mouth=lips.finish();
+    eye.position.y=.173;eyebrow.position.y=.197;mouth.position.y=.095;
+    const width=keeper?1.09:hero?1.06:architect?.97:1.04;
+    head.scale.set(width,hero?1.04:1,width);
+    clothes(p,part,role);
+    u.rig={head,eye,eyebrow,mouth,role,phase:actor.id*.71,gesture:0};
+  }
+
+  function clothes(p,part,role){
+    const hero=role==='hero',architect=role==='arch',keeper=role==='vakt';
+    const cloth=batch(part('kropp'),'sömnad');
+    const shade=hero?0xc57922:architect?0x263344:keeper?0x263128:0x76604a;
+    const fabric=hero?0xf3b24d:architect?0x526174:keeper?0x44503a:0x9c8060;
+    for(const s of [-1,1]){
+      if(architect||keeper){
+        cloth.panel(fabric,[s*.012,1.16,.135],[s*.134,1.389,.117],[s*.103,1.407,.127],[s*.146,1.45,.104],[s*.078,1.498,.114]);
+        cloth.seam(shade,.0034,[s*.013,1.16,.135],[s*.132,1.387,.116],[s*.106,1.41,.125]);
+        cloth.box(fabric,s*.117,1.046,.101,.116,.027,.014,0,s*.38);
+      }else if(hero){
+        cloth.panel(0xffc867,[s*.024,1.456,.141],[s*.086,1.398,.128],[s*.106,1.493,.094],[s*.054,1.52,.083]);
+        cloth.seam(shade,.003,[s*.004,1.418,-.134],[s*.095,1.412,-.122],[s*.174,1.4,-.085]);
+        cloth.seam(shade,.0025,[s*.101,1.29,-.111],[s*.084,1.15,-.106],[s*.104,.921,-.093]);
+        cloth.box(0xac6124,s*.096,.933,-.096,.017,.058,.018,0,-s*.45);
+      }else{
+        cloth.seam(0x77523c,.021,[s*.135,1.28,.144],[s*.144,1.45,.108],[s*.139,1.5,-.025],[s*.06,1.13,-.126]);
+        cloth.oval(0xd8b46b,s*.135,1.284,.166,.011,.011,.006);
+      }
+      const arm=part(s>0?'arm_v':'arm_h');
+      const sleeve=batch(arm,'ärmveck');
+      sleeve.oval(part('jacka').material.color,s*.009,-.022,0,.069,.077,.075);
+      for(let i=0;i<2;i++)sleeve.oval(i?fabric:shade,s*.031,-.252-i*.028,0,.059,.017,.061,.16*s);
+      sleeve.finish();
+      const wrist=batch(part(s>0?'armb_v':'armb_h'),'handled');
+      wrist.oval(part('arm_v_hand').material.color,.024*s,-.289,0,.033,.066,.037);
+      if(hero&&s<0){
+        wrist.add(new THREE.CylinderGeometry(.043,.043,.027,16),0x523020,-.022,-.232,0);
+        wrist.oval(0xc29d52,-.06,-.232,0,.01,.024,.024);
+        wrist.oval(0xffebcb,-.066,-.232,0,.006,.02,.02);
+      }
+      wrist.finish();
+      const leg=batch(part(s>0?'kna_v':'kna_h'),'skosula');
+      leg.oval(0x271c19,0,-.428,.045,.059,.016,.126);
+      leg.add(new THREE.CylinderGeometry(.074,.076,.035,16),0x1e2836,0,-.35,0);
+      leg.finish();
+    }
+    if(hero){
+      cloth.add(new THREE.CylinderGeometry(.091,.118,.053,24),fabric,0,1.505,0,1,1,.95);
+      cloth.box(0xdeae54,0,.887,.139,.06,.044,.014);
+      const satchel=batch(p.userData.bag,'sadelstygn');
+      for(let i=0;i<21;i++)satchel.box(0xefbd75,-.154+i*.0154,.006,-.083,.009,.003,.002);
+      for(const s of [-1,1])satchel.oval(0xf5c873,.106*s,.079,-.096,.006,.006,.003);
+      satchel.finish();
+    }else if(architect){
+      cloth.box(0xe4c992,.117,1.326,.106,.068,.032,.014,.11,.39);
+      cloth.box(0x415065,.117,1.304,.106,.093,.027,.022,0,.39);
+      cloth.box(0xe0b874,0,1.296,.151,.046,.008,.01);
+    }else if(keeper){
+      for(let i=0;i<3;i++)cloth.oval(0xb78f51,0,1.08-i*.11,.128,.014,.014,.008);
+      cloth.seam(0xb89658,.003,[.037,1.073,.128],[.078,.989,.115],[.15,1.044,.086]);
+    }
+    cloth.finish();
+  }
+
+  // Samma gångfas för steg, motrotation i axlarna och väskans tyngd.
+  function walk(actor,phase,stride,speed,carrying,dt){
+    const u=actor.userData;
+    if(!u.rig)return;
+    const run=speed>4, k=1-Math.exp(-dt*17);
+    const weight=u.weight=(u.weight||0)+(stride-(u.weight||0))*k;
+    const step=Math.sin(phase)*weight;
+    let length=0;
+    for(let i=0;i<2;i++){
+      const side=i?-1:1;
+      const swing=side*step;
+      const lift=Math.max(0,side*Math.cos(phase))*weight;
+      const bend=.045+lift*(run?1.12:.72);
+      const thigh=swing*(run?.63:.45)-bend*.46;
+      u.legs[i].rotation.x=thigh;
+      u.knees[i].rotation.x=bend;
+      length=Math.max(length,.46*Math.cos(thigh)+.4*Math.cos(thigh+bend));
+      u.arms[i].rotation.x=-swing*(run?.63:.41)+weight*(run?.31:.12);
+      u.elbows[i].rotation.x=-.19-weight*(run?.91:.33)+swing*.17;
+    }
+    u.body.position.y=(length-.86)*u.body.scale.y;
+    u.body.position.x=Math.cos(phase)*.023*weight;
+    u.body.rotation.y=.076*step;
+    const bag=u.body.userData.bag;
+    bag.rotation.z=-.1+.14*step;
+    bag.position.y=.89+weight*.024*Math.sin(phase*2-.55);
+    if(carrying.visible){
+      u.arms[1].rotation.x=-.24+step*.14;
+      u.elbows[1].rotation.x=-.16;
+      carrying.rotation.x=.4-step*.19;
+    }
+  }
+
+  function animate(actor,now,dt,chatting,elapsed,climbing){
+    const u=actor.userData,r=u.rig;
+    if(!r)return;
+    const {head,eye,eyebrow,mouth,role,phase}=r;
+    const still=Summer.reduced.matches,t=still?0:now/1000;
+    const speaking=chatting&&!still&&elapsed<3.6;
+    const emphasis=speaking?Math.sin(Math.PI*Math.min(elapsed/1.6,1)):0;
+    const breath=still?0:Math.sin(t*2.35+phase);
+    const blink=(t+phase)%4.13;
+    eye.scale.y=still?1:Math.min(1,.08+Math.abs(blink-.088)*12);
+    eyebrow.position.y=.197+.006*emphasis+.001*breath;
+    mouth.scale.y=speaking?1+2.25*Math.abs(Math.sin(14*elapsed)*Math.cos(5*elapsed)):1;
+    mouth.position.y=.095-(mouth.scale.y-1)*.002;
+    head.rotation.x=(chatting?.044:0)+breath*.017+emphasis*.056*Math.sin(6*elapsed);
+    head.rotation.y=still?0:chatting?.125+.04*Math.sin(elapsed*3):.087*Math.sin(t*.91+phase);
+    head.rotation.z=chatting?-.045*emphasis:.012*breath;
+    if(role==='hero'){
+      if(climbing){u.body.position.x=u.body.rotation.y=u.weight=0;return}
+      u.body.position.y+=.004*breath*(1-u.weight);
+      return;
+    }
+    u.body.position.y=.005*breath;
+    if(role==='murare')return;
+    r.gesture+=(emphasis-r.gesture)*Math.min(1,dt*9);
+    const signal=r.gesture,desk=role==='arch';
+    u.arms[0].rotation.x=-.06-.32*signal;
+    u.arms[0].rotation.z=.055+.32*signal;
+    u.elbows[0].rotation.x=-.15-.95*signal;
+    u.arms[1].rotation.x=.075+.027*breath;
+    u.arms[1].rotation.z=desk?-.08:-.15;
+    u.elbows[1].rotation.x=desk?-.97-.12*signal:-.36-.04*breath;
+  }
+  return {build,walk,animate};
+})();

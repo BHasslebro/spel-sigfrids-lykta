@@ -134,15 +134,84 @@ def mobile(page, url):
     assert "Fortsätt" in page.locator("#start").inner_text()
 
 
+def sacristy(page, url):
+    fixed_clock(page)
+    page.add_init_script("""
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:4,inv:['skey'],sak:{seen:1}}));
+    """)
+    page.goto(url + "1959.html")
+    page.evaluate("""window.game=sigfrid1959;window.time=performance.now();
+        window.tick=()=>nextFrame(time+=50);game.enterSak();tick()""")
+    name = page.locator("#sakName")
+    assert name.inner_text() == "Fönsterluckan"
+    yaw = page.evaluate("game.camS.yaw")
+    # Use genuine touch events so pointer capture, default scrolling and taps are exercised.
+    client = page.context.new_cdp_session(page)
+    for event, x in [("touchStart", 275), ("touchMove", 125), ("touchEnd", None)]:
+        client.send("Input.dispatchTouchEvent", {
+            "type": event, "touchPoints": [] if x is None else [{"x": x, "y": 260}]})
+    assert name.inner_text() == "Sakristiskåpet"
+    assert page.evaluate("game.camS.yaw") == yaw
+    page.tap("#sakPrev")
+    assert name.inner_text() == "Fönsterluckan"
+    page.tap("#sakNext")
+    page.keyboard.press("ArrowLeft")
+    assert name.inner_text() == "Fönsterluckan"
+
+    def finish_dialog():
+        for _ in range(5):
+            if page.locator("#dlg").is_hidden():
+                return
+            page.tap("#opts .main")
+        raise AssertionError("Conversation didn't finish")
+
+    for width, height in [(320, 568), (844, 390), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("tick()")
+        for selector in ("#sakOut", "#sakPrev", "#sakNext", "#sakInspect", "#sakBrowse"):
+            rect = page.locator(selector).bounding_box()
+            assert rect["height"] >= 44 and rect["y"] + rect["height"] <= height
+            assert rect["x"] >= 0 and rect["x"] + rect["width"] <= width
+        page.tap("#sakBrowse")
+        assert page.locator("#sakHs button").count() == 8
+        page.keyboard.press("Escape")
+        assert page.locator("#sakList").is_hidden()
+        assert page.evaluate("game.inSak")
+
+    for key in ["lucka", "avr", "klocka", "lada", "skrin"]:
+        page.tap("#sakBrowse")
+        page.tap(f"[data-sak={key}]")
+        page.evaluate("tick()")
+        assert page.evaluate("game.SAK.hot[game.SAK.sel].id") == key
+        page.tap("#sakInspect")
+        finish_dialog()
+    page.tap("#lockTry")
+    assert "Fel kod" in page.locator("#lockMsg").inner_text()
+    for i, count in enumerate([-2, 1, 3]):
+        for _ in range(abs(count)):
+            label = "ner" if count < 0 else "upp"
+            page.tap(f'[aria-label="Hjul {i+1} {label}"]')
+    page.tap("#lockTry")
+    finish_dialog()
+    page.tap("#sakBrowse")
+    assert page.locator("#sakFinds li.found").count() == 2
+    page.tap("#sakList .close")
+    page.tap("#sakOut")
+    finish_dialog()
+    assert page.evaluate("!game.inSak && game.S.st===5")
+    assert page.locator("header a").is_visible()
+
+
 if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (time_travel, courier, chapter, mobile):
-            viewport = {"width": 390, "height": 844} if test == mobile else {"width": 990, "height": 720}
-            page = browser.new_page(viewport=viewport, has_touch=test == mobile)
+        for test in (sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (mobile, sacristy)
+            viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
+            page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             test(page, f"http://127.0.0.1:{server.server_port}/")

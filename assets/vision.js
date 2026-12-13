@@ -79,7 +79,8 @@ function createVision({stone, person, water, glow, wood}) {
     tyke.position.set(-.42,0,-.75);tyke.rotation.y=1.86;
     tyke.traverse(o=>{
       if(o.isMesh)o.material=roof;
-      if(['hatt','hatt_kulle','rulle','slips'].includes(o.name))o.visible=false;
+      if(['hatt','hatt_kulle','rulle','slips','ansiktsform','sömnad','ögon','ögonbryn','munrörelse'].includes(o.name))o.visible=false;
+      if(['ansikte','nasa','ora-1','ora1'].includes(o.name))o.visible=true;
     });
     const hair=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),roof);
     hair.position.set(0,1.69,-.066);

@@ -37,14 +37,6 @@ const Summer = (() => {
       box(.045,.033,.016,0xe6b760,x,-.026,-.097);
     }
     p.userData.bag=bag;
-    const curl=new THREE.SphereGeometry(1,9,7);
-    for(let i=0;i<13;i++) {
-      const a=i*2.4,r=i<9?.096:.047;
-      const lock=detail(part('huvud'),curl,i%3===0?0x71391e:0x532713,
-        Math.sin(a)*r,.274-r*.5,.073*Math.cos(a)-.024);
-      lock.scale.set(.052,.073,.058);
-      lock.rotation.z=.6+Math.cos(i)*.45;
-    }
   }
 
   function joystick(el, cancelWalk) {
