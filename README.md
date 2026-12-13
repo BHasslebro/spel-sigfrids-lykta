@@ -6,21 +6,28 @@
 
 Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller har kommit en bit in i något uppdrag.
 
-- På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Under klättringen visas separata knappar.
+- På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Tryck på centreringsknappen eller R för att få kameran bakom figuren igen. Under klättringen visas separata knappar.
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
 - På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Dra för att vrida kameran, använd E för att prata och mellanslag för att hoppa på ställningen.
-- Tryck på marken eller på ett föremål för att gå dit. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
+- Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
 
 ### Uppdrag och karta
 
-Tryck på uppdraget i skärmens övre kant eller använd J. Du kan följa ett uppdrag i taget eller välja *Sluta följa* för att utforska fritt. Uppdragslistan visar aktuella och avklarade delmål. Det går att göra framsteg i alla tre berättelserna oavsett vilket uppdrag du följer.
+Tryck på uppdraget i skärmens övre kant eller använd J. Du kan följa ett uppdrag i taget eller välja *Sluta följa* för att utforska fritt. Uppdragslistan visar aktuella och avklarade delmål. Det går att göra framsteg i alla fyra berättelserna oavsett vilket uppdrag du följer.
 
 - I **Namnet i stenen** har en röst ifrågasatt namnet på arkitektens minnesskylt. Ta reda på vem stenen restes efter.
 - **De tre lågorna** börjar med ett blått sken på grusgången. Ett sigill kan ristas med fingret eller punkt för punkt. Melodin går att följa med blicken. Efter första sigillet kan du växla mellan dagsljus och skymning på kartan.
-- **Svalans märke** handlar om ett löfte till en liten pojke. Du kan tala med muraren först eller upptäcka spåret själv. Båda sidouppdragen kan ge nya svarsalternativ i huvudberättelsens slutscen.
+- **Svalans märke** handlar om ett löfte till en liten pojke. Du kan tala med muraren först eller upptäcka spåret själv. De tre lågorna och Svalans märke kan ge nya svarsalternativ i huvudberättelsens slutscen.
+- I **Morgondagens tidning** får du fotografera tre motiv åt lokaltidningen. Uppdraget är frivilligt. Du kan ta bilder när du vill ute på kyrkbacken.
 
-Öppna kartan med kompassen eller M. Den blå punkten visar din position. Om du kör fast, välj *Ledtråd* under uppdraget för en vink. Välj sedan *Visa vägen* för en markör, en gångväg och knappen *Gå till målet*. Hjälpen slutar när delmålet är klart, du byter uppdrag eller du laddar om. Uppdragssteg, valt uppdrag och ljus sparas med kapitlet. Om du börjar om nollställs alla tre berättelserna.
+Öppna kartan med kompassen eller M. Den blå punkten visar din position. Om du kör fast, välj *Ledtråd* under uppdraget för en vink. Välj sedan *Visa vägen* för en markör, en gångväg och knappen *Gå till målet*. Hjälpen slutar när delmålet är klart, du byter uppdrag eller du laddar om. Uppdragssteg, valt uppdrag och ljus sparas med kapitlet. Om du börjar om nollställs alla fyra berättelserna.
+
+### Kameran och albumet
+
+Tryck på kameran eller C för att se genom sökaren. Dra över bilden eller använd piltangenterna för att sikta. Använd reglaget för att zooma och välj färg eller svartvitt. Tryck på avtryckaren för att ta bilden. Kameran visar bara spelvärlden.
+
+Under *Album* sparas den senaste bilden av varje uppdragsmotiv och ett eget motiv i din webbläsare. Tryck på en bild för att hämta den. När alla tre uppdragsbilder finns i albumet kan du välja *Tidningen* och hämta din egen förstasida. Albumet finns även i dagboken. Om du börjar om raderas bilderna ur albumet.
 
 ### Över taken
 
@@ -33,13 +40,14 @@ Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en
 - **Tidsresan** (`tidsresan.html`). Följ lyktan genom tio epoker från 1844 till 2000. Välj ett platsnamn eller tryck direkt i modellen. Dra för att vrida, skift-dra eller dra med två fingrar för att flytta, nyp eller rulla för att zooma. Byt år med tidslinjen eller vänster och höger pil. I spelguiden kan du börja om.
 - **Stadens bud** (`wexio-2d.html`). Leverera åtta ärenden i en ritad stad. Gå med piltangenter, WASD eller pekstyrning. M öppnar kartan. Byt mellan de fyra åren med 1–4. Att fråga om vägen kostar halva betalningen. Liggaren visar dina upptäckter och pausar dagen.
 
-3D-spelen kräver WebGL. Stadens bud fungerar även utan WebGL. Tidsresans fynd, uppdragssteg i 1959, upptäckta platser och rekord i Stadens bud sparas i webbläsarens lokala lagring. Pågående leveranser, figurens position och enskilda penseldrag sparas inte vid omladdning. Spela från samma webbadress och webbläsarprofil för att fortsätta. Lagringen för direktöppnade filer kan fungera olika i olika webbläsare.
+3D-spelen kräver WebGL. Stadens bud fungerar även utan WebGL. Tidsresans fynd, uppdragssteg i 1959, upptäckta platser och rekord i Stadens bud sparas i webbläsarens lokala lagring. I Runorna vid koret sparas position och kameravinkel på kyrkbacken. Om du laddar om i sakristian eller på ställningen börjar du utanför. Pågående leveranser och enskilda penseldrag sparas inte. Spela från samma webbadress och webbläsarprofil för att fortsätta. Lagringen för direktöppnade filer kan fungera olika i olika webbläsare.
 
 ## Underlag och resurser
 
 Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
 
 - `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/characters.js` bygger ansiktsdrag, kläddetaljer, gester och gångcykler för huvudpersonerna. `assets/sacristy.js` styr sakristians kameravinklar och navigering. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
+- `assets/explore.js` hanterar kameran, tryck på marken och sparad position. `assets/press.js` sköter fotograferingen, albumet och tidningens förstasida.
 - `assets/ascent.js` hanterar actionbanans inmatning och fysik i steg om 1/120 sekund. `assets/scaffold.js` ritar tornet och figuren utifrån samma plattformskoordinater som används vid landning.
 - `assets/quests.js` styr uppdragen och vägvisningen. `assets/mystery.js` ritar kartan och hanterar lågorna. `assets/seals.js` innehåller gåtorna och `assets/twilight.js` bygger himlen, skymningsljuset och båten. Sigillen och båten är fritt gestaltade.
 - `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
@@ -67,4 +75,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning. Fototestet kontrollerar tre motiv, sidouppdragets avslut, nedladdningslänken till tidningen och att bilder och position finns kvar när spelet laddas om.

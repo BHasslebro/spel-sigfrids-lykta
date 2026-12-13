@@ -8,7 +8,7 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     {name:'Tredje lågan',at:[39,42],hint:'Gå genom grinden i söder. Lyssna efter åror vid sjöstranden.'}
   ];
   const color=0x65fff4,group=new THREE.Group(),beads=new THREE.Group();
-  scene.add(group,beads);
+  scene.add(group,beads);beads.userData.guide=true;
   const core=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),
     new THREE.MeshBasicMaterial({color:0xe6ffff,toneMapped:false}));
   group.add(core);
@@ -153,7 +153,7 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     cam.position.set(boatX+4-u*3,3.8-u*1.4,Math.max(47,Twilight.boatZ-distance-3+u*3));
     cam.lookAt(boatX,cam.aspect<.8?1.45:1.7,Twilight.boatZ);
   }
-  return {sync,reset,target,touch,tick,frame,showMap,notice,count,
+  return {sync,reset,target,photograph:jobs.photograph,touch,tick,frame,showMap,notice,count,
     get modal(){return seal.open||map.open},
     get crossing(){return !voyage.hidden}
   };

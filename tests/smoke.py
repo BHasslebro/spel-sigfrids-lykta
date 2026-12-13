@@ -92,6 +92,53 @@ def fixed_clock(page):
         """))
 
 
+def photographer(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+    page.evaluate("""window.game=sigfrid1959;window.time=performance.now();
+        window.tick=()=>nextFrame(time+=50);tick()""")
+    page.tap("#tracker")
+    page.tap("#mapPress")
+    page.tap("#mapTrack")
+    for i, subject in enumerate(["Arkitekten", "Vaktmästaren", "Runstenen"]):
+        page.evaluate("tick()")
+        assert page.locator("#walk").is_hidden()
+        page.tap("#tracker")
+        page.tap("#jobHelp")
+        page.tap("#jobHelp")
+        page.evaluate("tick()")
+        page.tap("#walk")
+        page.evaluate("""for(let i=0;i<900&&!document.querySelector('#finder').open;i++)tick();
+            tick()""")
+        assert page.locator("#subject").inner_text() == subject
+        if i == 1:
+            page.set_viewport_size({"width": 844, "height": 390})
+            page.tap("#mono")
+        page.tap("#shutter")
+        page.evaluate("tick()")
+        assert page.evaluate("game.S.photos.length") == i+1
+        assert page.evaluate("game.S.st===0")
+        if i < 2:
+            page.tap("#finder .close")
+    page.tap("#album")
+    page.tap("#frontPage")
+    page.wait_for_selector("#downloadPage:visible")
+    assert page.locator("#downloadPage").get_attribute("href").startswith("data:image/jpeg;")
+    page.tap("#finder .close")
+    page.evaluate("for(let i=0;i<12;i++)tick()")
+    coords = page.evaluate("game.player.position.toArray()")
+    page.reload()
+    assert page.evaluate("sigfrid1959.player.position.toArray()") == coords
+    assert page.evaluate("sigfrid1959.S.photos.length===3 && sigfrid1959.S.focused==='main'")
+    page.tap("#inventory")
+    page.tap("#showAlbum")
+    assert page.locator("#photos img").count() == 3
+    page.tap("#backLens")
+    page.keyboard.press("Escape")
+    assert page.locator("#finder").is_hidden()
+
+
 def scaffold(page, url):
     page.emulate_media(reduced_motion="reduce")
     fixed_clock(page)
@@ -237,6 +284,11 @@ def flames(page, url):
     page.tap("#stay")
     guide()
     page.evaluate("for(let i=0;i<900&&document.getElementById('dlg').hidden;i++)step()")
+    first = page.locator("#txt").inner_text()
+    page.tap("#txt")
+    assert page.locator("#txt").inner_text() != first
+    page.tap("#speechBack")
+    assert page.locator("#txt").inner_text() == first
     page.tap("#opts .main")
     page.tap("#opts .main")
     page.get_by_text("Jag såg en båt på sjön.", exact=True).tap()
@@ -280,6 +332,19 @@ def mobile(page, url):
     page.mouse.move(220, 330)
     page.mouse.up()
     assert page.evaluate("sigfrid1959.camS.yaw") > yaw
+    page.tap("#centerView")
+    page.evaluate("step()")
+    assert page.evaluate("Math.cos(sigfrid1959.camS.yaw-sigfrid1959.player.rotation.y)<-.99")
+    page.touchscreen.tap(200, 510)
+    page.evaluate("step()")
+    assert page.locator("#prompt.walk").is_visible()
+    page.tap("#prompt")
+    page.evaluate("step()")
+    assert page.locator("#prompt.walk").is_hidden()
+    page.keyboard.press("c")
+    assert page.locator("#finder").is_visible()
+    page.keyboard.press("c")
+    assert page.locator("#finder").is_hidden()
     page.set_viewport_size({"width": 844, "height": 390})
     for selector in ("header a svg", "#inventory svg"):
         assert page.locator(selector).bounding_box()["width"] >= 20
@@ -365,8 +430,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (mobile, sacristy, flames, scaffold)
+        for test in (photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (mobile, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

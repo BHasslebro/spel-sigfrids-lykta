@@ -51,6 +51,7 @@
   <p><b>Namnet i stenen.</b> En lykta tänds i västra tornet. Arkitekten har hört en röst och behöver din hjälp. Utforska kyrkbacken och tala med människorna där.</p>
   <p><b>Uppdrag.</b> Tryck på uppdraget eller använd J för att välja huvuduppdrag eller sidouppdrag. M öppnar kartan. Om du kör fast kan du be om en ledtråd och sedan välja Visa vägen.</p>
   <p><b>På mobilen</b> styr du med tummen till vänster och drar på bilden för att se dig omkring. Dra spaken hela vägen ut för att springa. Tryck på handlingen som visas när du är nära.</p>
+  <p><b>Fotografera.</b> Tryck på kameran eller använd C. Bilderna finns i dagboken. Återställ spelvyn med den runda pilen eller R.</p>
   <p><b>Med tangentbord</b> rör du dig med WASD eller piltangenterna. Håll skift för att springa, tryck E för att prata och hoppa med mellanslag på ställningen.</p>
   <small>Öppna dagboken för att läsa ledtrådar, se dina fynd eller slå på lugn klättring. Uppdragen sparas i webbläsaren om lokal lagring är tillåten.</small>
 </dialog>
@@ -66,7 +67,7 @@
 <script>
 function resumeLabel(){
   const progress=Lykta.read('sigfrid-1959-v1');
-  document.querySelector('#start span').textContent=progress?.st===8?'Utforska vidare':(progress?.st||progress?.flames||progress?.beam)?'Fortsätt äventyret':'Starta äventyret';
+  document.querySelector('#start span').textContent=progress?.st===8?'Utforska vidare':(progress?.st||progress?.flames||progress?.beam||progress?.place||progress?.photos?.length)?'Fortsätt äventyret':'Starta äventyret';
 }
 addEventListener('pageshow',resumeLabel);
 const motes=document.querySelector('.motes');

@@ -38,7 +38,20 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
       key:b===1?'ladder':'murare',
       log:['Prata med muraren','Undersök nocken','Tala om vad du såg'].slice(0,b)
     };
-    return {main,flame,beam};
+    const requests={arch:'Arkitekten',vakt:'Vaktmästaren',stone:'Runstenen'};
+    const photos=Object.keys(requests).filter(key=>s.photos?.includes(key));
+    const key=Object.keys(requests).find(id=>!photos.includes(id));
+    const press={
+      id:'press',title:'Morgondagens tidning',step:photos.length,done:!key,key,
+      goal:key?'Fotografera '+requests[key].toLowerCase()+' · '+photos.length+'/3':'Förstasidan är klar',
+      text:key?'Ett brev från redaktionen ligger i väskan. ”Vår fotograf har fått punktering! Kan du fånga arkitekten, vaktmästaren och stenen vid koret? Vi går i tryck i kväll.”':
+        'Tre bilder i tryck. Läs tidningen i fotoalbumet och hämta din egen förstasida.',
+      tip:{arch:'Arkitekten arbetar vid byggnadsställningen. Ställ dig ett par steg ifrån honom och öppna kameran.',
+        vakt:'Vaktmästaren brukar dröja sig kvar på sidan mot biblioteket. Zooma tills sökaren visar hans namn.',
+        stone:'Sök på utsidan av korets östra vägg. Vänd kameran mot själva runbandet.'}[key]||'',
+      log:photos.map(id=>'Fotograferat · '+requests[id])
+    };
+    return {main,flame,beam,press};
   }
   function focus(){
     const s=state();
@@ -97,6 +110,8 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     $('jobClue').hidden=hint!==token(q)||q.done;
     $('jobHelp').hidden=q.done;
     $('jobHelp').textContent=guided?'Stäng av vägvisning':hint===token(q)?'Visa vägen':'Ledtråd';
+    $('jobCamera').hidden=q.id!=='press';
+    $('jobCamera').textContent=q.done?'Öppna fotoalbum':'Ta fram kameran';
     $('mapTrack').hidden=q.done;
     $('mapTrack').textContent=active?'Sluta följa':'Följ uppdrag';
     $('mapLight').hidden=count()===0;
@@ -134,5 +149,5 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     state().dusk=!state().dusk;save();ui();map.close();
     Lykta.play(state().dusk?[294,440,587]:[587,440,294]);
   };
-  return {sync,showMap,target:()=>destination,reset(){last=null;guide=hint=''}};
+  return {sync,showMap,target:()=>destination,photograph:()=>focus()==='press',reset(){last=null;guide=hint=''}};
 }
