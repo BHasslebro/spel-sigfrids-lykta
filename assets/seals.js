@@ -7,7 +7,7 @@ function makeSeals(onSolve){
   const runes=['ᚢ','ᛋ','ᛘ'];
   const names=['Unaman','Sunaman','Vinaman'];
   const clues=[
-    'En röst viskar ”Unaman”. När du lyfter handen har dagen blivit skymning. Vid västporten lyser ännu en låga.',
+    'En röst viskar ”Unaman”. När du lyfter handen har dagen blivit skymning. Ett eko svarar från porten där solen går ner.',
     '”Sunaman.” En andra röst svarar den första. Bortom södra grinden hör du åror slå i vattnet.',
     '”Vinaman.” Tre namn, precis som i sägnen om Sigfrids systersöner. Ute på sjön glider tre ljus fram ur dimman.'
   ];
@@ -44,7 +44,7 @@ function makeSeals(onSolve){
     hint.textContent=clues[stage];
     done.hidden=false;
     done.textContent=stage===2?'Se ut över sjön':'Fortsätt';
-    $('again').hidden=true;
+    $('again').hidden=$('assist').hidden=true;
     done.focus({preventScroll:true});
     onSolve(stage);
   }
@@ -61,7 +61,7 @@ function makeSeals(onSolve){
       $('engraved').setAttribute('points',paths.slice(0,++index).join(' '));
       Lykta.play([notes[i]],.035);
       if(index===coords.length){pointer=null;timer(finish,260)}
-      else buttons[index].classList.add('light');
+
     }
     const sample=e=>{
       if(pointer!==e.pointerId||!coords[index])return;
@@ -81,13 +81,14 @@ function makeSeals(onSolve){
     const pieces=['M100 48V116','M100 116L200 184','M200 184V252'];
     const angles=[1,3,2];
     disc.insertAdjacentHTML('beforeend','<svg class="rim trace" viewBox="0 0 300 300" aria-hidden="true"><path stroke-dasharray="4 7" d="'+pieces.join(' ')+'"/><circle cx="100" cy="48" r="6"/><circle cx="200" cy="252" r="6"/></svg>');
+    let complete=false;
     pieces.forEach((path,i)=>{
       const x=[100,150,200][i],y=82+68*i;
       const b=node(x,y,'Vrid del '+(i+1),()=>{
-        if(solved||angles[i]%4===0)return;
+        if(solved||complete)return;
         angles[i]++;sync();
         Lykta.play([angles[i]%4===0?notes[i+1]:196],.034);
-        if(angles.every(a=>a%4===0))timer(finish,340);
+        if(angles.every(a=>a%4===0)){complete=true;timer(finish,340)}
       });
       b.className='stoneWheel';
       b.innerHTML='<svg viewBox="0 0 300 300" aria-hidden="true"><path d="'+path+'"/><circle cx="'+x+'" cy="'+y+'" r="5"/></svg>';
@@ -95,7 +96,6 @@ function makeSeals(onSolve){
         b.style.setProperty('--turn',angles[i]*45+'deg');
         b.firstElementChild.style.left=-x/300*100/.30+50+'%';
         b.firstElementChild.style.top=-y/300*100/.30+50+'%';
-        b.classList.toggle('aligned',angles[i]%4===0);
         b.setAttribute('aria-pressed',String(angles[i]%4===0));
       }
       sync();
@@ -109,33 +109,37 @@ function makeSeals(onSolve){
       b.textContent=['ᚢ','ᛋ','ᛘ'][i];b.classList.add('echoNote');
       return b;
     });
-    let ready=false,mistakes=0;
+    let ready=false,help=false;
+    function suggest(){
+      for(const [i,b] of buttons.entries())b.classList.toggle('suggest',help&&ready&&i===sequence[index]);
+    }
+    $('assist').onclick=()=>{help=true;$('assist').hidden=true;suggest()};
     function pulse(i){
       const b=buttons[i];b.classList.add('light');Lykta.play([notes[i*2]],.06);
       timer(()=>b.classList.remove('light'),410);
     }
     function play(){
-      clear();index=0;ready=false;
+      clear();index=0;ready=false;suggest();
       buttons.forEach(b=>b.classList.remove('light'));
       hint.textContent='Se och lyssna. Fyra toner hörs från sjön.';
       sequence.forEach((i,j)=>timer(()=>pulse(i),470+670*j));
       timer(()=>{
         ready=true;
         hint.textContent='Svara genom att trycka i samma ordning.';
-        if(mistakes)buttons[sequence[index]].classList.add('light');
+        suggest();
       },3100);
     }
     function press(i){
       if(!ready||solved)return;
       if(i!==sequence[index]){
-        mistakes++;ready=false;
-        hint.textContent='Lyssna igen. Nästa punkt lyser när det är din tur.';
+        ready=false;suggest();$('assist').hidden=help;
+        hint.textContent='Tonen klingar av. Lyssna efter ordningen igen.';
         Lykta.play([196,146.83],.04);timer(play,1350);return;
       }
       pulse(i);index++;
       hint.textContent='Din melodi   '+ '◆ '.repeat(index)+'◇ '.repeat(4-index);
-      if(index===4){ready=false;timer(finish,350)}
-      else if(mistakes)buttons[sequence[index]].classList.add('light');
+      if(index===4){ready=false;suggest();$('again').hidden=$('assist').hidden=true;timer(finish,350)}
+      else suggest();
     }
     $('again').onclick=play;$('again').hidden=false;play();
   }
@@ -143,7 +147,7 @@ function makeSeals(onSolve){
     clear();stage=which;index=0;solved=false;
     $('sealNumber').textContent='De tre lågorna  ·  '+(stage+1)+' av 3';
     $('sealTitle').textContent=titles[stage];
-    done.hidden=$('again').hidden=true;
+    done.hidden=$('again').hidden=$('assist').hidden=true;
     disc.classList.remove('kindled');
     disc.onpointerdown=disc.onpointermove=disc.onpointerup=disc.onpointercancel=null;
     disc.innerHTML=pattern();

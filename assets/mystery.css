@@ -8,8 +8,6 @@
 #compass em{position:absolute;bottom:-12px;left:8px;right:8px;background:#081923;border:1px solid #d5ab66;border-radius:10px;font:700 12px/18px var(--sans)}
 #compass.awake{box-shadow:0 0 15px #8dfdfb99,inset 0 0 0 3px #142434,inset 0 0 0 4px #97f9ec}
 #compass.awake em{color:#abfff6}
-#compass.need{animation:summon 2.8s ease-in-out infinite}
-@keyframes summon{50%{box-shadow:0 0 25px #f6c65a,inset 0 0 24px #a56610}}
 #seal,#atlas{
   width:min(94vw,490px);max-height:95dvh;text-align:center;padding:24px;
   background:radial-gradient(ellipse at 50% 31%,#174151,#091d2b 61%,#071621);
@@ -40,13 +38,12 @@
 @keyframes invite{to{transform:scale(1.37)}}
 #disc .echoNote{width:22%;font:400 34px 'Noto Sans Runic';color:#ffdc95;border:1px solid #ffdc95;background:#092536}
 #disc .echoNote:before{display:none}
-#disc .echoNote.light{background:#ffde9a;color:#092536;box-shadow:0 0 22px #ffc977}
+#disc .echoNote.suggest,#disc .echoNote.light{background:#ffde9a;color:#092536;box-shadow:0 0 22px #ffc977}
 #disc .stoneWheel{
   width:30%;border:0;box-shadow:inset 0 0 0 1px #dea958bb,inset 0 0 0 5px #112929,inset 0 0 0 6px #dea95855;
   background:#102f3c;transform:translate(-50%,-50%) rotate(var(--turn));transition:transform .28s ease-out
 }
 .stoneWheel svg{width:333.333%;height:333.333%;position:absolute;pointer-events:none;stroke:#ffcf74;stroke-width:5;stroke-linecap:round;fill:#fff4b0}
-.stoneWheel.aligned svg{stroke:#7dfced;filter:drop-shadow(0 0 5px #49daca)}
 .litRune{position:absolute;inset:0;display:grid;place-items:center;color:#fff4c2;text-shadow:0 0 15px #f6b454,0 0 46px #f4a037;font:400 min(34vw,21dvh,151px)/1 "Noto Sans Runic"}
 #disc.kindled{box-shadow:0 0 60px #ffc15c42,inset 0 0 34px #ffb15566;animation:kindle .85s ease-out}
 @keyframes kindle{from{transform:scale(.88);filter:brightness(1.7)}}
@@ -55,9 +52,6 @@
 #atlas{width:min(94vw,540px)}
 #mapArt{width:100%;max-height:43dvh;aspect-ratio:1.24;display:block;margin:auto;border-radius:9px}
 #mapText{font:550 15px/1.45 var(--sans);margin:12px auto;min-height:2.9em}
-.mapTabs{display:flex;gap:6px;margin:12px 0}
-.mapTabs button{flex:1;padding:5px 4px;font-size:14px}
-#atlas .mapTabs button[aria-pressed=true]{color:var(--night);background:var(--gold)}
 .mapActions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .mapActions .action{padding:6px 12px}
 #whisper{
@@ -76,18 +70,17 @@ body[data-track=flame] :is(#mission,#walk){color:#9ff8ee}
 #voyage p{max-width:600px;font:650 clamp(20px,3vw,30px)/1.25 var(--serif);margin:0;color:#ffedc7}
 #voyage .action{text-shadow:none}
 @media(min-width:950px){#whisper{top:11%}#compass{bottom:var(--edge)}}
-@media(max-width:450px){#seal,#atlas{padding:22px 15px}.chapter #atlas .mapTabs button{font-size:13px}.chapter :is(#seal,#atlas) .close{top:7px;right:6px}#whisper{top:23%}}
+@media(max-width:450px){#seal,#atlas{padding:22px 15px}.chapter :is(#seal,#atlas) .close{top:7px;right:6px}#whisper{top:23%}}
 @media(max-height:520px) and (orientation:landscape){
   #compass{width:52px;height:52px;bottom:32%}#compass svg{width:46px;height:46px}
   #whisper{top:21%;font-size:19px;width:62%}
-  #seal[open],#atlas[open]{width:min(820px,96vw);display:grid;grid-template-columns:45% 1fr;column-gap:18px;align-items:center;align-content:center;padding:16px;min-height:85dvh}
-  #disc,#mapArt{grid-area:1/1/7/2;margin:auto;max-height:82dvh;width:min(100%,80dvh)}
-  #seal>:not(#disc,.close),#atlas>:not(#mapArt,.close){grid-column:2}
+  #seal[open]{width:min(820px,96vw);display:grid;grid-template-columns:45% 1fr;column-gap:18px;align-items:center;align-content:center;padding:16px;min-height:85dvh}
+  #disc{grid-area:1/1/7/2;margin:auto;max-height:82dvh;width:min(100%,80dvh)}
+  #seal>:not(#disc,.close){grid-column:2}
   #seal .action,#atlas .action{justify-self:center}
-  #mapText,#sealHint,.mapTabs{margin:6px auto;font-size:14px}
+  #mapText,#sealHint{margin:6px auto;font-size:14px}
   #sealNumber,.legend{margin-right:28px;font-size:10px}
-  #atlas .mapTabs{width:100%}
   #voyage{gap:6px;padding:8px}
 }
-@media(prefers-reduced-motion:reduce){#compass.need,#disc .light:before,#disc.kindled{animation:none}#disc .stoneWheel,#whisper{transition:none}}
+@media(prefers-reduced-motion:reduce){#disc .light:before,#disc.kindled{animation:none}#disc .stoneWheel,#whisper{transition:none}}
 .sketch{display:block;width:min(100%,360px,53dvh);margin:8px auto 15px;transform:rotate(-1.5deg);filter:drop-shadow(1px 5px 5px #0006)}

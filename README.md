@@ -4,19 +4,29 @@
 
 ## Huvudäventyret
 
-Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller redan har fått ditt första uppdrag eller löst det första sigillet.
+Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller har kommit en bit in i något uppdrag.
 
 - På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Under klättringen visas separata knappar.
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
 - På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Dra för att vrida kameran, använd E för att prata och mellanslag för att hoppa på ställningen.
-- Tryck på en plats eller välj *Gå till målet* för att gå automatiskt. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
+- Tryck på marken eller på ett föremål för att gå dit. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
 
-### De tre lågorna
+### Uppdrag och karta
 
-Följ det blå ljuset på grusgången för att utforska ett frivilligt mysterium kring Sigfrids tre systersöner. Välj *Karta* eller tryck M. Den blå punkten visar var du står. Välj *Lågorna* och *Följ lågan* för att byta mål. Du kan gå själv eller välja *Gå till målet*. Byt tillbaka med *Huvudäventyret* och *Följ huvudspåret*.
+Tryck på uppdraget i skärmens övre kant eller använd J. Du kan följa ett uppdrag i taget eller välja *Sluta följa* för att utforska fritt. Uppdragslistan visar aktuella och avklarade delmål. Det går att göra framsteg i alla tre berättelserna oavsett vilket uppdrag du följer.
 
-Rista med fingret eller tryck punkt för punkt, vrid delarna på nästa sigill och svara på melodin från sjön. Det går att följa tonerna med blicken om ljudet är avstängt. Efter första sigillet kan du växla mellan dagsljus och skymning på kartan. Lösta sigill, ljus och valt spår sparas med kapitlet. Om du börjar om kapitlet nollställs även mysteriet.
+- I **Namnet i stenen** har en röst ifrågasatt namnet på arkitektens minnesskylt. Ta reda på vem stenen restes efter.
+- **De tre lågorna** börjar med ett blått sken på grusgången. Ett sigill kan ristas med fingret eller punkt för punkt. Melodin går att följa med blicken. Efter första sigillet kan du växla mellan dagsljus och skymning på kartan.
+- **Svalans märke** handlar om ett löfte till en liten pojke. Du kan tala med muraren först eller upptäcka spåret själv. Båda sidouppdragen kan ge nya svarsalternativ i huvudberättelsens slutscen.
+
+Öppna kartan med kompassen eller M. Den blå punkten visar din position. Om du kör fast, välj *Ledtråd* under uppdraget för en vink. Välj sedan *Visa vägen* för en markör, en gångväg och knappen *Gå till målet*. Hjälpen slutar när delmålet är klart, du byter uppdrag eller du laddar om. Uppdragssteg, valt uppdrag och ljus sparas med kapitlet. Om du börjar om nollställs alla tre berättelserna.
+
+### Över taken
+
+Stegen vid ställningen öppnar en separat actionbana med en egen startskärm. Håll vänster eller höger för att springa. Använd A och D eller piltangenterna på dator. Hoppa med mellanslag eller med *Hoppa* på mobilen. Du klättrar automatiskt vid stegarna. På högre våningar finns rörliga hissflak. Ett fall tar dig tillbaka till början av samma våning.
+
+Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en lugn bana med hela plankor eller gå ner till marken. Om du lämnar banan får du börja från marken nästa gång.
 
 ## Fler äventyr
 
@@ -30,7 +40,8 @@ Rista med fingret eller tryck punkt för punkt, vrid delarna på nästa sigill o
 Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
 
 - `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/characters.js` bygger ansiktsdrag, kläddetaljer, gester och gångcykler för huvudpersonerna. `assets/sacristy.js` styr sakristians kameravinklar och navigering. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
-- `assets/mystery.js` styr kartan, vägvisningen och lågorna. `assets/seals.js` innehåller gåtorna och `assets/twilight.js` bygger himlen, skymningsljuset och båten. Sigillen och båten är fritt gestaltade.
+- `assets/ascent.js` hanterar actionbanans inmatning och fysik i steg om 1/120 sekund. `assets/scaffold.js` ritar tornet och figuren utifrån samma plattformskoordinater som används vid landning.
+- `assets/quests.js` styr uppdragen och vägvisningen. `assets/mystery.js` ritar kartan och hanterar lågorna. `assets/seals.js` innehåller gåtorna och `assets/twilight.js` bygger himlen, skymningsljuset och båten. Sigillen och båten är fritt gestaltade.
 - `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
 - `vendor/` innehåller three.js r147 och GLTFLoader under MIT-licens. Typsnitten Cinzel, Cormorant Garamond, Manrope och Noto Sans Runic kommer från Fontsource. Licenstexterna ligger intill filerna.
 
@@ -56,4 +67,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. För att testa 1959 från start till mål stegar testet fram tiden, stänger av bildritningen och väljer lugn klättring.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning.

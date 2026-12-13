@@ -59,16 +59,6 @@ aside{display:flex;flex-direction:column;gap:12px}
 .facts .src{font-size:13px;color:var(--mute)}
 a{color:var(--red)}
 footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1100px}
-.pad{position:absolute;left:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}
-.pad[hidden]{display:none}.fig.haspad .prompt{left:auto;right:10px;transform:none;max-width:calc(100% - 180px)}.pad button{min-height:0;padding:0;font-size:22px;border-radius:12px;background:#1c1712cc;color:#f4e9d0;border:2px solid #cdbb95;touch-action:none}
-.pad button:active,.pad button.on{background:var(--gold);color:#2a1f16}
-.pad [data-k=arrowup]{grid-area:1/2}.pad [data-k=arrowleft]{grid-area:2/1}.pad [data-k=arrowright]{grid-area:2/3}.pad [data-k=arrowdown]{grid-area:3/2}.pad .jump{display:none;grid-area:3/3;font-size:11px;font-weight:700;letter-spacing:.04em}.pad.climbing .jump{display:block}
-.cl{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#1c1712cc;color:#f4e9d0;font-size:13px;z-index:4;pointer-events:none}.cl[hidden]{display:none}
-.cl i{display:block;width:110px;height:10px;border-radius:5px;background:#3a3128;overflow:hidden}.cl b{display:block;height:100%;width:100%;background:#9fc46b;transition:background .3s}.cl b.low{background:#d9503f}.cl em{font-style:normal;color:#cdbb95;min-width:34px;text-align:right}
-.cmsg{position:absolute;left:50%;top:54px;transform:translateX(-50%);max-width:min(86%,520px);text-align:center;padding:8px 14px;border-radius:10px;background:#1c1712dd;color:#f4e9d0;font-size:16px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
-.cmsg.on{opacity:1}.cmsg.warn{border:2px solid #e0a23a;color:#ffe2a8}
-.qte{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(86%,420px);padding:12px 14px;border-radius:10px;background:#1c1712ee;color:#f4e9d0;font-size:15px;text-align:center;z-index:5;pointer-events:none;border:2px solid var(--gold)}.qte[hidden]{display:none}
-.qbar{position:relative;height:18px;margin-top:10px;border-radius:9px;background:#3a3128}.qbar i{position:absolute;top:0;bottom:0;background:#e0b84a;border-radius:4px}.qbar b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
 .sak{position:absolute;inset:0;pointer-events:none}.sak[hidden]{display:none}
 .dials{display:flex;gap:14px;justify-content:center;margin:10px 0}.dial{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:10px;border:2px solid transparent}
 .dial.sel{border-color:var(--gold)}.dial b{font:700 44px/1.1 "Alegreya",serif;color:#6b4a1e;background:#efe2bd;border:2px solid #b08a3e;border-radius:8px;width:64px;text-align:center}
@@ -106,6 +96,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/adventures.css">
 <link rel="stylesheet" href="assets/chapter.css">
 <link rel="stylesheet" href="assets/mystery.css">
+<link rel="stylesheet" href="assets/quest.css">
 </head>
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
@@ -138,15 +129,33 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
       <div class="location">Växjö<small>Juni 1959</small></div>
-      <p>– Hörru, du där på gången! Kan du hjälpa mig?</p>
+      <p>– Stanna! Såg du vem som tände lyktan?</p>
     </div>
     <div class="hint" id="hint">↑/W: gå · ←/→: sväng · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="opts" id="opts"></div></div>
-    <div class="pad" id="pad" hidden aria-label="Pekknappar för att gå och klättra"><button data-k="arrowup" aria-label="Upp eller framåt">▲︎</button><button data-k="arrowleft" aria-label="Vänster">◀︎</button><button data-k="arrowright" aria-label="Höger">▶︎</button><button data-k="arrowdown" aria-label="Ner, bakåt eller huka dig">▼︎</button><button data-k=" " class="jump" aria-label="Hoppa">HOPPA</button></div>
-    <div class="cl" id="cl" hidden><span>Grepp</span><i><b id="gripB"></b></i><em id="clH">0 m</em></div>
-    <div class="cmsg" id="cmsg" role="status" aria-live="polite"></div>
-    <div class="qte" id="qte" hidden><div id="qtxt"></div><div class="qbar"><i id="qzone"></i><b id="qneedle"></b></div></div>
+    <div id="cl" role="region" aria-label="Ställningen" hidden>
+      <canvas id="roof" tabindex="-1" aria-label="Spring över plankorna och hoppa från kant till kant"></canvas>
+      <div id="roofHud"><div><small id="roofZone"></small><b id="roofLevel"></b><div><i id="roofProgress"></i></div></div>
+        <button id="roofPause" class="round" aria-label="Pausa">Ⅱ</button>
+      </div>
+      <div id="roofPad"><button data-move="arrowleft" aria-label="Spring åt vänster"><svg viewBox="0 0 24 24"><path d="M16 4L8 12L16 20" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+        <button data-move="arrowright" aria-label="Spring åt höger"><svg viewBox="0 0 24 24"><path d="M8 4L16 12L8 20" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+        <button data-move="jump">Hoppa</button>
+      </div>
+      <div id="roofMenu">
+        <div><small>Västra tornet · 1959</small><h2 id="roofTitle"></h2>
+          <p id="roofGoal"></p>
+          <p id="roofKeys">Håll en pil för att springa. Hoppa över glappen. Vid stegen klättrar du automatiskt.</p>
+          <label><input id="roofEasy" type="checkbox"> Lugn bana med hela plankor</label>
+          <div class="roofActions">
+            <button id="roofGo" class="action primary" data-icon="play">Börja klättra</button>
+            <button id="roofRestart" class="action">Börja om</button>
+            <button id="roofExit" class="action">Till marken</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="sak" id="sak" hidden>
       <button class="action" id="sakBrowse" aria-haspopup="dialog">Alla föremål <span id="sakCount"></span></button>
       <div class="sakDock" role="group" aria-label="Utforska sakristian">
@@ -159,23 +168,37 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   </div>
 </section>
 <aside>
-  <div class="card"><h2 id="mission">Uppdrag</h2><p id="goal" aria-live="polite"></p><button class="action" id="walk" data-icon="pin">Gå till målet</button></div>
+  <div class="card" id="trackerCard"><button id="tracker" aria-haspopup="dialog">
+    <span id="mission"></span><span id="goal" aria-live="polite"></span></button>
+    <button class="action" id="walk" data-icon="pin" hidden>Gå till målet</button></div>
   </aside>
 </main>
-<dialog id="atlas" aria-labelledby="mapTitle">
-  <button class="close" data-icon="close" aria-label="Stäng kartan"></button>
-  <span class="legend">Växjö · 1959</span>
-  <h2 id="mapTitle">Kyrkplatsen</h2>
-  <div class="mapTabs">
-    <button class="action" id="mapMain">Huvudäventyret</button>
-    <button class="action" id="mapSide">Lågorna</button>
+<dialog id="atlas" aria-label="Uppdrag och karta">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <div class="jobTabs">
+    <button id="tabJobs">Uppdrag</button><button id="tabMap">Karta</button>
   </div>
-  <canvas id="mapArt" width="1000" height="804" role="img" aria-label="Karta över domkyrkan. Blå punkt visar din plats, streckad linje visar vägen."></canvas>
-  <p id="mapText"></p>
-  <div class="mapActions">
-    <button class="action primary" id="mapTrack" data-icon="pin">Följ spåret</button>
-    <button class="action primary" id="mapReplay" hidden>Se båten igen</button>
-    <button class="action" id="mapLight" hidden>Skymning</button>
+  <div id="questSheet">
+    <div id="jobList">
+      <small>Huvuduppdrag</small>
+      <button id="mapMain" data-quest="main">Namnet i stenen<small></small></button>
+      <small>Sidouppdrag</small>
+      <button id="mapSide" data-quest="flame">De tre lågorna<small></small></button>
+      <button id="mapBeam" data-quest="beam">Svalans märke<small></small></button>
+    </div>
+    <section id="jobDetail">
+      <small id="jobType"></small><h2 id="jobName"></h2>
+      <p id="jobText"></p><p id="jobGoal"></p>
+      <details id="jobLog"><summary id="jobCount"></summary><ul id="jobHistory"></ul></details>
+      <p id="jobClue" role="status" hidden></p>
+      <div class="jobActions"><button class="action primary" id="mapTrack"></button><button class="action" id="jobHelp"></button></div>
+    </section>
+  </div>
+  <div id="mapSheet" hidden>
+    <canvas id="mapArt" width="1000" height="804" role="img" aria-label="Kyrkplatsen, din plats är markerad i blått"></canvas>
+    <p id="mapText"></p>
+    <div class="mapActions"><button class="action primary" id="mapReplay" hidden>Se båten igen</button>
+    <button class="action" id="mapLight" hidden>Skymning</button></div>
   </div>
 </dialog>
 <dialog id="seal" aria-labelledby="sealTitle">
@@ -184,6 +207,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <div id="disc" role="group" aria-label="Sigill"></div>
   <p id="sealHint" aria-live="polite"></p>
   <button id="again" class="action" hidden>Spela igen</button>
+  <button id="assist" class="action" hidden>Visa nästa ton</button>
   <button id="sealDone" class="action primary" hidden>Fortsätt</button>
 </dialog>
 <dialog id="sakList" aria-labelledby="roomTitle">
@@ -197,7 +221,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <dialog id="journal" aria-label="Dagbok och inställningar">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <div class="card"><h2>Min dagbok</h2><p id="entry"></p><p id="journalGoal"></p></div>
-<div class="card"><h2>De tre lågorna</h2><p id="tale"></p><img id="keepsake" class="sketch" src="assets/teckning.svg" alt="Arkitektens barndomsteckning" hidden><small>Välj Lågorna på kartan för att följa sidospåret. Enligt sägnen visade ett ljus över sjön Sigfrid vägen till hans tre systersöner. Båten och sigillen är en fri tolkning.</small></div>
+<div class="card"><h2>De tre lågorna</h2><p id="tale"></p><img id="keepsake" class="sketch" src="assets/teckning.svg" alt="Arkitektens barndomsteckning" hidden><small>Enligt sägnen visade ett ljus över sjön Sigfrid vägen till hans tre systersöner. Båten och sigillen är en fri tolkning.</small></div>
+<div class="card" id="beamCard" hidden><h2>Svalans märke</h2><p id="beamNote"></p></div>
 <div class="card"><h2>Fickan</h2><ul id="inv"></ul></div>
   <div class="card wx"><h2>Väder</h2><p id="wxNow"></p>
     <div id="wxBtns"><button data-w="auto">Växlande</button><button data-w="sol">Sol</button><button data-w="halv">Halvklart</button><button data-w="mulet">Mulet</button><button data-w="regn">Regn</button><button data-w="skur">Skur</button></div>
@@ -215,10 +240,10 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <p class="src">Källor: <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
   </div>
   <div class="card"><h2>Styrning</h2>
-<p>Dra styrspaken för att gå. Dra ända ut för att springa. Svep över bilden för att se dig omkring. Tryck på marken eller välj Gå till målet.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och dra med musen för att se dig omkring. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p>
-<label><input type="checkbox" id="easy"> Lugn klättring utan hinder</label></div>
+<p>Tryck på uppdraget eller använd J för att välja vad du vill följa. M öppnar kartan. Ledtråd ger en vink. Visa vägen avslöjar nästa delmål. Dra styrspaken för att gå eller springa, svep för att se dig omkring och tryck på marken för att gå dit.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och dra med musen för att se dig omkring. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p>
+<label><input type="checkbox" id="easy"> Lugn bana med hela plankor</label></div>
 <div class="card"><button class="action" id="recall" hidden>Lyft lyktan igen</button> <button id="reset">Börja om kapitlet</button></div>
-<small>Arkitekten, vaktmästaren, muraren, nyckelknippan och avritningen är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
+<small>Personerna från 1959, skylten, avritningen och anteckningen från 1813 är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
 </dialog>
 
 
@@ -267,6 +292,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/sacristy.js"></script>
 <script src="assets/twilight.js"></script>
 <script src="assets/seals.js"></script>
+<script src="assets/scaffold.js"></script>
+<script src="assets/ascent.js"></script>
+<script src="assets/quests.js"></script>
 <script src="assets/mystery.js"></script>
 <script>
 "use strict";
@@ -679,12 +707,12 @@ if(!pending)ready();
 const initialCam={yaw:Math.PI/2+.03,pitch:.1,dist:4.8};
 const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
 let route=[],target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
-addEventListener("keydown",e=>{if($("journal").open||$("sakList").open||mystery.modal)return;
+addEventListener("keydown",e=>{if(ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
   if(movie.active){movie.end();e.preventDefault();return}
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
-  if(k==="m"&&!inSak&&!climb&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden){
-    e.preventDefault();mystery.showMap();return
+  if((k==="m"||k==="j")&&!inSak&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden){
+    e.preventDefault();mystery.showMap(k==="m");return
   }
   if(k==="shift")keys.shift=1;
   if(!$("lock").hidden){lockKey(k,e);return}
@@ -692,13 +720,12 @@ addEventListener("keydown",e=>{if($("journal").open||$("sakList").open||mystery.
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
   if(!$("pnt").hidden){if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," ","e"].includes(k)){keys[k]=1;e.preventDefault()}if(k==="escape")closePaint();return}
   if(!$("puz").hidden)return;
-  if(climb&&k===" "&&$("dlg").hidden){e.preventDefault();if(near)useKey();else keys[" "]=1;return}
   if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;e.preventDefault();return}
   const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
   if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();useKey()}});
 function stopWalking(){target=null;pendingAct=null;route=[];stuck=0}
 function walkTo(point,key=null){
-  if(climb||inSak||!$("dlg").hidden)return;
+  if(ascent.current||inSak||!$("dlg").hidden)return;
   stopWalking();
   route=walkingPath(player.position,point,COL,CIR);
   target=route.shift();
@@ -714,7 +741,7 @@ const stick=Summer.joystick($("stick"),stopWalking);
 function releaseKeys(){
   stick.reset();
   for(const k in keys)keys[k]=0;
-  document.querySelectorAll(".pad .on").forEach(el=>el.classList.remove("on"));
+
 }
 addEventListener("blur",releaseKeys);
 $("inventory").addEventListener("click",()=>{releaseKeys();ui()});
@@ -732,7 +759,7 @@ cv.addEventListener("pointerup",e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved
 cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener("wheel",e=>{e.preventDefault();if(inSak)return;camS.dist=Math.min(28,Math.max(2.8,camS.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-  if(climb)return;
+  if(ascent.current)return;
   if(inSak)return;
   ray.setFromCamera(ndc,camera);
   const objs=Object.keys(IT).filter(k=>!IT[k].show||IT[k].show()).map(k=>IT[k].obj);
@@ -757,7 +784,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("puz").hidden)closePuz()}
 // ---------- berättelsen ----------
 const has=i=>S.inv.includes(i);
 const ITEMS={skey:["🔑","Nyckeln till sakristian"],lkey:["🗝","Den lilla lådnyckeln"],key:["🗝","Vaktmästarens nyckelknippa"],card:["ᚠ","Runradskortet – den yngre runraden"],draw:["📜","Avritningen av runstenen"]};
-function goalText(){if(inSak)return sakGoal();return["Prata med arkitekten vid ställningen.",
+function goalText(){return["Prata med arkitekten vid ställningen.",
  "Be vaktmästaren om runradskortet. Han står mellan kyrkan och biblioteket.",
  "Leta efter vaktmästarens nyckelknippa vid foten av ställningen, i sydvästra hörnet.",
  "Ge nyckelknippan till vaktmästaren.",
@@ -766,10 +793,9 @@ function goalText(){if(inSak)return sakGoal();return["Prata med arkitekten vid s
  "Måla runorna röda igen. Gå till stenen.",
  "Något lyser högst upp i ställningen. Klättra upp dit – stegen står vid sydvästra hörnet.",
  "Du har hittat lyktan! Läs om den verkliga runstenen i dagboken."][S.st]}
-const NEXT=["arch","vakt","key","vakt","door","stone","stone","ladder",null];
 const mystery=createMystery({
-  scene,player,items:IT,verbs:VERB,mainTarget:()=>NEXT[S.st],state:()=>S,save,ui,release:releaseKeys,
-  stop:stopWalking,texture:ctex,path:goal=>walkingPath(player.position,goal,COL,CIR)
+  scene,player,items:IT,verbs:VERB,state:()=>S,save,ui,release:releaseKeys,
+  stop:stopWalking,texture:ctex,mainTip:goalText,path:goal=>walkingPath(player.position,goal,COL,CIR)
 });
 let talkTo=null,vision=null,remembering=false;
 function remember(){
@@ -785,7 +811,7 @@ function returnToTown(){
 }
 $("recall").onclick=()=>{
   $("journal").close();stopWalking();remember();
-  say("Lyktans minne",["Tyke står kvar vid stenen. Långt borta hörs slag mot trä."],[["Tillbaka till 1959",returnToTown]]);
+  say("Lyktans minne",[S.reply==="bird"?"När jag berättade om svalan förstod Tyke att någon skulle minnas Gunnar.":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
 };
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   if(k==="flame"){mystery.touch();return}
@@ -808,31 +834,37 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     const ask=[answers[0],()=>say("Arkitekten",answers.slice(1),[accept],line=>{
       if(line===1&&mystery.count()===3){S.sketch=true;save();ui()}
     })];
-    const lines=st===0?["Du måste vara min nya sommarhjälp. Ser du stenen där borta vid koret? Titta på de sista tecknen.",
-      "Målaren vill fylla i dem i morgon. Men här står ett namn, och jag tänker inte låta honom gissa. Någon högg det i sten för tusen år sedan.",
-      "Fråga vaktmästaren efter <b>runradskortet</b>. I sakristian finns också en gammal avritning. Kan du ta reda på vem stenen restes efter?"]:
-      st<5?["Har du hittat runradskortet och avritningen? Vaktmästaren vet var sakerna finns."]:
-      st<7?["Vet du vad det står? Gå till stenen vid korets östra vägg."]:
+    const lines=st===0?["Du är sommarhjälpen, va? Här. Läs vad jag har skrivit på den nya skylten.<br><br><i>Till minne av Tyke.</i>",
+      "När jag satte upp den i morse tändes en lykta i tornet. Sedan hörde jag en man säga ”Fel namn”. Jag var ensam på hela kyrkbacken.",
+      "I morgon kommer tidningen. Om jag har läst fel måste vi hinna rätta skylten. Vaktmästaren har ett <b>runradskort</b> och en gammal avritning. Vems namn ska det stå här?"]:
+      st<5?["Jag tog ner skylten. Tänkte fråga vaktmästaren om han också hörde rösten. Han brukar äta sin smörgås i skuggan vid biblioteket."]:
+      st<7?["Jag läste det första namnet och lade undan förstoringsglaset. Tänk om det är längre fram på stenen vi ska leta?"]:
       st===7?["<i>Tyke reste stenen efter Gunnar, Grims son.</i> Nästan tusen år sedan …","Undrar vem de var. Vänta – vad är det som lyser där uppe i ställningen?"]:
-      ["Så det var en lykta! Du får behålla den. Jag tror att det var dig den väntade på."];
-    say("Arkitekten",lines,[ask,accept]);
+      ["Det blev en bild i tidningen till slut. De ville ha mig framför stenen. Jag klev åt sidan så att hela namnet skulle synas."];
+    say("Arkitekten",lines,S.sketch?[accept]:[ask,accept]);
   }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",["Arkitekten letar efter dig. Han står vid ställningen på västsidan."]);
     else if(st===1)say("Vaktmästaren",["Runradskortet? Det ligger inlåst i sakristian. Men jag har tappat hela nyckelknippan!",
-      "Jag var uppe vid ställningen i morse och pratade med muraren. Den måste ha ramlat ur fickan där, vid sydvästra hörnet. Hittar du den, så får du låna nyckeln till sakristian."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
+      "I morse öppnade jag åt muraren. Sen cyklade jag hit. Nu är det hål i fickan. Hittar du knippan får du låna nyckeln till sakristian."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
     else if(st===2)say("Vaktmästaren",["Titta vid foten av ställningen, i sydvästra hörnet. Den glänser i gruset."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
-      "Koden till skrinet skrev jag på en lapp i skrivbordslådan. Och den lilla lådnyckeln … den gömde jag där tiden står still. Det får du klura på!"],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
+      "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det."],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
     else if(st===4)say("Vaktmästaren",["Lådnyckeln? Där tiden står still, sa jag ju.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
     else if(st<7)say("Vaktmästaren",["Stenen hittade man inne i en vägg en gång i tiden, gömd under putsen. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
-    if(st<7)say("Muraren",[climb?"Hej där uppe! Akta dig, ställningen är inte färdig: lösa plankor, gluggar och hinken som svänger nedanför. Huka dig när det blåser, och vila armarna på plankorna.":"Härifrån ser man ända ner till stationen och gångbron!",
-      "Förr hade tornet ett trappgavelkrön med urtavla. Nu bygger vi två spiror. De ska kläs med koppar.",
-      st===2?"Nycklar, säger du? Vaktmästaren stod nere vid hörnet där borta i morse.":"Akta huvudet när du går under ställningen."]);
-    else say("Muraren",[climb?"Lyktan högst upp? Den stod inte där i går. Längre upp saknas plankor – då får du hänga i bjälken och ta dig fram med händerna. Och se upp för takpannorna, taket släpper dem när det blåser.":"Ser du lyktan där uppe? Den stod inte där i går, och ingen av oss har tänt den. Stegen står vid sydvästra hörnet."])}
+    const clue=st===2?"Vaktmästaren? Jag hörde något skramla när han klev ner. Titta i gruset runt hörnet.":"Svalorna är tillbaka. Då vet man att det är sommar.";
+    if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
+      "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har letat i trettio år.",
+      "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
+      [["Räck honom pennan",()=>{S.beam=3;save();ui()}]]);
+    else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."]);
+    else if(S.beam===3)say("Muraren",[clue,"Min pojk har redan satt upp svalan över sängen."]);
+    else say("Muraren",[clue,"Du som har ögonen med dig … Min far lagade taket här. Där uppe på nocken ska det finnas ett märke efter honom. Vill du leta?"],
+      [["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]);
+  }
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
   else if(k==="door"){
     if(st<4)say("Sakristian",["Dörren till sakristian är låst."]);
@@ -842,20 +874,31 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     const im=`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen${S.painted?" med rödmålade runor":" med slitna runor"}">`;
     if(st<5)say("Runstenen",[im+"En grå sten med ett runband som slingrar sig som en orm. Färgen har nästan regnat bort, och bara några runor syns.",
       st<1?"Kanske vet arkitekten mer om den.":"Utan runradskortet och avritningen kan du inte tyda den."]);
-    else if(st===5)say("Runstenen",[im+"Du håller upp avritningen bredvid stenen. Runorna stämmer med de svaga spåren i stenen."],[["Vänta lite",null],["Tyd runorna",openPuz]]);
+    else if(st===5)say("Runstenen",[im+"Du håller upp avritningen. Efter det första namnet fortsätter runbandet runt hela stenen. Hur mycket hann arkitekten läsa?"],[["Vänta lite",null],["Tyd runorna",openPuz]]);
     else if(st===6)say("Runstenen",[im+"Nu vet du vad det står. Målaren har lämnat en burk röd färg och en pensel."],[["Vänta lite",null],["Börja måla",openPaint]]);
     else say("Runstenen",[im+"<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>",im+"<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
   else if(k==="ladder"){startClimb()}
   else if(k==="lantern"&&st>=7){
-    say("Lyktan",["Högst upp i ställningen, 28 meter över marken, står lyktan. Den är varm fast ingen har tänt den, och lågan lyser guldgul.",
-      "Du lyfter lyktan. Ett hammarslag hörs över vattnet. Spirorna är borta. Vid sjön står en liten träkyrka.",
-      "En man drar handen längs runorna. Tyke. Han läser namnet högt. ”Gunnar, Grims son.”"],
-      [["Tillbaka till 1959",()=>{
-        returnToTown();S.st=8;endClimb();camT.copy(player.position);
-        Lykta.play([392,494,587,784]);save();ui()
-      }]],i=>{if(i===1)remember()})}}
+    const ending=(reply,words)=>()=>{
+      S.reply=reply;
+      say("Tyke",[words,"Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”"],
+        [["Tillbaka till 1959",()=>{
+          returnToTown();S.st=8;camT.copy(player.position);
+          Lykta.play([392,494,587,784]);save();ui();
+          say("Nästa morgon",[$("entry").textContent,
+            "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."]);
+        }]]);
+    };
+    const choices=[];
+    if(S.sketch)choices.push(["Visa teckningen",ending("boat","Du vecklar ut det slitna papperet. Tyke räknar lågorna. ”Tre till som någon minns.”")]);
+    if(S.beam===3)choices.push(["Berätta om svalan",ending("bird","Du berättar om Nils, svalan och pojken som väntade i trettio år. Tyke nickar. ”Då förstår du.”")]);
+    choices.push(["Läs namnet högt",ending("name","”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han.")]);
+    say("Lyktan",["Lyktan står i en svart ring på bjälken. Bredvid den ser du två N och en svala. Du tar i handtaget.",
+      "Ett hammarslag. Tornen är borta. En man sitter vid sjön med mejseln i handen. Du känner igen runorna på stenen framför honom.",
+      "”Gunnar brukade vissla när han rodde. Jag hör det fortfarande när jag går förbi här.”<br><br>Tyke ser på dig. ”Kommer någon att säga hans namn när jag är borta?”"],
+      choices,i=>{if(i===1)remember()})}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
-  say("",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">Runbandet lyser rött mot den grå stenen igen.`,"<i>Tyke reste denna sten efter Gunnar, Grims son …</i>","Uppe i ställningen tänds plötsligt ett gult sken."],[["Titta upp",()=>{ui()}]])}
+  say("",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">Runbandet lyser rött mot den grå stenen igen.`,"<i>Tyke reste denna sten efter Gunnar, Grims son …</i>","Innan färgen hunnit torka hör du samma röst som arkitekten. ”En gång till.” Högt över dig tänds lyktan."],[["Titta upp",()=>{ui()}]])}
 
 // ---------- målning ----------
 let PT=null;
@@ -887,152 +930,19 @@ function paintPad(dt,dx,dy,on){if(!PT)return;if(!dx&&!dy&&!on){if(PT.last){PT.la
   const x=Math.max(0,Math.min(600,PT.cur.x+dx*420*dt)),y=Math.max(0,Math.min(1120,PT.cur.y+dy*420*dt));
   if(on)stroke(x,y);else{PT.cur={x,y};PT.last=null}renderPaint();const n=performance.now();if(on&&n-PT.t>150){PT.t=n;measure()}}
 
-// ---------- klättring i ställningen: en skicklighetsbana ----------
-// Plankgolv var fjärde meter (4–28 m) på sydsidan; stegarna växlar mellan väster och öster.
-// Varje våning har sin fara: lös planka, svängande brukshink, glugg att hoppa över, takpannor, vindbyar,
-// saknade plankor (häng i bjälken) och saknade stegpinnar. Greppet tröttnar, och regn gör det värre.
-// Den som faller hamnar en våning ner (eller på marken från första våningen) – aldrig längre.
-let climb=null;const LX=i=>i%2===0?-21.4:-15.4,PLANK_Z=10.05,LADDER_Z=11.15,HANG_Z=10.95,XMIN=-22.1,XMAX=-14.7;
-const GAP={3:[[-20.1,-18.9]],5:[[-20.4,-16.6]]},MISSING={2:2,6:2},TILE_SEGS={3:[2.3,3.4],5:[1.6,2.6]},GUSTL=l=>l===4||l===7,ROPE=2.35;
-const CL={easy:!!Lykta.read("lugn-klattring"),shake:0,tiles:[],tileT:1.5,gust:{s:"calm",t:2,dir:1},msgT:0,jumpPrev:false,seen:{}};
-$("easy").checked=CL.easy;
-$("easy").onchange=()=>{
-  CL.easy=$("easy").checked;
-  Lykta.store("lugn-klattring",CL.easy);
-  if(climb&&CL.easy){climb.qte=null;climb.grip=1;$("qte").hidden=true;clearTiles()}
-};
-const LOOSE=[{lvl:1,a:-19.4,b:-17.4},{lvl:6,a:-20.4,b:-19.2}],BUCKETS=[{lvl:2,px:-18.4,ph:0},{lvl:6,px:-17.4,ph:1.7}];
-const tileGeo=new THREE.BoxGeometry(.26,.025,.4),tileMat=new THREE.MeshStandardMaterial({color:"#8e4632",roughness:.8});
-{const pm=new THREE.MeshStandardMaterial({color:"#b89a74",roughness:.9});// ljusare, nysågad – och inte fastspikad
-  for(const p of LOOSE){p.m=new THREE.Mesh(new THREE.BoxGeometry(p.b-p.a-.04,.08,1.1),pm);p.home=new THREE.Vector3((p.a+p.b)/2,p.lvl*4,10.1);p.m.position.copy(p.home);p.m.castShadow=p.m.receiveShadow=true;scene.add(p.m);p.t=0;p.broken=false;p.rt=0;p.vy=0}
-  const rm=new THREE.MeshStandardMaterial({color:"#7a6a52",roughness:1}),bm=new THREE.MeshStandardMaterial({color:"#70767a",roughness:.45,metalness:.6,side:THREE.DoubleSide}),br=new THREE.MeshStandardMaterial({color:"#a29f95",roughness:.95});
-  for(const b of BUCKETS){b.py=(b.lvl+1)*4-.15;b.g=new THREE.Group();b.g.position.set(b.px,b.py,PLANK_Z);
-    const r=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,ROPE-.16,5),rm);r.position.y=-(ROPE-.16)/2;b.g.add(r);
-    const k=new THREE.Mesh(new THREE.CylinderGeometry(.21,.16,.34,14,1,true),bm);k.position.y=-ROPE;k.castShadow=true;b.g.add(k);
-    const bot=new THREE.Mesh(new THREE.CircleGeometry(.16,14),bm);bot.rotation.x=Math.PI/2;bot.position.y=-ROPE-.17;b.g.add(bot);
-    const f=new THREE.Mesh(new THREE.CircleGeometry(.19,14),br);f.rotation.x=-Math.PI/2;f.position.y=-ROPE+.1;b.g.add(f);
-    const h=new THREE.Mesh(new THREE.TorusGeometry(.21,.012,4,14,Math.PI),bm);h.position.y=-ROPE+.17;b.g.add(h);
-    scene.add(b.g)}}
-const JUMPK=()=>TOUCH?"HOPPA":"mellanslag",DOWNK=()=>TOUCH?"▼":"↓";
-function cmsg(t,d,warn){const e=$("cmsg");e.textContent=t;e.classList.toggle("warn",!!warn);e.classList.add("on");CL.msgT=d||1.6}
-function shake(v){CL.shake=Math.max(CL.shake,v)}
-const plankY=l=>l*4+.08,inSpan=(x,a,b,m)=>x>a+m&&x<b-m;
-function solid(l,x){if(l<=0||CL.easy)return true;for(const [a,b] of GAP[l]||[])if(inSpan(x,a,b,.15))return false;
-  for(const p of LOOSE)if(p.lvl===l&&p.broken&&inSpan(x,p.a,p.b,.15))return false;return true}
-function safeX(l,x){// närmaste ställe att landa på: inte i en glugg och inte på en lös planka
-  for(const [a,b] of[...(GAP[l]||[]),...LOOSE.filter(p=>p.lvl===l).map(p=>[p.a,p.b]),...BUCKETS.filter(b=>b.lvl===l).map(b=>[b.px-1.1,b.px+1.1])])if(x>a-.15&&x<b+.15)x=(x-a<b-x)?a-.35:b+.35;
-  return Math.max(XMIN,Math.min(XMAX,x))}
-function gapEdge(l,x,f){if(CL.easy)return null;for(const [a,b] of GAP[l]||[]){if(f>0&&x<=a+.15&&x>a-.6)return a;if(f<0&&x>=b-.15&&x<b+.6)return b}return null}
-function startClimb(){climb={mode:"ladder",seg:0,y:0,x:LX(0),lvl:0,grip:1,lean:0,face:1,crouch:0,bal:0,walk:0,st:0,vx:0,vy:0,qte:null};target=null;pendingAct=null;
-  clearTiles();CL.gust={s:"calm",t:2,dir:1};$("cl").hidden=false;player.position.set(LX(0),0,LADDER_Z);player.rotation.set(0,Math.PI,0);
-  cmsg(CL.easy?"Följ stegarna uppåt och gå åt sidan på varje avsats.":"Greppet tröttnar när du klättrar – vila på plankorna. Ställningen är inte färdig: se dig för!",4)}
-function endClimb(x){climb=null;$("cl").hidden=true;$("qte").hidden=true;clearTiles();player.rotation.set(0,0,0);player.position.set(x??LX(0),0,12.2);collide(player.position);camS.yaw=0;camS.pitch=.16}
-function clearTiles(){for(const t of CL.tiles)scene.remove(t.m);CL.tiles=[]}
-function toPlank(l){const c=climb;c.mode="plank";c.lvl=l;c.y=plankY(l);c.face=l%2?1:-1;c.qte=null;$("qte").hidden=true;
-  if(!CL.easy&&!CL.seen[l]){CL.seen[l]=1;const H={1:"Den ljusa plankan är inte fastspikad – gå raskt över, eller hoppa.",2:"Brukshinken svänger över plankan – vänta in den, eller huka dig under.",
-    3:"En glugg i plankgången! Ta sats och hoppa – eller häng dig i bjälken.",4:"Här uppe blåser det. Vid en vindby: huka dig, eller håll i stegen.",
-    5:"Plankorna saknas! Häng dig i bjälken och förflytta dig med händerna.",6:"Lös planka och en hink till – se upp.",7:"Högst upp. Det blåser hårt här."}[l];if(H)cmsg(H,3.4)}}
-function toLadder(seg,y){const c=climb;c.mode="ladder";c.seg=seg;c.y=y;c.lean=0;c.x=LX(seg)}
-function fallTo(l,vx,why){const c=climb;if(c.mode!=="jump")c.vy=1.2;c.mode="fall";c.to=Math.max(0,l);c.why=why;c.qte=null;$("qte").hidden=true;
-  c.tx=c.to>0?safeX(c.to,c.x+vx*.5):Math.max(XMIN,Math.min(XMAX,c.x+vx*.5));shake(.2)}
-function slip(why){const c=climb;c.mode="slide";c.vy=0;c.qte=null;$("qte").hidden=true;shake(.3);cmsg(why+" Du gled ner längs stegen.",2.4,true)}
-function land(){const c=climb;shake(.55);
-  if(c.to<=0){const w=c.why;endClimb(c.x);cmsg((w?w+" ":"")+"Du föll ända ner – men stegen står kvar. Försök igen!",3.6,true);return}
-  c.x=c.tx;c.lvl=c.to;c.y=plankY(c.to);c.mode="down";c.st=.9;c.bal=0;c.vy=0;c.face=c.lvl%2?1:-1;cmsg((c.why||"Aj!")+" Du föll ner en våning.",2.6,true)}
-function openQte(){const c=climb,hard=c.seg>=6;c.qte={p:0,dir:1,sp:hard?1.6:1.15,a:hard?.46:.4,w:hard?.13:.2};const q=c.qte;
-  $("qte").hidden=false;$("qzone").style.left=q.a*100+"%";$("qzone").style.width=q.w*100+"%";
-  $("qtxt").textContent="De översta stegpinnarna saknas! Tryck "+JUMPK()+" när visaren är i det gula fältet för att svinga dig upp."}
-function qteStep(dt,up,jump){const c=climb,q=c.qte;
-  if(q.go!==undefined){q.go+=dt*2.4;c.y=c.seg*4+MISSING[c.seg]+Math.min(1,q.go)*(4-MISSING[c.seg]);if(q.go>=1){toPlank(c.seg+1);cmsg("Snyggt!",1.2)}return}
-  q.p+=q.dir*q.sp*dt;if(q.p>1){q.p=1;q.dir=-1}if(q.p<0){q.p=0;q.dir=1}$("qneedle").style.left=q.p*100+"%";
-  c.grip-=.035*dt;
-  if(up<0){c.qte=null;$("qte").hidden=true;c.y-=.05;return}
-  if(jump){if(q.p>=q.a&&q.p<=q.a+q.w){q.go=0;$("qte").hidden=true;shake(.12)}else{c.grip-=.1;slip("Du missade kanten!")}}}
-// faror som rör sig även när ingen klättrar: hinkarna svänger, lösa plankor läggs tillbaka, takpannor faller
-function climbHaz(dt,now,blocked){const c=climb,act=c&&!blocked&&!CL.easy;CL.time=(CL.time||0)+dt;
-  for(const b of BUCKETS){const w=Math.sqrt(9.8/ROPE),ph=now/1000*w+b.ph,th=.95*Math.sin(ph);b.g.rotation.z=th;
-    if(act&&c.lvl===b.lvl&&(c.mode==="plank"||c.mode==="jump")){const bx=b.px+ROPE*Math.sin(th),by=b.py-ROPE*Math.cos(th)-.18,top=c.y+(c.mode==="plank"?1.78-c.crouch*.85:1.5);
-      if(Math.abs(bx-c.x)<.42&&by<top&&by>c.y-.2)fallTo(b.lvl-1,(Math.sign(Math.cos(ph))||1)*2.5,"Brukshinken slog omkull dig!")}}
-  for(const p of LOOSE){
-    if(p.broken){p.rt-=dt;p.vy-=9.8*dt;if(p.m.position.y>.06){p.m.position.y=Math.max(.05,p.m.position.y+p.vy*dt);p.m.rotation.z+=dt*1.6}
-      if(p.rt<=0){p.broken=false;p.t=0;p.m.position.copy(p.home);p.m.rotation.set(0,0,0)}continue}
-    const on=act&&(c.mode==="plank"||c.mode==="down")&&c.lvl===p.lvl&&c.x>p.a+.05&&c.x<p.b-.05;
-    if(on){if(p.t===0)cmsg("Plankan knakar – den är inte fastspikad!",1.4,true);p.t+=dt}else p.t=Math.max(0,p.t-dt*.5);
-    p.m.position.y=p.home.y-(p.t>0?.03+Math.sin(now/40)*.012*p.t:0);p.m.rotation.z=p.t>0?Math.sin(now/55)*.025*p.t:0;
-    if(p.t>=.75){p.broken=true;p.vy=0;p.rt=4.5;shake(.2);if(on)fallTo(p.lvl-1,0,"Plankan brast!")}}
-  if(act&&c.mode==="ladder"&&!c.qte&&TILE_SEGS[c.seg]){CL.tileT-=dt;if(CL.tileT<=0){const r=TILE_SEGS[c.seg];CL.tileT=r[0]+Math.random()*(r[1]-r[0]);
-      const lane=Math.random()<.5?-1:1,m=new THREE.Mesh(tileGeo,tileMat);m.castShadow=true;m.position.set(LX(c.seg)+lane*.22,c.y+8,LADDER_Z+.14);scene.add(m);CL.tiles.push({m,vy:0,hit:false});
-      cmsg(lane<0?"Takpanna lossnar till vänster – luta dig åt höger! ▶":"Takpanna lossnar till höger – luta dig åt vänster! ◀",1.3,true)}}
-  else if(!c||c.mode!=="slide")CL.tileT=1.4;
-  for(const t of CL.tiles){t.vy-=9.8*dt;t.m.position.y+=t.vy*dt;t.m.rotation.x+=dt*5;t.m.rotation.z+=dt*3;
-    if(act&&!t.hit&&c.mode==="ladder"&&Math.abs(t.m.position.x-c.x)<.27&&t.m.position.y<c.y+1.95&&t.m.position.y>c.y+.3){t.hit=true;c.grip-=.15;slip("Takpannan träffade dig!")}}
-  CL.tiles=CL.tiles.filter(t=>{if(t.m.position.y<0){scene.remove(t.m);return false}return true});
-  const g=CL.gust;if(act&&GUSTL(c.lvl)&&(c.mode==="plank"||c.mode==="down")){g.t-=dt;
-    if(g.t<=0){if(g.s==="calm"){g.s="warn";g.t=1.1;g.dir=Math.random()<.5?-1:1;cmsg("Vindby på väg! Håll "+DOWNK()+" och huka dig – eller håll i stegen.",1.6,true)}
-      else if(g.s==="warn"){g.s="gust";g.t=1.5;shake(.12)}else{g.s="calm";g.t=2.6+Math.random()*2.4}}}
-  else if(!blocked){g.s="calm";g.t=2}
-  if(CL.msgT>0){CL.msgT-=dt;if(CL.msgT<=0)$("cmsg").classList.remove("on")}}
-function climbStep(dt,up,right,jump){const c=climb,wet=WX.wet||0,easy=CL.easy?0:1;
-  switch(c.mode){
-  case "ladder":{const lo=c.seg*4,hi=lo+4,miss=CL.easy?null:MISSING[c.seg];c.lean+=(right*easy-c.lean)*Math.min(1,dt*10);
-    if(c.qte){qteStep(dt,up,jump);break}
-    c.y+=up*1.7*(1-wet*.15)*dt;c.grip-=(up?.085:.03)*(1+wet*.7)*dt*easy;
-    if(miss&&up>0&&c.y>=lo+miss){c.y=lo+miss;openQte()}
-    if(c.y>=hi){c.y=hi;if(up>0)toPlank(c.seg+1)}
-    else if(c.y<=lo){c.y=lo;if(up<0){if(c.seg===0){endClimb(LX(0));return}toPlank(c.seg)}}
-    if(c.mode==="ladder"){c.x=LX(c.seg)+c.lean*.3;if(c.grip<=0){c.grip=0;slip("Greppet tog slut!")}}break}
-  case "slide":{const lo=c.seg*4;c.vy+=10*dt;c.y-=c.vy*dt;c.lean*=.9;c.x=LX(c.seg)+c.lean*.3;if(c.y<=lo){c.y=lo;c.mode="ladder";c.vy=0;c.grip=Math.max(c.grip,.5);shake(.25)}break}
-  case "down":{c.st-=dt;c.grip=Math.min(1,c.grip+.3*dt);if(c.st<=0)c.mode="plank";break}
-  case "plank":{const l=c.lvl,nearUp=l<7&&Math.abs(c.x-LX(l))<.8,nearDn=Math.abs(c.x-LX(l-1))<.8;
-    c.grip=Math.min(1,c.grip+.3*dt);if(right)c.face=right>0?1:-1;
-    const edge=gapEdge(l,c.x,c.face);// vid en glugg går ▼ före stegen: då hänger man sig i bjälken
-    c.crouch+=((up<0&&!nearDn?1:0)-c.crouch)*Math.min(1,dt*10);
-    if(up<0){const e=edge;if(e!==null){c.mode="hang";c.x=e+c.face*.1;c.y=l*4-2.05;c.crouch=0;
-      cmsg("Du hänger i bjälken! "+(TOUCH?"◀ ▶":"← →")+" förflytta dig, "+(TOUCH?"▲":"↑")+" dra dig upp på andra sidan. Greppet tröttnar!",3);break}}
-    if(jump){c.mode="jump";c.vx=c.face*3.2;c.vy=4.4;c.crouch=0;break}
-    c.x=Math.max(XMIN,Math.min(XMAX,c.x+right*(c.crouch>.5?1.1:3)*(1-wet*.12)*dt));if(right)c.walk+=dt*(c.crouch>.5?6:9);
-    if(up>0&&nearUp){toLadder(l,l*4);break}
-    if(up<0&&nearDn&&edge===null){toLadder(l-1,l*4);break}
-    if(!solid(l,c.x)){fallTo(l-1,right*1.5,"Du klev rakt ut i luften!");break}
-    const g=CL.gust;if(GUSTL(l)&&g.s==="gust"&&!nearUp&&!nearDn&&easy){const s=(l===7?1.25:1)*(.8+WX.cur.w*.5);
-      c.x=Math.max(XMIN,Math.min(XMAX,c.x+g.dir*s*(c.crouch>.5?.08:.5)*dt));
-      if(c.crouch<.5){c.bal+=dt*s/.7;if(c.bal>=1){fallTo(l-1,g.dir*1.5,"Vindbyn tog dig!");break}}else c.bal=Math.max(0,c.bal-dt)}
-    else c.bal=Math.max(0,c.bal-dt*1.5);break}
-  case "jump":{c.vy-=12*dt;c.y+=c.vy*dt;c.x=Math.max(XMIN,Math.min(XMAX,c.x+c.vx*dt));const base=plankY(c.lvl);
-    if(c.vy<0&&c.y<=base){if(solid(c.lvl,c.x)){c.y=base;c.mode="plank";c.crouch=.7;shake(.08)}else if(c.y<base-.35)fallTo(c.lvl-1,c.vx*.4,"Hoppet räckte inte!")}break}
-  case "hang":{const l=c.lvl;c.grip-=(.1+(right?.03:0))*(1+wet*.6)*dt*easy;c.x=Math.max(XMIN,Math.min(XMAX,c.x+right*1.1*dt));if(right){c.walk+=dt*6;c.face=right>0?1:-1}c.y=l*4-2.05;
-    if(up>0&&solid(l,c.x)){c.mode="pull";c.st=0}else if(c.grip<=0){c.grip=0;fallTo(l-1,0,"Greppet tog slut!")}break}
-  case "pull":{c.st+=dt*1.8;c.y=c.lvl*4-2.05+Math.min(1,c.st)*2.13;if(c.st>=1){c.mode="plank";c.y=plankY(c.lvl);c.crouch=1;if(c.lvl===5)cmsg("Du klarade det!",1.4)}break}
-  case "fall":{c.vy-=16*dt;c.y+=c.vy*dt;c.x+=(c.tx-c.x)*Math.min(1,dt*3);const g=c.to>0?plankY(c.to):0;if(c.y<=g){c.y=g;land();if(!climb)return}break}}
-  if(climb)poseClimb(dt,up,right)}
-function poseClimb(dt,up,right){const c=climb,u=player.userData,T=performance.now()/1000;
-  const P=(by,l0,l1,k0,k1,a0,a1,e0,e1)=>{if(!u.legs.length)return;u.body.position.y=by*u.body.scale.y;u.legs[0].rotation.x=l0;u.legs[1].rotation.x=l1;u.knees[0].rotation.x=k0;u.knees[1].rotation.x=k1;
-    u.arms[0].rotation.x=a0;u.arms[1].rotation.x=a1;u.elbows[0].rotation.x=e0;u.elbows[1].rotation.x=e1};
-  player.rotation.x=0;player.rotation.z=0;
-  if(c.mode==="ladder"||c.mode==="slide"){player.position.set(c.x,c.y,LADDER_Z);player.rotation.y=Math.PI;player.rotation.z=-c.lean*.14;
-    if(c.mode==="slide")P(0,-.2,-.2,.3,.3,-2.9,-2.9,-.1,-.1);
-    else if(c.qte){if(c.qte.go!==undefined)P(0,-.9,.1,1.4,.2,-3.05,-3.05,-.05,-.05);else{const s=Math.sin(T*6)*.08;P(0,-.7,-.3,1.3,.6,-2.75+s,-2.75-s,-.5,-.5)}}
-    else{const ph=c.y*5,s=Math.sin(ph);P(0,-.5+s*.45,-.5-s*.45,.9-s*.6,.9+s*.6,-2.7+s*.3,-2.7-s*.3,-.35-s*.3,-.35+s*.3)}}
-  else if(c.mode==="hang"||c.mode==="pull"){player.position.set(c.x,c.y,HANG_Z);player.rotation.y=Math.PI;
-    if(c.mode==="pull"){const k=Math.min(1,c.st);P(0,-.4-k*.8,-.2-k*.5,.6+k,.4+k*.6,-3+k*1.2,-3+k*1.2,-.2-k*1.4,-.2-k*1.4)}
-    else{const s=Math.sin(c.walk*2),sw=Math.sin(T*2.2)*(c.grip<.3?.25:.12);P(0,sw+.05,-sw+.12,.15,.25,-3+s*.15,-3-s*.15,-.15+s*.1-(1-c.grip)*.3,-.15-s*.1-(1-c.grip)*.3)}}
-  else{player.position.set(c.x,c.y,PLANK_Z);const fy=c.face>0?Math.PI/2:-Math.PI/2;player.rotation.y=fy;
-    if(c.mode==="jump")P(0,-1,.25,1.3,.5,-2.3,-2.1,-.3,-.3);
-    else if(c.mode==="fall"){player.rotation.y=fy+Math.sin(T*3)*.5;const f=Math.sin(T*18);P(0,-.5+f*.5,-.5-f*.5,.6,.6,-2.6+f*.7,-2.6-f*.7,-.3,-.3)}
-    else{const cr=c.mode==="down"?1:c.crouch;
-      if(cr>.05){const w=Math.sin(c.walk)*.25*(right?1:0);P(-.36*cr,-1.15*cr+w,-1.15*cr-w,1.75*cr,1.75*cr,-.6*cr,-.6*cr,-.5,-.5)}
-      else swing(player,Math.sin(c.walk)*(right?.6:0),-Math.sin(c.walk)*(right?.5:0));
-      if(c.bal>0)player.rotation.z=Math.sin(T*14)*.14*c.bal}}
-  const gb=$("gripB");gb.style.width=Math.max(0,c.grip)*100+"%";gb.classList.toggle("low",c.grip<.3);$("clH").textContent=Math.max(0,Math.round(c.y))+" m"}
-function climbInfo(){const c=climb,J=TOUCH?"HOPPA":"mellanslag hoppa",D=TOUCH?"▼":"↓",U=TOUCH?"▲":"↑",A=TOUCH?"◀ ▶":"← →";
-  if(c.mode==="ladder"){if(c.qte)return{near:null,txt:"Ta sats med "+(TOUCH?"HOPPA":"mellanslag")+"!"};return{near:null,txt:U+" "+D+" klättra · "+(!CL.easy&&TILE_SEGS[c.seg]?A+" luta dig undan takpannor":"vila på plankorna")}}
-  if(c.mode==="hang")return{near:null,txt:solid(c.lvl,c.x)?U+" dra dig upp!":A+" förflytta dig längs bjälken"};
-  if(c.mode!=="plank")return null;
-  if(c.lvl===3&&Math.abs(c.x+17)<1.3)return{near:"murare",txt:"Prata med muraren"};
-  if(c.lvl===7&&S.st===7&&Math.abs(c.x+18.4)<1.2)return{near:"lantern",txt:"Ta lyktan"};
-  const t=[];if(c.lvl<7&&Math.abs(c.x-LX(c.lvl))<.8)t.push(U+" klättra upp");if(Math.abs(c.x-LX(c.lvl-1))<.8&&gapEdge(c.lvl,c.x,c.face)===null)t.push(D+" klättra ner");
-  if(!t.length)t.push(gapEdge(c.lvl,c.x,c.face)!==null?J+" · "+D+" häng dig i bjälken":A+" gå · "+J+" · "+D+" huka dig");
-  return{near:null,txt:t.join(" · ")}}
+// ---------- actionsekvens ----------
+const ascent=createAscent({state:()=>S,save,leave:()=>{releaseKeys();ui()},arrive:()=>{
+  releaseKeys();ui();
+  if(S.st===7)act("lantern");
+  else say("På nocken",[S.beam===2?
+    "Bland alla stämplar i bjälken hittar du två sneda N. Någon har ristat en liten svala mellan dem. Vem kan ha gjort det?":
+    "En svala flyger tätt förbi ditt öra. Långt där nere ligger sjön som en spegel."],
+    [["Tillbaka till kyrkbacken",null]]);
+}});
+function startClimb(){
+  stopWalking();releaseKeys();near=null;drag=null;ptrs.clear();ascent.begin();
+}
+function cmsg(text,d){mystery.notice("Kyrkplatsen",text,d)}
 
 // ---------- runpusslet ----------
 let pz={w:0,i:0,done:false};
@@ -1059,29 +969,28 @@ function answer(i,o){const w=WORDS[pz.w];const q=$("pq");q.querySelector(".why")
 
 // ---------- gränssnitt ----------
 function ui(){
-  $("mission").textContent=["Första arbetsdagen","Runradskortet","Försvunna nycklar","Tillbaka med fyndet","Sakristian","Namnet i stenen","Röd färg","Ljuset i tornet","Sigfrids lykta"][S.st];
   $("entry").textContent=[
-    "Mitt första sommarjobb! De nya spirorna är nästan klara. Arkitekten ropar på mig.",
-    "I morgon ska stenen målas. Vem var det som fick sitt namn inhugget vid koret?",
-    "Vaktmästaren var uppe hos muraren i morse. Där måste han ha tappat nycklarna.",
+    "Första dagen på sommarjobbet. Det lyser i det västra tornet trots att strömmen är bruten. Någon ropar på mig.",
+    "”Fel namn.” Arkitekten hörde rösten när han satte upp skylten. Vaktmästaren brukar hålla till vid biblioteket.",
+    "Vaktmästaren hade nycklarna när han släppte in muraren. Sedan cyklade han därifrån med ett hål i fickan.",
     "De låg precis där han sa. Nu kan vi öppna sakristian.",
     "Jag fick låna nyckeln. Avritningen och kortet ska finnas där inne.",
-    "Med kortet och avritningen kan jag jämföra runorna på stenen.",
+    "Någon skrev på avritningen år 1813. ”Jag svarade att vi hade hittat honom.” Vem menade de?",
     "Tyke reste stenen efter Gunnar, Grims son. Nu vet jag vilka tecken som ska fyllas i.",
-    "När jag fyllde i de sista runorna såg jag något blänka uppe vid tornet.",
-    "Högst upp, ovanför hela Växjö, hittade jag lyktan."
+    "”En gång till.” Vem är det som ber mig att läsa namnet igen?",
+    "På den nya skylten står det ”Till minne av Gunnar, Grims son”. Under namnet lade arkitekten till en rad. ”Rest av Tyke.”"
   ][S.st];
-  $("goal").textContent=goalText();$("journalGoal").textContent=goalText();
+  $("journalGoal").textContent=inSak?sakGoal():"";
   mystery.sync();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
-  carried.visible=S.st===8; $("recall").hidden=S.st!==8||inSak||!!climb||!$("dlg").hidden;
+  carried.visible=S.st===8; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
   $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7;lLight.intensity=S.st===7?1.6:0}
 $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort dina fynd i 1959?"))return;
-  $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(climb)endClimb();
+  $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
   $("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
-  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);CL.seen={};Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;ui();intro()};
+  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;ui();intro()};
 const marker=document.createElement("button");
 marker.className="lbl now";
 marker.onclick=()=>{if(mystery.target())visit(mystery.target())};
@@ -1090,10 +999,10 @@ const v3=new THREE.Vector3();
 function placeLabels(){
   const nx=mystery.target(), w=fig.clientWidth, h=fig.clientHeight;
   marker.hidden=true;
-  if(climb||!nx||near===nx||!$("dlg").hidden)return;
+  if(!nx||near===nx||!$("dlg").hidden)return;
   const it=IT[nx];
   v3.copy(beacon.position).project(camera);
-  const edge=v3.z>1||v3.z< -1||Math.abs(v3.x)>.97||Math.abs(v3.y)>.92;
+  const edge=v3.z>1||v3.z< -1||Math.abs(v3.x)>.97||Math.abs(v3.y)>.92||(-v3.y*.5+.5)*h<185;
   marker.classList.toggle("edge",edge);
   const distance=Math.round(Math.hypot(player.position.x-it.reach[0],player.position.z-it.reach[1]));
   const right=(it.reach[0]-player.position.x)*Math.cos(camS.yaw)-(it.reach[1]-player.position.z)*Math.sin(camS.yaw)>0;
@@ -1148,7 +1057,7 @@ const twilight=Twilight.build({scene,sky,sun,hemi,water,glow:glowTex,texture:cte
 function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt;if(WX.next<=0){const o=WX_NEXT[WX.state];WX.state=o[(R()*o.length)|0];WX.next=70+R()*110;wxUI()}}
   const P=WX_PRESET[WX.state],c=WX.cur;c.c+=(P.c-c.c)*Math.min(1,dt*.05);c.w+=(P.w-c.w)*Math.min(1,dt*.08);const rt=c.c>.85?P.r:0;c.r+=(rt-c.r)*Math.min(1,dt*(rt>c.r?.12:.2));
   WX.wet=Math.max(0,Math.min(1,WX.wet+(c.r>.05?dt*.05*c.r:-dt*.006)));// marken blir våt fort och torkar långsamt
-  const cov=c.c,wet=WX.wet,rr=c.r;WEATHER_U.uTime.value=t;WEATHER_U.uWind.value=c.w+(CL.gust.s==="gust"&&climb?.9:0);WEATHER_U.uWet.value=wet;
+  const cov=c.c,wet=WX.wet,rr=c.r;WEATHER_U.uTime.value=t;WEATHER_U.uWind.value=c.w;WEATHER_U.uWet.value=wet;
   // solen går i och ur molnen när det är halvklart
   const pass=cov>.2&&cov<.9?.32*Math.sin(t*.09)*Math.sin(t*.041+1.3)+.18*Math.sin(t*.23):0,f=cov+pass,sunVis=1-Math.min(1,Math.max(0,(f-.4)/.5))*.9;
   summerDay(t,sunVis);
@@ -1186,10 +1095,7 @@ addEventListener("ljud",()=>{
 wxUI();
 // ---------- pekknappar ----------
 const TOUCH=matchMedia("(pointer: coarse)").matches||"ontouchstart" in window;
-for(const b of document.querySelectorAll("#pad button")){const k=b.dataset.k,off=e=>{keys[k]=0;b.classList.remove("on")};
-  b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=1;target=null;pendingAct=null;b.classList.add("on")});
-  b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("lostpointercapture",off);b.addEventListener("contextmenu",e=>e.preventDefault())}
-
+if(!TOUCH)$("roofKeys").textContent="Spring med A och D eller pilarna. Hoppa med mellanslag. Du klättrar automatiskt vid stegen.";
 // ---------- sakristian: en egen scen med ett pussel ----------
 // Kedjan: lådnyckeln hänger i moraklockan som stannat ("där tiden står still") → i lådan ligger en lapp:
 // koden till skrinet är de tre sista siffrorna i året då stenen hittades → det står på avritningen, som bara
@@ -1274,8 +1180,8 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
   const por=new THREE.Group();por.position.set(3.47,1.95,-1.45);por.rotation.y=-Math.PI/2;sc.add(por);hs(por,"portratt","Porträttet");
   add(new THREE.BoxGeometry(.7,.88,.04),brass,0,0,0,por);add(new THREE.PlaneGeometry(.58,.76),new THREE.MeshStandardMaterial({roughness:.6,map:ctex(116,152,(g,w,h)=>{g.fillStyle="#2a2219";g.fillRect(0,0,w,h);g.fillStyle="#141210";g.beginPath();g.ellipse(w/2,h*.95,w*.42,h*.42,0,Math.PI,0);g.fill();g.fillStyle="#c9a98a";g.beginPath();g.ellipse(w/2,h*.38,w*.17,h*.15,0,0,7);g.fill();g.fillStyle="#efe9dc";g.fillRect(w*.42,h*.55,w*.16,h*.08)})}),0,0,.022,por);
   add(new THREE.CylinderGeometry(.004,.004,1.6,4),iron,0,3.5,0);const bulb=add(new THREE.SphereGeometry(.06,12,8),new THREE.MeshStandardMaterial({color:"#e9e6dc",roughness:.2,transparent:true,opacity:.85}),0,2.66,0);hs(bulb,"lampa","Glödlampan");})();
-function sakGoal(){const f=S.sak;if(has("card")&&has("draw"))return"Du har runradskortet och avritningen. Gå ut ur sakristian.";
-  const t=[];if(!f.lucka)t.push("Det är mörkt här inne.");if(!has("card"))t.push(f.lada?"Kortet ligger i skrinet. Koden: de tre sista siffrorna i året då stenen hittades.":f.lkey?"Lås upp skrivbordslådan.":"Runradskortet ligger i skrinet, och koden finns i den låsta skrivbordslådan. Var är lådnyckeln?");if(!has("draw"))t.push("Ta med avritningen.");return t.join(" ")}
+function sakGoal(){if(has("card")&&has("draw"))return"Du har runradskortet och avritningen. Gå ut ur sakristian.";
+  return "Sök efter "+[!has("card")&&"runradskortet",!has("draw")&&"avritningen"].filter(Boolean).join(" och ")+"."}
 const roomControls=sacristyControls(SAK,sakUse);
 function sakUI(){
   roomControls.refresh();
@@ -1290,19 +1196,19 @@ function sakUI(){
 }
 function enterSak(){
   inSak=true;stopWalking();releaseKeys();drag=null;ptrs.clear();
-  $("stick").hidden=true;fig.classList.remove("haspad");
+  $("stick").hidden=true;
   if(!SAK.visited){
     SAK.sel=SAK.hot.findIndex(h=>h.id===(S.sak.lucka?"klocka":"lucka"));
     SAK.visited=true;
   }
   $("sak").hidden=$("sakOut").hidden=false;
   document.querySelector("header a").hidden=true;
-  $("labels").hidden=$("prompt").hidden=$("pad").hidden=true;
+  $("labels").hidden=$("prompt").hidden=true;
   roomControls.reset();
   SAK.anim.lucka=S.sak.lucka?1:0;SAK.anim.lada=S.sak.lada?1:0;SAK.anim.lock=has("card")?1:0;sakUI();
   if(!S.sak.seen){S.sak.seen=1;save();say("Sakristian",["Det är halvmörkt. Fönsterluckan är stängd, och dagsljuset kommer bara in genom dörren bakom dig.","Svep åt sidan eller använd pilarna för att se dig omkring. Välj <b>Undersök</b> när du vill titta närmare. Du kan också välja ur <b>Alla föremål</b>."])}}
 function exitSak(){if(!$("lock").hidden)closeLock();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
-  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("",["Du kliver ut på kyrkbacken igen, med runradskortet och avritningen i fickan.","Nu kan du tyda runstenen vid korets östra vägg."])}ui()}
+  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("",["På baksidan av avritningen syns några ord i blyerts.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden finns ett sotigt avtryck. En ring, stor som botten på en lykta."])}ui()}
 function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock").hidden)return;const f=S.sak,done=()=>{save();sakUI()};
   switch(h.id){
   case "lucka":if(!f.lucka)say("Fönsterluckan",["Du lyfter av järnhaken och skjuter upp de tunga ekluckorna. Junisolen faller in över golvet, och nu ser du rummet ordentligt."],[["Bra",()=>{f.lucka=1;done()}]]);
@@ -1314,8 +1220,8 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
   case "klocka":if(!f.lkey)say("Moraklockan",["En hög moraklocka, målad i grått och blått. Den tickar inte – visarna har stannat på kvart över tre.","Där tiden står still …"],[["Låt den vara",null],["Öppna luckan till pendeln",()=>say("Moraklockan",["Bakom den stilla pendeln hänger en liten mässingsnyckel på en spik."],[["Ta nyckeln",()=>{f.lkey=1;S.inv.push("lkey");done()}]])]]);
     else say("Moraklockan",["Klockan står still. Vaktmästaren drar nog upp den när renoveringen är klar."]);break;
   case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.","Han sa att han gömt den ”där tiden står still”."]);
-    else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Skrinets kod: de tre sista siffrorna i året då runstenen hittades i kyrkväggen. Det står på avritningen.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
-    else say("Lappen",["<i>Skrinets kod: de tre sista siffrorna i året då runstenen hittades i kyrkväggen. Det står på avritningen.</i>"]);break;
+    else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
+    else say("Lappen",["<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"]);break;
   case "skrin":if(has("card"))say("Skrinet",["Skrinet är tomt nu."]);else openLock();break;
   case "portratt":say("Porträttet",["Ett gammalt porträtt av en präst i svart kappa och vit krage. Namnplåten har mörknat så att den inte går att läsa."]);break;
   case "lampa":say("Glödlampan",["En naken glödlampa. Elektrikerna har brutit strömmen medan kyrkan renoveras, så den lyser inte."]);break}}
@@ -1346,6 +1252,7 @@ new ResizeObserver(resize).observe(fig);resize();
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if($("journal").open||$("sakList").open||mystery.modal||document.hidden){requestAnimationFrame(loop);return}
+  if(ascent.current){ascent.frame(dt);requestAnimationFrame(loop);return}
   if(mystery.crossing){
     mystery.frame(dt,camera,now/1000);updateWeather(dt,now);renderer.render(scene,camera);
     requestAnimationFrame(loop);return
@@ -1364,7 +1271,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     }
     requestAnimationFrame(loop);return
   }
-  $("walk").hidden=!!climb||inSak||!mystery.target()||!$("dlg").hidden;
+  $("walk").hidden=inSak||!mystery.target()||!$("dlg").hidden;
   if($("walk").dataset.walking!==String(!!pendingAct)){
     $("walk").dataset.walking=String(!!pendingAct);
     $("walk").innerHTML=Lykta.icon(pendingAct?"close":"pin")+(pendingAct?"Stanna":"Gå till målet");
@@ -1380,13 +1287,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     paintPad(dt,turn*-1+gx,-fwd+gy,!!(keys[" "]||keys.e||(gp&&gp.buttons[0]&&gp.buttons[0].pressed)))}
   if(inSak){sakFrame(dt,turn);requestAnimationFrame(loop);return}
   let mx=0,mz=0;const blocked=!$("dlg").hidden||!$("puz").hidden||!$("pnt").hidden;
-  $("stick").hidden=blocked||!!climb||!TOUCH;
-  if(!blocked&&!climb){turn-=stick.x;fwd-=stick.y}
-  $("pad").hidden=blocked||!climb;fig.classList.toggle("haspad",!$("pad").hidden);
-  const jh=!!(keys[" "]||(gp&&gp.buttons[0]&&gp.buttons[0].pressed&&!near)),jumpE=jh&&!CL.jumpPrev;CL.jumpPrev=jh;$("pad").classList.toggle("climbing",!!climb);
-  for(let i=0,n=window.__sub||1;i<n;i++){climbHaz(dt,now+i*dt*1000,blocked);if(climb&&!blocked)climbStep(dt,fwd,-turn,jumpE&&i===0)}// __sub: fler fysiksteg per bild, bara för tester
-  if(climb){}
-  else if(!blocked&&(fwd||turn)){
+  $("stick").hidden=blocked||!TOUCH;
+  if(!blocked){turn-=stick.x;fwd-=stick.y}
+  if(!blocked&&(fwd||turn)){
     const sn=Math.sin(camS.yaw),cs=Math.cos(camS.yaw);
     mx=-sn*fwd-cs*turn;mz=-cs*fwd+sn*turn;
     const da=Math.atan2(mx,mz)-player.rotation.y;
@@ -1405,16 +1308,16 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     AUD?.score(prog,S.st,false);
     walkT+=prog*(speed>4?2.45:3.3);
   }
-  carried.visible=!climb&&S.st===8;
-  if(!climb)Characters.walk(player,walkT,moving?1:0,speed,carried,dt);
+  carried.visible=S.st===8;
+  Characters.walk(player,walkT,moving?1:0,speed,carried,dt);
   // närmaste sak att använda
-  near=null;let best=1e9;let cinfo=null;if(climb){cinfo=climb?climbInfo():null;if(cinfo)near=cinfo.near}else for(const k in IT){const it=IT[k];if(it.show&&!it.show())continue;const p=player.position,o=it.obj.position;
+  near=null;let best=1e9;for(const k in IT){const it=IT[k];if(it.show&&!it.show())continue;const p=player.position,o=it.obj.position;
     const d=Math.min(Math.hypot(p.x-it.reach[0],p.z-it.reach[1]),Math.hypot(p.x-o.x,p.z-o.z)-.6);if(d<2.6&&d<best){best=d;near=k}}
-  const pr=$("prompt");if(blocked){pr.hidden=true}else if(cinfo&&!near){pr.hidden=false;pr.classList.add("walk");$("ptxt").textContent=cinfo.txt}else if(near){pr.hidden=false;pr.classList.remove("walk");$("pkey").textContent=gp?"A":"E";$("ptxt").textContent=climb&&near==="murare"?"Prata med muraren":VERB[near]}
+  const pr=$("prompt");if(blocked){pr.hidden=true}else if(near){pr.hidden=false;pr.classList.remove("walk");$("pkey").textContent=gp?"A":"E";$("ptxt").textContent=VERB[near]}
   else if(pendingAct){pr.hidden=false;pr.classList.add("walk");$("ptxt").textContent="Går till "+IT[pendingAct].name.toLowerCase()+" …"}else pr.hidden=true;
   for(const actor of [player,arch,vakt,murare]){
     const chatting=actor===IT[talkTo]?.obj&&!$("dlg").hidden;
-    Characters.animate(actor,now,dt,chatting,Math.max(0,now-lineStarted)/1000,climb);
+    Characters.animate(actor,now,dt,chatting,Math.max(0,now-lineStarted)/1000,false);
   }
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
@@ -1422,13 +1325,11 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     if(talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;a[0].rotation.z=Math.cos(t*2.2)*.22;murare.userData.elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   // fyren över nästa mål
-  const nx=mystery.target();if(!climb&&nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
-  mystery.tick(dt,now/1000,!blocked&&!climb);
+  const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
+  mystery.tick(dt,now/1000,!blocked);
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st===7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
-  if(climb&&!(talkTo==="murare"&&!$("dlg").hidden&&!Summer.reduced.matches)){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));if(CL.shake>0&&!matchMedia("(prefers-reduced-motion:reduce)").matches){camera.position.x+=(Math.random()-.5)*CL.shake*.5;camera.position.y+=(Math.random()-.5)*CL.shake*.5;CL.shake=Math.max(0,CL.shake-dt*1.5)}camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
-    hideCrowns(new THREE.Vector3(camT.x,camT.y+1.3,camT.z));renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,Math.min(1,dt*11));
   if(target&&!drag&&!Summer.reduced.matches){
     const da=player.rotation.y+Math.PI-camS.yaw;
@@ -1453,8 +1354,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   hideCrowns(head);camera.lookAt(head);
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
-if(S.st===0&&!mystery.count())intro();
-window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},CL,LOOSE,BUCKETS,startClimb,toPlank,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
+if(S.st===0&&!mystery.count()&&!S.beam)intro();
+window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return ascent.current},startClimb,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
 $("prompt").onclick=()=>{if(near)act(near)};
 }
 </script>

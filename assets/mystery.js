@@ -1,5 +1,5 @@
 /* Frivilligt äventyr. Huvuduppdragets steg ändras aldrig av lågorna. */
-function createMystery({scene,player,items,verbs,mainTarget,state,save,ui,release,stop,texture,path}){
+function createMystery({scene,player,items,verbs,state,save,ui,release,stop,texture,mainTip,path}){
   const $=id=>document.getElementById(id);
   const map=$('atlas'),seal=$('seal'),voyage=$('voyage');
   const sites=[
@@ -40,14 +40,14 @@ function createMystery({scene,player,items,verbs,mainTarget,state,save,ui,releas
     const spark=new THREE.Sprite(wisp);
     spark.scale.setScalar(.36-i*.011);beads.add(spark);
   }
-  let selected=false,moment=0,sceneTime=0,previous=-1;
+  let moment=0,sceneTime=0,previous=-1;
   let route=[],age=0,lastPosition=new THREE.Vector3(Infinity,0,0),lastTarget='';
   function count(){
     const n=state().flames;
     return Number.isInteger(n)&&n>=0&&n<=3?n:0;
   }
-  const tracking=()=>count()<3&&(state().trackFlame||!mainTarget());
-  const target=()=>tracking()?'flame':mainTarget();
+  const jobs=createQuests({state,count,save,ui,release,stop,player,items,path,sites,mainTip,notice});
+  const {target,showMap}=jobs;
   function notice(title,text,seconds=3.6){
     $('whisper').firstElementChild.textContent=title;
     $('whisper').lastElementChild.textContent=text;
@@ -66,57 +66,19 @@ function createMystery({scene,player,items,verbs,mainTarget,state,save,ui,releas
       }
       previous=n;lastTarget='';age=0;
     }
-    const active=tracking();
-    document.body.dataset.track=active?'flame':'story';
     $('compass').classList.toggle('awake',!!state().dusk);
-    $('compass').classList.toggle('need',n===0&&!active);
+
     $('compass').querySelector('em').textContent='Karta';
     $('compass').setAttribute('aria-label','Karta och De tre lågorna, '+n+' av 3');
     $('keepsake').hidden=n!==3||!state().sketch;
     $('tale').textContent=[
-      'På gången söder om kyrkan svävar en blå låga. Jag undrar om någon annan ser den.',
-      'Unaman. Det var namnet jag hörde. I skymningen ser jag ett spår av ljus.',
+      'Jag såg ett blått sken på grusgången. Jag undrar om någon annan ser den.',
+      'Unaman. Det var namnet jag hörde. Ett eko svarade från porten där solen går ner.',
       'Sunaman. Jag hör åror bakom muren, fast sjön låg alldeles stilla nyss.',
       state().sketch?'Arkitektens teckning. Samma segel. Samma tre ljus. Jag kan se båten igen från kartan.':'Unaman, Sunaman och Vinaman. Jag måste berätta för arkitekten vad jag såg på sjön.'
     ][n];
-    if(active&&$('sak').hidden){
-      $('mission').textContent='De tre lågorna · '+(n+1)+'/3';
-      $('goal').textContent=site.hint;
-    }else if(!mainTarget()&&n===3){
-      $('goal').textContent='Både runorna och lågorna har fått sina svar. Läs dina anteckningar i dagboken.';
-    }
+    jobs.sync();
   }
-  function showMap(){
-    stop();release();selected=tracking()||!mainTarget();
-    redraw();map.showModal();
-  }
-  function redraw(){
-    const n=count(),key=selected?(n<3?'flame':null):mainTarget();
-    const point=key?items[key].reach:null;
-    $('mapMain').setAttribute('aria-pressed',String(!selected));
-    $('mapSide').setAttribute('aria-pressed',String(selected));
-    $('mapSide').textContent='Lågorna · '+n+'/3';
-    $('mapText').textContent=selected?(sites[n]?.hint||'Alla tre lågorna är tända. I skymningen glider båten över Växjösjön.'):$('journalGoal').textContent;
-    $('mapTrack').hidden=!key;
-    $('mapTrack').textContent=selected?'Följ lågan':'Följ huvudspåret';
-    $('mapLight').hidden=n===0;
-    $('mapLight').textContent=state().dusk?'Dagsljus':'Skymning';
-    $('mapReplay').hidden=n!==3||!selected;
-    const goal=point?{x:point[0],z:point[1]}:null;
-    drawMap($('mapArt'),player.position,goal,goal?path(goal):[],sites.slice(0,Math.min(n+1,3)),n);
-  }
-  $('mapMain').onclick=()=>{selected=false;redraw()};
-  $('mapSide').onclick=()=>{selected=true;redraw()};
-  $('compass').onclick=showMap;
-  $('mapTrack').onclick=()=>{
-    state().trackFlame=selected;save();
-    map.close();ui();
-    notice('Nytt spår',selected?items.flame.name:$('mission').textContent);
-  };
-  $('mapLight').onclick=()=>{
-    state().dusk=!state().dusk;save();ui();map.close();
-    Lykta.play(state().dusk?[294,440,587]:[587,440,294]);
-  };
   function reveal(){
     moment=0;$('whisper').classList.remove('show');
     state().dusk=true;save();sync();release();stop();sceneTime=0;
@@ -126,30 +88,30 @@ function createMystery({scene,player,items,verbs,mainTarget,state,save,ui,releas
   }
   $('stay').onclick=()=>{
     document.body.classList.remove('crossing');voyage.hidden=true;
-    notice('De tre lågorna','Mysteriet är löst');ui();
+    notice('De tre lågorna',state().sketch?'Tre ljus på sjön':'Vem mer har sett båten?');ui();
   };
   $('mapReplay').onclick=()=>{map.close();reveal()};
   const openSeal=makeSeals(n=>{
     if(count()!==n)return;
-    state().flames=n+1;state().dusk=true;state().trackFlame=n<2;
+    state().flames=n+1;state().dusk=true;
     save();ui();
   });
   seal.addEventListener('close',()=>{
     if(!seal.querySelector('.kindled'))return;
     if(count()===3)reveal();
-    else notice('Skymningen visar vägen','Byt spår eller ljus på kartan',4.6);
+
   });
   function touch(){
     if(count()===3||seal.open)return;
     stop();release();openSeal(count());
   }
   function reset(){
-    previous=-1;moment=0;lastTarget='';route=[];
+    jobs.reset();previous=-1;moment=0;lastTarget='';route=[];
     $('whisper').classList.remove('show');beads.visible=false;
   }
   function tick(dt,time,free){
     const t=Summer.reduced.matches?0:time;
-    if(moment>0&&free){
+    if(moment>0&&free&&!seal.open){
       moment-=dt;
       if(moment<=0)$('whisper').classList.remove('show');
     }
@@ -161,7 +123,7 @@ function createMystery({scene,player,items,verbs,mainTarget,state,save,ui,releas
       flecks.rotation.y=-t*2.3;ring.position.y=.045-group.position.y;
     }
     const key=target();
-    beads.visible=!!(state().dusk&&key&&free);
+    beads.visible=!!(key&&free);
     if(!beads.visible)return;
     age+=dt;
     const p=player.position;

@@ -92,6 +92,80 @@ def fixed_clock(page):
         """))
 
 
+def scaffold(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+    page.evaluate("""window.game=sigfrid1959;window.time=performance.now();
+        window.tick=()=>nextFrame(time+=50);tick()""")
+    assert page.locator("#walk").is_hidden()
+    assert page.locator(".lbl.now").is_hidden()
+    page.tap("#tracker")
+    page.tap("#mapBeam")
+    page.tap("#mapTrack")
+    page.evaluate("tick()")
+    assert page.locator("#walk").is_hidden()
+    assert page.evaluate("game.S.focused==='beam'")
+
+    def navigate():
+        page.tap("#tracker")
+        page.tap("#jobHelp")
+        page.tap("#jobHelp")
+        page.evaluate("tick()")
+        page.tap("#walk")
+        page.evaluate("for(let i=0;i<700&&!game.climb&&document.getElementById('dlg').hidden;i++)tick()")
+
+    navigate()
+    page.tap("#opts .main")
+    page.tap("#opts .main")
+    assert page.evaluate("game.S.beam===1 && game.S.st===0")
+    navigate()
+    assert page.locator("#roofTitle").inner_text() == "Över taken"
+    page.tap("#roofGo")
+
+    def point(name, number):
+        rect = page.locator(f'[data-move="{name}"]').bounding_box()
+        return dict(x=rect["x"]+rect["width"]/2, y=rect["y"]+rect["height"]/2, id=number)
+
+    client = page.context.new_cdp_session(page)
+
+    def send(event, *points):
+        client.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": list(points)})
+
+    right, jump = point("arrowright", 1), point("jump", 2)
+    send("touchStart", right)
+    page.evaluate("for(let i=0;i<14;i++)tick()")
+    send("touchStart", right, jump)
+    send("touchEnd", jump)
+    page.evaluate("tick()")
+    assert page.evaluate("game.climb.y>0 && game.climb.vx>0")
+    page.evaluate("for(let i=0;i<60&&!game.climb.lvl;i++)tick()")
+    send("touchEnd")
+    assert page.evaluate("game.climb.lvl===1 && game.climb.falls===0")
+    page.tap("#roofPause")
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.tap("#roofEasy")
+    page.tap("#roofGo")
+    for level in range(1, 8):
+        direction = "arrowleft" if level % 2 else "arrowright"
+        send("touchStart", point(direction, 1))
+        page.evaluate("level=>{for(let i=0;i<80&&game.climb?.lvl===level;i++)tick()}", level)
+        send("touchEnd")
+    assert page.evaluate("!game.climb && game.S.beam===2")
+    page.tap("#opts .main")
+    page.evaluate("tick()")
+    navigate()
+    for _ in range(3):
+        page.tap("#opts .main")
+    assert page.evaluate("game.S.beam===3 && game.S.st===0 && game.S.focused==='main'")
+    page.reload()
+    assert page.evaluate("sigfrid1959.S.beam===3")
+    page.keyboard.press("j")
+    page.tap("#mapBeam")
+    assert "Slutfört" in page.locator("#jobType").text_content()
+    assert page.locator("#jobHelp").is_hidden()
+
+
 def flames(page, url):
     page.emulate_media(reduced_motion="reduce")
     fixed_clock(page)
@@ -101,14 +175,24 @@ def flames(page, url):
         page.evaluate("""window.time=performance.now();window.step=()=>nextFrame(time+=50);
                          window.game=sigfrid1959;step()""")
 
-    def walk():
+    def guide():
+        page.evaluate("step()")
+        assert page.locator("#walk").is_hidden()
+        page.tap("#tracker")
+        page.tap("#jobHelp")
+        assert page.locator("#jobClue").is_visible()
+        page.tap("#jobHelp")
         page.evaluate("step()")
         page.tap("#walk")
+
+    def walk():
+        guide()
         page.evaluate("for(let i=0;i<900&&!document.getElementById('seal').open;i++)step()")
         assert page.locator("#seal").is_visible()
 
     start()
     page.tap("#compass")
+    page.tap("#tabJobs")
     page.tap("#mapSide")
     page.tap("#mapTrack")
     walk()
@@ -122,12 +206,12 @@ def flames(page, url):
     page.tap("#sealDone")
     page.reload()
     start()
-    assert page.evaluate("game.S.flames===1 && game.S.dusk && game.S.trackFlame")
-    page.tap("#compass")
+    assert page.evaluate("game.S.flames===1 && game.S.dusk && game.S.focused==='flame'")
+    page.tap("#tracker")
     page.tap("#mapMain")
     page.tap("#mapTrack")
-    assert page.evaluate("!game.S.trackFlame && game.S.st===0")
-    page.tap("#compass")
+    assert page.evaluate("game.S.focused==='main' && game.S.st===0")
+    page.tap("#tracker")
     page.tap("#mapSide")
     page.tap("#mapTrack")
     walk()
@@ -144,16 +228,14 @@ def flames(page, url):
     page.wait_for_selector("#voyage:visible")
     page.evaluate("step()")
     page.tap("#stay")
-    assert page.evaluate("game.S.st===0 && game.S.flames===3 && !game.S.trackFlame")
+    assert page.evaluate("game.S.st===0 && game.S.flames===3 && game.S.focused==='flame'")
     page.tap("#compass")
     page.tap("#mapLight")
     assert page.evaluate("!game.S.dusk")
     page.tap("#compass")
-    page.tap("#mapSide")
     page.tap("#mapReplay")
     page.tap("#stay")
-    page.evaluate("step()")
-    page.tap("#walk")
+    guide()
     page.evaluate("for(let i=0;i<900&&document.getElementById('dlg').hidden;i++)step()")
     page.tap("#opts .main")
     page.tap("#opts .main")
@@ -283,8 +365,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (flames, sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (mobile, sacristy, flames)
+        for test in (scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (mobile, sacristy, flames, scaffold)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

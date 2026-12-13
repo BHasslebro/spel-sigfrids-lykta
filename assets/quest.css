@@ -1,0 +1,107 @@
+/* Över taken */
+.ascending :is(header,aside,#labels,#compass,#stick,#prompt,#whisper){visibility:hidden}
+#cl{position:fixed;inset:0;z-index:20;background:#091729;touch-action:none;user-select:none;isolation:isolate}
+#cl #roof{display:block;width:100%;height:100%;outline:none;filter:none}
+#roofHud,#roofPad{position:absolute;inset:auto max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+#roofHud{top:var(--top);bottom:auto;justify-content:space-between}
+#roofHud>div{background:#071822eb;border-radius:8px;padding:8px 12px;width:144px;color:#ffdf9a;font:700 14px var(--sans)}
+#roofHud>div div{height:3px;background:#ffc3654a;margin-top:6px}
+#roofProgress{display:block;height:100%;background:#ffcf74}
+#roofPad button{width:clamp(60px,10vmin,82px);aspect-ratio:1;border-radius:50%;border:1px solid #fff1c8b3;background:#061b29dd;box-shadow:inset 0 0 0 4px #182f3a;touch-action:none;user-select:none;-webkit-touch-callout:none;font:700 24px var(--sans);padding:0}
+#roofPad [data-move=jump]{width:clamp(78px,13vmin,102px);margin-left:auto;background:#f8bf61;box-shadow:inset 0 0 0 4px #ffda8e;color:#321b11;font:800 16px var(--sans)}
+#roofPad button.pressed{transform:scale(.92);filter:brightness(1.35)}
+#roofMenu{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:linear-gradient(180deg,#06192733,#061726bf);backdrop-filter:blur(3px);padding:14px;text-align:center}
+#roofMenu>div{width:min(100%,476px);border:1px solid #eac1789e;box-shadow:0 12px 45px #041128ad,inset 0 0 0 5px #ffe4b00d;background:radial-gradient(ellipse at 50% 0%,#1d4051fa,#061421fa 85%);border-radius:16px;padding:30px 22px}
+#roofMenu small{color:var(--gold);font:800 11px var(--sans);text-transform:uppercase;letter-spacing:.24em}
+#roofMenu h2{color:#fff3d4;font:700 clamp(38px,9vw,54px)/1 var(--serif);margin:10px 0}
+#roofMenu p{margin:12px 0;font:650 22px/1.16 var(--serif)}
+#roofMenu #roofKeys{color:#c4d6db;font:550 15px/1.5 var(--sans)}
+#roofMenu label{font:650 14px var(--sans);display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px}
+#roofMenu input{width:20px;height:20px;accent-color:var(--gold)}
+.roofActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#roofMenu .action{padding:9px 12px}
+#roofMenu:not([hidden])~*,#cl:has(#roofMenu:not([hidden])) :is(#roofPad,#roofHud){visibility:hidden}
+@media(max-height:500px){
+  #roofMenu>div{padding:12px;width:min(100%,580px)}
+  #roofMenu h2{font-size:35px;margin:6px 0}
+  #roofMenu p{margin:5px 0}
+  .roofActions{margin-top:5px}
+  #roofPad{bottom:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #roofMenu>div{animation:roofIn .42s ease-out}
+  @keyframes roofIn{from{opacity:0;transform:translateY(14px)}}
+}
+/* Uppdrag och karta */
+#trackerCard{padding:0 12px;display:flex;align-items:center;gap:8px;pointer-events:auto;border-color:var(--gold)}
+[data-track=beam] #trackerCard,[data-track=flame] #trackerCard{border-color:#9cfff1}
+#tracker{flex:1;background:none;border:0;text-align:left;padding:10px 18px 10px 0;line-height:1.35;position:relative;min-width:0}
+#tracker:after{content:'›';position:absolute;right:0;top:50%;transform:translateY(-56%);font-size:23px;color:var(--gold)}
+#mission,#goal{display:block}
+#mission{font:800 10px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.11em;color:var(--gold)}
+[data-track=beam] #mission{color:#9cfff1}
+#tracker #goal{font:650 15px/1.4 var(--sans);color:var(--light)}
+.chapter aside{width:min(380px,44vw)}
+#trackerCard #walk{margin:0;font:700 12px/1.3 var(--sans);padding:5px 8px;max-width:100px}
+#atlas[open]{display:block;width:min(94vw,800px);min-height:0;text-align:left;padding:18px 24px 24px}
+#atlas .jobTabs{display:flex;gap:24px;border-bottom:1px solid #ffdc9454;margin-bottom:18px;padding-right:42px}
+#atlas .jobTabs button{background:none;border:0;border-bottom:2px solid transparent;color:#bfd0d4;padding:0 0 7px;font:700 28px var(--serif)}
+#atlas .jobTabs [aria-pressed=true]{color:var(--gold);border-color:currentColor}
+#questSheet{display:grid;grid-template-columns:32% 1fr;gap:24px}
+#jobList{display:flex;flex-direction:column;gap:7px}
+#jobType,#jobList>small{text-transform:uppercase;color:var(--gold);letter-spacing:.15em;font:800 10px/1.5 var(--sans)}
+#jobList>small:nth-of-type(2){margin-top:12px;color:#90e6d9}
+#jobList button{padding:12px 14px;text-align:left;color:#fff4da;background:#06192570;border:1px solid #92c1c744;border-radius:7px;font:700 15px var(--sans)}
+#jobList button small{color:#b4d1db;font-size:12px}
+#jobList [aria-pressed=true]{border-color:#efc785;background:#ebbd5e16;box-shadow:inset 3px 0 var(--gold)}
+#jobList [aria-pressed=true] small{color:var(--gold)}
+#jobDetail{padding:12px 0 0 22px;border-left:1px solid #ffdc9436}
+#jobDetail p{margin:10px 0;font:520 15px/1.5 var(--sans)}
+#jobDetail #jobGoal{color:#ffe6ac;font-weight:750}
+#jobClue{background:#061a25;padding:10px;border-left:2px solid #88cac3}
+#jobLog{margin:14px 0;font-size:14px;color:#c5d6d9}
+#jobLog summary{cursor:pointer}
+#jobHistory{padding:0;list-style-type:none;margin:8px 0}
+.jobActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+#jobDetail .action{padding:8px 12px}
+#mapSheet{text-align:center}
+#mapSheet #mapArt{width:min(100%,57dvh);max-height:none;grid-area:auto}
+#mapSheet #mapText{min-height:0}
+#atlas:has(#mapSheet:not([hidden])){width:min(94vw,560px)}
+.chapter:has(:is(#pnt,#puz):not([hidden])) :is(#compass,aside,#whisper),.chapter:has(#dlg:not([hidden])) #whisper{visibility:hidden}
+@media(max-width:720px),(max-height:510px){
+  .chapter aside{width:min(440px,calc(100% - var(--edge)*2))}
+  #tracker #goal{font-size:13px}
+  #mission{font-size:9px;letter-spacing:.07em}
+  #tracker{padding-block:7px}
+  #atlas[open]{padding:12px 15px 16px}
+  #atlas .jobTabs{margin-bottom:10px}
+  #atlas .jobTabs button{font-size:24px}
+  #jobDetail p{font-size:14px;margin:6px 0}
+  #jobList button{font-size:14px;padding:8px 10px}
+  #jobDetail .action{font-size:13px;padding:7px 10px}
+  .jobActions{margin-top:10px}
+}
+@media(max-width:620px){
+  #questSheet{display:block}
+  #jobList{display:grid;grid-template-columns:1fr}
+  #jobList button{display:flex;align-items:center;justify-content:space-between}
+  #jobList>small:nth-of-type(2){margin-top:3px}
+  #jobDetail{padding:12px 0 0;border:0}
+  #jobDetail #jobType{display:none}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .chapter aside{width:calc(100% - 286px)}
+  #trackerCard{padding:0 8px}
+  #trackerCard #walk svg{display:none}
+  #trackerCard #walk{max-width:64px}
+  #atlas:has(#mapSheet:not([hidden])){width:min(94vw,720px)}
+  #mapSheet{display:grid;grid-template-columns:52% 1fr;align-items:center;gap:8px}
+  #mapSheet #mapArt{width:min(100%,84dvh);grid-row:1/3}
+  #jobDetail{padding-top:0}
+}
+.chapter aside{z-index:4}
+#roofMenu .action{min-height:44px}
+#roofZone{display:block;color:#ffefca;font-size:10px;text-transform:uppercase;letter-spacing:.11em}
+#roofLevel{font-size:12px}
+#assist{margin-top:5px}

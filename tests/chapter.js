@@ -14,6 +14,12 @@
   }
   function walk(){
     tick();
+    check(byId('walk').hidden,'Help leaked between objectives');
+    byId('tracker').click();
+    byId('jobHelp').click();
+    check(!byId('jobClue').hidden,'Hint');
+    byId('jobHelp').click();
+    tick();
     byId('walk').click();
     for(let i=0;i<900&&byId('dlg').hidden&&!game.climb;i++)tick();
     check(!byId('dlg').hidden||game.climb,'Route failed at stage '+game.S.st+' '+game.player.position.toArray());
@@ -64,20 +70,46 @@
   byId('pdone').click();
   finishDialog();
   check(game.S.st===7,'Paint completed');
-  byId('easy').click();
   walk();
-  for(let level=1;level<=7;level++){
-    game.keys.arrowup=1;
-    for(let i=0;i<100&&game.climb.lvl<level;i++)tick();
-    game.keys.arrowup=0;
-    check(game.climb.lvl===level,'Climb level '+level);
-    const dir=level%2?'arrowright':'arrowleft';
-    game.keys[dir]=1;
-    for(let i=0;i<(level===7?21:40);i++)tick();
-    game.keys[dir]=0;
+  check(game.climb?.paused,'Separate action intro');
+  byId('roofGo').click();
+  const press=(type,key)=>window.dispatchEvent(new KeyboardEvent(type,{key}));
+  // A complete key press between frames must still trigger a jump.
+  function jump(){press('keydown',' ');press('keyup',' ')}
+  jump();tick();
+  check(game.climb.y>0,'Tap buffered');
+  press('keydown','ArrowRight');
+  for(let i=0;i<30&&game.climb.falls===0;i++)tick();
+  press('keyup','ArrowRight');
+  check(game.climb.falls===1&&game.climb.lvl===0,'Checkpoint');
+  const spots=[[146],[139],[92,223],[87,205],[99,225],[82,205],[88,218],[]];
+  for(let i=0;i<8;i++){
+    const key=i%2?'ArrowLeft':'ArrowRight';
+    press('keydown',key);
+    let next=0;
+    for(let n=0;n<200&&game.climb?.lvl===i;n++){
+      const c=game.climb;
+      if(c.ground&&!c.rise&&c.x>=spots[i][next]){
+        if(i===3||i===5){
+          const half=i===3?32:23;
+          const phase=i===3?1.75:2.45;
+          const amplitude=i===3?40:53;
+          // Wait for the suspended board to arrive or carry us to the far side.
+          const future=210+Math.sin((c.time+.75)*phase)*amplitude;
+          if(next===0?Math.abs(future-c.x-(c.vx>100?128:115))>half-6:c.x<226){
+            press('keyup',key);tick();continue;
+          }
+          press('keydown',key);
+        }
+        jump();next++;
+      }
+      tick();
+      if(game.climb?.falls>1)throw Error('Jump missed on floor '+i+' jump '+next);
+    }
+    press('keyup',key);
+    check(i===7?!game.climb:game.climb?.lvl===i+1,'Floor '+i);
   }
-  check(game.near==='lantern','Reached lantern');
-  byId('prompt').click();
+  check(game.S.beam===2,'Found the carving on the way up');
   document.querySelector('#opts .main').click();
   tick();
   check(document.body.classList.contains('vision'),'Lantern memory');
