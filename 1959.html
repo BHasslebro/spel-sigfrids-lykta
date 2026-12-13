@@ -64,7 +64,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 .pad{position:absolute;left:10px;bottom:10px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad[hidden]{display:none}.fig.haspad .prompt{left:auto;right:10px;transform:none;max-width:calc(100% - 180px)}.pad button{min-height:0;padding:0;font-size:22px;border-radius:12px;background:#1c1712cc;color:#f4e9d0;border:2px solid #cdbb95;touch-action:none}
 .pad button:active,.pad button.on{background:var(--gold);color:#2a1f16}
-.pad [data-k=arrowup]{grid-area:1/2}.pad [data-k=arrowleft]{grid-area:2/1}.pad [data-k=arrowright]{grid-area:2/3}.pad [data-k=arrowdown]{grid-area:3/2}
+.pad [data-k=arrowup]{grid-area:1/2}.pad [data-k=arrowleft]{grid-area:2/1}.pad [data-k=arrowright]{grid-area:2/3}.pad [data-k=arrowdown]{grid-area:3/2}.pad .jump{display:none;grid-area:3/3;font-size:11px;font-weight:700;letter-spacing:.04em}.pad.climbing .jump{display:block}
+.cl{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#1c1712cc;color:#f4e9d0;font-size:13px;z-index:4;pointer-events:none}.cl[hidden]{display:none}
+.cl i{display:block;width:110px;height:10px;border-radius:5px;background:#3a3128;overflow:hidden}.cl b{display:block;height:100%;width:100%;background:#9fc46b;transition:background .3s}.cl b.low{background:#d9503f}.cl em{font-style:normal;color:#cdbb95;min-width:34px;text-align:right}
+.cmsg{position:absolute;left:50%;top:54px;transform:translateX(-50%);max-width:min(86%,520px);text-align:center;padding:8px 14px;border-radius:10px;background:#1c1712dd;color:#f4e9d0;font-size:16px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:4}
+.cmsg.on{opacity:1}.cmsg.warn{border:2px solid #e0a23a;color:#ffe2a8}
+.qte{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:min(86%,420px);padding:12px 14px;border-radius:10px;background:#1c1712ee;color:#f4e9d0;font-size:15px;text-align:center;z-index:5;pointer-events:none;border:2px solid var(--gold)}.qte[hidden]{display:none}
+.qbar{position:relative;height:18px;margin-top:10px;border-radius:9px;background:#3a3128}.qbar i{position:absolute;top:0;bottom:0;background:#e0b84a;border-radius:4px}.qbar b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
 .sak{position:absolute;inset:0;pointer-events:none}.sak[hidden]{display:none}
 .sak .bar{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:8px;background:#1c1712cc;pointer-events:auto;color:#f4e9d0;font-size:13px;max-width:60%}
 @media (max-width:640px){.sak .bar span{display:none}}
@@ -114,7 +120,10 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <div class="hint" id="hint">↑/W: gå · ←/→: sväng · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="opts" id="opts"></div></div>
-    <div class="pad" id="pad" hidden aria-label="Pekknappar för att gå och klättra"><button data-k="arrowup" aria-label="Upp eller framåt">▲</button><button data-k="arrowleft" aria-label="Vänster">◀</button><button data-k="arrowright" aria-label="Höger">▶</button><button data-k="arrowdown" aria-label="Ner eller bakåt">▼</button></div>
+    <div class="pad" id="pad" hidden aria-label="Pekknappar för att gå och klättra"><button data-k="arrowup" aria-label="Upp eller framåt">▲</button><button data-k="arrowleft" aria-label="Vänster">◀</button><button data-k="arrowright" aria-label="Höger">▶</button><button data-k="arrowdown" aria-label="Ner, bakåt eller huka dig">▼</button><button data-k=" " class="jump" aria-label="Hoppa">HOPPA</button></div>
+    <div class="cl" id="cl" hidden><span>Grepp</span><i><b id="gripB"></b></i><em id="clH">0 m</em></div>
+    <div class="cmsg" id="cmsg" role="status" aria-live="polite"></div>
+    <div class="qte" id="qte" hidden><div id="qtxt"></div><div class="qbar"><i id="qzone"></i><b id="qneedle"></b></div></div>
     <div class="sak" id="sak" hidden><div id="sakHs"></div><div class="bar"><span>←/→ välj · <b>E</b> undersök · eller tryck på ett föremål</span><button id="sakOut">Gå ut</button></div></div>
     <div class="load" id="load">Bygger domkyrkan …</div>
   </div>
@@ -573,6 +582,7 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
   if(!$("pnt").hidden){if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," ","e"].includes(k)){keys[k]=1;e.preventDefault()}if(k==="escape")closePaint();return}
   if(!$("puz").hidden)return;
+  if(climb&&k===" "&&$("dlg").hidden){e.preventDefault();if(near)useKey();else keys[" "]=1;return}
   if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;e.preventDefault();return}
   const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
   if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();useKey()}});
@@ -645,10 +655,10 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     else if(st<7)say("Vaktmästaren",["Stenen hittade man inne i en vägg en gång i tiden, gömd under putsen. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
-    if(st<7)say("Muraren",[climb?"Hej där uppe! Se upp på plankorna – och håll i dig när du klättrar.":"Härifrån ser man ända ner till stationen och gångbron!",
+    if(st<7)say("Muraren",[climb?"Hej där uppe! Akta dig, ställningen är inte färdig: lösa plankor, gluggar och hinken som svänger nedanför. Huka dig när det blåser, och vila armarna på plankorna.":"Härifrån ser man ända ner till stationen och gångbron!",
       "Förr hade tornet ett trappgavelkrön med urtavla. Nu bygger vi två spiror. De ska kläs med koppar.",
       st===2?"Nycklar, säger du? Vaktmästaren stod nere vid hörnet där borta i morse.":"Akta huvudet när du går under ställningen."]);
-    else say("Muraren",[climb?"Lyktan högst upp? Den stod inte där i går. Klättra på – stegarna växlar mellan hörnen.":"Ser du lyktan där uppe? Den stod inte där i går, och ingen av oss har tänt den. Stegen står vid sydvästra hörnet."])}
+    else say("Muraren",[climb?"Lyktan högst upp? Den stod inte där i går. Längre upp saknas plankor – då får du hänga i bjälken och ta dig fram med händerna. Och se upp för takpannorna, taket släpper dem när det blåser.":"Ser du lyktan där uppe? Den stod inte där i går, och ingen av oss har tänt den. Stegen står vid sydvästra hörnet."])}
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
   else if(k==="door"){
     if(st<4)say("Sakristian",["Dörren till sakristian är låst."]);
@@ -699,25 +709,146 @@ function paintPad(dt,dx,dy,on){if(!PT)return;if(!dx&&!dy&&!on){if(PT.last){PT.la
   const x=Math.max(0,Math.min(600,PT.cur.x+dx*420*dt)),y=Math.max(0,Math.min(1120,PT.cur.y+dy*420*dt));
   if(on)stroke(x,y);else{PT.cur={x,y};PT.last=null}renderPaint();const n=performance.now();if(on&&n-PT.t>150){PT.t=n;measure()}}
 
-// ---------- klättring i ställningen ----------
-// plankgolv var fjärde meter (4–28 m) på sydsidan; stegarna växlar mellan väster och öster
-let climb=null;const LX=i=>i%2===0?-21.4:-15.4,PLANK_Z=10.05,LADDER_Z=11.15;
-function startClimb(){climb={mode:"ladder",seg:0,y:0,x:LX(0)};target=null;pendingAct=null;player.position.set(LX(0),0,LADDER_Z);player.rotation.y=Math.PI}
-function climbStep(dt,up,right){const c=climb;
-  if(c.mode==="ladder"){c.y+=up*2.4*dt;const lo=c.seg*4,hi=lo+4;
-    if(c.y>=hi){c.y=hi;if(up>0){c.mode="plank";c.lvl=c.seg+1}}
-    if(c.y<=lo){c.y=lo;if(up<0){if(c.seg===0){climb=null;player.position.set(LX(0),0,12.2);player.rotation.y=0;camS.off=0;camS.yaw=Math.PI;return}c.mode="plank";c.lvl=c.seg}}
-    player.position.set(c.x,c.y,LADDER_Z);player.rotation.y=Math.PI;const ph=c.y*5;
-    const u=player.userData;if(u.legs.length){u.body.position.y=0;u.legs[0].rotation.x=-.5+Math.sin(ph)*.45;u.legs[1].rotation.x=-.5-Math.sin(ph)*.45;u.arms[0].rotation.x=-2.7+Math.sin(ph)*.3;u.arms[1].rotation.x=-2.7-Math.sin(ph)*.3;u.knees[0].rotation.x=.9-Math.sin(ph)*.6;u.knees[1].rotation.x=.9+Math.sin(ph)*.6;u.elbows[0].rotation.x=-.35-Math.sin(ph)*.3;u.elbows[1].rotation.x=-.35+Math.sin(ph)*.3}}
-  else{c.x=Math.max(-22.1,Math.min(-14.7,c.x+right*3*dt));const y=c.lvl*4+.08;
-    if(up>0&&c.lvl<7&&Math.abs(c.x-LX(c.lvl))<.8){c.mode="ladder";c.seg=c.lvl;c.x=LX(c.lvl);c.y=c.lvl*4}
-    else if(up<0&&Math.abs(c.x-LX(c.lvl-1))<.8){c.mode="ladder";c.seg=c.lvl-1;c.x=LX(c.lvl-1);c.y=c.lvl*4}
-    if(c.mode==="plank"){player.position.set(c.x,y,PLANK_Z);if(right)player.rotation.y=right>0?Math.PI/2:-Math.PI/2;walkT+=right?dt*9:0;swing(player,Math.sin(walkT)*(right?.6:0),-Math.sin(walkT)*(right?.5:0))}}}
-function climbInfo(){const c=climb;if(c.mode==="ladder")return{near:null,txt:"↑ ↓ klättra"};
+// ---------- klättring i ställningen: en skicklighetsbana ----------
+// Plankgolv var fjärde meter (4–28 m) på sydsidan; stegarna växlar mellan väster och öster.
+// Varje våning har sin fara: lös planka, svängande brukshink, glugg att hoppa över, takpannor, vindbyar,
+// saknade plankor (häng i bjälken) och saknade stegpinnar. Greppet tröttnar, och regn gör det värre.
+// Den som faller hamnar en våning ner (eller på marken från första våningen) – aldrig längre.
+let climb=null;const LX=i=>i%2===0?-21.4:-15.4,PLANK_Z=10.05,LADDER_Z=11.15,HANG_Z=10.95,XMIN=-22.1,XMAX=-14.7;
+const GAP={3:[[-20.1,-18.9]],5:[[-20.4,-16.6]]},MISSING={2:2,6:2},TILE_SEGS={3:[2.3,3.4],5:[1.6,2.6]},GUSTL=l=>l===4||l===7,ROPE=2.35;
+const CL={easy:false,shake:0,tiles:[],tileT:1.5,gust:{s:"calm",t:2,dir:1},msgT:0,jumpPrev:false,seen:{}};
+const LOOSE=[{lvl:1,a:-19.4,b:-17.4},{lvl:6,a:-20.4,b:-19.2}],BUCKETS=[{lvl:2,px:-18.4,ph:0},{lvl:6,px:-17.4,ph:1.7}];
+const tileGeo=new THREE.BoxGeometry(.26,.025,.4),tileMat=new THREE.MeshStandardMaterial({color:"#8e4632",roughness:.8});
+{const pm=new THREE.MeshStandardMaterial({color:"#b89a74",roughness:.9});// ljusare, nysågad – och inte fastspikad
+  for(const p of LOOSE){p.m=new THREE.Mesh(new THREE.BoxGeometry(p.b-p.a-.04,.08,1.1),pm);p.home=new THREE.Vector3((p.a+p.b)/2,p.lvl*4,10.1);p.m.position.copy(p.home);p.m.castShadow=p.m.receiveShadow=true;scene.add(p.m);p.t=0;p.broken=false;p.rt=0;p.vy=0}
+  const rm=new THREE.MeshStandardMaterial({color:"#7a6a52",roughness:1}),bm=new THREE.MeshStandardMaterial({color:"#70767a",roughness:.45,metalness:.6,side:THREE.DoubleSide}),br=new THREE.MeshStandardMaterial({color:"#a29f95",roughness:.95});
+  for(const b of BUCKETS){b.py=(b.lvl+1)*4-.15;b.g=new THREE.Group();b.g.position.set(b.px,b.py,PLANK_Z);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,ROPE-.16,5),rm);r.position.y=-(ROPE-.16)/2;b.g.add(r);
+    const k=new THREE.Mesh(new THREE.CylinderGeometry(.21,.16,.34,14,1,true),bm);k.position.y=-ROPE;k.castShadow=true;b.g.add(k);
+    const bot=new THREE.Mesh(new THREE.CircleGeometry(.16,14),bm);bot.rotation.x=Math.PI/2;bot.position.y=-ROPE-.17;b.g.add(bot);
+    const f=new THREE.Mesh(new THREE.CircleGeometry(.19,14),br);f.rotation.x=-Math.PI/2;f.position.y=-ROPE+.1;b.g.add(f);
+    const h=new THREE.Mesh(new THREE.TorusGeometry(.21,.012,4,14,Math.PI),bm);h.position.y=-ROPE+.17;b.g.add(h);
+    scene.add(b.g)}}
+const JUMPK=()=>TOUCH?"HOPPA":"mellanslag",DOWNK=()=>TOUCH?"▼":"↓";
+function cmsg(t,d,warn){const e=$("cmsg");e.textContent=t;e.classList.toggle("warn",!!warn);e.classList.add("on");CL.msgT=d||1.6}
+function shake(v){CL.shake=Math.max(CL.shake,v)}
+const plankY=l=>l*4+.08,inSpan=(x,a,b,m)=>x>a+m&&x<b-m;
+function solid(l,x){if(l<=0||CL.easy)return true;for(const [a,b] of GAP[l]||[])if(inSpan(x,a,b,.15))return false;
+  for(const p of LOOSE)if(p.lvl===l&&p.broken&&inSpan(x,p.a,p.b,.15))return false;return true}
+function safeX(l,x){// närmaste ställe att landa på: inte i en glugg och inte på en lös planka
+  for(const [a,b] of[...(GAP[l]||[]),...LOOSE.filter(p=>p.lvl===l).map(p=>[p.a,p.b]),...BUCKETS.filter(b=>b.lvl===l).map(b=>[b.px-1.1,b.px+1.1])])if(x>a-.15&&x<b+.15)x=(x-a<b-x)?a-.35:b+.35;
+  return Math.max(XMIN,Math.min(XMAX,x))}
+function gapEdge(l,x,f){for(const [a,b] of GAP[l]||[]){if(f>0&&x<=a+.15&&x>a-.6)return a;if(f<0&&x>=b-.15&&x<b+.6)return b}return null}
+function startClimb(){climb={mode:"ladder",seg:0,y:0,x:LX(0),lvl:0,grip:1,lean:0,face:1,crouch:0,bal:0,walk:0,st:0,vx:0,vy:0,qte:null};target=null;pendingAct=null;
+  clearTiles();CL.gust={s:"calm",t:2,dir:1};$("cl").hidden=false;player.position.set(LX(0),0,LADDER_Z);player.rotation.set(0,Math.PI,0);
+  cmsg("Greppet tröttnar när du klättrar – vila på plankorna. Ställningen är inte färdig: se dig för!",4)}
+function endClimb(x){climb=null;$("cl").hidden=true;$("qte").hidden=true;clearTiles();player.rotation.set(0,0,0);player.position.set(x??LX(0),0,12.2);collide(player.position);camS.off=0;camS.yaw=Math.PI}
+function clearTiles(){for(const t of CL.tiles)scene.remove(t.m);CL.tiles=[]}
+function toPlank(l){const c=climb;c.mode="plank";c.lvl=l;c.y=plankY(l);c.face=l%2?1:-1;c.qte=null;$("qte").hidden=true;
+  if(!CL.seen[l]){CL.seen[l]=1;const H={1:"Den ljusa plankan är inte fastspikad – gå raskt över, eller hoppa.",2:"Brukshinken svänger över plankan – vänta in den, eller huka dig under.",
+    3:"En glugg i plankgången! Ta sats och hoppa – eller häng dig i bjälken.",4:"Här uppe blåser det. Vid en vindby: huka dig, eller håll i stegen.",
+    5:"Plankorna saknas! Häng dig i bjälken och förflytta dig med händerna.",6:"Lös planka och en hink till – se upp.",7:"Högst upp. Det blåser hårt här."}[l];if(H)cmsg(H,3.4)}}
+function toLadder(seg,y){const c=climb;c.mode="ladder";c.seg=seg;c.y=y;c.lean=0;c.x=LX(seg)}
+function fallTo(l,vx,why){const c=climb;if(c.mode!=="jump")c.vy=1.2;c.mode="fall";c.to=Math.max(0,l);c.why=why;c.qte=null;$("qte").hidden=true;
+  c.tx=c.to>0?safeX(c.to,c.x+vx*.5):Math.max(XMIN,Math.min(XMAX,c.x+vx*.5));shake(.2)}
+function slip(why){const c=climb;c.mode="slide";c.vy=0;c.qte=null;$("qte").hidden=true;shake(.3);cmsg(why+" Du gled ner längs stegen.",2.4,true)}
+function land(){const c=climb;shake(.55);
+  if(c.to<=0){const w=c.why;endClimb(c.x);cmsg((w?w+" ":"")+"Du föll ända ner – men stegen står kvar. Försök igen!",3.6,true);return}
+  c.x=c.tx;c.lvl=c.to;c.y=plankY(c.to);c.mode="down";c.st=.9;c.bal=0;c.vy=0;c.face=c.lvl%2?1:-1;cmsg((c.why||"Aj!")+" Du föll ner en våning.",2.6,true)}
+function openQte(){const c=climb,hard=c.seg>=6;c.qte={p:0,dir:1,sp:hard?1.6:1.15,a:hard?.46:.4,w:hard?.13:.2};const q=c.qte;
+  $("qte").hidden=false;$("qzone").style.left=q.a*100+"%";$("qzone").style.width=q.w*100+"%";
+  $("qtxt").textContent="De översta stegpinnarna saknas! Tryck "+JUMPK()+" när visaren är i det gula fältet för att svinga dig upp."}
+function qteStep(dt,up,jump){const c=climb,q=c.qte;
+  if(q.go!==undefined){q.go+=dt*2.4;c.y=c.seg*4+MISSING[c.seg]+Math.min(1,q.go)*(4-MISSING[c.seg]);if(q.go>=1){toPlank(c.seg+1);cmsg("Snyggt!",1.2)}return}
+  q.p+=q.dir*q.sp*dt;if(q.p>1){q.p=1;q.dir=-1}if(q.p<0){q.p=0;q.dir=1}$("qneedle").style.left=q.p*100+"%";
+  c.grip-=.035*dt;
+  if(up<0){c.qte=null;$("qte").hidden=true;c.y-=.05;return}
+  if(jump){if(q.p>=q.a&&q.p<=q.a+q.w){q.go=0;$("qte").hidden=true;shake(.12)}else{c.grip-=.1;slip("Du missade kanten!")}}}
+// faror som rör sig även när ingen klättrar: hinkarna svänger, lösa plankor läggs tillbaka, takpannor faller
+function climbHaz(dt,now,blocked){const c=climb,act=c&&!blocked&&!CL.easy;CL.time=(CL.time||0)+dt;
+  for(const b of BUCKETS){const w=Math.sqrt(9.8/ROPE),ph=now/1000*w+b.ph,th=.95*Math.sin(ph);b.g.rotation.z=th;
+    if(act&&c.lvl===b.lvl&&(c.mode==="plank"||c.mode==="jump")){const bx=b.px+ROPE*Math.sin(th),by=b.py-ROPE*Math.cos(th)-.18,top=c.y+(c.mode==="plank"?1.78-c.crouch*.85:1.5);
+      if(Math.abs(bx-c.x)<.42&&by<top&&by>c.y-.2)fallTo(b.lvl-1,(Math.sign(Math.cos(ph))||1)*2.5,"Brukshinken slog omkull dig!")}}
+  for(const p of LOOSE){
+    if(p.broken){p.rt-=dt;p.vy-=9.8*dt;if(p.m.position.y>.06){p.m.position.y=Math.max(.05,p.m.position.y+p.vy*dt);p.m.rotation.z+=dt*1.6}
+      if(p.rt<=0){p.broken=false;p.t=0;p.m.position.copy(p.home);p.m.rotation.set(0,0,0)}continue}
+    const on=act&&(c.mode==="plank"||c.mode==="down")&&c.lvl===p.lvl&&c.x>p.a+.05&&c.x<p.b-.05;
+    if(on){if(p.t===0)cmsg("Plankan knakar – den är inte fastspikad!",1.4,true);p.t+=dt}else p.t=Math.max(0,p.t-dt*.5);
+    p.m.position.y=p.home.y-(p.t>0?.03+Math.sin(now/40)*.012*p.t:0);p.m.rotation.z=p.t>0?Math.sin(now/55)*.025*p.t:0;
+    if(p.t>=.75){p.broken=true;p.vy=0;p.rt=4.5;shake(.2);if(on)fallTo(p.lvl-1,0,"Plankan brast!")}}
+  if(act&&c.mode==="ladder"&&!c.qte&&TILE_SEGS[c.seg]){CL.tileT-=dt;if(CL.tileT<=0){const r=TILE_SEGS[c.seg];CL.tileT=r[0]+Math.random()*(r[1]-r[0]);
+      const lane=Math.random()<.5?-1:1,m=new THREE.Mesh(tileGeo,tileMat);m.castShadow=true;m.position.set(LX(c.seg)+lane*.22,c.y+8,LADDER_Z+.14);scene.add(m);CL.tiles.push({m,vy:0,hit:false});
+      cmsg(lane<0?"Takpanna lossnar till vänster – luta dig åt höger! ▶":"Takpanna lossnar till höger – luta dig åt vänster! ◀",1.3,true)}}
+  else if(!c||c.mode!=="slide")CL.tileT=1.4;
+  for(const t of CL.tiles){t.vy-=9.8*dt;t.m.position.y+=t.vy*dt;t.m.rotation.x+=dt*5;t.m.rotation.z+=dt*3;
+    if(act&&!t.hit&&c.mode==="ladder"&&Math.abs(t.m.position.x-c.x)<.27&&t.m.position.y<c.y+1.95&&t.m.position.y>c.y+.3){t.hit=true;c.grip-=.15;slip("Takpannan träffade dig!")}}
+  CL.tiles=CL.tiles.filter(t=>{if(t.m.position.y<0){scene.remove(t.m);return false}return true});
+  const g=CL.gust;if(act&&GUSTL(c.lvl)&&(c.mode==="plank"||c.mode==="down")){g.t-=dt;
+    if(g.t<=0){if(g.s==="calm"){g.s="warn";g.t=1.1;g.dir=Math.random()<.5?-1:1;cmsg("Vindby på väg! Håll "+DOWNK()+" och huka dig – eller håll i stegen.",1.6,true)}
+      else if(g.s==="warn"){g.s="gust";g.t=1.5;shake(.12)}else{g.s="calm";g.t=2.6+Math.random()*2.4}}}
+  else if(!blocked){g.s="calm";g.t=2}
+  if(CL.msgT>0){CL.msgT-=dt;if(CL.msgT<=0)$("cmsg").classList.remove("on")}}
+function climbStep(dt,up,right,jump){const c=climb,wet=WX.wet||0,easy=CL.easy?0:1;
+  switch(c.mode){
+  case "ladder":{const lo=c.seg*4,hi=lo+4,miss=CL.easy?null:MISSING[c.seg];c.lean+=(right*easy-c.lean)*Math.min(1,dt*10);
+    if(c.qte){qteStep(dt,up,jump);break}
+    c.y+=up*1.7*(1-wet*.15)*dt;c.grip-=(up?.085:.03)*(1+wet*.7)*dt*easy;
+    if(miss&&up>0&&c.y>=lo+miss){c.y=lo+miss;openQte()}
+    if(c.y>=hi){c.y=hi;if(up>0)toPlank(c.seg+1)}
+    else if(c.y<=lo){c.y=lo;if(up<0){if(c.seg===0){endClimb(LX(0));return}toPlank(c.seg)}}
+    if(c.mode==="ladder"){c.x=LX(c.seg)+c.lean*.3;if(c.grip<=0){c.grip=0;slip("Greppet tog slut!")}}break}
+  case "slide":{const lo=c.seg*4;c.vy+=10*dt;c.y-=c.vy*dt;c.lean*=.9;c.x=LX(c.seg)+c.lean*.3;if(c.y<=lo){c.y=lo;c.mode="ladder";c.vy=0;c.grip=Math.max(c.grip,.5);shake(.25)}break}
+  case "down":{c.st-=dt;c.grip=Math.min(1,c.grip+.3*dt);if(c.st<=0)c.mode="plank";break}
+  case "plank":{const l=c.lvl,nearUp=l<7&&Math.abs(c.x-LX(l))<.8,nearDn=Math.abs(c.x-LX(l-1))<.8;
+    c.grip=Math.min(1,c.grip+.3*dt);if(right)c.face=right>0?1:-1;
+    const edge=gapEdge(l,c.x,c.face);// vid en glugg går ▼ före stegen: då hänger man sig i bjälken
+    c.crouch+=((up<0&&!nearDn?1:0)-c.crouch)*Math.min(1,dt*10);
+    if(up<0){const e=edge;if(e!==null){c.mode="hang";c.x=e+c.face*.1;c.y=l*4-2.05;c.crouch=0;
+      cmsg("Du hänger i bjälken! "+(TOUCH?"◀ ▶":"← →")+" förflytta dig, "+(TOUCH?"▲":"↑")+" dra dig upp på andra sidan. Greppet tröttnar!",3);break}}
+    if(jump){c.mode="jump";c.vx=c.face*3.2;c.vy=4.4;c.crouch=0;break}
+    c.x=Math.max(XMIN,Math.min(XMAX,c.x+right*(c.crouch>.5?1.1:3)*(1-wet*.12)*dt));if(right)c.walk+=dt*(c.crouch>.5?6:9);
+    if(up>0&&nearUp){toLadder(l,l*4);break}
+    if(up<0&&nearDn&&edge===null){toLadder(l-1,l*4);break}
+    if(!solid(l,c.x)){fallTo(l-1,right*1.5,"Du klev rakt ut i luften!");break}
+    const g=CL.gust;if(GUSTL(l)&&g.s==="gust"&&!nearUp&&!nearDn&&easy){const s=(l===7?1.25:1)*(.8+WX.cur.w*.5);
+      c.x=Math.max(XMIN,Math.min(XMAX,c.x+g.dir*s*(c.crouch>.5?.08:.5)*dt));
+      if(c.crouch<.5){c.bal+=dt*s/.7;if(c.bal>=1){fallTo(l-1,g.dir*1.5,"Vindbyn tog dig!");break}}else c.bal=Math.max(0,c.bal-dt)}
+    else c.bal=Math.max(0,c.bal-dt*1.5);break}
+  case "jump":{c.vy-=12*dt;c.y+=c.vy*dt;c.x=Math.max(XMIN,Math.min(XMAX,c.x+c.vx*dt));const base=plankY(c.lvl);
+    if(c.vy<0&&c.y<=base){if(solid(c.lvl,c.x)){c.y=base;c.mode="plank";c.crouch=.7;shake(.08)}else if(c.y<base-.35)fallTo(c.lvl-1,c.vx*.4,"Hoppet räckte inte!")}break}
+  case "hang":{const l=c.lvl;c.grip-=(.1+(right?.03:0))*(1+wet*.6)*dt*easy;c.x=Math.max(XMIN,Math.min(XMAX,c.x+right*1.1*dt));if(right){c.walk+=dt*6;c.face=right>0?1:-1}c.y=l*4-2.05;
+    if(up>0&&solid(l,c.x)){c.mode="pull";c.st=0}else if(c.grip<=0){c.grip=0;fallTo(l-1,0,"Greppet tog slut!")}break}
+  case "pull":{c.st+=dt*1.8;c.y=c.lvl*4-2.05+Math.min(1,c.st)*2.13;if(c.st>=1){c.mode="plank";c.y=plankY(c.lvl);c.crouch=1;if(c.lvl===5)cmsg("Du klarade det!",1.4)}break}
+  case "fall":{c.vy-=16*dt;c.y+=c.vy*dt;c.x+=(c.tx-c.x)*Math.min(1,dt*3);const g=c.to>0?plankY(c.to):0;if(c.y<=g){c.y=g;land();if(!climb)return}break}}
+  if(climb)poseClimb(dt,up,right)}
+function poseClimb(dt,up,right){const c=climb,u=player.userData,T=performance.now()/1000;
+  const P=(by,l0,l1,k0,k1,a0,a1,e0,e1)=>{if(!u.legs.length)return;u.body.position.y=by*u.body.scale.y;u.legs[0].rotation.x=l0;u.legs[1].rotation.x=l1;u.knees[0].rotation.x=k0;u.knees[1].rotation.x=k1;
+    u.arms[0].rotation.x=a0;u.arms[1].rotation.x=a1;u.elbows[0].rotation.x=e0;u.elbows[1].rotation.x=e1};
+  player.rotation.x=0;player.rotation.z=0;
+  if(c.mode==="ladder"||c.mode==="slide"){player.position.set(c.x,c.y,LADDER_Z);player.rotation.y=Math.PI;player.rotation.z=-c.lean*.14;
+    if(c.mode==="slide")P(0,-.2,-.2,.3,.3,-2.9,-2.9,-.1,-.1);
+    else if(c.qte){if(c.qte.go!==undefined)P(0,-.9,.1,1.4,.2,-3.05,-3.05,-.05,-.05);else{const s=Math.sin(T*6)*.08;P(0,-.7,-.3,1.3,.6,-2.75+s,-2.75-s,-.5,-.5)}}
+    else{const ph=c.y*5,s=Math.sin(ph);P(0,-.5+s*.45,-.5-s*.45,.9-s*.6,.9+s*.6,-2.7+s*.3,-2.7-s*.3,-.35-s*.3,-.35+s*.3)}}
+  else if(c.mode==="hang"||c.mode==="pull"){player.position.set(c.x,c.y,HANG_Z);player.rotation.y=Math.PI;
+    if(c.mode==="pull"){const k=Math.min(1,c.st);P(0,-.4-k*.8,-.2-k*.5,.6+k,.4+k*.6,-3+k*1.2,-3+k*1.2,-.2-k*1.4,-.2-k*1.4)}
+    else{const s=Math.sin(c.walk*2),sw=Math.sin(T*2.2)*(c.grip<.3?.25:.12);P(0,sw+.05,-sw+.12,.15,.25,-3+s*.15,-3-s*.15,-.15+s*.1-(1-c.grip)*.3,-.15-s*.1-(1-c.grip)*.3)}}
+  else{player.position.set(c.x,c.y,PLANK_Z);const fy=c.face>0?Math.PI/2:-Math.PI/2;player.rotation.y=fy;
+    if(c.mode==="jump")P(0,-1,.25,1.3,.5,-2.3,-2.1,-.3,-.3);
+    else if(c.mode==="fall"){player.rotation.y=fy+Math.sin(T*3)*.5;const f=Math.sin(T*18);P(0,-.5+f*.5,-.5-f*.5,.6,.6,-2.6+f*.7,-2.6-f*.7,-.3,-.3)}
+    else{const cr=c.mode==="down"?1:c.crouch;
+      if(cr>.05){const w=Math.sin(c.walk)*.25*(right?1:0);P(-.36*cr,-1.15*cr+w,-1.15*cr-w,1.75*cr,1.75*cr,-.6*cr,-.6*cr,-.5,-.5)}
+      else swing(player,Math.sin(c.walk)*(right?.6:0),-Math.sin(c.walk)*(right?.5:0));
+      if(c.bal>0)player.rotation.z=Math.sin(T*14)*.14*c.bal}}
+  const gb=$("gripB");gb.style.width=Math.max(0,c.grip)*100+"%";gb.classList.toggle("low",c.grip<.3);$("clH").textContent=Math.max(0,Math.round(c.y))+" m"}
+function climbInfo(){const c=climb,J=TOUCH?"HOPPA":"mellanslag hoppa",D=TOUCH?"▼":"↓",U=TOUCH?"▲":"↑",A=TOUCH?"◀ ▶":"← →";
+  if(c.mode==="ladder"){if(c.qte)return{near:null,txt:"Ta sats med "+(TOUCH?"HOPPA":"mellanslag")+"!"};return{near:null,txt:U+" "+D+" klättra · "+(TILE_SEGS[c.seg]?A+" luta dig undan takpannor":"vila på plankorna")}}
+  if(c.mode==="hang")return{near:null,txt:solid(c.lvl,c.x)?U+" dra dig upp!":A+" förflytta dig längs bjälken"};
+  if(c.mode!=="plank")return null;
   if(c.lvl===3&&Math.abs(c.x+17)<1.3)return{near:"murare",txt:"Prata med muraren"};
   if(c.lvl===7&&S.st>=7&&Math.abs(c.x+18.4)<1.2)return{near:"lantern",txt:"Ta lyktan"};
-  const t=[];if(c.lvl<7&&Math.abs(c.x-LX(c.lvl))<.8)t.push("↑ klättra upp");if(Math.abs(c.x-LX(c.lvl-1))<.8)t.push("↓ klättra ner");
-  return{near:null,txt:t.length?t.join(" · "):"← → gå längs plankan · "+(c.lvl*4)+" m upp"}}
+  const t=[];if(c.lvl<7&&Math.abs(c.x-LX(c.lvl))<.8)t.push(U+" klättra upp");if(Math.abs(c.x-LX(c.lvl-1))<.8&&gapEdge(c.lvl,c.x,c.face)===null)t.push(D+" klättra ner");
+  if(!t.length)t.push(gapEdge(c.lvl,c.x,c.face)!==null?J+" · "+D+" häng dig i bjälken":A+" gå · "+J+" · "+D+" huka dig");
+  return{near:null,txt:t.join(" · ")}}
 
 // ---------- runpusslet ----------
 let pz={w:0,i:0,done:false};
@@ -747,7 +878,7 @@ function ui(){$("goal").textContent=goalText();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
   $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st>=7;lLight.intensity=S.st>=7?1.6:0}
-$("reset").onclick=()=>{climb=null;S={st:0,inv:[],painted:false,solved:0};save();drawRunes();player.position.set(40,0,32);player.rotation.y=Math.PI;ui();intro()};
+$("reset").onclick=()=>{if(climb)endClimb();S={st:0,inv:[],painted:false,solved:0};save();drawRunes();player.position.set(40,0,32);player.rotation.y=Math.PI;ui();intro()};
 const labels={};for(const k of["arch","vakt","murare"]){const d=document.createElement("div");d.className="lbl";d.textContent=IT[k].name;$("labels").append(d);labels[k]=d}
 const v3=new THREE.Vector3();
 function placeLabels(){const w=fig.clientWidth,h=fig.clientHeight,nx=NEXT[S.st];
@@ -789,7 +920,7 @@ function wxUI(){const P=WX_PRESET[WX.state];$("wxNow").textContent=P.ic+" "+P.na
 function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt;if(WX.next<=0){const o=WX_NEXT[WX.state];WX.state=o[(R()*o.length)|0];WX.next=70+R()*110;wxUI()}}
   const P=WX_PRESET[WX.state],c=WX.cur;c.c+=(P.c-c.c)*Math.min(1,dt*.05);c.w+=(P.w-c.w)*Math.min(1,dt*.08);const rt=c.c>.85?P.r:0;c.r+=(rt-c.r)*Math.min(1,dt*(rt>c.r?.12:.2));
   WX.wet=Math.max(0,Math.min(1,WX.wet+(c.r>.05?dt*.05*c.r:-dt*.006)));// marken blir våt fort och torkar långsamt
-  const cov=c.c,wet=WX.wet,rr=c.r;WEATHER_U.uTime.value=t;WEATHER_U.uWind.value=c.w;WEATHER_U.uWet.value=wet;
+  const cov=c.c,wet=WX.wet,rr=c.r;WEATHER_U.uTime.value=t;WEATHER_U.uWind.value=c.w+(CL.gust.s==="gust"&&climb?.9:0);WEATHER_U.uWet.value=wet;
   // solen går i och ur molnen när det är halvklart
   const pass=cov>.2&&cov<.9?.32*Math.sin(t*.09)*Math.sin(t*.041+1.3)+.18*Math.sin(t*.23):0,f=cov+pass,sunVis=1-Math.min(1,Math.max(0,(f-.4)/.5))*.9;
   sun.intensity=2.1*sunVis;sun.color.copy(wxCol("#ffefd2","#f4f1ea","#e8ecef",1-sunVis,rr));
@@ -950,7 +1081,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(inSak){sakFrame(dt,now,turn);requestAnimationFrame(loop);return}
   let mx=0,mz=0;const blocked=!$("dlg").hidden||!$("puz").hidden||!$("pnt").hidden;
   $("pad").hidden=blocked||!(climb||TOUCH);fig.classList.toggle("haspad",!$("pad").hidden);
-  if(climb){if(!blocked)climbStep(dt,fwd,-turn)}
+  const jh=!!(keys[" "]||(gp&&gp.buttons[0]&&gp.buttons[0].pressed&&!near)),jumpE=jh&&!CL.jumpPrev;CL.jumpPrev=jh;$("pad").classList.toggle("climbing",!!climb);
+  for(let i=0,n=window.__sub||1;i<n;i++){climbHaz(dt,now+i*dt*1000,blocked);if(climb&&!blocked)climbStep(dt,fwd,-turn,jumpE&&i===0)}// __sub: fler fysiksteg per bild, bara för tester
+  if(climb){}
   else if(!blocked&&(fwd||turn)){player.rotation.y+=turn*2.6*dt;mx=Math.sin(player.rotation.y)*fwd;mz=Math.cos(player.rotation.y)*fwd}
   else if(!blocked&&target){const dx=target.x-player.position.x,dz=target.z-player.position.z,d=Math.hypot(dx,dz);
     if(d<.35){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;const o=IT[k].obj.position;player.rotation.y=Math.atan2(o.x-player.position.x,o.z-player.position.z);act(k)}}
@@ -976,7 +1109,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st>=7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
-  if(climb){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
+  if(climb){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));if(CL.shake>0){camera.position.x+=(Math.random()-.5)*CL.shake*.5;camera.position.y+=(Math.random()-.5)*CL.shake*.5;CL.shake=Math.max(0,CL.shake-dt*1.5)}camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
     hideCrowns(new THREE.Vector3(camT.x,camT.y+1.3,camT.z));renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,Math.min(1,dt*6));const cp=Math.cos(camS.pitch);
   {let want=player.rotation.y+Math.PI+camS.off,da=want-camS.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));camS.yaw+=da*Math.min(1,dt*5)}
@@ -990,7 +1123,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0)intro();
-window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
+window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},CL,LOOSE,BUCKETS,startClimb,toPlank,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
 $("prompt").onclick=()=>{if(near)act(near)};
 </script>
 </body>

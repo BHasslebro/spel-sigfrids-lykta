@@ -9,6 +9,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import reset, mat, box, beam, join_all, export, render
 
 
+# Klätterbanan i spelet (samma x som i 1959.html): luckor i sydsidans plankgång per plan (lv = höjd/2)
+# och stegpinnar som saknas. Lösa plankor (lv 2 och 12) läggs dit av spelet så att de kan brista.
+GAPS = {2: [(-19.4, -17.4)], 6: [(-20.1, -18.9)], 10: [(-20.4, -16.6)], 12: [(-20.4, -19.2)]}
+MISSING_RUNGS = {2: range(9, 13), 6: range(9, 13)}
+
+
 def build():
     reset()
     wood = mat("virke", "#a88a62")
@@ -28,9 +34,17 @@ def build():
         for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
             beam(f"rigel{lv}{a}", (*a, z), (*b, z), 0.1, wood)
         if lv % 2 == 0:
-            for name, cx, cy, sx, sy in (("S", (x0 + x1) / 2, y0 + 0.5, x1 - x0, 1.1), ("N", (x0 + x1) / 2, y1 - 0.5, x1 - x0, 1.1),
+            for name, cx, cy, sx, sy in (("N", (x0 + x1) / 2, y1 - 0.5, x1 - x0, 1.1),
                                          ("W", x0 + 0.5, 0, 1.1, y1 - y0), ("E", x1 - 0.5, 0, 1.1, y1 - y0)):
                 box(f"plank{lv}{name}", sx, sy, 0.08, cx, cy, z, plank)
+            # sydsidans plankgång, med luckor där spelets klätterbana har lösa eller saknade plankor
+            xs = [x0]
+            for a, b in GAPS.get(lv, []):
+                xs += [a, b]
+            xs.append(x1)
+            for k in range(0, len(xs), 2):
+                a, b = xs[k], xs[k + 1]
+                box(f"plank{lv}S{k}", b - a, 1.1, 0.08, (a + b) / 2, y0 + 0.5, z, plank)
     # diagonala stag på västsidan och sydsidan
     for i in range(5):
         xa = x0 + i * (x1 - x0) / 5
@@ -47,6 +61,8 @@ def build():
         for sx in (-0.25, 0.25):
             beam(f"stege{i}{sx}", (lx + sx, ly, i * 4), (lx + sx, ly, i * 4 + 5), 0.08, wood)
         for k in range(1, 14):
+            if k in MISSING_RUNGS.get(i, ()):
+                continue
             beam(f"pinne{i}_{k}", (lx - 0.25, ly, i * 4 + k * 0.33), (lx + 0.25, ly, i * 4 + k * 0.33), 0.05, wood)
     # räcke på översta planet
     beam("racke_topp", (x0, y0, 29.1), (x1, y0, 29.1), 0.08, wood)
