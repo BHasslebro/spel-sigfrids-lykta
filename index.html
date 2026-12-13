@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sigfrids lykta – Växjö genom tiden</title>
-<meta name="description" content="Följ lyktan genom Växjö från 1844 till 2000. Lös gåtor i en stad som förändras, tyd runor vid domkyrkan eller bär ut brev genom tiden.">
+<title>Runorna vid koret – Sigfrids lykta</title>
+<meta name="description" content="Sommaren 1959. Ett ljus tänds i ställningen vid Växjö domkyrka. Upptäck hemligheten bakom runorna vid koret.">
 <link rel="icon" href="assets/lykta.svg">
-<link rel="preload" href="assets/vaxjo.webp" as="image">
+<link rel="preload" href="assets/koret.webp" as="image">
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/menu.css">
 </head>
@@ -19,6 +19,7 @@
 </div>
 <main>
   <div class="brand">
+    <div class="series">Sigfrids lykta</div>
     <svg class="crest" viewBox="0 0 300 44" fill="none" stroke="currentColor" aria-hidden="true">
       <g id="vine"><path d="M1 22h122M82 22q20-1 35-10-9 10-35 10Zm19 0q16 0 25 7-14-1-25-7Z" fill="currentColor" stroke-width=".7"/><path d="m122 22 5-3 5 3-5 3z" fill="currentColor"/><circle cx="74" cy="22" r="2" fill="currentColor"/></g>
       <use href="#vine" transform="translate(300 0) scale(-1 1)"/>
@@ -26,11 +27,11 @@
       <path d="m150 12 2 10-2 10-2-10z" fill="#53402b" stroke="none"/>
       <path d="m140 11 4 4m12 0 4-4m-20 22 4-4m12 0 4 4"/>
     </svg>
-    <h1>Sigfrids<br><span>lykta</span></h1>
-    <p>Växjö genom tiden</p>
+    <h1>Runorna<br><span>vid koret</span></h1>
+    <p>Växjö · 1959</p>
   </div>
   <nav aria-label="Huvudmeny">
-    <a class="choice primary" id="start" data-icon="play" href="tidsresan.html"><span>Starta resan</span></a>
+    <a class="choice primary" id="start" data-icon="play" href="1959.html"><span>Starta äventyret</span></a>
     <button class="choice" data-open="modes" data-icon="map">Fler äventyr</button>
     <button class="choice" data-open="help" data-icon="book">Så spelar du</button>
   </nav>
@@ -39,31 +40,32 @@
 <dialog id="modes" aria-labelledby="more">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
   <h2 id="more">Fler äventyr</h2>
-  <a class="adventure" href="1959.html" data-icon="church"><span>Runorna vid koret<small>Växjö 1959 · Äventyr i 3D</small></span><i data-icon="next"></i></a>
-  <p>Hjälp arkitekten att tyda runstenen och klättra upp till ljuset i byggnadsställningen.</p>
+  <a class="adventure" href="tidsresan.html" data-icon="map"><span>Växjö genom tiden<small>1844–2000 · Tio gåtor i 3D</small></span><i data-icon="next"></i></a>
+  <p>Vrid staden, välj platsnamn och följ lyktan genom tio historiska kartor.</p>
   <a class="adventure" href="wexio-2d.html" data-icon="mail"><span>Stadens bud<small>Fyra epoker · Kartspel i 2D</small></span><i data-icon="next"></i></a>
   <p>Hitta rätt adress och leverera åtta ärenden innan belöningen sjunker.</p>
 </dialog>
 <dialog id="help" aria-labelledby="guide">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
   <h2 id="guide">Så spelar du</h2>
-  <p><b>Lös tio gåtor.</b> Läs ledtråden och välj rätt plats i staden. I den första gåtan söker du tre kvarter. Slå på Namn för att se vad de heter.</p>
-  <p><b>Utforska kartan.</b> Dra för att vrida, rulla eller nyp för att zooma. Flytta med två fingrar eller håll ned skift och dra.</p>
-  <p><b>Följ lyktan.</b> Om du kör fast kan du be lyktan visa vägen. Använd tidslinjen eller piltangenterna för att besöka ett annat år.</p>
-  <small>Din resa sparas automatiskt i den här webbläsaren om lokal lagring är tillåten.</small>
+  <p><b>Hitta arkitekten.</b> Följ den gyllene markören till byggnadsställningen. Tryck på ett namn för att gå dit eller välj Gå till målet i uppdraget.</p>
+  <p><b>På mobilen</b> styr du med tummen till vänster och drar på bilden för att se dig omkring. Dra spaken hela vägen ut för att springa. Tryck på handlingen som visas när du är nära.</p>
+  <p><b>Med tangentbord</b> rör du dig med WASD eller piltangenterna. Håll skift för att springa, tryck E för att prata och hoppa med mellanslag på ställningen.</p>
+  <small>Öppna dagboken för att läsa ledtrådar, se dina fynd eller slå på lugn klättring. Uppdragen sparas i webbläsaren om lokal lagring är tillåten.</small>
 </dialog>
 <dialog id="about" aria-labelledby="story">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
-  <h2 id="story">Sigfrids lykta</h2>
+  <h2 id="story">Runorna vid koret</h2>
+  <p>Växjö domkyrka får nya spiror. Det är din första dag på sommarjobbet och någon har tänt en lykta högst upp i ställningen. Men ingen är där.</p>
   <p>Enligt legenden lämnade Sigfrid sina tre systersöner vid kyrkan när han reste bort. Bröderna mördades och deras huvuden sänktes i Växjösjön. Ett ljus över vattnet visade Sigfrid var de låg.</p>
-  <p>Namnen Unaman, Sunaman och Vinaman lever kvar i Växjös kvarter. Följ ljuset genom 156 år av stadens historia.</p>
+  <p>Runstenen Sm 10 och renoveringen 1957–1959 är verkliga. Personerna i spelet och deras historia är påhittade.</p>
   <small>Modellen bygger på tio kartor från Växjö kommun, Samhällsbyggnadsförvaltningen, från 1844 till 2000. Avstånden är förenklade och husen fritt gestaltade. Berättelsen om Sigfrid är en legend.</small>
 </dialog>
 <script src="assets/ui.js"></script>
 <script>
 function resumeLabel(){
-  const progress=Lykta.read('sigfrid-v1');
-  document.querySelector('#start span').textContent=progress?.done?'Utforska staden':progress?.i||progress?.found?.length?'Fortsätt resan':'Starta resan';
+  const progress=Lykta.read('sigfrid-1959-v1');
+  document.querySelector('#start span').textContent=progress?.st===8?'Utforska vidare':progress?.st?'Fortsätt äventyret':'Starta äventyret';
 }
 addEventListener('pageshow',resumeLabel);
 const motes=document.querySelector('.motes');

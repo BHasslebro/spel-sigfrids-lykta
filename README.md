@@ -2,10 +2,18 @@
 
 Öppna `index.html` i en modern webbläsare. Hela spelet, inklusive typsnitt, modeller och 3D-motor, kan köras offline. Behåll mappstrukturen när du packar upp det. Det går också att starta en lokal webbserver med `python -m http.server 3000` i projektmappen och öppna [spelet på port 3000](http://localhost:3000/).
 
-## Tre sätt att spela
+## Huvudäventyret
+
+Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön till en lykta i ställningen sommaren 1959. Tryck på bilden för att hoppa över inledningen. Den hoppas över automatiskt om du har valt minskad rörelse eller redan har fått ditt första uppdrag.
+
+- På mobil går du med styrspaken och springer i ytterläget. Svep över bilden för att se dig omkring och nyp för att zooma. Under klättringen visas separata knappar.
+- På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Dra för att vrida kameran, använd E för att prata och mellanslag för att hoppa på ställningen.
+- Tryck på en plats eller välj *Gå till målet* för att gå automatiskt. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
+- Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
+
+## Fler äventyr
 
 - **Tidsresan** (`tidsresan.html`). Följ lyktan genom tio epoker från 1844 till 2000. Välj ett platsnamn eller tryck direkt i modellen. Dra för att vrida, skift-dra eller dra med två fingrar för att flytta, nyp eller rulla för att zooma. Byt år med tidslinjen eller vänster och höger pil. I spelguiden kan du börja om.
-- **Runorna vid koret** (`1959.html`). Hjälp arkitekten vid Växjö domkyrka, utforska sakristian, tyd runorna på Sm 10 och klättra efter lyktan. Gå med WASD eller piltangenter, prata med E och hoppa med mellanslag. Du kan också peka på en plats eller välja *Gå till målet*. Öppna *Fickan* för att läsa uppdraget, se föremål, ändra väder eller välja lugn klättring.
 - **Stadens bud** (`wexio-2d.html`). Leverera åtta ärenden i en ritad stad. Gå med piltangenter, WASD eller pekstyrning. M öppnar kartan. Byt mellan de fyra åren med 1–4. Att fråga om vägen kostar halva betalningen. Liggaren visar dina upptäckter och pausar dagen.
 
 3D-spelen kräver WebGL. Stadens bud fungerar även utan WebGL. Tidsresans fynd, uppdragssteg i 1959, upptäckta platser och rekord i Stadens bud sparas i webbläsarens lokala lagring. Pågående leveranser, figurens position och enskilda penseldrag sparas inte vid omladdning. Spela från samma webbadress och webbläsarprofil för att fortsätta. Lagringen för direktöppnade filer kan fungera olika i olika webbläsare.
@@ -14,8 +22,8 @@
 
 Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
 
-- `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. `assets/walk.js` beräknar gångvägar i 1959.
-- `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Menyillustrationen i `assets/vaxjo.webp` är AI-genererad för spelet.
+- `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
+- `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
 - `vendor/` innehåller three.js r147 och GLTFLoader under MIT-licens. Typsnitten Cinzel, Cormorant Garamond, Manrope och Noto Sans Runic kommer från Fontsource. Licenstexterna ligger intill filerna.
 
 ## Modeller från Blender
@@ -40,4 +48,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt uppdragskedjan i 1959. För att testa 1959 från start till mål stegar testet fram tiden, stänger av bildritningen och väljer lugn klättring.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. För att testa 1959 från start till mål stegar testet fram tiden, stänger av bildritningen och väljer lugn klättring.

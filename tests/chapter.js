@@ -19,6 +19,20 @@
     check(!byId('dlg').hidden||game.climb,'Route failed at stage '+game.S.st+' '+game.player.position.toArray());
     finishDialog();
   }
+  check(!byId("film").hidden,"Opening");
+  byId("film").querySelector("button").click();
+  check(byId("film").hidden,"Skip opening");
+  tick();
+  const start=game.player.position.clone();
+  game.keys.w=1;
+  for(let i=0;i<3;i++)tick();
+  const walked=game.player.position.distanceTo(start);
+  check(walked>.2&&game.player.position.x<start.x,"Camera-relative walking");
+  const afterWalk=game.player.position.clone();
+  game.keys.shift=1;
+  for(let i=0;i<3;i++)tick();
+  check(game.player.position.distanceTo(afterWalk)>walked*1.5,"Sprint");
+  game.keys.shift=game.keys.w=0;
   finishDialog();
   for(let n=1;n<=4;n++){walk();check(game.S.st===n,'Stage '+n)}
   walk();
@@ -64,6 +78,15 @@
   }
   check(game.near==='lantern','Reached lantern');
   byId('prompt').click();
+  document.querySelector('#opts .main').click();
+  tick();
+  check(document.body.classList.contains('vision'),'Lantern memory');
   finishDialog();
   check(game.S.st===8&&!game.climb,'Completed chapter');
+  tick();
+  byId('inventory').click();
+  byId('recall').click();
+  check(!byId('journal').open&&document.body.classList.contains('vision'),'Replay memory');
+  finishDialog();
+  check(!document.body.classList.contains('vision'),'Return to town');
 }

@@ -1,0 +1,307 @@
+/* Sommaren 1959. Scen, rekvisita och pekstyrning för Runorna vid koret. */
+const Summer = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const V = THREE.Vector3;
+  function outfit(p) {
+    const part = name => p.getObjectByName(name);
+    function detail(parent, shape, color, x, y, z) {
+      const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({color, roughness:.8}));
+      mesh.position.set(x,y,z);
+      mesh.castShadow = mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+    part('jackskort').visible=false;
+    for(const side of ['v','h']) {
+      const arm = 'arm_'+side;
+      part(arm+'_nedre').material=part(arm+'_hand').material;
+      part(arm+'_manschett').visible=false;
+      detail(part('armb_'+side),new THREE.CylinderGeometry(.065,.067,.067,14),0xffbd54,0,-.013,0);
+    }
+    detail(p,new THREE.CylinderGeometry(.181,.182,.056,24),0x432318,0,.886,0).scale.z=.73;
+    const strap = new THREE.CatmullRomCurve3([
+      [-.17,.92,-.16],[-.03,1.18,-.13],[.15,1.44,-.103],[.14,1.507,0],
+      [.13,1.44,.125],[-.04,1.15,.137],[-.175,.96,.08],[-.2,.92,-.15]
+    ].map(a=>new V(...a)));
+    detail(p,new THREE.TubeGeometry(strap,40,.021,7),0x522d17,0,0,0);
+    const bag=new THREE.Group();
+    bag.position.set(-.128,.89,-.177);
+    bag.rotation.y=.29;
+    p.add(bag);
+    const box=(w,h,d,col,x,y,z)=>detail(bag,new THREE.BoxGeometry(w,h,d),col,x,y,z);
+    box(.32,.244,.124,0x552c1c,0,0,0);
+    box(.342,.14,.026,0x93542b,0,.056,-.069);
+    box(.344,.03,.146,0x814420,0,.122,-.006);
+    for(const x of [-.106,.106]) {
+      box(.033,.21,.014,0x402016,x,.003,-.087);
+      box(.045,.033,.016,0xe6b760,x,-.026,-.097);
+    }
+    p.userData.bag=bag;
+    const curl=new THREE.SphereGeometry(1,9,7);
+    for(let i=0;i<13;i++) {
+      const a=i*2.4,r=i<9?.096:.047;
+      const lock=detail(part('huvud'),curl,i%3===0?0x71391e:0x532713,
+        Math.sin(a)*r,.274-r*.5,.073*Math.cos(a)-.024);
+      lock.scale.set(.052,.073,.058);
+      lock.rotation.z=.6+Math.cos(i)*.45;
+    }
+  }
+
+  function joystick(el, cancelWalk) {
+    let owner=null;
+    const stick={x:0,y:0,reset(){
+      stick.x=stick.y=0;
+      owner=null;
+      el.firstElementChild.style.transform='';
+      el.classList.remove('active');
+    }};
+    function move(e) {
+      if(owner!==e.pointerId)return;
+      const box=el.getBoundingClientRect(),radius=box.width*.34;
+      const x=e.clientX-box.left-box.width/2,y=e.clientY-box.top-box.height/2;
+      const length=Math.hypot(x,y), factor=length<radius*.1?0:1/Math.max(radius,length);
+      stick.x=x*factor;
+      stick.y=y*factor;
+      el.firstElementChild.style.transform='translate('+stick.x*radius+'px,'+stick.y*radius+'px)';
+    }
+    el.onpointerdown=e=>{
+      if(owner!==null)return;
+      e.preventDefault();
+      owner=e.pointerId;
+      el.setPointerCapture(owner);
+      cancelWalk();
+      el.classList.add('active');
+      move(e);
+    };
+    el.onpointermove=move;
+    el.onpointercancel=el.onlostpointercapture=el.onpointerup=e=>{
+      if(owner===e.pointerId)stick.reset();
+    };
+    return stick;
+  }
+
+  function opening(panel, glow, finish) {
+    let start=null;
+    const skip=panel.querySelector('button');
+    function end(){
+      if(panel.hidden)return;
+      panel.hidden=true;
+      document.body.classList.remove('opening');
+      glow(false);
+      finish();
+    }
+    skip.onclick=end;
+    panel.addEventListener('click',end);
+    return {
+      get active(){return !panel.hidden},
+      begin(){
+        if(reduced.matches)return;
+        start=null;
+        panel.hidden=false;
+        panel.dataset.shot='lake';
+        document.body.classList.add('opening');
+      },
+      end,
+      frame(now,cam){
+        if(start===null)start=now;
+        const t=(now-start)/1000;
+        if(t>=8.5||reduced.matches){end();return}
+        const portrait=cam.aspect<.82;
+        const shot=t<4.2?'lake':t<6.9?'light':'call';
+        if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
+        glow(shot==='light');
+        if(shot==='lake'){
+          const u=t/4.2;
+          cam.position.set(44-u*24,7+u*10,105-u*26);
+          cam.lookAt(-11,portrait?25:20,0);
+        }else if(shot==='light'){
+          const u=(t-4.2)/2.7;
+          cam.position.set(-12-u*4,25+u*3,23-u*7);
+          cam.lookAt(-18.4,29,10.1);
+        }else{
+          const u=Math.pow((8.5-t)/1.6,2);
+          cam.position.set(29.8+u*4,1.92+u*2.6,14.55-u*1.3);
+          cam.lookAt(25,1.44,14.7);
+        }
+      }
+    };
+  }
+  function landscape({scene, people, crowns, water, time, software, texture}) {
+    let seed=127;
+    const random=()=> (seed=seed*16807%2147483647)/2147483647;
+    const soft=texture(128,128,g=>{
+      const fade=g.createRadialGradient(64,64,0,64,64,64);
+      fade.addColorStop(0,'#08101cff');
+      fade.addColorStop(.4,'#0c1826a0');
+      fade.addColorStop(1,'#11152800');
+      g.fillStyle=fade;
+      g.fillRect(0,0,128,128);
+    });
+    const plane=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+    function shade(map,alpha) {
+      return new THREE.MeshBasicMaterial({map,transparent:true,opacity:alpha,depthWrite:false});
+    }
+    const contact=shade(soft,.74);
+    for(const [actor] of people) {
+      const shadow=new THREE.Mesh(plane,contact);
+      shadow.scale.set(1.13,1,.85);
+      shadow.position.y=.044;
+      actor.add(shadow);
+    }
+    // En gemensam skuggtextur för marken, även på enheter utan skuggkartor.
+    const shadeMap=texture(1536,768,g=>{
+      g.scale(12,12);
+      g.translate(64,32);
+      function spot(x,z,w,h,opacity){
+        g.globalAlpha=opacity;
+        g.drawImage(soft.image,x-w/2,z-h/2,w,h);
+      }
+      spot(4,0,88,28,.69);
+      for(let x=-19;x<33;x+=3)for(const z of [-10,10])spot(x,z,8,4,.43);
+      for(const x of [-12,8,24])spot(x,19.5,4,1.8,.89);
+      for(const [,r,tree] of crowns){
+        const {x,z}=tree.position;
+        spot(x,z,6,6,.86);
+        if(!software)continue;
+        for(let i=0;i<30;i++)spot(x+i*.31,z-i*.13,.68,.59,.19);
+        for(let i=0;i<1100;i++){
+          const a=random()*6.28,d=Math.sqrt(random())*r;
+          const size=.23+random()*.68;
+          spot(x+10+Math.cos(a)*d*1.35,z-4.3+Math.sin(a)*d,size*1.6,size,.18+random()*.27);
+        }
+      }
+    });
+    const shadeLayer=new THREE.Mesh(plane,shade(shadeMap,.64));
+    shadeLayer.position.y=.022;
+    shadeLayer.scale.set(128,1,64);
+    scene.add(shadeLayer);
+
+    const flowers=texture(128,128,g=>{
+      for(let i=0;i<9;i++){
+        const x=12+random()*104,y=12+random()*70;
+        g.strokeStyle='#657128';g.lineWidth=2;
+        g.beginPath();g.moveTo(x,y);g.lineTo(x+random()*15-8,128);g.stroke();
+        g.fillStyle=i%3?'#fff5cd':'#ffb431';
+        for(let j=0;j<5;j++){
+          g.beginPath();g.arc(x+5*Math.sin(j*1.257),y+5*Math.cos(j*1.257),3.7,0,6.29);g.fill();
+        }
+        g.fillStyle='#ffae18';g.fillRect(x-3,y-3,6,6);
+      }
+    });
+    const blooms=new THREE.InstancedMesh(new THREE.PlaneGeometry(.53,.44),
+      new THREE.MeshBasicMaterial({map:flowers,alphaTest:.47,side:THREE.DoubleSide}),900);
+    const dummy=new THREE.Object3D();
+    for(let i=0;i<450;i++){
+      const side=random()>.5?1:-1;
+      const x=-29+random()*61,z=side*(15+(random()>.47?1:-1)*(1.85+random()*1.24));
+      const size=.41+random()*.6;
+      dummy.position.set(x,size*.215,z);
+      dummy.scale.setScalar(size);
+      for(let j=0;j<2;j++){
+        dummy.rotation.y=random()*.48+Math.PI*.5*j;
+        dummy.updateMatrix();
+        blooms.setMatrixAt(i*2+j,dummy.matrix);
+      }
+    }
+    scene.add(blooms);
+    // Solglitter och krusningar över Växjösjön.
+    water.material.onBeforeCompile=shader=>{
+      shader.uniforms.seconds=time;
+      shader.vertexShader='varying vec2 lake;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\nlake=position.xz;');
+      shader.fragmentShader='varying vec2 lake;uniform float seconds;\n'+shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        float wave=sin(lake.y*11.+sin(lake.x*1.5+seconds)*2.+seconds*1.8)
+            +.6*sin(lake.y*4.+lake.x*.55+seconds*1.1);
+        normal=normalize(normal+vec3(.04*sin(lake.x*2.+seconds),.11*wave,.1*wave));
+        diffuseColor.rgb+=vec3(.45,.32,.18)*smoothstep(1.28,1.56,wave);
+        `);
+    };
+    const dots=[];
+    for(let i=0;i<1200;i++)dots.push(random()*74-35,random()**2*5+.18,(i%2?1:-1)*(12+random()*9));
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(dots,3));
+    const dust=new THREE.Points(geometry,new THREE.PointsMaterial({size:.035,color:0xffe6a3,transparent:true,depthWrite:false}));
+    scene.add(dust);
+
+    // Silhuetter av svalor. Varje fågel har två vingar med en gemensam skuldra.
+    const birds=new THREE.Group(),wings=new THREE.BufferGeometry();
+    const vertices=new THREE.BufferAttribute(new Float32Array(9*6*3),3);
+    wings.setAttribute('position',vertices);
+    const flock=new THREE.Mesh(wings,new THREE.MeshBasicMaterial({color:0x312c29,side:THREE.DoubleSide}));
+    flock.frustumCulled=false;
+    birds.add(flock);scene.add(birds);
+    return (t,sun)=>{
+      dust.visible=birds.visible=!reduced.matches;
+      if(reduced.matches)return;
+      dust.position.set(Math.sin(t*.16)*3,Math.sin(t*.75)*.14,Math.cos(t*.2));
+      dust.material.opacity=sun*.73;
+      birds.position.set(-7+33*Math.sin(.11*t),26+3*Math.sin(t*.5),30+14*Math.cos(.11*t));
+      for(let i=0;i<9;i++){
+        const x=i*1.64,y=Math.sin(i*17+t*.4)*1.6,z=Math.sin(i*2)*4;
+        for(let j=0;j<2;j++){
+          const k=i*6+j*3;
+          vertices.setXYZ(k,x-.21,y,z);
+          vertices.setXYZ(k+1,x+.18,y,z);
+          vertices.setXYZ(k+2,x-.08,y+Math.sin(t*7+i)*.3,z+(j?.64:-.64));
+        }
+      }
+      vertices.needsUpdate=true;
+    };
+  }
+  // Korta fraser i d-moll. Stegen följer den sträcka som figuren faktiskt gått.
+  function score(ac,noise){
+    const bus=ac.createGain();
+    bus.connect(ac.destination);
+    function sync(){
+      bus.gain.setTargetAtTime(Lykta.sound&&!document.hidden?1:0,ac.currentTime,.015);
+    }
+    sync();
+    addEventListener('ljud',sync);
+    document.addEventListener('visibilitychange',sync);
+    function note(freq,delay,duration,volume,attack=.024){
+      const start=ac.currentTime+delay;
+      const osc=ac.createOscillator(),gain=ac.createGain();
+      osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(volume,start+attack);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      osc.connect(gain).connect(bus);
+      osc.start(start);osc.stop(start+duration+.01);
+    }
+    function knock(wood){
+      const start=ac.currentTime,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+      src.buffer=noise;
+      filter.type='bandpass';
+      filter.frequency.value=wood?630:950+Math.random()*800;
+      filter.Q.value=wood?3:.6;
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.linearRampToValueAtTime(wood?.32:.067,start+.008);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.14);
+      src.connect(filter).connect(gain).connect(bus);
+      src.start(start,Math.random());src.stop(start+.16);
+      note(wood?192:103,0,wood?.36:.1,wood?.063:.03,.004);
+    }
+    let distance=0,nextPhrase=0,bar=0;
+    const phrases=[
+      [293.66,440,523.25,493.88,440],
+      [261.63,392,440,329.63],
+      [220,293.66,349.23,440,392],
+      [196,293.66,329.63,293.66]
+    ];
+    return (step,stage,vision)=>{
+      if(!Lykta.sound||ac.state!=='running')return;
+      distance+=step;
+      if(distance>.91||vision){distance=0;knock(vision)}
+      if(ac.currentTime<nextPhrase)return;
+      const tune=phrases[bar++%phrases.length],tempo=stage===7?.44:.75;
+      note(tune[0]/2,0,6,.035,.5);
+      tune.forEach((f,i)=>{
+        note(f,i*tempo,3,.023);
+        note(f*2.005,i*tempo,1.6,.005);
+      });
+      nextPhrase=ac.currentTime+(stage===7?5:12);
+    };
+  }
+  return {score,landscape,outfit,joystick,opening,reduced};
+})();

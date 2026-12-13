@@ -18,7 +18,8 @@ def time_travel(page, url):
     page.keyboard.press("Escape")
     page.click("#audio")
     assert page.locator("#audio").get_attribute("title").startswith("Slå")
-    page.click("#start")
+    page.click("[data-open=modes]")
+    page.click('a[href="tidsresan.html"]')
 
     def progress():
         return json.loads(page.evaluate('localStorage.getItem("sigfrid-v1")'))
@@ -72,15 +73,65 @@ def courier(page, url):
     assert page.locator("#title").inner_text().endswith("1844")
 
 
-def chapter(page, url):
+def fixed_clock(page):
     # Step the simulation deterministically without redrawing thousands of frames.
     page.add_init_script("window.requestAnimationFrame = fn => {window.nextFrame=fn}")
     three = (ROOT / "vendor/three.min.js").read_text()
     page.route("**/vendor/three.min.js", lambda route: route.fulfill(
         content_type="application/javascript",
-        body=three + "\nTHREE.WebGLRenderer.prototype.render=function(){};"))
-    page.goto(url + "1959.html")
+        body=three + """
+        THREE.WebGLRenderer = class extends THREE.WebGLRenderer {
+            constructor(options) {
+                super(options);
+                this.render = (scene, camera) => {
+                    scene.updateMatrixWorld();
+                    camera.updateMatrixWorld();
+                };
+            }
+        };
+        """))
+
+
+def chapter(page, url):
+    fixed_clock(page)
+    page.goto(url)
+    page.click("#start")
+    page.wait_for_function("!!window.sigfrid1959", polling=100)
     page.evaluate((ROOT / "tests/chapter.js").read_text())
+
+
+def mobile(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+    page.evaluate("window.time=performance.now();window.step=()=>nextFrame(time+=50);step()")
+    assert page.locator("#film").is_hidden()
+    rect = page.locator("#stick").bounding_box()
+    x, y = rect["x"]+rect["width"]/2, rect["y"]+rect["height"]/2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x, y-60)
+    page.evaluate("step();step();step()")
+    page.mouse.up()
+    pos = page.evaluate("sigfrid1959.player.position.x")
+    assert pos < 24.2
+    page.evaluate("step();step()")
+    assert page.evaluate("sigfrid1959.player.position.x") == pos
+    yaw = page.evaluate("sigfrid1959.camS.yaw")
+    page.mouse.move(290, 330)
+    page.mouse.down()
+    page.mouse.move(220, 330)
+    page.mouse.up()
+    assert page.evaluate("sigfrid1959.camS.yaw") > yaw
+    page.set_viewport_size({"width": 844, "height": 390})
+    for selector in ("header a svg", "#inventory svg"):
+        assert page.locator(selector).bounding_box()["width"] >= 20
+    page.click("#inventory")
+    assert page.locator("#entry").is_visible()
+    page.keyboard.press("Escape")
+    page.evaluate("localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:1,inv:[],sak:{}}))")
+    page.goto(url)
+    assert "Fortsätt" in page.locator("#start").inner_text()
 
 
 if __name__ == "__main__":
@@ -89,8 +140,9 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (time_travel, courier, chapter):
-            page = browser.new_page(viewport={"width": 990, "height": 720})
+        for test in (time_travel, courier, chapter, mobile):
+            viewport = {"width": 390, "height": 844} if test == mobile else {"width": 990, "height": 720}
+            page = browser.new_page(viewport=viewport, has_touch=test == mobile)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             test(page, f"http://127.0.0.1:{server.server_port}/")
