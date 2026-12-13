@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wexiö 1844</title>
 <meta name="claude:search" content="Ett budspel med tidsresor i en ritad småstad: du bär brev och paket genom samma kvarter år 1844, 1954, 1970 och 2000 och kan byta år mitt på gatan så att staden förvandlas runt dig. Fågelperspektiv med handritade hus, torg, järnväg och sjö; varje epok har egen liggare över platser. Styrs med piltangenter eller genom att trycka på kartan. Liknar ett orienterings- eller äventyrsspel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/lykta.svg">
 <style>
 /* VOICE: lugn, varm, lite högtidlig – ett stadsregister som bläddras genom tiden
    IDEA: stadsingenjörens kartlåda: samma kvarter på fyra kartblad, och man kan gå omkring i dem
@@ -16,14 +15,14 @@
 :root{color-scheme:light dark;--bg:light-dark(#efe5cc,#1f1913);--card:light-dark(#f8f1de,#2b231b);--ink:light-dark(#2a1f16,#efe3c8);--mute:light-dark(#6f5d48,#b8a585);--red:#a8372f;--line:light-dark(#cdbb95,#4a3d2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cormorant,Georgia,serif;font-weight:400}
 header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:18px max(3vw,14px) 8px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}
-header p{margin:0;color:var(--mute);font-style:italic;font-family:"IM Fell English",Georgia,serif}
+header p{margin:0;color:var(--mute);font-style:italic;font-family:Cormorant,Georgia,serif}
 .time{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(3vw,14px) 10px;max-width:1400px}
 .time button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.1;padding:6px 14px;min-width:110px}
-.time b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:22px}
+.time b{font-family:Cormorant,Georgia,serif;font-weight:400;font-size:22px}
 .time small{font-size:13px;color:var(--mute)}
 .time button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff8ec}.time button[aria-pressed=true] small{color:#f3d9cf}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 max(3vw,14px) 20px;max-width:1400px}
@@ -31,7 +30,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 m
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
 .hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;max-width:calc(100% - 150px)}
 .pill{background:#f8f1decc;color:#2a1f16;border:1px solid #cdbb95;border-radius:20px;padding:3px 12px;font-size:14px;backdrop-filter:blur(3px)}
-.pill b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:16px}
+.pill b{font-family:Cormorant,Georgia,serif;font-weight:400;font-size:16px}
 .tools{position:absolute;right:10px;top:10px;display:flex;gap:8px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -43,7 +42,7 @@ button.main{background:var(--red);border-color:var(--red);color:#fff8ec}
 aside{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
 .card h2{font-size:24px;margin:0 0 6px;line-height:1.1}
-.letter{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:18px;line-height:1.35;margin:4px 0 10px}
+.letter{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:18px;line-height:1.35;margin:4px 0 10px}
 .letter strong{font-style:normal;color:var(--red);font-weight:400}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .small{font-size:14px;color:var(--mute)}
@@ -63,9 +62,13 @@ footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width
 @media(pointer:coarse){.pad{display:grid}}
 @media(prefers-reduced-motion:reduce){.toast,.meter i{transition:none}}
 </style>
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/adventures.css">
 </head>
-<body>
-<header><h1 id="title">Wexiö 1844</h1><p id="sub">Springpojkens dag i den nyreglerade staden</p></header>
+<body class="post">
+<header><a class="action" href="index.html" data-icon="back">Meny</a><h1 id="title">Wexiö 1844</h1><p id="sub">Springpojkens dag i den nyreglerade staden</p><div class="controls"><button class="round" data-icon="book" data-open="journal" title="Liggaren" aria-label="Liggaren"></button>
+<button id="audio" class="round" aria-label="Ljudeffekter"></button>
+<button id="fullscreen" class="round" title="Helskärm" aria-label="Helskärm" data-icon="full"></button></div></header>
 <nav class="time" id="time" aria-label="Välj år"></nav>
 <main>
   <div class="fig" id="fig">
@@ -73,8 +76,8 @@ footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width
     <div class="hud"><span class="pill" id="street"><b>Wexiö</b></span><span class="pill" id="clock">Ärende 0/8</span></div>
     <div class="tools"><button id="mapBtn">Karta</button></div>
     <div class="pad" id="pad">
-      <span></span><button data-d="0,-1" aria-label="Upp">▲</button><span></span>
-      <button data-d="-1,0" aria-label="Vänster">◀</button><button data-d="0,1" aria-label="Ner">▼</button><button data-d="1,0" aria-label="Höger">▶</button>
+      <span></span><button data-d="0,-1" aria-label="Upp">▲︎</button><span></span>
+      <button data-d="-1,0" aria-label="Vänster">◀︎</button><button data-d="0,1" aria-label="Ner">▼︎</button><button data-d="1,0" aria-label="Höger">▶︎</button>
     </div>
     <div class="toast" id="toast"></div>
     <div class="dlg on" id="dlg"><div class="card" id="dlgBody"></div></div>
@@ -82,19 +85,24 @@ footer{padding:4px max(3vw,14px) 28px;font-size:13px;color:var(--mute);max-width
   <aside>
     <div class="card">
       <h2>Dagens ärende</h2>
-      <div class="letter" id="letter">Tryck på <strong>Börja dagen</strong> för att få ditt första ärende.</div>
+      <div class="letter" id="letter" aria-live="polite">Tryck på <strong>Börja dagen</strong> för att få ditt första ärende.</div>
       <div class="row"><button id="hintBtn">Fråga om vägen</button><span class="small" id="reward"></span></div>
-      <div class="small" style="margin-top:8px">Styr med piltangenter eller WASD, eller tryck där du vill gå. Byt år med 1–4 – du står kvar på samma plats.</div>
+      <div class="small directions" style="margin-top:8px">Styr med piltangenter eller WASD, eller tryck där du vill gå. Byt år med 1–4 – du står kvar på samma plats.</div>
     </div>
-    <div class="card">
+    </aside>
+</main>
+<dialog id="journal" aria-label="Liggaren">
+<button class="close" data-icon="close" aria-label="Stäng"></button>
+<div class="card">
       <h2 id="ledH">Liggaren 1844</h2>
       <div class="small"><span id="ledN">0</span> av <span id="ledT">0</span> platser funna · <span id="coins">0</span></div>
       <div class="meter"><i id="ledBar"></i></div>
       <ol class="led" id="led"></ol>
     </div>
-  </aside>
-</main>
-<footer>Staden är fritt omritad efter kartor från Växjö kommun: tomtregleringskartan 1844, stadsingenjörens kartor 1948 och 1954, turistkartorna 1965 och 1970 och kommunkartan 2000. Platser och namn är lästa ur kartorna. Avstånden är förenklade så att alla epoker passar på 1844 års rutnät. Inga kartbilder ingår i spelet.</footer>
+  <small>Staden är fritt omritad efter kartor från Växjö kommun: tomtregleringskartan 1844, stadsingenjörens kartor 1948 och 1954, turistkartorna 1965 och 1970 och kommunkartan 2000. Platser och namn är lästa ur kartorna. Avstånden är förenklade så att alla epoker passar på 1844 års rutnät. Inga kartbilder ingår i spelet.</small>
+</dialog>
+
+<script src="assets/ui.js"></script>
 <script>
 {
 const S=5,OX=60,OY=285,WW=(760-OX)*S,WH=(800-OY)*S;
@@ -260,41 +268,56 @@ function letter(){const d=day[year];if(!d.errand){$("letter").innerHTML=d.starte
   const r=d.errand;$("letter").innerHTML=r.clue?`${r.from} ber dig bära ${r.what} till <strong>${r.clue}</strong>. Vet du vad det heter nu?`:`${r.from} ber dig bära ${r.what} till <strong>${r.to.n}</strong>.`;
   $("clock").textContent=`Ärende ${d.done+1}/${DAY}`;$("hintBtn").disabled=r.hinted;$("hintBtn").textContent=r.hinted?"En pil visar vägen":"Fråga om vägen"}
 function newErrand(){const d=day[year],e=W.e;let to,clue=null;
-  if(Math.random()<.28){const r=e.riddle[(Math.random()*e.riddle.length)|0];to=W.named.find(n=>n.n===r[0]);if(to&&d.errand?.to!==to)clue=r[1];else to=null}
+  if(Math.random()<.28){const r=e.riddle[(Math.random()*e.riddle.length)|0];to=W.named.find(n=>n.n===r[0]);if(to&&!near(to,P.x,P.y,60)&&d.errand?.to!==to)clue=r[1];else to=null}
   if(!to){const pool=W.named.filter(a=>a!==d.errand?.to&&Math.hypot((a.x0+a.x1)/2-P.x,(a.y0+a.y1)/2-P.y)>450);to=pool[(Math.random()*pool.length)|0]}
   d.errand={to,clue,from:e.from[(Math.random()*e.from.length)|0],what:e.what[(Math.random()*e.what.length)|0],hinted:false,t0:performance.now()};letter()}
 function reward(){const r=day[year].errand,s=(performance.now()-r.t0)/1000,b=W.e.pay;let v=Math.max(Math.round(b/6),Math.round(b-s*b/90));if(r.clue)v*=2;return r.hinted?Math.ceil(v/2):v}
-function dialog(h,fn){$("dlgBody").innerHTML=h;$("dlg").classList.add("on");const b=$("go");if(b){b.onclick=fn;b.focus()}}
-function startDay(){const d=day[year];Object.assign(d,{done:0,coins:0,errand:null,started:true});$("dlg").classList.remove("on");newErrand();ledger();cv.focus()}
+function dialog(h,fn){$("dlgBody").innerHTML=h;$("dlg").classList.add("on");const b=$("go");if(b){b.onclick=fn;b.focus({preventScroll:true})}}
+function startDay(){Lykta.play([330,494]);const d=day[year];Object.assign(d,{done:0,coins:0,errand:null,started:true});$("dlg").classList.remove("on");newErrand();ledger();cv.focus()}
 function intro(){const e=W.e,d=day[year];
   if(d.started&&d.errand){$("dlg").classList.remove("on");return}
   const first=year==="1844"?`<p>Staden har just fått sin nya tomtreglering, med raka gator och namngivna kvarter. Du är stadens springpojke.</p>`:`<p>Samma kvarter som 1844, men en annan stad. Du är stadens ${e.role} och tar dig fram på cykel.</p>`;
   dialog(`<h2>${e.title}</h2>${first}<p>Bär ut ${DAY} ärenden så fort du kan. Ibland får du bara en gåta om platsen – då dubblas betalningen. Byt år när du vill; du står kvar på samma plats och dagen väntar.</p>${store.best[year]?`<p class="small">Ditt rekord: ${store.best[year]} ${e.cur}.</p>`:""}<button class="main" id="go">Börja dagen</button>`,startDay)}
-function endDay(){const d=day[year],e=W.e;d.errand=null;const isBest=d.coins>(store.best[year]||0);if(isBest){store.best[year]=d.coins;save()}letter();
+function endDay(){showMap=false;$("mapBtn").textContent="Karta";const d=day[year],e=W.e;d.errand=null;const isBest=d.coins>(store.best[year]||0);if(isBest){store.best[year]=d.coins;save()}letter();
   dialog(`<h2>Dagen är slut</h2><p>Du bar ut ${DAY} ärenden och tjänade <b>${d.coins} ${e.cur}</b>.${isBest?" Det är ditt bästa hittills det här året!":` Ditt rekord är ${store.best[year]}.`}</p><p class="small">Liggaren ${year}: ${seenSet().length} platser funna. Prova ett annat år i tidslinjen ovanför.</p><button class="main" id="go">En dag till</button>`,startDay)}
 function free(x,y){if(!W.blocked(x,y))return[x,y];for(let r=6;r<600;r+=6)for(let a=0;a<6.28;a+=.3){const nx=x+Math.cos(a)*r,ny=y+Math.sin(a)*r;if(!W.blocked(nx,ny))return[nx,ny]}return[X(273),Y(421)]}
-function setYear(y,first){if(y===year&&!first)return;const d0=day[year];if(d0.errand)d0.paused=performance.now();
+function setYear(y,first){if(y===year&&!first)return;showMap=false;$("mapBtn").textContent="Karta";const d0=day[year];if(d0.errand)d0.paused=performance.now();
   if(!first&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const s=document.createElement("canvas");s.width=cv.width;s.height=cv.height;s.getContext("2d").drawImage(cv,0,0);fade={c:s,t:performance.now()}}
   year=y;W=build(y);const d=day[y];if(d.errand&&d.paused){d.errand.t0+=performance.now()-d.paused;d.paused=0}
   [P.x,P.y]=free(P.x,P.y);target=null;lastStreet="";
   for(const b of $("time").children)b.setAttribute("aria-pressed",b.dataset.y===y);
   $("title").textContent=W.e.title;$("sub").textContent=W.e.sub;ledger();letter();if(!first){intro();if(!d.started)return}toast(`${y} – ${W.e.tag.toLowerCase()}`)}
 $("time").innerHTML=YEARS.map((y,i)=>`<button data-y="${y}" aria-pressed="false"><b>${y}</b><small>${EP[y].tag}</small></button>`).join("");
-for(const b of $("time").children)b.onclick=()=>setYear(b.dataset.y);
-$("hintBtn").onclick=()=>{const r=day[year].errand;if(!r)return;r.hinted=true;letter();toast(r.clue?`”Det är ${r.to.n} du söker. Åt det hållet!” Halva betalningen.`:"”Åt det hållet!” Halva betalningen.")};
+for(const b of $("time").children)b.onclick=()=>{setYear(b.dataset.y);if(!$("dlg").classList.contains("on"))cv.focus({preventScroll:true})};
+$("hintBtn").onclick=()=>{const r=day[year].errand;if(!r)return;r.hinted=true;Lykta.play();letter();toast(r.clue?`”Det är ${r.to.n} du söker. Åt det hållet!” Halva betalningen.`:"”Åt det hållet!” Halva betalningen.")};
 $("mapBtn").onclick=()=>{showMap=!showMap;$("mapBtn").textContent=showMap?"Stäng kartan":"Karta"};
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)&&document.activeElement.tagName!=="BUTTON")e.preventDefault();keys[k]=true;
-  if(k==="m")$("mapBtn").click();if("1234".includes(k)&&k.length===1&&!$("dlg").classList.contains("on"))setYear(YEARS[+k-1])});
+addEventListener("keydown",e=>{if($("journal").open)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)&&document.activeElement.tagName!=="BUTTON")e.preventDefault();keys[k]=true;
+  if(k==="m"&&!$("dlg").classList.contains("on"))$("mapBtn").click();if("1234".includes(k)&&k.length===1&&!$("dlg").classList.contains("on"))setYear(YEARS[+k-1])});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);addEventListener("blur",()=>keys={});
 const toWorld=e=>{const r=cv.getBoundingClientRect();return{x:view.cx+(e.clientX-r.left-view.w/2)/view.z,y:view.cy+(e.clientY-r.top-view.h/2)/view.z}};
+let pausedAt=0;
+$("journal").addEventListener("close",()=>{const r=day[year].errand;if(r&&pausedAt)r.t0+=performance.now()-pausedAt;pausedAt=0});
+function pauseDay(){
+  if(!pausedAt)pausedAt=performance.now();
+  keys={};held=false;padDir=null;target=null;
+}
+new MutationObserver(()=>{if($("journal").open)pauseDay()}).observe($("journal"),{attributes:true,attributeFilter:["open"]});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)pauseDay();
+  else if(!$("journal").open&&pausedAt){
+    const r=day[year].errand;
+    if(r)r.t0+=performance.now()-pausedAt;
+    pausedAt=0;
+  }
+});
 let held=false;cv.addEventListener("pointerdown",e=>{if(showMap){showMap=false;$("mapBtn").textContent="Karta";return}held=true;target=toWorld(e);cv.setPointerCapture(e.pointerId)});
-cv.addEventListener("pointermove",e=>{if(held)target=toWorld(e)});cv.addEventListener("pointerup",()=>held=false);
+cv.addEventListener("pointermove",e=>{if(held)target=toWorld(e)});cv.addEventListener("pointerup",()=>held=false);cv.addEventListener("pointercancel",()=>{held=false;target=null});
 for(const b of document.querySelectorAll("#pad button")){const d=b.dataset.d.split(",").map(Number);b.addEventListener("pointerdown",e=>{e.preventDefault();padDir=d;target=null});for(const ev of["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,()=>padDir=null)}
 function resize(){const r=fig.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;view.w=r.width;view.h=r.height;view.d=d;view.z=Math.max(.7,Math.min(1.3,r.width/760))}
 const ro=new ResizeObserver(resize);ro.observe(fig);resize();
 const near=(a,x,y,m)=>x>a.x0-m&&x<a.x1+m&&y>a.y0-m&&y<a.y1+m;
 let lastStreet="",last=performance.now();
-function update(dt){let dx=0,dy=0;if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;
+function update(dt){if($("journal").open||document.hidden)return;let dx=0,dy=0;if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;
   if(padDir){dx=padDir[0];dy=padDir[1]}
   if(dx||dy)target=null;else if(target){const tx=target.x-P.x,ty=target.y-P.y,l=Math.hypot(tx,ty);if(l<4)target=null;else{dx=tx/l;dy=ty/l}}
   const l=Math.hypot(dx,dy),open=$("dlg").classList.contains("on");
@@ -304,7 +327,7 @@ function update(dt){let dx=0,dy=0;if(keys.arrowleft||keys.a)dx--;if(keys.arrowri
   if(changed){save();ledger()}
   const st=W.streets.find(t=>near(t,P.x,P.y,0));const sn=st?st.n:W.e.title.split(" ")[0];if(sn!==lastStreet){lastStreet=sn;$("street").firstChild.textContent=sn}
   const d=day[year];
-  if(d.errand&&!open&&near(d.errand.to,P.x,P.y,d.errand.to.solid?24:0)){const r=reward(),to=d.errand.to;d.coins+=r;d.done++;toast(`Framme vid ${to.n}! +${r} ${W.e.cur}`);ledger();if(d.done>=DAY)endDay();else newErrand()}
+  if(d.errand&&!open&&near(d.errand.to,P.x,P.y,d.errand.to.solid?24:0)){const r=reward(),to=d.errand.to;d.coins+=r;d.done++;Lykta.play([440,554,659]);toast(`Framme vid ${to.n}! +${r} ${W.e.cur}`);ledger();if(d.done>=DAY)endDay();else newErrand()}
   $("reward").textContent=d.errand?`Betalning nu: ${reward()} ${W.e.cur}`:"";
   for(const f of W.folk){f.t-=dt;if(f.t<=0){const sp=f.car?70:f.bike?45:28;f.t=2+Math.random()*4;const h=f.s.x1-f.s.x0>f.s.y1-f.s.y0;const v=(Math.random()<.5?-1:1)*(sp+Math.random()*sp*.6);if(f.car){f.vx=h?v:0;f.vy=h?0:v}else{const a=Math.random()<.5;f.vx=a?v:0;f.vy=a?0:v}}
     const nx=f.x+f.vx*dt,ny=f.y+f.vy*dt;if(near(f.s,nx,ny,-6)&&!W.blocked(nx,ny)){f.x=nx;f.y=ny}else{f.t=0;if(f.car){f.vx*=-1;f.vy*=-1}}}}
@@ -313,7 +336,7 @@ function person(x,y,c,bob,cap,bike,dir){ctx.fillStyle="#00000035";ctx.beginPath(
   ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y+bob,7,0,7);ctx.fill();ctx.fillStyle="#e9c9a5";ctx.beginPath();ctx.arc(x,y-3+bob,4.2,0,7);ctx.fill();if(cap){ctx.fillStyle=cap;ctx.beginPath();ctx.arc(x,y-4.5+bob,4.4,Math.PI,0);ctx.fill()}}
 function car(f){const h=f.vx!==0,w=h?30:16,l=h?16:30;ctx.fillStyle="#00000035";ctx.fillRect(f.x-w/2+3,f.y-l/2+3,w,l);ctx.fillStyle=f.c;ctx.beginPath();ctx.roundRect(f.x-w/2,f.y-l/2,w,l,5);ctx.fill();
   ctx.fillStyle="#cfe0e8cc";h?ctx.fillRect(f.x-5,f.y-6,10,12):ctx.fillRect(f.x-6,f.y-5,12,10)}
-function label(t,x,y,size,col){ctx.font=`${size}px "IM Fell English",Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#f4ead2dd";ctx.strokeText(t,x,y);ctx.fillStyle=col||"#2a1f16";ctx.fillText(t,x,y)}
+function label(t,x,y,size,col){ctx.font=`${size}px Cormorant,Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#f4ead2dd";ctx.strokeText(t,x,y);ctx.fillStyle=col||"#2a1f16";ctx.fillText(t,x,y)}
 function draw(now){const d=view.d,z=view.z,s=seenSet(),r=day[year].errand;ctx.setTransform(d,0,0,d,0,0);
   view.cx=Math.max(view.w/2/z,Math.min(WW-view.w/2/z,P.x));view.cy=Math.max(view.h/2/z,Math.min(WH-view.h/2/z,P.y));
   if(showMap){const k=Math.min(view.w/WW,(view.h-40)/WH);const ox=(view.w-WW*k)/2,oy=(view.h-WH*k)/2+20;ctx.fillStyle=W.e.pal.map;ctx.fillRect(0,0,view.w,view.h);ctx.drawImage(W.base,ox,oy,WW*k,WH*k);
@@ -324,12 +347,14 @@ function draw(now){const d=view.d,z=view.z,s=seenSet(),r=day[year].errand;ctx.se
   ctx.setTransform(d*z,0,0,d*z,d*(view.w/2-view.cx*z),d*(view.h/2-view.cy*z));
   const vw=view.w/z,vh=view.h/z,sx=Math.max(0,view.cx-vw/2),sy=Math.max(0,view.cy-vh/2);ctx.drawImage(W.base,sx,sy,Math.min(vw,WW-sx),Math.min(vh,WH-sy),sx,sy,Math.min(vw,WW-sx),Math.min(vh,WH-sy));
   ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;for(let i=0;i<40;i++){const x=X(560)+((i*137)%1000),y=Y(730)+((i*89)%300)+Math.sin(now/700+i)*4;if(inPoly(x,y,W.lake)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+10+Math.sin(now/500+i)*4,y);ctx.stroke()}}
-  for(const q of W.named)if(s.includes(q.n)){const cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2;if(q.k==="q")label(q.n,cx,cy,Math.min(26,(q.x1-q.x0)/q.n.length*1.6));else label(q.n,cx,q.solid?q.y0-12:cy,15,"#7a2a22")}
+  for(const q of W.named)if(s.includes(q.n)){const cx=(q.x0+q.x1)/2,cy=(q.y0+q.y1)/2;if(q.k==="q")label(q.n,cx,cy,Math.min(26,(q.x1-q.x0)/q.n.length*1.6));else label(q.n,cx,q.solid?q.y0-12:Math.abs(cy-P.y)<30?cy-36:cy,18,"#7a2a22")}
   for(const f of W.folk)f.car?car(f):person(f.x,f.y,f.c,f.bike?0:Math.sin(now/120+f.x)*.8,"#3a2c20",f.bike);
   if(r){const t=r.to;if(s.includes(t.n)&&!r.clue||r.hinted){ctx.strokeStyle="#a8372f";ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeRect(t.x0-7,t.y0-7,t.x1-t.x0+14,t.y1-t.y0+14);ctx.setLineDash([])}
     if(r.hinted){const a=Math.atan2((t.y0+t.y1)/2-P.y,(t.x0+t.x1)/2-P.x);ctx.save();ctx.translate(P.x+Math.cos(a)*32,P.y+Math.sin(a)*32);ctx.rotate(a);ctx.fillStyle="#a8372f";ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-6,-8);ctx.lineTo(-2,0);ctx.lineTo(-6,8);ctx.fill();ctx.restore()}}
   if(target){ctx.strokeStyle="#a8372f90";ctx.lineWidth=2;ctx.beginPath();ctx.arc(target.x,target.y,8,0,7);ctx.stroke()}
-  person(P.x,P.y,"#a8372f",W.e.bike?0:Math.abs(Math.sin(P.step))*-2,"#2b3d52",W.e.bike,P.dir);if(!W.e.bike){ctx.fillStyle="#7a5a32";ctx.fillRect(P.x+P.dir*5-2,P.y-1,4,6)}
+  ctx.save();ctx.translate(P.x,P.y);ctx.scale(1.35,1.35);ctx.translate(-P.x,-P.y);
+  ctx.strokeStyle="#fff6c4";ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y-2,12,0,Math.PI*2);ctx.stroke();
+  person(P.x,P.y,"#a8372f",W.e.bike?0:Math.abs(Math.sin(P.step))*-2,"#2b3d52",W.e.bike,P.dir);if(!W.e.bike){ctx.fillStyle="#7a5a32";ctx.fillRect(P.x+P.dir*5-2,P.y-1,4,6)}ctx.restore();
   ctx.setTransform(d,0,0,d,0,0);drawFade(now)}
 function drawFade(now){if(!fade)return;const a=1-(now-fade.t)/900;if(a<=0){fade=null;return}ctx.globalAlpha=a;ctx.drawImage(fade.c,0,0,view.w,view.h);ctx.globalAlpha=1}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now);requestAnimationFrame(loop)}

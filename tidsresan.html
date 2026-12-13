@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sigfrids lykta</title>
+<meta name="claude:search" content="Ett pusselspel i 3D där en liten stad byggs upp i tio epoker från 1844 till 2000. Man vrider och zoomar en modell av staden, bläddrar i tiden med en tidslinje så att hus växer, rivs och byts ut, och följer en lysande lykta genom gåtor om platser och en gammal legend. Liknar ett interaktivt diorama eller en tidsresa i en modellstad.">
+<link rel="icon" href="assets/lykta.svg">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/map.css">
+</head>
+<body>
+<header>
+  <a class="action" href="index.html" data-icon="back">Meny</a>
+  <h1>Sigfrids lykta</h1>
+  <div class="controls">
+    <button class="round" data-icon="book" data-open="help" title="Spelguide" aria-label="Spelguide"></button>
+    <button class="round" id="audio" aria-label="Ljudeffekter"></button>
+    <button class="round" id="fullscreen" data-icon="full" title="Helskärm" aria-label="Helskärm"></button>
+  </div>
+</header>
+<main>
+  <aside class="quest panel">
+    <button id="fold" aria-expanded="true" aria-controls="mission"><span data-icon="lamp">Lyktans gåta</span><span id="counter"></span></button>
+    <div id="mission">
+      <div id="riddle" aria-live="polite"></div>
+      <button class="action" id="hintBtn" data-icon="lamp">Visa med lyktan</button>
+      <button class="action primary" id="goBtn" hidden></button>
+    </div>
+  </aside>
+  <section id="fig" aria-label="Växjö i 3D">
+    <canvas id="cv" tabindex="0" aria-label="Vrid staden genom att dra. Rulla eller nyp för att zooma. Välj ett platsnamn för att svara."></canvas>
+    <div id="labels"></div>
+    <button id="beacon" class="round" hidden data-icon="lamp" aria-label="Välj platsen under lyktan"></button>
+    <div class="tools">
+      <button class="action" id="namesBtn" data-icon="pin" aria-pressed="true">Namn</button>
+      <button class="action" id="viewBtn" data-icon="eye" aria-pressed="false">Ovanifrån</button>
+    </div>
+    <div class="zoom">
+      <button class="round" id="center" data-icon="center" title="Centrera kartan" aria-label="Centrera kartan"></button>
+      <button class="round" id="plus" data-icon="plus" title="Zooma in" aria-label="Zooma in"></button>
+      <button class="round" id="minus" data-icon="minus" title="Zooma ut" aria-label="Zooma ut"></button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div id="toast" role="status"></div>
+    <div class="panel era">
+      <b id="eraY">1844</b><span id="eraT"></span>
+    </div>
+    <section class="panel" id="info" hidden>
+      <button data-icon="close" id="dismiss" aria-label="Stäng platsinfo"></button>
+      <h2 id="infoH"></h2><p id="infoP"></p><small id="infoHist"></small>
+    </section>
+  </section>
+</main>
+<nav id="time" aria-label="Välj år"></nav>
+<dialog id="help" aria-labelledby="helpTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2 id="helpTitle">Följ lyktan</h2>
+  <p>Enligt legenden visade ett ljus över Växjösjön var Sigfrids tre systersöner låg. I dag lever deras namn kvar i stadens kvarter.</p>
+  <p><b>Välj en plats</b> på kartan eller tryck på namnet. Samla ett sigill för varje löst gåta. Tryck på lyktan om du behöver hjälp.</p>
+  <p><b>Vrid</b> genom att dra. Flytta med två fingrar eller skift och dra. Rulla eller nyp för att zooma. Med piltangenterna byter du år.</p>
+  <small>Resan sparas i webbläsaren om lokal lagring är tillåten.</small>
+  <button class="action" id="restart">Börja om resan</button>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <div id="dlgBody"></div>
+</dialog>
+<script src="assets/ui.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="models/modeller.js"></script>
+<script src="assets/tidsresan.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+@font-face{font-family:Cinzel;src:url(cinzel.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Cormorant;src:url(cormorant-garamond.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.woff2);font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--night:#071923;--gold:#ffda91;--light:#fff4da;--border:#eaca844f;--glass:linear-gradient(130deg,#112f3af7,#071924fa);--serif:Cormorant,Georgia,serif;--sans:Manrope,Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--light);background:var(--night);font:500 16px/1.5 var(--sans)}
+button,a{color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font:inherit;background:none;border:0;padding:0}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #fff3b7;outline-offset:3px}
+svg{width:1.28em;height:1.28em;flex:none;vertical-align:middle}
+.controls{display:flex;align-items:center;gap:12px}
+.round,.choice,.action{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#081d27ce;border:1px solid #f5d08a70;color:var(--light);transition:background-color .2s,box-shadow .2s,border-color .2s,transform .2s}
+.round{width:46px;height:46px;min-height:0;border-radius:50%;padding:0;font-size:17px}
+.action{border-radius:8px;min-height:44px;padding:8px 16px;font:700 14px var(--sans)}
+.round:hover,.choice:hover,.action:hover,.action[aria-pressed=true]{border-color:var(--gold);background-color:#224754;box-shadow:0 0 20px #ffc96122}
+.primary{color:#291b0e;background:linear-gradient(#ffe5a7,#efb452);border-color:#ffe4a1}
+.primary:hover{filter:brightness(1.09)}
+dialog{background:var(--glass);color:var(--light);width:min(490px,92vw);max-height:88dvh;padding:32px;border:1px solid #d5b57694;border-radius:16px;box-shadow:0 24px 100px #0009;font:500 16px/1.55 var(--sans);text-align:left}
+dialog::backdrop{background:#010a12a6;backdrop-filter:blur(7px)}
+dialog h2{font:600 36px/1.1 var(--serif);margin:0 34px 20px 0;color:var(--gold)}
+dialog p{margin:14px 0}
+dialog p:last-child{margin-bottom:0}
+dialog strong,dialog b{color:var(--gold)}
+dialog .close{position:absolute;right:13px;top:15px;width:40px;height:40px;border-radius:50%;background:none;min-height:0;padding:0;border:none;color:var(--light)}
+dialog .close:hover{background:#ffffff18}
+dialog small{display:block;color:#c1d0d5;font:500 14px/1.55 var(--sans)}
+.fallback{display:grid;place-items:center;min-height:100dvh;padding:24px}
+.fallback a{color:var(--gold);text-decoration:underline}
+@media(max-width:600px){dialog{padding:27px 22px;font-size:15px}dialog h2{font-size:30px}.round{width:42px;height:42px}.controls{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important}}

@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sigfrids lykta – 1959</title>
 <meta name="claude:search" content="Ett äventyrsspel i 3D där man går omkring vid en domkyrka i byggnadsställning sommaren 1959, pratar med arkitekten, vaktmästaren och en murare, letar efter en nyckelknippa och en gammal avritning och tyder en runsten med hjälp av runraden. Liknar ett pek-och-klicka-äventyr med ett runpussel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-runic@5/index.css" rel="stylesheet">
+<link rel="icon" href="assets/lykta.svg">
 <style>
 /* VOICE: lågmäld berättare, sommar och byggdamm; runorna är det högtidliga
    IDEA: kapitel 1 i Sigfrids lykta – ett sommarjobb vid domkyrkan 1959 blir början på en tidsresa
@@ -17,17 +15,17 @@
 :root{color-scheme:light dark;--bg:light-dark(#efe5cc,#17140f);--card:light-dark(#f8f1de,#26201a);--ink:light-dark(#2a1f16,#efe3c8);--mute:light-dark(#6f5d48,#b8a585);--gold:#e0a63a;--red:#a8372f;--line:light-dark(#cdbb95,#463a2c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.serif{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:Cormorant,Georgia,serif;font-weight:400}
 .run{font-family:"Noto Sans Runic","Segoe UI Historic","Segoe UI Symbol",serif}
 header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:16px max(3vw,14px) 10px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
-header p{margin:0;color:var(--mute);font-style:italic;font-family:"IM Fell English",Georgia,serif}
+header p{margin:0;color:var(--mute);font-style:italic;font-family:Cormorant,Georgia,serif}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:0 max(3vw,14px) 20px;max-width:1500px}
 .fig{position:relative;height:min(76vh,740px);min-height:420px;border-radius:8px;overflow:hidden;background:#b9cdd8;touch-action:none;box-shadow:0 14px 40px -20px #000;user-select:none;-webkit-user-select:none}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;filter:sepia(.06)}
 .era{position:absolute;left:0;top:0;padding:12px 16px 18px;background:linear-gradient(#0008,#0000);pointer-events:none;color:#fff8ec;text-shadow:0 1px 8px #000a;max-width:70%}
-.era b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1}
+.era b{display:block;font-family:Cormorant,Georgia,serif;font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1}
 .era span{font-size:14px;opacity:.92}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -36,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .lbl{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;font-weight:700;color:#2a1f16;background:#f8f1dee0;border:1px solid #cdbb95;border-radius:4px;padding:1px 7px;white-space:nowrap;will-change:transform}
 .lbl.now{background:var(--gold);border-color:#b07b1c}
 .dlg{position:absolute;left:12px;right:12px;bottom:12px;background:#1c1712f2;color:#f4e9d0;border-radius:8px;padding:14px 16px 12px;box-shadow:0 10px 30px -10px #000;max-width:760px;margin:0 auto}
-.dlg .who{font-family:"IM Fell English",Georgia,serif;font-size:20px;color:var(--gold);margin-bottom:2px}
+.dlg .who{font-family:Cormorant,Georgia,serif;font-size:20px;color:var(--gold);margin-bottom:2px}
 .dlg .txt{font-size:17px;line-height:1.45;min-height:2.9em;overflow:hidden}
 .dlg img.st{float:right;height:min(36vh,260px);margin:-4px 0 6px 14px;border-radius:6px;box-shadow:0 4px 14px -6px #000}
 .dlg .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -45,10 +43,10 @@ button:disabled{opacity:.45;cursor:default}
 .wx #wxBtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wx #wxBtns button,.wx .snd{font:inherit;font-size:13px;padding:4px 9px;border-radius:14px;border:1px solid #cdbb95;background:#fbf6ea;color:#2a1f16;cursor:pointer}.wx #wxBtns button.on{background:#6b4a2a;color:#fff8ec;border-color:#6b4a2a}.wx p{margin:0}
 .hint{position:absolute;right:10px;top:10px;max-width:260px;background:#f8f1dee6;color:#2a1f16;border:1px solid #cdbb95;border-radius:6px;padding:6px 10px;font-size:13px;pointer-events:none}
 .prompt{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#1c1712ee;color:#f4e9d0;border:2px solid var(--gold);border-radius:999px;padding:0 18px 0 8px;min-height:48px;font-size:17px;box-shadow:0 8px 24px -8px #000}
-.prompt kbd{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1f16;font:700 15px "Alegreya Sans",sans-serif}
+.prompt kbd{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--gold);color:#2a1f16;font:700 15px Manrope,sans-serif}
 .prompt.walk{border-color:#cdbb95;pointer-events:none}.prompt.walk kbd{display:none}
 .prompt[hidden]{display:none}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff8ec;font-family:"IM Fell English",Georgia,serif;font-size:24px;background:#1d2a33;transition:opacity .8s}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff8ec;font-family:Cormorant,Georgia,serif;font-size:24px;background:#1d2a33;transition:opacity .8s}
 aside{display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
 .card h2{margin:0 0 4px;font-size:24px}
@@ -108,9 +106,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 @media (max-width:900px){main{grid-template-columns:1fr}.hint{display:none}.keys{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.keys button.bad{animation:none}}
 </style>
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/adventures.css">
 </head>
-<body>
-<header><h1>Sigfrids lykta</h1><p>Kapitel 1 · Runorna vid koret · sommaren 1959</p></header>
+<body class="chapter">
+<header><a class="action" href="index.html" data-icon="back">Meny</a><h1>Sigfrids lykta</h1><p>Runorna vid koret · 1959</p><div class="controls"><button class="action" id="inventory" data-open="journal" data-icon="bag">Fickan</button>
+<button id="audio" class="round" aria-label="Ljudeffekter"></button>
+<button id="fullscreen" class="round" title="Helskärm" aria-label="Helskärm" data-icon="full"></button></div></header>
 <main>
 <section>
   <div class="fig" id="fig">
@@ -120,7 +122,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <div class="hint" id="hint">↑/W: gå · ←/→: sväng · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="opts" id="opts"></div></div>
-    <div class="pad" id="pad" hidden aria-label="Pekknappar för att gå och klättra"><button data-k="arrowup" aria-label="Upp eller framåt">▲</button><button data-k="arrowleft" aria-label="Vänster">◀</button><button data-k="arrowright" aria-label="Höger">▶</button><button data-k="arrowdown" aria-label="Ner, bakåt eller huka dig">▼</button><button data-k=" " class="jump" aria-label="Hoppa">HOPPA</button></div>
+    <div class="pad" id="pad" hidden aria-label="Pekknappar för att gå och klättra"><button data-k="arrowup" aria-label="Upp eller framåt">▲︎</button><button data-k="arrowleft" aria-label="Vänster">◀︎</button><button data-k="arrowright" aria-label="Höger">▶︎</button><button data-k="arrowdown" aria-label="Ner, bakåt eller huka dig">▼︎</button><button data-k=" " class="jump" aria-label="Hoppa">HOPPA</button></div>
     <div class="cl" id="cl" hidden><span>Grepp</span><i><b id="gripB"></b></i><em id="clH">0 m</em></div>
     <div class="cmsg" id="cmsg" role="status" aria-live="polite"></div>
     <div class="qte" id="qte" hidden><div id="qtxt"></div><div class="qbar"><i id="qzone"></i><b id="qneedle"></b></div></div>
@@ -129,8 +131,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   </div>
 </section>
 <aside>
-  <div class="card"><h2>Uppdrag</h2><p id="goal"></p></div>
-  <div class="card"><h2>Fickan</h2><ul id="inv"></ul></div>
+  <div class="card"><h2>Uppdrag</h2><p id="goal" aria-live="polite"></p><button class="action" id="walk" data-icon="pin">Gå till målet</button></div>
+  </aside>
+</main>
+<dialog id="journal" aria-label="Fickan och inställningar">
+<button class="close" data-icon="close" aria-label="Stäng"></button>
+<div class="card"><h2>Uppdrag</h2><p id="journalGoal"></p></div>
+<div class="card"><h2>Fickan</h2><ul id="inv"></ul></div>
   <div class="card wx"><h2>Väder</h2><p id="wxNow"></p>
     <div id="wxBtns"><button data-w="auto">Växlande</button><button data-w="sol">Sol</button><button data-w="halv">Halvklart</button><button data-w="mulet">Mulet</button><button data-w="regn">Regn</button><button data-w="skur">Skur</button></div>
     <button id="wxSnd" class="snd"></button></div>
@@ -146,10 +153,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </ul>
     <p class="src">Källor: <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
   </div>
-  <div class="card"><button id="reset">Börja om kapitlet</button></div>
-</aside>
-</main>
-<footer>Arkitekten, vaktmästaren, muraren, nyckelknippan och avritningen är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</footer>
+  <div class="card"><h2>Styrning</h2>
+<p>Gå med W och S, sväng med A och D eller använd piltangenterna. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p>
+<label><input type="checkbox" id="easy"> Lugn klättring utan hinder</label></div>
+<div class="card"><button id="reset">Börja om kapitlet</button></div>
+<small>Arkitekten, vaktmästaren, muraren, nyckelknippan och avritningen är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
+</dialog>
+
 
 <div class="modal" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockH">
   <div class="box lockbox" id="lockBox"><h2 id="lockH">Skrinets lås</h2><p class="lead">Tre mässingshjul med siffror. Välj hjul med ←/→ och vrid med ↑/↓.</p>
@@ -185,15 +195,18 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script src="models/modeller1959.js"></script>
+<script src="assets/walk.js"></script>
+<script src="assets/ui.js"></script>
 <script>
 "use strict";
+if(Lykta.webgl()){
 const $=id=>document.getElementById(id);
 const KEY="sigfrid-1959-v1";
 let S={st:0,inv:[],painted:false,solved:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s.st==="number")S=Object.assign(S,s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Number.isInteger(s.st)&&s.st>=0&&s.st<=8&&Array.isArray(s.inv))S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- runor ----------
@@ -212,13 +225,17 @@ const BAND="ᛏᚢᚴᛁ᛫ᚱᛅᛁᛋᛏᛁ᛫ᛋᛏᛅᛁᚾ᛫ᚦᛅᚾᛋ�
 // ---------- 3D ----------
 const fig=$("fig"),cv=$("cv");
 THREE.ColorManagement.legacyMode=false;// hexfärger tolkas som sRGB, precis som i Blender
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const gl=renderer.getContext(),debugInfo=gl.getExtension("WEBGL_debug_renderer_info");
+const software=debugInfo&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
+const compact=software||matchMedia("(pointer:coarse)").matches;
+renderer.setPixelRatio(software?.8:Math.min(devicePixelRatio||1,compact?1.15:1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!software;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog("#dfe5e2",150,420);
 const camera=new THREE.PerspectiveCamera(45,1,.3,1400);
 const hemi=new THREE.HemisphereLight(0xd6e4ff,0x5e5a3e,.55);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffefd2,2.1);sun.position.set(70,120,60);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+const sun=new THREE.DirectionalLight(0xffefd2,2.1);sun.position.set(70,120,60);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:2048);
 Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:1,far:420});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;scene.add(sun);
 const lam=c=>new THREE.MeshLambertMaterial({color:c});
 function mesh(geo,mat,x,y,z,cast=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
@@ -373,15 +390,15 @@ function buildTree(kind,seed){const r=(()=>{let s=seed;return()=>(s=(s*16807)%21
       const nx=cur.clone().addScaledVector(d,len/n),r1=Math.max(.012,rad*(1-(k+1)/n*.5));tube(cur,nx,r0,r1,v);v+=len/n;
       if(depth>=maxD-1||(depth>=1&&k===n-1))tips.push([nx.clone(),d.clone(),depth]);
       if(birch&&depth===0&&k>0)for(let q=0;q<5;q++){const h=r();const sp=cur.clone().lerp(nx,h);const az=r()*6.3,up=.55+r()*.35;// björkens sidogrenar längs stammen
-        const sd=new V(Math.cos(az)*Math.sin(up),Math.cos(up),Math.sin(az)*Math.sin(up));grow(sp,sd,(1.9-sp.y*.15)*(.7+r()*.4),r1*.38,1,3)}
+        const sd=new V(Math.cos(az)*Math.sin(up),Math.cos(up),Math.sin(az)*Math.sin(up));grow(sp,sd,(1.9-sp.y*.15)*(.7+r()*.4),r1*.38,1,compact?2:3)}
       cur=nx;r0=r1}
     if(depth<maxD&&!(birch&&depth===0)){const kids=depth===0?4:depth===1?3:2;for(let q=0;q<kids;q++){const az=q/kids*6.3+r()*.9,sp=.45+r()*.35+depth*.1;
       const nd=d.clone().multiplyScalar(Math.cos(sp)).add(new V(Math.cos(az),0,Math.sin(az)).multiplyScalar(Math.sin(sp))).normalize();grow(cur,nd,len*(.68+r()*.12),r0*.7,depth+1,maxD)}}};
-  if(birch)grow(new V(0,0,0),new V(0,1,0),7.2,.2,0,2);else grow(new V(0,0,0),new V(0,1,0),2.3,.34,0,4);
+  if(birch)grow(new V(0,0,0),new V(0,1,0),7.2,.2,0,2);else grow(new V(0,0,0),new V(0,1,0),2.3,.34,0,compact?3:4);
   // lövkort runt grenspetsarna
   const CC=new V();for(const [p] of tips)CC.add(p);CC.multiplyScalar(1/tips.length);let CR=0;for(const [p] of tips)CR=Math.max(CR,p.distanceTo(CC));
   const L={p:[],n:[],uv:[],c:[]},col=new THREE.Color();
-  for(const [p,d,dep] of tips){const m=birch?3:4;for(let q=0;q<m;q++){const c=p.clone().add(new V((r()-.5),(r()-.5)*.8,(r()-.5)).multiplyScalar(birch?.7:1.1));if(birch)c.y-=r()*.5;
+  for(const [p,d,dep] of tips){const m=software?1:compact?2:birch?3:4;for(let q=0;q<m;q++){const c=p.clone().add(new V((r()-.5),(r()-.5)*.8,(r()-.5)).multiplyScalar(birch?.7:1.1));if(birch)c.y-=r()*.5;
     const nn=new V(r()-.5,r()-.5,r()-.5).normalize(),t=Math.abs(nn.y)<.9?new V(0,1,0):new V(1,0,0),u=new V().crossVectors(nn,t).normalize(),w=new V().crossVectors(nn,u),hs=birch?.42+r()*.2:.62+r()*.3;
     if(birch){w.set(w.x*.4,-1,w.z*.4).normalize()}// björkens löv hänger
     const rel=c.clone().sub(CC);const nrm=new V(rel.x,rel.y*1.25+.35*CR,rel.z).normalize(),ao=Math.min(1,Math.max(.42,rel.length()/CR*1.05));
@@ -445,7 +462,7 @@ function swing(f,a,b){const u=f.userData;if(!u.legs.length)return;u.body.positio
   if(u.knees&&u.knees[0]){u.knees[0].rotation.x=.08+Math.max(0,a)*1.5;u.knees[1].rotation.x=.08+Math.max(0,-a)*1.5;
     u.elbows[0].rotation.x=-.25-Math.max(0,-b)*1.1;u.elbows[1].rotation.x=-.25-Math.max(0,b)*1.1}}
 const player=figure({build:{h:1,w:1},acc:["har_kort"],col:{rock:"#3f6f8f",byxor:"#4a4136",har:"#7a5230",skjorta:"#f4efe2"}});
-player.position.set(40,0,32);player.rotation.y=Math.PI;
+player.position.set(40,0,32);player.rotation.y=Math.PI+1.23;
 
 // ---------- runsten ----------
 function stoneBase(g,k){g.save();g.scale(k,k);g.fillStyle="#a7a296";g.beginPath();g.moveTo(26,548);g.lineTo(18,150);g.quadraticCurveTo(40,30,150,14);g.quadraticCurveTo(262,30,282,150);g.lineTo(276,548);g.closePath();g.fill();
@@ -480,7 +497,7 @@ const stone=new THREE.Group();{
   geo.computeVertexNormals();const st=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:"#a8a397",flatShading:true}));st.position.y=.86;st.castShadow=st.receiveShadow=true;stone.add(st);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.5),new THREE.MeshLambertMaterial({map:stoneTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));face.position.set(0,.84,.262);stone.add(face);
   stone.position.set(33.6,0,3.55);stone.rotation.y=Math.PI/2;scene.add(stone)}
-drawRunes();if(document.fonts&&document.fonts.load)document.fonts.load('34px "Noto Sans Runic"',"ᚠᚢ").then(drawRunes).catch(()=>{});
+drawRunes();if(document.fonts&&document.fonts.load)document.fonts.load('34px "Noto Sans Runic"',"ᚠᚢ").then(()=>drawRunes()).catch(()=>{});
 
 // ---------- föremål och personer ----------
 const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#c9a443",emissive:"#5a4410"});
@@ -554,9 +571,11 @@ function surface(m){const s=SURF[m.name];if(!s||m.userData.tp)return;m.userData.
     sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tpMap;uniform float tpScale;uniform float tpStr;uniform float uWet;varying vec3 vTpPos;varying vec3 vTpN;").replace("#include <map_fragment>",
       "#include <map_fragment>\n{vec3 w=pow(abs(vTpN),vec3(4.));w/=(w.x+w.y+w.z);vec3 q=vTpPos*tpScale;vec3 t=texture2D(tpMap,q.zy).rgb*w.x+texture2D(tpMap,q.xz).rgb*w.y+texture2D(tpMap,q.xy).rgb*w.z;diffuseColor.rgb*=mix(vec3(1.),t*1.14,tpStr)*mix(1.,.74-.12*w.y,uWet);}")};
   m.needsUpdate=true}
-function finish(root){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;surface(m);if(m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
+function finish(root){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+  if(software){o.material=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,name:m.name});return}
+  surface(m);if(m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
 // omgivningsljus och reflexer från en enkel himmel
-{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();const sk=sky.clone();es.add(sk);
+if(!software){const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();const sk=sky.clone();es.add(sk);
   const gr=new THREE.Mesh(new THREE.CircleGeometry(800,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:"#4c5a36"}));gr.position.y=-2;es.add(gr);
   scene.environment=pm.fromScene(es,.03).texture;pm.dispose()}
 
@@ -574,9 +593,10 @@ function ready(){const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),9
 if(!pending)ready();
 
 // ---------- kamera och styrning ----------
-const camS={yaw:0,pitch:.32,dist:13,off:0};let camT=new THREE.Vector3().copy(player.position);
-let target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();
+const camS={yaw:1.23,pitch:.16,dist:12,off:0};let camT=new THREE.Vector3().copy(player.position);
+let route=[],target=null,pendingAct=null,stuck=0,near=null,padA=false;const keys={};
+addEventListener("keydown",e=>{if($("journal").open)return;
+  const k=e.key.toLowerCase();
   if(!$("lock").hidden){lockKey(k,e);return}
   if(inSak&&$("dlg").hidden){if(k==="arrowleft"||k==="a"){sakSel(-1);e.preventDefault()}else if(k==="arrowright"||k==="d"){sakSel(1);e.preventDefault()}else if(k==="escape")exitSak();
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
@@ -586,6 +606,26 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();
   if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;target=null;pendingAct=null;e.preventDefault();return}
   const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
   if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();useKey()}});
+function stopWalking(){target=null;pendingAct=null;route=[];stuck=0}
+function walkTo(point,key=null){
+  if(climb||inSak||!$("dlg").hidden)return;
+  stopWalking();
+  route=walkingPath(player.position,point,COL,CIR);
+  target=route.shift();
+  if(target)pendingAct=key;
+  else cmsg("Välj en plats närmare dig.",2);
+}
+function visit(key){
+  const [x,z]=IT[key].reach;
+  walkTo({x,z},key);
+}
+$("walk").onclick=()=>{if(pendingAct)stopWalking();else if(NEXT[S.st])visit(NEXT[S.st])};
+function releaseKeys(){
+  for(const k in keys)keys[k]=0;
+  document.querySelectorAll(".pad .on").forEach(el=>el.classList.remove("on"));
+}
+addEventListener("blur",releaseKeys);
+$("inventory").addEventListener("click",releaseKeys);
 function useKey(){if(!$("dlg").hidden){const b=$("opts").querySelector("button.main")||$("opts").querySelector("button");b&&b.click();return}if(!$("lock").hidden){lockTry();return}if(inSak){sakUse(SAK.sel);return}if(near)act(near)}
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),groundP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -600,12 +640,13 @@ cv.addEventListener("pointerup",e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved
 cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);drag=null});
 cv.addEventListener("wheel",e=>{e.preventDefault();if(inSak)return;camS.dist=Math.min(60,Math.max(6,camS.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  if(climb)return;
   if(inSak){ray.setFromCamera(ndc,SAK.cam);const h=ray.intersectObjects(SAK.hot.map(x=>x.obj),true)[0];if(h){let o=h.object;while(o&&o.userData.hs===undefined)o=o.parent;if(o){SAK.sel=o.userData.hs;sakUse(o.userData.hs)}}return}
   ray.setFromCamera(ndc,camera);
   const objs=Object.keys(IT).filter(k=>!IT[k].show||IT[k].show()).map(k=>IT[k].obj);
   const hit=ray.intersectObjects(objs,true)[0];
-  if(hit){const k=hit.object.userData.it;const it=IT[k];target=new THREE.Vector3(it.reach[0],0,it.reach[1]);pendingAct=k;stuck=0;return}
-  const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p)){target=p;pendingAct=null;stuck=0}}
+  if(hit){let o=hit.object;while(o&&!o.userData.it)o=o.parent;if(o){visit(o.userData.it);return}}
+  const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p))walkTo(p)}
 function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p.z>b[2]-r&&p.z<b[3]+r){const d=[p.x-(b[0]-r),b[1]+r-p.x,p.z-(b[2]-r),b[3]+r-p.z],m=Math.min(...d);
     if(m===d[0])p.x=b[0]-r;else if(m===d[1])p.x=b[1]+r;else if(m===d[2])p.z=b[2]-r;else p.z=b[3]+r}}
   for(const [cx,cz,cr] of CIR){const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=cr+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}
@@ -613,7 +654,7 @@ function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p
 
 // ---------- dialog ----------
 let dlgOpen={free:true};
-function say(who,lines,end){const box=$("dlg");let i=0;dlgOpen={free:false};box.hidden=false;
+function say(who,lines,end){releaseKeys();Lykta.play([440],.024);const box=$("dlg");let i=0;dlgOpen={free:false};box.hidden=false;
   const show=()=>{$("who").textContent=who;$("txt").innerHTML=lines[i];const o=$("opts");o.innerHTML="";
     if(i<lines.length-1){const b=btn("Fortsätt",()=>{i++;show()},true);o.append(b);b.focus({preventScroll:true})}
     else{const list=end||[["Okej",null]];list.forEach(([t,f],n)=>{const b=btn(t,()=>{close();f&&f()},n===list.length-1);o.append(b);if(n===list.length-1)b.focus({preventScroll:true})})}};
@@ -632,7 +673,7 @@ function goalText(){if(inSak)return sakGoal();return["Gå bort till arkitekten v
  "Gå till runstenen vid korets östra vägg och tyd runorna.",
  "Måla runorna röda igen. Gå till stenen.",
  "Något lyser högst upp i ställningen. Klättra upp dit – stegen står vid sydvästra hörnet.",
- "Kapitel 1 är klart. Kapitel 2 – år 1050 – kommer snart."][S.st]}
+ "Du har hittat lyktan! Läs om den verkliga runstenen i Fickan."][S.st]}
 const NEXT=["arch","vakt","key","vakt","door","stone","stone","ladder",null];
 let talkTo=null;
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
@@ -675,7 +716,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   else if(k==="lantern"&&st>=7){
     say("Lyktan",["Högst upp i ställningen, 28 meter över marken, står lyktan. Den är varm fast ingen har tänt den, och lågan lyser guldgul.",
       "När du lyfter den blir ställningen, spirorna och hela staden suddiga. Du hör hammarslag – men inte från muraren. Från en träkyrka vid sjön …",
-      "<b>Kapitel 2 – år 1050.</b> Där ska du träffa Tyke. Kapitlet är inte byggt än."],[["Stanna i 1959",()=>{S.st=8;save();ui()}]])}}
+      "För ett ögonblick står Tyke där vid sjön. Sedan är du tillbaka i Växjö, med runorna nymålade och lyktan i din hand."],[["Slutför äventyret",()=>{S.st=8;endClimb();Lykta.play([392,494,587,784]);save();ui()}]])}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
   say("",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">Runbandet lyser rött mot den grå stenen igen.`,"<i>Tyke reste denna sten efter Gunnar, Grims son …</i>","Uppe i ställningen tänds plötsligt ett gult sken."],[["Titta upp",()=>{ui()}]])}
 
@@ -716,7 +757,13 @@ function paintPad(dt,dx,dy,on){if(!PT)return;if(!dx&&!dy&&!on){if(PT.last){PT.la
 // Den som faller hamnar en våning ner (eller på marken från första våningen) – aldrig längre.
 let climb=null;const LX=i=>i%2===0?-21.4:-15.4,PLANK_Z=10.05,LADDER_Z=11.15,HANG_Z=10.95,XMIN=-22.1,XMAX=-14.7;
 const GAP={3:[[-20.1,-18.9]],5:[[-20.4,-16.6]]},MISSING={2:2,6:2},TILE_SEGS={3:[2.3,3.4],5:[1.6,2.6]},GUSTL=l=>l===4||l===7,ROPE=2.35;
-const CL={easy:false,shake:0,tiles:[],tileT:1.5,gust:{s:"calm",t:2,dir:1},msgT:0,jumpPrev:false,seen:{}};
+const CL={easy:!!Lykta.read("lugn-klattring"),shake:0,tiles:[],tileT:1.5,gust:{s:"calm",t:2,dir:1},msgT:0,jumpPrev:false,seen:{}};
+$("easy").checked=CL.easy;
+$("easy").onchange=()=>{
+  CL.easy=$("easy").checked;
+  Lykta.store("lugn-klattring",CL.easy);
+  if(climb&&CL.easy){climb.qte=null;climb.grip=1;$("qte").hidden=true;clearTiles()}
+};
 const LOOSE=[{lvl:1,a:-19.4,b:-17.4},{lvl:6,a:-20.4,b:-19.2}],BUCKETS=[{lvl:2,px:-18.4,ph:0},{lvl:6,px:-17.4,ph:1.7}];
 const tileGeo=new THREE.BoxGeometry(.26,.025,.4),tileMat=new THREE.MeshStandardMaterial({color:"#8e4632",roughness:.8});
 {const pm=new THREE.MeshStandardMaterial({color:"#b89a74",roughness:.9});// ljusare, nysågad – och inte fastspikad
@@ -738,14 +785,14 @@ function solid(l,x){if(l<=0||CL.easy)return true;for(const [a,b] of GAP[l]||[])i
 function safeX(l,x){// närmaste ställe att landa på: inte i en glugg och inte på en lös planka
   for(const [a,b] of[...(GAP[l]||[]),...LOOSE.filter(p=>p.lvl===l).map(p=>[p.a,p.b]),...BUCKETS.filter(b=>b.lvl===l).map(b=>[b.px-1.1,b.px+1.1])])if(x>a-.15&&x<b+.15)x=(x-a<b-x)?a-.35:b+.35;
   return Math.max(XMIN,Math.min(XMAX,x))}
-function gapEdge(l,x,f){for(const [a,b] of GAP[l]||[]){if(f>0&&x<=a+.15&&x>a-.6)return a;if(f<0&&x>=b-.15&&x<b+.6)return b}return null}
+function gapEdge(l,x,f){if(CL.easy)return null;for(const [a,b] of GAP[l]||[]){if(f>0&&x<=a+.15&&x>a-.6)return a;if(f<0&&x>=b-.15&&x<b+.6)return b}return null}
 function startClimb(){climb={mode:"ladder",seg:0,y:0,x:LX(0),lvl:0,grip:1,lean:0,face:1,crouch:0,bal:0,walk:0,st:0,vx:0,vy:0,qte:null};target=null;pendingAct=null;
   clearTiles();CL.gust={s:"calm",t:2,dir:1};$("cl").hidden=false;player.position.set(LX(0),0,LADDER_Z);player.rotation.set(0,Math.PI,0);
-  cmsg("Greppet tröttnar när du klättrar – vila på plankorna. Ställningen är inte färdig: se dig för!",4)}
+  cmsg(CL.easy?"Följ stegarna uppåt och gå åt sidan på varje avsats.":"Greppet tröttnar när du klättrar – vila på plankorna. Ställningen är inte färdig: se dig för!",4)}
 function endClimb(x){climb=null;$("cl").hidden=true;$("qte").hidden=true;clearTiles();player.rotation.set(0,0,0);player.position.set(x??LX(0),0,12.2);collide(player.position);camS.off=0;camS.yaw=Math.PI}
 function clearTiles(){for(const t of CL.tiles)scene.remove(t.m);CL.tiles=[]}
 function toPlank(l){const c=climb;c.mode="plank";c.lvl=l;c.y=plankY(l);c.face=l%2?1:-1;c.qte=null;$("qte").hidden=true;
-  if(!CL.seen[l]){CL.seen[l]=1;const H={1:"Den ljusa plankan är inte fastspikad – gå raskt över, eller hoppa.",2:"Brukshinken svänger över plankan – vänta in den, eller huka dig under.",
+  if(!CL.easy&&!CL.seen[l]){CL.seen[l]=1;const H={1:"Den ljusa plankan är inte fastspikad – gå raskt över, eller hoppa.",2:"Brukshinken svänger över plankan – vänta in den, eller huka dig under.",
     3:"En glugg i plankgången! Ta sats och hoppa – eller häng dig i bjälken.",4:"Här uppe blåser det. Vid en vindby: huka dig, eller håll i stegen.",
     5:"Plankorna saknas! Häng dig i bjälken och förflytta dig med händerna.",6:"Lös planka och en hink till – se upp.",7:"Högst upp. Det blåser hårt här."}[l];if(H)cmsg(H,3.4)}}
 function toLadder(seg,y){const c=climb;c.mode="ladder";c.seg=seg;c.y=y;c.lean=0;c.x=LX(seg)}
@@ -841,11 +888,11 @@ function poseClimb(dt,up,right){const c=climb,u=player.userData,T=performance.no
       if(c.bal>0)player.rotation.z=Math.sin(T*14)*.14*c.bal}}
   const gb=$("gripB");gb.style.width=Math.max(0,c.grip)*100+"%";gb.classList.toggle("low",c.grip<.3);$("clH").textContent=Math.max(0,Math.round(c.y))+" m"}
 function climbInfo(){const c=climb,J=TOUCH?"HOPPA":"mellanslag hoppa",D=TOUCH?"▼":"↓",U=TOUCH?"▲":"↑",A=TOUCH?"◀ ▶":"← →";
-  if(c.mode==="ladder"){if(c.qte)return{near:null,txt:"Ta sats med "+(TOUCH?"HOPPA":"mellanslag")+"!"};return{near:null,txt:U+" "+D+" klättra · "+(TILE_SEGS[c.seg]?A+" luta dig undan takpannor":"vila på plankorna")}}
+  if(c.mode==="ladder"){if(c.qte)return{near:null,txt:"Ta sats med "+(TOUCH?"HOPPA":"mellanslag")+"!"};return{near:null,txt:U+" "+D+" klättra · "+(!CL.easy&&TILE_SEGS[c.seg]?A+" luta dig undan takpannor":"vila på plankorna")}}
   if(c.mode==="hang")return{near:null,txt:solid(c.lvl,c.x)?U+" dra dig upp!":A+" förflytta dig längs bjälken"};
   if(c.mode!=="plank")return null;
   if(c.lvl===3&&Math.abs(c.x+17)<1.3)return{near:"murare",txt:"Prata med muraren"};
-  if(c.lvl===7&&S.st>=7&&Math.abs(c.x+18.4)<1.2)return{near:"lantern",txt:"Ta lyktan"};
+  if(c.lvl===7&&S.st===7&&Math.abs(c.x+18.4)<1.2)return{near:"lantern",txt:"Ta lyktan"};
   const t=[];if(c.lvl<7&&Math.abs(c.x-LX(c.lvl))<.8)t.push(U+" klättra upp");if(Math.abs(c.x-LX(c.lvl-1))<.8&&gapEdge(c.lvl,c.x,c.face)===null)t.push(D+" klättra ner");
   if(!t.length)t.push(gapEdge(c.lvl,c.x,c.face)!==null?J+" · "+D+" häng dig i bjälken":A+" gå · "+J+" · "+D+" huka dig");
   return{near:null,txt:t.join(" · ")}}
@@ -874,19 +921,23 @@ function answer(i,o){const w=WORDS[pz.w];const q=$("pq");q.querySelector(".why")
   const r=document.createElement("div");r.className="row";r.append(next);q.append(r);next.focus()}
 
 // ---------- gränssnitt ----------
-function ui(){$("goal").textContent=goalText();
+function ui(){$("goal").textContent=goalText();$("journalGoal").textContent=goalText();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
-  $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st>=7;lLight.intensity=S.st>=7?1.6:0}
-$("reset").onclick=()=>{if(climb)endClimb();S={st:0,inv:[],painted:false,solved:0};save();drawRunes();player.position.set(40,0,32);player.rotation.y=Math.PI;ui();intro()};
-const labels={};for(const k of["arch","vakt","murare"]){const d=document.createElement("div");d.className="lbl";d.textContent=IT[k].name;$("labels").append(d);labels[k]=d}
+  $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7;lLight.intensity=S.st===7?1.6:0}
+$("reset").onclick=()=>{
+  if(!confirm("Börja om kapitlet och ta bort dina fynd i 1959?"))return;
+  $("journal").close();stopWalking();if(inSak)exitSak();if(climb)endClimb();
+  S={st:0,inv:[],painted:false,solved:0,sak:{}};DIAL.fill(0);CL.seen={};camS.off=0;camS.yaw=1.23;save();drawRunes();player.position.set(40,0,32);player.rotation.y=Math.PI+1.23;ui();intro()};
+const labels={};for(const k of["arch","vakt","murare"]){const d=document.createElement("button");d.className="lbl";d.textContent=IT[k].name;
+  d.onclick=()=>visit(k);$("labels").append(d);labels[k]=d}
 const v3=new THREE.Vector3();
 function placeLabels(){const w=fig.clientWidth,h=fig.clientHeight,nx=NEXT[S.st];
   for(const k in labels){const o=IT[k].obj;v3.copy(o.position);v3.y+=2.5;v3.project(camera);const d=labels[k];
     if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){d.style.display="none";continue}d.style.display="";
     d.style.transform=`translate(${(v3.x*.5+.5)*w}px,${(-v3.y*.5+.5)*h}px) translate(-50%,-100%)`;d.classList.toggle("now",k===nx||k===near);d.textContent=IT[k].name+(k===near?" – tryck E":k===nx?" !":"")}}
-function intro(){say("",["Sommaren 1959. Domkyrkan i Växjö har stått i byggnadsställning i två år. Västtornen får spiror, och du har fått sommarjobb hos arkitekten som leder arbetet.",
-  "Gå med ↑ och sväng med ← →, eller använd en spelkontroll. När du står nära någon visas en gul ruta: tryck <b>E</b> (eller A på kontrollen) för att prata. Börja med arkitekten vid ställningen – följ det gyllene skenet."],[["Börja",null]])}
+function intro(){say("Sommaren 1959",["Domkyrkan i Växjö har stått i byggnadsställning i två år. Västtornen får spiror, och du har fått sommarjobb hos arkitekten som leder arbetet.",
+  "Tryck på en plats för att gå dit, eller välj <b>Gå till målet</b>. Du kan också styra med piltangenterna och prata med E. Börja hos arkitekten vid ställningen."],[["Börja",null]])}
 
 // ---------- väder ----------
 // Vädret beskrivs av tre värden som glider mjukt mot ett mål: molntäcke (0–1), regn (0–1) och vind (0–1).
@@ -934,9 +985,10 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   water.material.color.copy(wxCol("#34505c","#3d4d55","#36444b",cov,rr));water.material.shininess=60-cov*35;
   rain.material.uniforms.uRain.value=rr;rain.material.uniforms.uWindR.value=c.w;rain.material.uniforms.uCam.value.copy(camera.position);rain.visible=rr>.01;
   for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
-  if(AUD){const on=WX.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
+  if(AUD){const on=WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
-$("wxSnd").onclick=()=>{WX.sound=!WX.sound;if(WX.sound){startAudio();AUD.ac.resume()}wxUI()};
+$("wxSnd").onclick=()=>{if(!Lykta.sound)$("audio").click();WX.sound=!WX.sound;if(WX.sound){startAudio();AUD.ac.resume()}wxUI()};
+addEventListener("ljud",()=>{if(!Lykta.sound)WX.sound=false;wxUI()});
 wxUI();
 // ---------- pekknappar ----------
 const TOUCH=matchMedia("(pointer: coarse)").matches||"ontouchstart" in window;
@@ -1066,9 +1118,15 @@ function sakFrame(dt,now,turn){const f=S.sak,A=SAK.anim,k=Math.min(1,dt*2.5);
     if(vis){const w=hh.el.offsetWidth/2+6,x=Math.min(r.width-w,Math.max(w,(v.x*.5+.5)*r.width));hh.el.style.transform=`translate(${x}px,${(-v.y*.5+.5)*r.height}px) translate(-50%,-50%)`}}}
 // ---------- loop ----------
 function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?56:45;camera.updateProjectionMatrix()}
-addEventListener("resize",resize);resize();
+new ResizeObserver(resize).observe(fig);resize();
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if($("journal").open||document.hidden){requestAnimationFrame(loop);return}
+  $("walk").hidden=!!climb||inSak||!NEXT[S.st]||!$("dlg").hidden;
+  if($("walk").dataset.walking!==String(!!pendingAct)){
+    $("walk").dataset.walking=String(!!pendingAct);
+    $("walk").innerHTML=Lykta.icon(pendingAct?"close":"pin")+(pendingAct?"Stanna":"Gå till målet");
+  }
   // styrning: framåt/bakåt längs figurens riktning, sväng med vänster/höger; kameran ligger bakom
   let fwd=0,turn=0;
   if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;if(keys.a||keys.arrowleft)turn+=1;if(keys.d||keys.arrowright)turn-=1;
@@ -1086,11 +1144,13 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(climb){}
   else if(!blocked&&(fwd||turn)){player.rotation.y+=turn*2.6*dt;mx=Math.sin(player.rotation.y)*fwd;mz=Math.cos(player.rotation.y)*fwd}
   else if(!blocked&&target){const dx=target.x-player.position.x,dz=target.z-player.position.z,d=Math.hypot(dx,dz);
-    if(d<.35){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;const o=IT[k].obj.position;player.rotation.y=Math.atan2(o.x-player.position.x,o.z-player.position.z);act(k)}}
+    if(d<.12){target=route.shift();if(!target&&pendingAct){const k=pendingAct;pendingAct=null;
+      const [x,z]=IT[k].reach;
+      if(Math.hypot(player.position.x-x,player.position.z-z)>2.6){cmsg("Gå lite närmare.",2);return requestAnimationFrame(loop)}const o=IT[k].obj.position;player.rotation.y=Math.atan2(o.x-player.position.x,o.z-player.position.z);act(k)}}
     else{mx=dx/d;mz=dz/d;const want=Math.atan2(mx,mz);let da=want-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*10)}}
   const moving=!!(mx||mz);
-  if(moving){const l=Math.hypot(mx,mz),sp=(fwd<0?3.5:6.5)*dt*Math.min(1,l);const before=player.position.clone();player.position.x+=mx/l*sp;player.position.z+=mz/l*sp;collide(player.position);
-    const prog=player.position.distanceTo(before);if(target&&prog<sp*.2){stuck+=dt;if(stuck>.6){target=null;if(pendingAct){const k=pendingAct;pendingAct=null;act(k)}}}else stuck=0;
+  if(moving){const l=Math.hypot(mx,mz),sp=(fwd<0?3.5:6.5)*dt*Math.min(1,l);const step=target?Math.min(sp,Math.hypot(target.x-player.position.x,target.z-player.position.z)):sp;const before=player.position.clone();player.position.x+=mx/l*step;player.position.z+=mz/l*step;collide(player.position);
+    const prog=player.position.distanceTo(before);if(target&&prog<sp*.2){stuck+=dt;if(stuck>.6){stopWalking();cmsg("Vägen är blockerad. Prova en annan plats.",2)}}else stuck=0;
     walkT+=dt*9*(fwd<0?-1:1);camS.off*=Math.max(0,1-dt*2.5)}
   else{walkT*=.8;if(turn)camS.off*=Math.max(0,1-dt*2.5)}
   if(!climb){const sw=Math.sin(walkT)*(moving?.42:0);swing(player,sw,-sw*.9)}
@@ -1106,10 +1166,10 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;a[0].rotation.z=Math.cos(t*2.2)*.22;murare.userData.elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   // fyren över nästa mål
   const nx=NEXT[S.st];if(!climb&&nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
-  walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st>=7?1.4+Math.sin(now/170)*.25:0;
+  walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st===7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
-  if(climb){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));if(CL.shake>0){camera.position.x+=(Math.random()-.5)*CL.shake*.5;camera.position.y+=(Math.random()-.5)*CL.shake*.5;CL.shake=Math.max(0,CL.shake-dt*1.5)}camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
+  if(climb){camT.lerp(player.position,Math.min(1,dt*6));const want=new THREE.Vector3(camT.x+2,camT.y+3,camT.z+12);camera.position.lerp(want,Math.min(1,dt*4));if(CL.shake>0&&!matchMedia("(prefers-reduced-motion:reduce)").matches){camera.position.x+=(Math.random()-.5)*CL.shake*.5;camera.position.y+=(Math.random()-.5)*CL.shake*.5;CL.shake=Math.max(0,CL.shake-dt*1.5)}camera.lookAt(camT.x,camT.y+1.3,camT.z-.5);
     hideCrowns(new THREE.Vector3(camT.x,camT.y+1.3,camT.z));renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,Math.min(1,dt*6));const cp=Math.cos(camS.pitch);
   {let want=player.rotation.y+Math.PI+camS.off,da=want-camS.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));camS.yaw+=da*Math.min(1,dt*5)}
@@ -1123,8 +1183,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0)intro();
-window.sigfrid1959={S,act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},CL,LOOSE,BUCKETS,startClimb,toPlank,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
+window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return climb},CL,LOOSE,BUCKETS,startClimb,toPlank,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
 $("prompt").onclick=()=>{if(near)act(near)};
+}
 </script>
 </body>
 </html>
