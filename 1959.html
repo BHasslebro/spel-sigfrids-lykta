@@ -364,6 +364,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="models/modeller1959.js"></script>
+<script src="assets/ytor1959.js"></script>
+<script src="assets/materials.js"></script>
 <script src="assets/walk.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/summer.js"></script>
@@ -446,6 +448,7 @@ const TX={
  platta:ctex(256,256,(g,w,h)=>{noise(g,w,h,"#9d988e",["#938e84","#a7a298","#8a857b"],3000,2);g.strokeStyle="#8f8a80";g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}},1),
  mur:ctex(256,128,(g,w,h)=>{g.fillStyle="#77726a";g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=0;c<6;c++){const v=125+R()*55|0;g.fillStyle=`rgb(${v},${v-4},${v-12})`;const x=(c+(r%2)*.5)*w/5-20,y=r*h/4;g.beginPath();g.roundRect?g.roundRect(x+3,y+3,w/5-6,h/4-6,8):g.rect(x+3,y+3,w/5-6,h/4-6);g.fill()}},1),
  bjork:ctex(64,256,(g,w,h)=>{g.fillStyle="#ece8de";g.fillRect(0,0,w,h);for(let i=0;i<34;i++){g.fillStyle="#2b2824";g.fillRect(R()*w,R()*h,4+R()*18,1.5+R()*3)}},1)};
+const gravel={value:TX.grus};
 function ground(x0,x1,z0,z1,tex,y,scale){const geo=new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),uv=geo.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/scale,uv.getY(i)*(z1-z0)/scale);const m=mesh(geo,new THREE.MeshLambertMaterial({map:tex}),(x0+x1)/2,y,(z0+z1)/2,false);return m}
 // ---------- marken: gräs, grusgångar och nött jord i en och samma yta ----------
@@ -476,7 +479,7 @@ const macroTex=(()=>{const c=document.createElement("canvas");c.width=c.height=2
   const id=g.getImageData(0,0,256,256);for(let i=0;i<id.data.length;i+=4)id.data[i+1]=R()*255|0;g.putImageData(id,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 {const m=new THREE.MeshLambertMaterial({color:"#ffffff"});
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWet:WEATHER_U.uWet,tGras:{value:TX.gras},tGrus:{value:TX.grus},tJord:{value:TX.jord},tSpl:{value:splatTex},tMac:{value:macroTex},spMin:{value:new THREE.Vector2(SP.x0,SP.z0)},spSize:{value:new THREE.Vector2(SP.w,SP.h)}});
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWet:WEATHER_U.uWet,tGras:{value:TX.gras},tGrus:gravel,tJord:{value:TX.jord},tSpl:{value:splatTex},tMac:{value:macroTex},spMin:{value:new THREE.Vector2(SP.x0,SP.z0)},spSize:{value:new THREE.Vector2(SP.w,SP.h)}});
     sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;").replace("#include <begin_vertex>","#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;");
     sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWP;uniform float uWet;uniform sampler2D tGras,tGrus,tJord,tSpl,tMac;uniform vec2 spMin,spSize;").replace("#include <map_fragment>",`
       vec2 w=vWP.xz;vec4 mac=texture2D(tMac,w/110.);float fine=texture2D(tMac,w/2.7).g;
@@ -484,7 +487,7 @@ const macroTex=(()=>{const c=document.createElement("canvas");c.width=c.height=2
       gr*=mix(.8,1.16,mac.r);gr=mix(gr,gr*vec3(1.18,1.08,.7),smoothstep(.62,.85,texture2D(tMac,w/47.+.5).r)*.7);
       vec2 su=(w-spMin)/spSize;vec4 sp=texture2D(tSpl,su);
       float dirt=smoothstep(.15,.85,sp.g+(fine-.5)*.55);float grav=smoothstep(.38,.62,sp.r+(fine-.5)*.3);
-      vec3 col=mix(gr,texture2D(tJord,w/4.).rgb,dirt*.8);col=mix(col,texture2D(tGrus,w/3.).rgb*mix(.92,1.06,fine),grav);
+      vec3 col=mix(gr,texture2D(tJord,w/4.).rgb,dirt*.8);col=mix(col,texture2D(tGrus,w/2.1).rgb*vec3(.82,.98,1.18)*mix(.89,1.05,fine),grav);
       float soft=max(grav,dirt);col*=mix(1.,mix(.86,.62,soft),uWet);// blött grus och jord mörknar mest
       float pud=smoothstep(.7,.84,soft*.3+texture2D(tMac,w/7.).r*.62+fine*.12)*smoothstep(.3,1.,uWet);col=mix(col,vec3(.13,.15,.17)+.05*fine,pud*.85);// pölar i gångar och trampat
       diffuseColor.rgb*=col;`)};
@@ -766,9 +769,12 @@ function surface(m){const s=SURF[m.name];if(!s||m.userData.tp)return;m.userData.
     sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tpMap;uniform float tpScale;uniform float tpStr;uniform float uWet;varying vec3 vTpPos;varying vec3 vTpN;").replace("#include <map_fragment>",
       "#include <map_fragment>\n{vec3 w=pow(abs(vTpN),vec3(4.));w/=(w.x+w.y+w.z);vec3 q=vTpPos*tpScale;vec3 t=texture2D(tpMap,q.zy).rgb*w.x+texture2D(tpMap,q.xz).rgb*w.y+texture2D(tpMap,q.xy).rgb*w.z;diffuseColor.rgb*=mix(vec3(1.),t*1.14,tpStr)*mix(1.,.74-.12*w.y,uWet);}")};
   m.needsUpdate=true}
-function finish(root){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
-  if(software){o.material=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,name:m.name});surface(o.material);return}
-  surface(m);if(m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
+const applyChurchMaterial=createChurchMaterials({images:window.SIGFRID_SURFACES,gravel,wet:WEATHER_U.uWet,compact});
+function finish(root,painted){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+  if(software)o.material=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,name:m.name});
+  surface(o.material);
+  if(painted)applyChurchMaterial(o);
+  if(!software&&m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
 // omgivningsljus och reflexer från en enkel himmel
 if(!software){const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();const sk=sky.clone();es.add(sk);
   const gr=new THREE.Mesh(new THREE.CircleGeometry(800,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:"#4c5a36"}));gr.position.y=-2;es.add(gr);
@@ -778,8 +784,8 @@ if(!software){const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();c
 const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;let pending=0;
 function loadGLB(name,done,opt={}){const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[name];if(!loader||!b64)return;pending++;
   const bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});finish(g.scene);if(opt.add!==false)scene.add(g.scene);if(opt.block!==false&&opt.add!==false)BLOCK.push(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
-loadGLB("domkyrkan_spiror.glb");loadGLB("stallning.glb",null,{block:false});
+  loader.parse(buf.buffer,"",g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});finish(g.scene,opt.painted);if(opt.add!==false)scene.add(g.scene);if(opt.block!==false&&opt.add!==false)BLOCK.push(g.scene);done&&done(g.scene);if(--pending===0)ready()},e=>{console.warn("modell saknas",name,e);if(--pending===0)ready()})}
+loadGLB("domkyrkan_spiror.glb",null,{painted:true});loadGLB("stallning.glb",null,{block:false,painted:true});
 for(const t in HT)loadGLB(t+".glb",sc=>{for(const [tt,x,z,r] of HOUSES){if(tt!==t)continue;const c=sc.clone(true);c.position.set(x,0,z);c.rotation.y=r;scene.add(c);BLOCK.push(c)}},{add:false});
 loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:false});
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};

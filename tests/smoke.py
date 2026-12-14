@@ -458,6 +458,16 @@ def chapter(page, url):
     page.goto(url)
     page.click("#start")
     page.wait_for_function("!!window.sigfrid1959", polling=100)
+    page.wait_for_function("""() => {
+        const surfaces = new Set();
+        sigfrid1959.scene.traverse(o => {
+            if (!o.isMesh) return;
+            const m = o.material;
+            if (m.map?.name && o.geometry.attributes.uv?.array.every(Number.isFinite))
+                surfaces.add(m.name);
+        });
+        return ['tegel','puts','virke','plank'].every(name => surfaces.has(name));
+    }""", polling=100, timeout=10000)
     page.evaluate((ROOT / "tests/chapter.js").read_text())
 
 
