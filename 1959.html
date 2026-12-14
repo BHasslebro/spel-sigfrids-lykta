@@ -400,6 +400,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/choir.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy-interior.js"></script>
+<script src="assets/mora.js"></script>
 <script src="assets/sacristy.js"></script>
 <script src="assets/threshold.js"></script>
 <script src="assets/twilight.js"></script>
@@ -896,6 +897,7 @@ addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||
   if(movie.active){movie.end();e.preventDefault();return}
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
   if(!$("dlg").hidden){
+    if(k==="escape"&&$("dlg").classList.contains("clockKey")){$("opts").firstElementChild.click();return}
     if([" ","enter","e","arrowleft","arrowright","arrowup","arrowdown"].includes(k)){
       e.preventDefault();if(e.repeat)return;
       const choices=Array.from($("opts").children),current=choices.indexOf(document.activeElement);
@@ -985,6 +987,7 @@ function say(who,lines,end,onLine,view=""){
   dlgOpen={free:false};box.hidden=false;
   const inspect=view==="inscription";
   if(inspect)inspectStarted=performance.now();
+  box.classList.toggle("clockKey",view==="clockKey");
   box.classList.toggle("inscription",inspect);
   box.classList.toggle("conversation",actor||inspect||view==="morning");
   box.classList.toggle("morning",view==="morning");
@@ -1521,7 +1524,7 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
   SAK.picGone=add(new THREE.PlaneGeometry(.68,.92),new THREE.MeshStandardMaterial({color:"#d9cdb0",roughness:.95}),-.4,1.75,-2.442,avr);
   // moraklockan på högra väggen
   const klocka=new THREE.Group();klocka.position.set(3.22,0,.35);klocka.rotation.y=-Math.PI/2;sc.add(klocka);hs(klocka,"klocka","Moraklockan");
-  add(new THREE.BoxGeometry(.56,.45,.34),paint,0,.225,0,klocka);const belly=add(new THREE.CylinderGeometry(.24,.19,1.35,18),paint,0,1.12,0,klocka);belly.scale.z=.62;
+  SAK.clock=moraClock(klocka,add,ctex,ek,paint,blue,iron);
   add(new THREE.BoxGeometry(.5,.5,.32),paint,0,2.04,0,klocka);add(new THREE.BoxGeometry(.58,.1,.38),blue,0,2.33,0,klocka);add(new THREE.BoxGeometry(.5,.06,.36),blue,0,1.78,0,klocka);
   const clockFace=ctex(256,256,(g,w,h)=>{
     g.fillStyle="#f1ead6";g.fillRect(0,0,w,h);g.translate(128,128);
@@ -1530,10 +1533,7 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
     for(let i=1;i<=12;i++)g.fillText(i,95*Math.sin(i*Math.PI/6),-95*Math.cos(i*Math.PI/6))
   });
   add(new THREE.CircleGeometry(.18,32),new THREE.MeshStandardMaterial({map:clockFace,roughness:.7}),0,2.04,.165,klocka);
-  const hand=(len,ang)=>{const h=add(new THREE.BoxGeometry(.012,len,.004),iron,0,0,0,klocka);h.geometry.translate(0,len/2,0);h.position.set(0,2.04,.17);h.rotation.z=-ang};hand(.13,Math.PI/2);hand(.1,Math.PI/2+Math.PI/8);// kvart över tre
-  add(new THREE.TorusGeometry(.085,.012,8,24),brass,0,1.15,.152,klocka);
-  add(new THREE.CircleGeometry(.07,20),new THREE.MeshStandardMaterial({color:"#2c2a27",roughness:.3,metalness:.2}),0,1.15,.152,klocka);
-  add(new THREE.SphereGeometry(.043,12,8),brass,0,1.15,.155,klocka);
+  const hand=(len,ang)=>{const h=add(new THREE.BoxGeometry(.012,len,.004),iron,0,0,0,klocka);h.geometry.translate(0,len/2,0);h.position.set(0,2.04,.17);h.rotation.z=-ang};hand(.13,Math.PI/2);hand(.1,Math.PI/2+Math.PI/24);// kvart över tre
   // porträtt och glödlampa
   const por=new THREE.Group();por.position.set(3.47,1.95,-1.45);por.rotation.y=-Math.PI/2;sc.add(por);hs(por,"portratt","Porträttet");
   add(new THREE.BoxGeometry(.7,.88,.04),brass,0,0,0,por);add(new THREE.PlaneGeometry(.58,.76),new THREE.MeshStandardMaterial({roughness:.6,map:ctex(116,152,(g,w,h)=>{g.fillStyle="#2a2219";g.fillRect(0,0,w,h);g.fillStyle="#141210";g.beginPath();g.ellipse(w/2,h*.95,w*.42,h*.42,0,Math.PI,0);g.fill();g.fillStyle="#c9a98a";g.beginPath();g.ellipse(w/2,h*.38,w*.17,h*.15,0,0,7);g.fill();g.fillStyle="#efe9dc";g.fillRect(w*.42,h*.55,w*.16,h*.08)})}),0,0,.022,por);
@@ -1584,8 +1584,18 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
     else if(!has("draw"))say("Avritningen",[`<img class="st" src="${avrCanvas().toDataURL()}" alt="Gulnad avritning av runstenen med texten: Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.">En gulnad avritning av runstenen, med varje runa ritad för hand. Under teckningen står det med bläck: <i>Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.</i>`],[["Låt den hänga",null],["Ta avritningen",()=>{S.inv.push("draw");done()}]]);
     else say("Ramen",["Ramen är tom. Avritningen har du i fickan. Under teckningen stod det: <i>Funnen i östra muren år 1813.</i>"]);break;
   case "skap":say("Sakristiskåpet",["Här hänger mässhakarna. Den gröna används nu, under trefaldighetstiden.","Längst ner står kollektbössor och ett paket stearinljus. Inget kort."]);break;
-  case "klocka":if(!f.lkey)say("Moraklockan",["En hög moraklocka, målad i grått och blått. Den tickar inte – visarna har stannat på kvart över tre.",S.inquiry?.help?"På luckan syns en blank fläck efter många tummar.":"Där tiden står still …"],[["Låt den vara",null],["Öppna luckan till pendeln",()=>say("Moraklockan",["Bakom den stilla pendeln hänger en liten mässingsnyckel på en spik."],[["Ta nyckeln",()=>{f.lkey=1;S.inv.push("lkey");done()}]])]]);
-    else say("Moraklockan",["Klockan står still. Vaktmästaren drar nog upp den när renoveringen är klar."]);break;
+  case "klocka":
+    if(f.lkey){say("Moraklockan",["Spiken är tom. Pendeln hänger alldeles stilla."]);break}
+    say("Moraklockan",["Visarna står på kvart över tre. Inget tickande.",S.inquiry?.help?"På luckan syns en blank fläck efter många tummar.":"Färgen är nött kring det lilla vredet."],[
+      ["Låt den vara",null],
+      ["Öppna luckan",()=>{
+        SAK.sel=i;roomControls.refresh();
+        say("Moraklockan",["En mässingsnyckel hänger bakom pendeln."],[
+          ["Stäng",null],
+          ["Ta nyckeln",()=>{f.lkey=1;S.inv.push("lkey");Lykta.play([880,1320],.025);done()}]
+        ],null,"clockKey");
+      }]
+    ]);break;
   case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Han sa att han gömt den ”där tiden står still”."]);
     else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
     else say("Lappen",["<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"]);break;
@@ -1616,6 +1626,10 @@ function updateSacristy(dt,snap=false){
   A.lucka=open;A.lada=drawer;A.lock=lid;
   for(const p of SAK.panels)p.rotation.y=-p.userData.s*open*2.65;
   SAK.lada.position.z=drawer*.3;SAK.lid.rotation.x=-lid*1.2;
+  SAK.inspectKey=inSak&&!$("dlg").hidden&&$("dlg").classList.contains("clockKey");
+  const angle=SAK.clock.hinge.rotation.y;
+  SAK.clock.update(SAK.inspectKey,f.lkey,dt,snap||reduced);
+  if(angle!==SAK.clock.hinge.rotation.y)SAK.win.shadow.needsUpdate=true;
   SAK.interior.update(open,dt,reduced,moving);
 }
 function sakFrame(dt,turn){
@@ -1632,7 +1646,8 @@ function handlePad(pad,dt){
   if(movie.active){if(pad.pressed(0))movie.end();return}
   if(mystery.crossing){if(pad.pressed(0))$("stay").click();return}
   if(!$("dlg").hidden){
-    if(pad.pressed(1)&&!$("speechBack").hidden)$("speechBack").click();
+    if(pad.pressed(1)&&$("dlg").classList.contains("clockKey"))$("opts").firstElementChild.click();
+    else if(pad.pressed(1)&&!$("speechBack").hidden)$("speechBack").click();
     else padSelect($("opts"),pad);
     return;
   }

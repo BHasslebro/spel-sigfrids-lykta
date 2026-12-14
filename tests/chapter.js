@@ -54,7 +54,22 @@
   finishDialog();
   for(const name of ['lucka','klocka','lada','avr','skrin']){
     game.sakUse(game.SAK.hot.findIndex(h=>h.id===name));
+    if(name==="klocka"){
+      const clock=game.SAK.clock;
+      byId('opts').querySelector('.main').click();
+      byId('opts').querySelector('.main').click();
+      for(let i=0;i<18;i++)tick();
+      check(clock.hinge.rotation.y<-1.8&&clock.key.visible,"Key inside clock");
+      byId('opts').firstElementChild.click();
+      for(let i=0;i<18;i++)tick();
+      check(!game.S.sak.lkey&&clock.hinge.rotation.y===0,"Leave key and close clock");
+      game.sakUse(game.SAK.sel);
+    }
     finishDialog();
+    if(name==="klocka"){
+      tick();
+      check(!game.SAK.clock.key.visible&&game.S.inv.includes("lkey"),"Collect key");
+    }
     if(name==="lucka"){
       for(let i=0;i<28;i++)tick();
       check(game.SAK.panels.every(p=>p.rotation.y*p.userData.s < -2),"Shutters fold into room");

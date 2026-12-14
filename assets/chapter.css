@@ -134,3 +134,12 @@
   .chapter:not(.vision):has(#dlg:is(.tower,.morning):not([hidden])) #cv{animation:sceneLight .65s ease-out}
   @keyframes sceneLight{from{filter:brightness(.35)}to{filter:saturate(1.09)}}
 }
+
+/* Håll nyckeln synlig ovanför kontrollerna även på en liggande telefon. */
+.chapter #dlg.clockKey{max-width:420px;padding:12px 16px}
+.chapter #dlg.clockKey .opts button{min-height:44px}
+@media(max-height:500px){
+  .chapter #dlg.clockKey{bottom:6px;padding:6px 12px}
+  .chapter #dlg.clockKey .who{display:none}
+  .chapter #dlg.clockKey .opts{margin-top:4px}
+}

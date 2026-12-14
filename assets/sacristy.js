@@ -67,7 +67,7 @@ function sacristyControls(room, use) {
     buttons.get(room.sel).focus();
   };
   function render(dt,aspect){
-    const [eye,at,tall,wide]=views[room.hot[room.sel].id];
+    const [eye,at,tall,wide]=room.inspectKey?[[2.24,1.18,.40],[3.25,aspect<.85?1.04:1.07,.35],53,44]:views[room.hot[room.sel].id];
     const blend=first||Summer.reduced.matches?1:1-Math.exp(-11*dt);
     first=false;
     const cam=room.cam;
@@ -84,8 +84,11 @@ function sacristyControls(room, use) {
     refresh();
   }
   const canvas=$('cv');
+  function keyInView(){
+    return room.inspectKey&&!$('dlg').hidden&&$('dlg').classList.contains('clockKey');
+  }
   canvas.addEventListener('pointerdown',e=>{
-    if($('sak').hidden||!$('dlg').hidden||!$('lock').hidden||!e.isPrimary)return;
+    if($('sak').hidden||(!$('dlg').hidden&&!keyInView())||!$('lock').hidden||!e.isPrimary)return;
     swipe={x:e.clientX,y:e.clientY,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
   });
@@ -93,7 +96,17 @@ function sacristyControls(room, use) {
     if(swipe?.id!==e.pointerId)return;
     const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
     swipe=null;
-    if($('sak').hidden||!$('dlg').hidden||!$('lock').hidden||list.open)return;
+    if($('sak').hidden||(!$('dlg').hidden&&!keyInView())||!$('lock').hidden||list.open)return;
+    if(keyInView()){
+      // Utöka den smala nyckelns träffyta till minst 48 bildpunkter.
+      if(Math.hypot(dx,dy)>10||room.clock.hinge.rotation.y>-.95)return;
+      const rect=canvas.getBoundingClientRect();
+      const p=room.clock.key.localToWorld(new THREE.Vector3(0,-.061,0)).project(room.cam);
+      const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2;
+      if(Math.abs(e.clientX-x)<Math.max(24,rect.height*.046)&&Math.abs(e.clientY-y)<Math.max(24,rect.height*.12))
+        $('opts').querySelector('.main').click();
+      return;
+    }
     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3)cycle(dx<0?1:-1);
     else if(Math.hypot(dx,dy)<10){
       const r=canvas.getBoundingClientRect();

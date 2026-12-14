@@ -699,6 +699,18 @@ def sacristy(page, url):
         page.evaluate("tick()")
         assert page.evaluate("game.SAK.hot[game.SAK.sel].id") == key
         page.tap("#sakInspect")
+        if key == "klocka":
+            page.tap("#opts .main")
+            page.tap("#opts .main")
+            x, y = page.evaluate("""() => {
+                for(let i=0;i<20;i++)tick();
+                const room=game.SAK;
+                const p=room.clock.key.localToWorld(new THREE.Vector3(0,-.061,0)).project(room.cam);
+                const r=document.getElementById("cv").getBoundingClientRect();
+                return [r.left+(1+p.x)*r.width/2,r.top+(1-p.y)*r.height/2];
+            }""")
+            page.touchscreen.tap(x, y)
+            assert page.evaluate("game.S.sak.lkey && game.S.inv.includes('lkey')")
         finish_dialog()
     page.tap("#lockTry")
     assert "Fel kod" in page.locator("#lockMsg").inner_text()
