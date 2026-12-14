@@ -431,10 +431,11 @@ const WORDS=[
 // ---------- 3D ----------
 const fig=$("fig"),cv=$("cv");
 THREE.ColorManagement.legacyMode=false;// hexfärger tolkas som sRGB, precis som i Blender
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+const touchScreen=matchMedia("(pointer:coarse)").matches;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!touchScreen});
 const gl=renderer.getContext(),debugInfo=gl.getExtension("WEBGL_debug_renderer_info");
 const software=debugInfo&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
-const compact=software||matchMedia("(pointer:coarse)").matches;
+const compact=software||touchScreen;
 renderer.setPixelRatio(software?.8:Math.min(devicePixelRatio||1,compact?1.15:1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.82;
 renderer.shadowMap.enabled=!software;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -535,21 +536,55 @@ function rockGeo(seed,detail){const g=new THREE.IcosahedronGeometry(.5,detail),p
   for(let i=0;i<p.count;i++){const k=.86+rn()*.22;p.setXYZ(i,p.getX(i)*k,Math.max(-.42,Math.min(.42,p.getY(i)*k)),p.getZ(i)*k)}g.computeVertexNormals();return g}
 const STONE_COL=["#8b8781","#7c7873","#958f88","#6d6a66","#9a8479","#857e72","#a39d94","#7b8076","#8e8a7c","#66625c"];
 function addStone(kind,x,y,z,sx,sy,sz,ry,rx=0){STONE[kind].push([x,y,z,sx,sy,sz,ry,rx,STONE_COL[(R()*STONE_COL.length)|0],.82+R()*.3])}
+// Three r147 testar geometrins boundingSphere. Dela upp instanserna så
+// att även skuggkameran kan hoppa över hela grupper utanför bilden.
+const grassTiles=[];
+function sceneryTiles(geometry,material,items,place,castShadow){
+  const tiles=new Map(),bounds=new THREE.Box3(),point=new THREE.Vector3();
+  for(const item of items){
+    const key=Math.floor(item[0]/18)+","+Math.floor(item[2]/18);
+    if(!tiles.has(key))tiles.set(key,[]);
+    tiles.get(key).push(item);
+  }
+  for(const tile of tiles.values()){
+    const geo=geometry.clone(),im=new THREE.InstancedMesh(geo,material,tile.length);
+    bounds.makeEmpty();
+    tile.forEach((v,i)=>{
+      bounds.expandByPoint(point.set(v[0],v[1],v[2]));
+      place(im,v,i);
+    });
+    geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+    geo.boundingSphere.radius+=2; // halv diagonal för största blocket samt vind i gräset
+    im.frustumCulled=true;im.receiveShadow=true;im.castShadow=castShadow;
+    scene.add(im);
+    if(!castShadow)grassTiles.push(im);
+  }
+}
 function flushStones(){const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),c=new THREE.Color();
-  const geos={gra:[rockGeo(5,1),rockGeo(77,1),rockGeo(913,1)],block:[new THREE.BoxGeometry(1,1,1)]};
+  const geos={gra:compact?[rockGeo(5,0)]:[rockGeo(5,1),rockGeo(77,1),rockGeo(913,1)],block:[new THREE.BoxGeometry(1,1,1)]};
   for(const kind in STONE){const list=STONE[kind],gs=geos[kind];gs.forEach((geo,gi)=>{const mine=list.filter((_,i)=>i%gs.length===gi);if(!mine.length)return;
     const mat=new THREE.MeshStandardMaterial({color:"#ffffff",roughness:.93,flatShading:kind==="gra",map:kind==="block"?TX.granit:null});
-    const im=new THREE.InstancedMesh(geo,mat,mine.length);
-    mine.forEach(([x,y,z,sx,sy,sz,ry,rx,col,v],i)=>{E.set(rx,ry,0);Q.setFromEuler(E);M4.compose(new THREE.Vector3(x,y,z),Q,new THREE.Vector3(sx,sy,sz));im.setMatrixAt(i,M4);im.setColorAt(i,c.set(col).multiplyScalar(v))});
-    im.castShadow=im.receiveShadow=true;scene.add(im)})}}
+    sceneryTiles(geo,mat,mine,(im,[x,y,z,sx,sy,sz,ry,rx,col,v],i)=>{E.set(rx,ry,0);Q.setFromEuler(E);M4.compose(new THREE.Vector3(x,y,z),Q,new THREE.Vector3(sx,sy,sz));im.setMatrixAt(i,M4);im.setColorAt(i,c.set(col).multiplyScalar(v))},true)})}}
 // kajen: huggna granitblock i två skift med täckhällar (foto 1870–75)
 {const core=mesh(new THREE.BoxGeometry(260,1.5,1.4),lam("#4a4640"),0,.15,45.5,false);
   for(const [y,hgt] of [[-.45,.6],[.17,.62]]){let x=-130;while(x<130){const l=1+R()*1.1;addStone("block",x+l/2,y+hgt/2,44.72+R()*.04,l-.03,hgt-.03,.55,(R()-.5)*.02);x+=l}}
   let x=-130;while(x<130){const l=.9+R()*.8;addStone("block",x+l/2,.88,45.4,l-.025,.2,1.75,(R()-.5)*.03);x+=l}}
 for(let i=0;i<40;i++){const x=48+R()*60,z=46.5+R()*4;for(let k=0;k<5;k++){const r=mesh(new THREE.ConeGeometry(.05,1.4+R(),4),lam(R()<.5?"#7d8a4a":"#9a9a5a"),x+R()*.6,.1,z+R()*.6,false);r.rotation.z=(R()-.5)*.3}}
 // kollisioner: [xmin,xmax,zmin,zmax]
-const CROWNS=[],BLOCK=[];
-const COL=[[-23.6,-13.2,-11,11],[-14.2,33.2,-10.2,10.2],[20,28,-11.5,-5.8],[33,33.7,3,4.1],[-200,200,44.5,200]],CIR=[];
+const CROWNS=[],BLOCK=[],treeGroups=[];
+const cameraBounds=new WeakMap(),nearbyBlocks=[],cameraSegment=new THREE.Box3();
+function cameraObstacle(head,eye){
+  cameraSegment.makeEmpty().expandByPoint(head).expandByPoint(eye);
+  nearbyBlocks.length=0;
+  for(const o of BLOCK){
+    // BLOCK innehåller bara fasta byggnader och parkerade bilar.
+    if(!cameraBounds.has(o))cameraBounds.set(o,new THREE.Box3().setFromObject(o));
+    const box=cameraBounds.get(o);
+    if(cameraSegment.intersectsBox(box))nearbyBlocks.push(o);
+  }
+  return ray.intersectObjects(nearbyBlocks,true)[0];
+}
+const COL=[...churchFootprint(),[-200,200,44.5,200]],CIR=[];
 // biblioteket och husen runt omkring (Blender-modeller, framsidan mot söder)
 const HT={putshus2:[14,10],putshus3:[13,11],trahus:[11,8],bibliotek:[26,10]};
 const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
@@ -627,14 +662,56 @@ const TREES={lind:[11,23,37,59].map(sd=>buildTree("lind",sd)),bjork:[13,29,41].m
 function tree(x,z,s,birch){const kind=birch?"bjork":"lind",T=TREES[kind][(R()*TREES[kind].length)|0],M=TREEMAT[kind],ry=R()*6.3,sc=birch?s*1.05:s*.82;
   const wd=mesh(T.wood,M.wood,x,0,z);wd.rotation.y=ry;wd.scale.setScalar(sc);
   const cc=T.CC.clone().applyAxisAngle(new THREE.Vector3(0,1,0),ry).multiplyScalar(sc);const lf=mesh(T.leaf,M.leaf,x+cc.x,cc.y,z+cc.z);lf.rotation.y=ry;lf.scale.setScalar(sc);
+  const group=new THREE.Group();
+  group.add(wd,lf);scene.add(group);
+  const bounds=new THREE.Box3().setFromObject(group).expandByScalar(.7);
+  treeGroups.push({group,bounds});
   CROWNS.push([lf,T.CR*sc*1.05,wd]);CIR.push([x,z,.5])}
 for(let x=-58;x<=-38;x+=5)for(const z of[-17,17])tree(x+R(),z+R(),2.1+R()*.4,false);
 for(let i=0;i<40;i++){const x=-105+R()*42,z=-42+R()*84;if(Math.abs(z)<4)continue;tree(x,z,1.6+R()*1.1,false)}
 for(let x=-16.5;x<=33;x+=7)tree(x,20.4,1.1+R()*.3,true);
 for(let i=0;i<9;i++)tree(48+R()*12,-40+R()*80,1.3+R()*.8,false);
+// Ett träd kan hoppas över om alla hörn i dess låda hamnar bakom
+// samma vägg i långhuset. Använd även fotokamerans faktiska position.
+function behindNave(eye,bounds){
+  const {min,max}=bounds;
+  if(eye.y<0||eye.y>12)return false;
+  function covered(axis,side,wall,lo,hi){
+    if(eye[axis]>wall?max[axis]>=wall:min[axis]<=wall)return false;
+    for(const depth of [min[axis],max[axis]]){
+      const f=(wall-eye[axis])/(depth-eye[axis]);
+      if(eye.y+(max.y-eye.y)*f>12.8 ||
+         eye[side]+(min[side]-eye[side])*f<lo ||
+         eye[side]+(max[side]-eye[side])*f>hi)return false;
+    }
+    return true;
+  }
+  return (eye.x>22&&covered("x","z",21.9,-8.9,8.9))||
+    (eye.x< -14&&covered("x","z",-13.9,-8.9,8.9))||
+    (Math.abs(eye.z)>9&&covered("z","x",Math.sign(eye.z)*8.9,-13.9,21.9));
+}
+// Solens läge är fast. På mobil räcker det att uppdatera utomhusskuggor
+// 20 gånger per sekund, medan figuren och kameran följer varje bildruta.
+let lastShadow=-Infinity;
+if(compact)sun.shadow.autoUpdate=false;
+scene.onBeforeRender=(_renderer,_scene,cam)=>{
+  if(compact){
+    const now=performance.now();
+    if(now-lastShadow>=50||cam!==camera){
+      sun.shadow.needsUpdate=true;
+      lastShadow=now;
+    }
+  }
+  const eye=cam.position;
+  for(const {group,bounds} of treeGroups)group.visible=!behindNave(eye,bounds);
+  for(const tile of grassTiles){
+    const sphere=tile.geometry.boundingSphere;
+    tile.visible=sphere.distanceToPoint(eye)<(compact?32:52);
+  }
+};
 // träd som står mellan kameran och spelaren göms (krona och stam), både när man går och klättrar
 function hideCrowns(head){const seg=camera.position.clone().sub(head),sl=seg.length(),q=new THREE.Vector3();
-  for(const [c,r,tr] of CROWNS){const t=Math.max(0,Math.min(1,c.position.clone().sub(head).dot(seg)/(sl*sl)));q.copy(head).addScaledVector(seg,t);
+  for(const [c,r,tr] of CROWNS){const t=Math.max(0,Math.min(1,q.subVectors(c.position,head).dot(seg)/Math.max(.0001,sl*sl)));q.copy(head).addScaledVector(seg,t);
     const hit=c.position.distanceTo(q)<r*1.1||Math.hypot(tr.position.x-q.x,tr.position.z-q.z)<1.2&&q.y<c.position.y+r;c.visible=tr.visible=!hit}}
 // grästuvor: korsade plan med strån. Tätare och högre utmed murar, gångkanter och trädstammar där gräsklipparen inte når.
 {const c=document.createElement("canvas");c.width=128;c.height=128;const g=c.getContext("2d");
@@ -644,7 +721,7 @@ function hideCrowns(head){const seg=camera.position.clone().sub(head),sl=seg.len
   const geo=new THREE.BufferGeometry();{const q=[],uv=[];for(const a of[0,Math.PI/3,2*Math.PI/3]){const cx=Math.cos(a)*.3,cz=Math.sin(a)*.3;q.push(-cx,0,-cz, cx,0,cz, cx,1,cz, -cx,0,-cz, cx,1,cz, -cx,1,-cz, -cx,0,-cz, cx,1,cz, cx,0,cz, -cx,0,-cz, -cx,1,-cz, cx,1,cz);uv.push(0,0,1,0,1,1,0,0,1,1,0,1, 0,0,1,1,1,0,0,0,0,1,1,1)}// båda sidorna som framsidor, normalen uppåt: stråna lyses som marken
     geo.setAttribute("position",new THREE.Float32BufferAttribute(q,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));geo.setAttribute("normal",new THREE.Float32BufferAttribute(q.map((_,i)=>i%3===1?1:0),3))}
   const mat=new THREE.MeshLambertMaterial({map:tex,alphaTest:.5});
-  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,WEATHER_U);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uTime,uWind;").replace("#include <begin_vertex>","#include <begin_vertex>\nvec4 gq=instanceMatrix*vec4(0.,0.,0.,1.);float gp=gq.x*.4+gq.z*.3;transformed.xz+=vec2(sin(uTime*(1.6+uWind*2.)+gp),cos(uTime*1.3+gp))*position.y*(.05+uWind*.35);")};
+  mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,WEATHER_U);sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nuniform float uTime,uWind;").replace("#include <begin_vertex>",`#include <begin_vertex>\nvec4 gq=instanceMatrix*vec4(0.,0.,0.,1.);float gp=gq.x*.4+gq.z*.3;transformed.y*=1.-smoothstep(${compact?"23.,32.":"40.,52."},distance(gq.xyz,cameraPosition));transformed.xz+=vec2(sin(uTime*(1.6+uWind*2.)+gp),cos(uTime*1.3+gp))*position.y*(.05+uWind*.35);`)};
   const inBox=(x,z,m)=>COL.some(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m);
   const hard=(x,z)=>(x>-60&&x<-32&&z>-14&&z<14)||(z>-57&&z<-43)||(x>62.5&&x<67&&z>-44&&z<44)||z>44;
   const WALL=[[-36,-35.1,-23,23],[45.1,46,-23,23],[-36,46,-23,-22.1],[-36,46,22.1,23]];
@@ -652,9 +729,11 @@ function hideCrowns(head){const seg=camera.position.clone().sub(head),sl=seg.len
   const nearTrunk=(x,z)=>CIR.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<2.2);
   const T=[];for(let i=0;i<160000&&T.length<(compact?12000:22000);i++){const x=-110+R()*180,z=-44+R()*88;if(hard(x,z)||inBox(x,z,.15))continue;const [gv,dv]=splatAt(x,z);if(gv>.35)continue;
     const edge=gv>.04||nearWall(x,z)||nearTrunk(x,z);const p=edge?.55:.1*(1-dv);if(R()>p)continue;T.push([x,z,edge?.2+R()*.2:.12+R()*.08])}
-  const im=new THREE.InstancedMesh(geo,mat,T.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),col=new THREE.Color(),up=new THREE.Vector3(0,1,0);
-  T.forEach(([x,z,h],i)=>{Q.setFromAxisAngle(up,R()*6.3);M4.compose(new THREE.Vector3(x,0,z),Q,new THREE.Vector3(.7+R()*.6,h,.7+R()*.6));im.setMatrixAt(i,M4);im.setColorAt(i,col.setHSL(.16+R()*.06,.46+R()*.22,.68+R()*.25))});
-  im.receiveShadow=true;scene.add(im)}
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),col=new THREE.Color(),up=new THREE.Vector3(0,1,0);
+  sceneryTiles(geo,mat,T.map(([x,z,h])=>[x,0,z,h]),(im,[x,y,z,h],i)=>{
+    Q.setFromAxisAngle(up,R()*6.3);M4.compose(new THREE.Vector3(x,y,z),Q,new THREE.Vector3(.7+R()*.6,h,.7+R()*.6));
+    im.setMatrixAt(i,M4);im.setColorAt(i,col.setHSL(.16+R()*.06,.46+R()*.22,.68+R()*.25))
+  },false)}
 // gatan: parkerade bilar och en som kör. 1959 var det vänstertrafik i Sverige (högertrafik från 3 september 1967).
 const CARS=[["#2b2d2f",-40,-47.6,-Math.PI/2],["#d6ccb0",18,-47.6,-Math.PI/2],["#7fa3b8",55,-47.6,-Math.PI/2]];
 for(const [,x,z] of CARS)COL.push([x-2.3,x+2.3,z-1,z+1]);
@@ -692,7 +771,7 @@ const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#
   const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,6,16),m);r.rotation.x=Math.PI/2;keyRing.add(r);
   for(const a of[.3,1.4,2.6]){const k=new THREE.Mesh(new THREE.BoxGeometry(.05,.02,.26),m);k.position.set(Math.cos(a)*.22,0,Math.sin(a)*.22);k.rotation.y=-a;keyRing.add(k)}
   keyRing.position.set(-25.4,.06,12.6);scene.add(keyRing)}
-const door=mesh(new THREE.BoxGeometry(1.6,2.8,.2),lam("#5a3a26"),24,1.4,-11.6);
+const door=mesh(new THREE.BoxGeometry(1.6,2.8,.2),lam("#5a3a26"),24,1.4,-11.06);
 const lantern=new THREE.Group();{const gm=new THREE.MeshLambertMaterial({color:"#2a2620"}),glow=new THREE.MeshBasicMaterial({color:"#ffd27a"});
   const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.8,.6),glow);lantern.add(b);const t=new THREE.Mesh(new THREE.ConeGeometry(.5,.4,4),gm);t.rotation.y=Math.PI/4;t.position.y=.6;lantern.add(t);
   for(const x of [-.3,.3])for(const z of [-.3,.3]){
@@ -879,8 +958,8 @@ function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)ret
   if(hit){let o=hit.object;while(o&&!o.userData.it)o=o.parent;if(o){visit(o.userData.it);return}}
   if(!preferences.tapWalk)return;
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p))walkTo(p)}
-function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p.z>b[2]-r&&p.z<b[3]+r){const d=[p.x-(b[0]-r),b[1]+r-p.x,p.z-(b[2]-r),b[3]+r-p.z],m=Math.min(...d);
-    if(m===d[0])p.x=b[0]-r;else if(m===d[1])p.x=b[1]+r;else if(m===d[2])p.z=b[2]-r;else p.z=b[3]+r}}
+function collide(p){const r=.45;
+  for(const box of COL)slideAroundBox(p,box,r);
   for(const [cx,cz,cr] of CIR){const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=cr+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}
   p.x=Math.max(-100,Math.min(100,p.x));p.z=Math.max(-80,Math.min(44,p.z))}
 
@@ -1558,7 +1637,9 @@ const desktopLook=createDesktopLook(cv,$("lookSwitch"),freeRoam,(dx,dy)=>{
   keyboardFollow.reset();stopWalking();explore.cancel();explore.manualTurn();
 },releaseKeys);
 let last=performance.now(),walkT=0;
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){
+  const elapsed=Math.max(0,(now-last)/1000);
+  let dt=Math.min(.05,elapsed);last=now;
   player.visible=true;
   if(camera.view?.enabled)camera.clearViewOffset();
   if(desktopLook.active()&&!freeRoam())desktopLook.stop();
@@ -1605,6 +1686,8 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   }
   if(PT)paintPad(dt,-turn,-fwd,!!(keys[" "]||keys.e||gp?.held(0)));
   if(inSak){sakFrame(dt,turn);requestAnimationFrame(loop);return}
+  // Håll gångfarten även vid 10–20 bilder/s, men hoppa inte fram efter paus.
+  dt=Math.min(.1,elapsed);
   let mx=0,mz=0;const blocked=!$("dlg").hidden||!$("puz").hidden||!$("pnt").hidden;
   $("stick").hidden=blocked||!TOUCH;
   if(!blocked){
@@ -1636,7 +1719,13 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   const sprint=keys.shift||gp?.held(1)||gp?.held(10)?1:THREE.MathUtils.smoothstep(Math.hypot(stick.x,stick.y),.68,1);
   const speed=target?5.3:3.3+2.9*sprint;
   let stride=0;
-  if(moving){const l=Math.hypot(mx,mz),sp=speed*dt*Math.min(1,l);const step=target?Math.min(sp,Math.hypot(target.x-player.position.x,target.z-player.position.z)):sp;const before=player.position.clone();player.position.x+=mx/l*step;player.position.z+=mz/l*step;collide(player.position);
+  if(moving){const l=Math.hypot(mx,mz),sp=speed*dt*Math.min(1,l);const step=target?Math.min(sp,Math.hypot(target.x-player.position.x,target.z-player.position.z)):sp;const before=player.position.clone();
+    const parts=Math.max(1,Math.ceil(step/.22));
+    for(let i=0;i<parts;i++){
+      player.position.x+=mx/l*step/parts;
+      player.position.z+=mz/l*step/parts;
+      collide(player.position);
+    }
     const prog=player.position.distanceTo(before);if(target&&prog<sp*.2){stuck+=dt;if(stuck>.6){stopWalking();cmsg("Vägen är blockerad. Prova en annan plats.",2)}}else stuck=0;
     stride=Math.min(1,prog/Math.max(.001,dt*2));
     AUD?.score(prog,S.st,false);
@@ -1714,7 +1803,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   }
   if(morning)inquiry.dedication.frame(camera,head,S.inquiry?.choice==="class");
   const dir=camera.position.clone().sub(head),full=dir.length();dir.normalize();
-  ray.set(head,dir);ray.far=full;const hb=ray.intersectObjects(BLOCK,true)[0];ray.far=Infinity;
+  ray.set(head,dir);ray.far=full;const hb=cameraObstacle(head,camera.position);ray.far=Infinity;
   if(hb)camera.position.copy(head).addScaledVector(dir,Math.max(.55,hb.distance-.32));
   hideCrowns(head);camera.lookAt(head);
   player.visible=!inspect&&!morning&&(!person||player.position.distanceTo(camera.position)>1.9);

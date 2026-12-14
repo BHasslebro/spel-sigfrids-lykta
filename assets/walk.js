@@ -18,6 +18,7 @@ function walkingPath(start,end,boxes,circles){
     }
     return true;
   }
+  if(end.x>=-100&&end.x<=100&&end.z>=-80&&end.z<=44&&clear(start,end))return [end];
   const distance=p=>(p.x-end.x)**2+(p.z-end.z)**2;
   const queue=[],parent=new Int32Array(width*height).fill(-1);
   let nearest=-1, best=Infinity;
@@ -51,4 +52,40 @@ function walkingPath(start,end,boxes,circles){
     route.push(from);
   }
   return route;
+}
+
+// Mått i meter från blender/domkyrkan.py och stallning.py. Blender-y blir -z.
+// Kroppens radie läggs till av rörelsen respektive vägplaneringen.
+function churchFootprint(){
+  const boxes=[
+    [-23.28,-13.52,-10.68,10.68], // ställningen
+    [-21.7,-21.1,10.68,10.85], // stegen
+    [-14.5,22.5,-9.5,9.5], // långhusets sockel
+    [22,33.12,-6,6], // kor med sockel
+    [20.5,27.5,-11,-6], // sakristia
+    [23.2,24.8,-11.16,-11], // dörr
+    [33.12,33.72,3.25,3.85] // Sm 10
+  ];
+  for(let x=-11;x<=19;x+=6){
+    boxes.push([x-.6,x+.6,9,10.6],[x-.6,x+.6,-10.6,-9]);
+  }
+  return boxes;
+}
+
+// En cirkel kan glida runt hörnet utan att fastna i en fyrkantig marginal.
+function slideAroundBox(p,box,r){
+  const [a,b,c,d]=box;
+  if(p.x<=a-r||p.x>=b+r||p.z<=c-r||p.z>=d+r)return;
+  const dx=p.x-Math.max(a,Math.min(b,p.x)),dz=p.z-Math.max(c,Math.min(d,p.z));
+  const dist=Math.hypot(dx,dz);
+  if(dist>0){
+    if(dist<r){p.x+=dx*(r/dist-1);p.z+=dz*(r/dist-1)}
+    return;
+  }
+  // Ett äldre sparläge kan ligga inne i en modell.
+  const side=Math.min(p.x-a,b-p.x,p.z-c,d-p.z);
+  if(side===p.x-a)p.x=a-r;
+  else if(side===b-p.x)p.x=b+r;
+  else if(side===p.z-c)p.z=c-r;
+  else p.z=d+r;
 }

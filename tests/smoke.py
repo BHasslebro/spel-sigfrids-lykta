@@ -484,6 +484,18 @@ def controls(page, url):
         client.send("Input.dispatchTouchEvent", {"type": "touch" + event, "touchPoints": [
             dict(x=x, y=y, id=i) for i, (x, y) in enumerate(points)]})
 
+    # Walk through the old invisible wall on both sides of the choir.
+    for z in [7, -7]:
+        x, last_z = page.evaluate("""z=>{
+            const p=g.player.position, saved=p.clone(), yaw=g.camS.yaw;
+            p.set(35,0,z);g.camS.yaw=Math.PI/2;g.keys.w=1;
+            const ms=z>0?50:100;
+            for(let i=0;i<1800/ms;i++)nextFrame(time+=ms);
+            const result=[p.x,p.z];
+            g.keys.w=0;p.copy(saved);g.camS.yaw=yaw;tick();
+            return result;
+        }""", z)
+        assert abs(x-29.06) < .01 and abs(last_z-z) < .01, (x, last_z)
     # Start clear of the stick, then steer the camera independently with thumb two.
     yaw = page.evaluate("g.camS.yaw")
     send("Start", (126, 633))

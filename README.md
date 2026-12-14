@@ -84,9 +84,10 @@ python blender/packa.py
 python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb putshus2.glb putshus3.glb trahus.glb bibliotek.glb person.glb bil.glb
 ```
 
-## Kameratester
+## Tester av kamera och förflyttning
 
 Kör `node tests/camera.js` för att testa styrning och muslås med simulerade tangenttryck och musrörelser.
+Kör `node tests/walk.js` för att kontrollera passagerna vid koret, vägen runt kyrkan och kollisioner vid hörn. Uppdatera `churchFootprint()` i `assets/walk.js` när väggarna i Blender flyttas.
 
 ## Webbläsartester
 
