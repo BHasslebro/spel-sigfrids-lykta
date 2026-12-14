@@ -42,7 +42,14 @@
   finishDialog();
   for(let n=1;n<=4;n++){walk();check(game.S.st===n,'Stage '+n)}
   walk();
-  check(game.inSak,'Enter sacristy');
+  check(!byId('threshold').hidden&&!game.inSak,'Sacristy entrance');
+  const door=game.IT.door.obj;
+  for(let i=0;i<34;i++)tick();
+  check(door.parent===game.SAK.scene&&door.children[0].rotation.y>1,'Door swings open');
+  for(let i=0;i<50;i++)tick();
+  check(byId('threshold').hidden&&game.inSak,'Enter sacristy');
+  check(door.parent===game.scene&&game.SAK.backWall.visible,'Restore door and rear wall');
+  finishDialog();
   for(const name of ['lucka','klocka','lada','avr','skrin']){
     game.sakUse(game.SAK.hot.findIndex(h=>h.id===name));
     finishDialog();

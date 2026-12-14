@@ -154,6 +154,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <button id="stay" class="action">Tillbaka till äventyret</button>
     </div>
     <div id="stick" hidden aria-label="Styrspak"><i></i></div>
+    <div id="threshold" hidden>
+      <button id="skipDoor" class="action" type="button">Hoppa över ›</button>
+    </div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
       <div class="location">Växjö<small>Juni 1959</small></div>
@@ -397,6 +400,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/choir.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy.js"></script>
+<script src="assets/threshold.js"></script>
 <script src="assets/twilight.js"></script>
 <script src="assets/seals.js"></script>
 <script src="assets/scaffold.js"></script>
@@ -771,7 +775,9 @@ const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#
   const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,6,16),m);r.rotation.x=Math.PI/2;keyRing.add(r);
   for(const a of[.3,1.4,2.6]){const k=new THREE.Mesh(new THREE.BoxGeometry(.05,.02,.26),m);k.position.set(Math.cos(a)*.22,0,Math.sin(a)*.22);k.rotation.y=-a;keyRing.add(k)}
   keyRing.position.set(-25.4,.06,12.6);scene.add(keyRing)}
-const door=mesh(new THREE.BoxGeometry(1.6,2.8,.2),lam("#5a3a26"),24,1.4,-11.06);
+const portal=sacristyDoor(ctex,TX.granit),door=portal.door;
+scene.add(door);
+let entrance=null;
 const lantern=new THREE.Group();{const gm=new THREE.MeshLambertMaterial({color:"#2a2620"}),glow=new THREE.MeshBasicMaterial({color:"#ffd27a"});
   const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.8,.6),glow);lantern.add(b);const t=new THREE.Mesh(new THREE.ConeGeometry(.5,.4,4),gm);t.rotation.y=Math.PI/4;t.position.y=.6;lantern.add(t);
   for(const x of [-.3,.3])for(const z of [-.3,.3]){
@@ -881,6 +887,11 @@ const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
 let route=[],target=null,pendingAct=null,stuck=0,near=null;const keys={};
 addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
+  if(entrance?.active){
+    e.preventDefault();
+    if(!e.repeat&&["escape"," ","enter","e"].includes(k))entrance.end();
+    return
+  }
   if(movie.active){movie.end();e.preventDefault();return}
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
   if(!$("dlg").hidden){
@@ -944,7 +955,7 @@ function useKey(){if(!$("dlg").hidden){const b=$("opts").querySelector("button.m
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),groundP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function freeRoam(){
-  return !inSak&&!movie.active&&!remembering&&!ascent.current&&!mystery.modal&&!mystery.crossing&&
+  return !inSak&&!entrance?.active&&!movie.active&&!remembering&&!ascent.current&&!mystery.modal&&!mystery.crossing&&
     !inquiry.active&&!press.active&&$("lock").hidden&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
 }
 const explore=createExploration({options:preferences,stick,canvas:cv,scene,player,cam:camS,defaults:initialCam,state:()=>S,save,click,free:freeRoam,collide});
@@ -1135,8 +1146,8 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
   else if(k==="door"){
     if(st<4)say("Sakristian",["Dörren till sakristian är låst."]);
-    else if(st===4)say("Sakristian",["Nyckeln passar. Dörren gnisslar upp, och det luktar stearin och gamla böcker."],[["Stanna ute",null],["Gå in",enterSak]]);
-    else say("Sakristian",["Det luktar stearin och gamla böcker. Här finns inget mer du behöver."],[["Gå in ändå",enterSak],["Okej",null]])}
+    else if(st===4)say("Sakristian",[S.sak.seen?"Du har fortfarande nyckeln. Det finns mer att undersöka där inne.":"Nyckeln passar. På andra sidan dörren borde avritningen finnas kvar."],[["Stanna ute",null],["Gå in",openSacristy]]);
+    else say("Sakristian",["Det luktar stearin och gamla böcker. Här finns inget mer du behöver."],[["Gå in ändå",openSacristy],["Okej",null]])}
   else if(k==="stone"){
     const inspect=(lines,choices)=>say("Runstenen",lines,choices,null,"inscription");
     if(st<5)inspect(["En grå sten med ett runband som slingrar sig som en orm. Färgen har nästan regnat bort, och bara några runor syns.",
@@ -1457,7 +1468,7 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
   const hs=(o,id,name)=>{o.userData.hs=SAK.hot.length;SAK.hot.push({id,name,obj:o})};
   // golv, väggar och tunnvalv
   add(new THREE.PlaneGeometry(7,5).rotateX(-Math.PI/2),golv,0,0,0);
-  add(new THREE.BoxGeometry(7.6,3.2,.3),kalk,0,1.6,-2.65);add(new THREE.BoxGeometry(7.6,3.2,.3),kalk,0,1.6,2.65);add(new THREE.BoxGeometry(.3,3.2,5.6),kalk,3.65,1.6,0);
+  add(new THREE.BoxGeometry(7.6,3.2,.3),kalk,0,1.6,-2.65);SAK.backWall=add(new THREE.BoxGeometry(7.6,3.2,.3),kalk,0,1.6,2.65);add(new THREE.BoxGeometry(.3,3.2,5.6),kalk,3.65,1.6,0);
   add(new THREE.BoxGeometry(.8,1,5.6),kalk,-3.9,.5,0);add(new THREE.BoxGeometry(.8,.6,5.6),kalk,-3.9,2.9,0);add(new THREE.BoxGeometry(.8,1.6,2.3),kalk,-3.9,1.8,1.55);add(new THREE.BoxGeometry(.8,1.6,1.9),kalk,-3.9,1.8,-1.75);
   const vault=add(new THREE.CylinderGeometry(3.5,3.5,5.3,28,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),kalk,0,3.2,0);vault.scale.y=.36;vault.material=kalk.clone();vault.material.side=THREE.DoubleSide;
   for(const z of[-2.5,2.5]){const l=add(new THREE.CircleGeometry(3.5,28,0,Math.PI),kalk,0,3.2,z);l.scale.y=.36;if(z>0)l.rotation.y=Math.PI}
@@ -1531,6 +1542,13 @@ function sakUI(){
   }
   $("sakOut").classList.toggle("ready",has("card")&&has("draw"));
   ui()
+}
+entrance=sacristyEntrance({portal,room:SAK,renderer,finish:enterSak,audio:()=>AUD});
+function openSacristy(){
+  if(Summer.reduced.matches||S.sak.seen){enterSak();return}
+  stopWalking();releaseKeys();desktopLook.stop();
+  SAK.amb.intensity=.47;
+  entrance.start();
 }
 function enterSak(){
   inSak=true;stopWalking();releaseKeys();
@@ -1644,6 +1662,13 @@ function loop(now){
   if(camera.view?.enabled)camera.clearViewOffset();
   if(desktopLook.active()&&!freeRoam())desktopLook.stop();
   const gp=readPad();
+  if(entrance.active){
+    if(!document.hidden){
+      if(gp?.pressed(0)||gp?.pressed(1))entrance.end();
+      else entrance.frame(elapsed,camera.aspect);
+    }
+    requestAnimationFrame(loop);return
+  }
   if(inquiry.active){
     if(gp?.pressed(1))$("investigate").close();
     else if(gp)padSelect($("investigate"),gp);

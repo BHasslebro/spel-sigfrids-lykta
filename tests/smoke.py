@@ -183,6 +183,8 @@ def investigation(page, url):
     assert page.evaluate("g.S.st===4 && g.S.inquiry.choice==='class' && g.S.focused==='main'")
     guide()
     advance()
+    assert page.locator("#threshold").is_visible()
+    page.tap("#skipDoor")
     assert page.evaluate("g.inSak && g.S.inv.filter(k=>k==='skey').length===1")
     page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
     advance(2)
@@ -236,6 +238,8 @@ def investigation(page, url):
         g.S.st===4 && g.S.inv.join()==='skey' && g.S.beam===1 && g.S.flames===2""")
     guide()
     advance()
+    assert page.locator("#threshold").is_visible()
+    page.keyboard.press("Escape")
     assert page.evaluate("g.inSak")
     page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
     advance(2)
@@ -621,6 +625,30 @@ def mobile(page, url):
     assert "Fortsätt" in page.locator("#start").inner_text()
 
 
+def doorway(page, url):
+    fixed_clock(page)
+    page.add_init_script("""
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:4,inv:['skey'],sak:{}}));
+    """)
+    for reduced in (False, True):
+        page.emulate_media(reduced_motion="reduce" if reduced else "no-preference")
+        page.goto(url + "1959.html")
+        page.evaluate("""window.g=sigfrid1959;window.time=performance.now();
+            window.tick=()=>nextFrame(time+=50);tick();
+            window.visitDoor=()=>{g.act('door');document.querySelector('#opts .main').click()};
+            visitDoor();tick()""")
+        if not reduced:
+            assert page.locator("#threshold").is_visible()
+            assert page.evaluate("!g.S.sak.seen && !g.inSak")
+            page.evaluate("""navigator.getGamepads=()=>[{axes:[0,0,0,0],buttons:[{pressed:true}]}];tick()""")
+        assert page.evaluate("g.inSak && g.S.sak.seen && g.SAK.backWall.visible")
+        assert page.locator("#threshold").is_hidden()
+        page.evaluate("""document.querySelector('#opts .main').click();
+            document.querySelector('#opts .main').click();g.exitSak();visitDoor()""")
+        assert page.evaluate("g.inSak && g.IT.door.obj.parent===g.scene")
+        assert page.locator("#threshold").is_hidden()
+
+
 def sacristy(page, url):
     fixed_clock(page)
     page.add_init_script("""
@@ -695,8 +723,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (investigation, controls, photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (investigation, controls, mobile, sacristy, flames, scaffold, photographer)
+        for test in (investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []
