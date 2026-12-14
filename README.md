@@ -62,6 +62,10 @@ Kommunens kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförv
 - `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
 - `vendor/` innehåller three.js r147 och GLTFLoader under MIT-licens. Typsnitten Cinzel, Cormorant Garamond, Manrope och Noto Sans Runic kommer från Fontsource. Licenstexterna ligger intill filerna.
 
+### Miljön vid koret
+
+`assets/choir.js` skapar sockeln, lövskuggorna, växterna och småstenarna vid östväggen. Ljuset följer väder och skymning. Vyn när du undersöker stenen anpassar sig till dialogrutans storlek och respekterar inställningen för minskad rörelse. Sockeln och växtligheten är fria gestaltningar.
+
 ### Runstenen Sm 10
 
 [Runestone Sm10.JPG](https://commons.wikimedia.org/wiki/File:Runestone_Sm10.JPG) av Pieter Kuiper (2008), Wikimedia Commons, används under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fotot och spelets bearbetningar av stenen i `assets/sm10-data.js` och `assets/sm10.js` delas under samma licens. Fotot har förminskats och konverterats till WebP. Konturen och de röda spåren ligger till grund för modellen, den slitna framsidan, avritningen och ytan som går att måla. Sidor och baksida har en AI-genererad textur med fotot som förlaga.

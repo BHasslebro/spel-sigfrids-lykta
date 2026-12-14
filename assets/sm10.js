@@ -140,6 +140,5 @@ function createSm10(art,painted){
     ctx.globalCompositeOperation='source-over';ctx.strokeStyle='#77644a';ctx.lineWidth=3;ctx.stroke(outline);
     g.drawImage(drawing,70,30,200,370);
   }
-  return {stone,worn,mask,red,glow,show,ready,sketch,
-    closeup:()=> (painted()?red:worn).toDataURL('image/webp',.9)};
+  return {stone,worn,mask,red,glow,show,ready,sketch};
 }

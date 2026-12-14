@@ -394,6 +394,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/characters.js"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
+<script src="assets/choir.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy.js"></script>
 <script src="assets/twilight.js"></script>
@@ -491,6 +492,8 @@ const SPL=document.createElement("canvas");SPL.width=SP.w*SP.ppm;SPL.height=SP.h
   for(const [x,z] of [[-36,0],[46,0],[12,-23],[40,23]])spot(x,z,2.2,"rgb(0,140,0)",6);// i grindarna
   for(let x=-58;x<=-38;x+=5)for(const z of[-17,17])spot(x,z,2.6,"rgb(0,80,0)",8);// tunt gräs under lindarna
   for(const pts of G)path(pts,3.3,"rgb(255,0,0)",3);// gruset
+  path([[33.18,-5.7],[33.18,5.7]],.86,"rgb(255,0,0)",.55);
+  spot(33.7,3.55,1.08,"rgb(255,0,0)",.75);
   g.globalCompositeOperation="source-over"}
 const splatTex=new THREE.CanvasTexture(SPL);splatTex.flipY=false;
 const SPD=SPL.getContext("2d").getImageData(0,0,SPL.width,SPL.height).data;
@@ -512,6 +515,12 @@ const macroTex=(()=>{const c=document.createElement("canvas");c.width=c.height=2
       vec3 col=mix(gr,texture2D(tJord,w/4.).rgb,dirt*.8);col=mix(col,texture2D(tGrus,w/2.1).rgb*vec3(.82,.98,1.18)*mix(.89,1.05,fine),grav);
       float soft=max(grav,dirt);col*=mix(1.,mix(.86,.62,soft),uWet);// blött grus och jord mörknar mest
       float pud=smoothstep(.7,.84,soft*.3+texture2D(tMac,w/7.).r*.62+fine*.12)*smoothstep(.3,1.,uWet);col=mix(col,vec3(.13,.15,.17)+.05*fine,pud*.85);// pölar i gångar och trampat
+      // Kontakt med väggen och Sm 10 i själva markytan, även utan skuggkarta.
+      if(w.x>33. && w.x<34.6 && abs(w.y)<6.){
+        col*=mix(.32,1.,smoothstep(33.07,33.62,w.x));
+        vec2 foot=max(abs(w-vec2(33.58,3.55))-vec2(.07,.20),vec2(0.));
+        col*=mix(.14,1.,smoothstep(0.,.28,length(foot)));
+      }
       diffuseColor.rgb*=col;`)};
   const geo=new THREE.PlaneGeometry(520,306,1,1).rotateX(-Math.PI/2);mesh(geo,m,0,0,-107,false)}
 ground(-60,-32,-14,14,TX.sten,.04,3.2);// stenlagd plan framför västtornet (foto 1955)
@@ -674,8 +683,9 @@ player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;
 
 // ---------- runsten ----------
 const sm10=createSm10(window.SM10_ART,()=>S.painted);
-const stone=sm10.stone,drawRunes=sm10.show,stoneImg=sm10.closeup;
+const stone=sm10.stone,drawRunes=sm10.show;
 scene.add(stone);
+const choir=createChoir({scene,stone,compact,ctex,granite:TX.granit});
 
 // ---------- föremål och personer ----------
 const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#c9a443",emissive:"#5a4410"});
@@ -761,7 +771,7 @@ function surface(m){const s=SURF[m.name];if(!s||m.userData.tp)return;m.userData.
     sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nuniform sampler2D tpMap;uniform float tpScale;uniform float tpStr;uniform float uWet;varying vec3 vTpPos;varying vec3 vTpN;").replace("#include <map_fragment>",
       "#include <map_fragment>\n{vec3 w=pow(abs(vTpN),vec3(4.));w/=(w.x+w.y+w.z);vec3 q=vTpPos*tpScale;vec3 t=texture2D(tpMap,q.zy).rgb*w.x+texture2D(tpMap,q.xz).rgb*w.y+texture2D(tpMap,q.xy).rgb*w.z;diffuseColor.rgb*=mix(vec3(1.),t*1.14,tpStr)*mix(1.,.74-.12*w.y,uWet);}")};
   m.needsUpdate=true}
-const applyChurchMaterial=createChurchMaterials({images:window.SIGFRID_SURFACES,gravel,wet:WEATHER_U.uWet,compact});
+const applyChurchMaterial=createChurchMaterials({choir,images:window.SIGFRID_SURFACES,gravel,wet:WEATHER_U.uWet,compact});
 function finish(root,painted){root.traverse(o=>{if(!o.isMesh)return;const m=o.material;
   if(software)o.material=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,name:m.name});
   surface(o.material);
@@ -875,14 +885,17 @@ function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p
   p.x=Math.max(-100,Math.min(100,p.x));p.z=Math.max(-80,Math.min(44,p.z))}
 
 // ---------- dialog ----------
-let dlgOpen={free:true},lineStarted=0;
+let dlgOpen={free:true},lineStarted=0,inspectStarted=0;
 function say(who,lines,end,onLine,view=""){
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
   const actor=["arch","vakt","murare","elsa"].includes(talkTo);
   let i=0,seen=-1;
   dlgOpen={free:false};box.hidden=false;
-  box.classList.toggle("conversation",actor||view==="morning");
+  const inspect=view==="inscription";
+  if(inspect)inspectStarted=performance.now();
+  box.classList.toggle("inscription",inspect);
+  box.classList.toggle("conversation",actor||inspect||view==="morning");
   box.classList.toggle("morning",view==="morning");
   box.classList.toggle("tower",view==="tower"||view==="memory");
   const close=()=>{
@@ -1046,13 +1059,13 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     else if(st===4)say("Sakristian",["Nyckeln passar. Dörren gnisslar upp, och det luktar stearin och gamla böcker."],[["Stanna ute",null],["Gå in",enterSak]]);
     else say("Sakristian",["Det luktar stearin och gamla böcker. Här finns inget mer du behöver."],[["Gå in ändå",enterSak],["Okej",null]])}
   else if(k==="stone"){
-    const im=`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen${S.painted?" med rödmålade runor":" med slitna runor"}">`;
-    if(st<5)say("Runstenen",[im+"En grå sten med ett runband som slingrar sig som en orm. Färgen har nästan regnat bort, och bara några runor syns.",
+    const inspect=(lines,choices)=>say("Runstenen",lines,choices,null,"inscription");
+    if(st<5)inspect(["En grå sten med ett runband som slingrar sig som en orm. Färgen har nästan regnat bort, och bara några runor syns.",
       st<1?"Kanske vet arkitekten mer om den.":"Utan runradskortet och avritningen kan du inte tyda den."]);
-    else if(st===5)say("Runstenen",[im+"Du håller upp avritningen. Efter det första namnet fortsätter runbandet runt hela stenen. Hur mycket hann arkitekten läsa?"],[["Vänta lite",null],["Tyd runorna",openPuz]]);
-    else if(st===6)say("Runstenen",[im+"<i>Tyke reste denna sten efter Gunnar, Grims son.</i>",
+    else if(st===5)inspect(["Du håller upp avritningen. Efter det första namnet fortsätter runbandet runt hela stenen. Hur mycket hann arkitekten läsa?"],[["Vänta lite",null],["Tyd runorna",openPuz]]);
+    else if(st===6)inspect(["<i>Tyke reste denna sten efter Gunnar, Grims son.</i>",
       "På skylten står det alltså vem som reste stenen. Namnet på den han ville minnas har nästan regnat bort. Bredvid stenen står målarens burk med röd färg."],[["Vänta lite",null],["Börja måla",openPaint]]);
-    else say("Runstenen",[im+"<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>",im+"<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
+    else inspect(["<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>","<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
   else if(k==="ladder"){startClimb()}
   else if(k==="lantern"&&st===7&&!S.reply){
     const ending=(reply,words)=>()=>{
@@ -1074,10 +1087,10 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       "”Gunnar brukade vissla när han rodde. Jag hör det fortfarande när jag går förbi här.”<br><br>Tyke ser på dig. ”Kommer någon att säga hans namn när jag är borta?”"],
       choices,null,"memory")}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
-  say("Vid koret",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
+  say("Vid koret",[`När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
     "Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”En gång till.”"],
     [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. Det var härifrån arkitekten hörde rösten."],
-      [["Tillbaka vid stenen",null]],null,"tower")]])}
+      [["Tillbaka vid stenen",null]],null,"tower")]],null,"inscription")}
 
 // ---------- målning ----------
 let PT=null;
@@ -1317,6 +1330,7 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   rain.material.uniforms.uRain.value=rr;rain.material.uniforms.uWindR.value=c.w;rain.material.uniforms.uCam.value.copy(camera.position);rain.visible=rr>.01;
   for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
   twilight(dt,t,!!S.dusk,mystery.count()===3);
+  choir.update(Summer.reduced.matches?0:t,sun.intensity);
   if(AUD){AUD.score(0,S.st,false,mystery.crossing);const on=WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
 $("wxSnd").onclick=()=>{if(!Lykta.sound)$("audio").click();WX.sound=!WX.sound;if(WX.sound){startAudio();AUD?.ac.resume()}wxUI()};
@@ -1671,9 +1685,20 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   head.x+=cs*.3;head.z-=sn*.3;
   const person=!$("dlg").hidden&&(talkTo==="arch"||talkTo==="vakt"||talkTo==="murare"||talkTo==="elsa")&&IT[talkTo].obj;
   const morning=!$("dlg").hidden&&$("dlg").classList.contains("morning");
-  if((person||morning)&&camera.aspect>=1.36){
+  const inspect=!$("dlg").hidden&&$("dlg").classList.contains("inscription");
+  if((person||morning||inspect)&&camera.aspect>=1.36){
       const width=fig.clientWidth,height=fig.clientHeight;
       camera.setViewOffset(width,height,width*.245,0,width,height);
+  }
+  if(inspect){
+    // Lägg stenen i den fria delen av bilden. Behåll spelarens egen kameravinkel vid återgång.
+    const width=fig.clientWidth,height=fig.clientHeight;
+    const covered=camera.aspect>=1.36?0:Math.min(height*.76,$("dlg").offsetHeight+20);
+    if(covered)camera.setViewOffset(width,height,0,covered/2,width,height);
+    const approach=Summer.reduced.matches?0:Math.exp(-Math.max(0,now-inspectStarted)/540);
+    const distance=Math.max(1.86*height/(height-covered),1.02/camera.aspect)+approach*.33;
+    head.copy(stone.position);head.y=.57;
+    camera.position.copy(head).add(new THREE.Vector3(distance,.32,.44+approach*.26));
   }
   if(person){
     const pos=person.position;
@@ -1692,7 +1717,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   ray.set(head,dir);ray.far=full;const hb=ray.intersectObjects(BLOCK,true)[0];ray.far=Infinity;
   if(hb)camera.position.copy(head).addScaledVector(dir,Math.max(.55,hb.distance-.32));
   hideCrowns(head);camera.lookAt(head);
-  player.visible=!morning&&(!person||player.position.distanceTo(camera.position)>1.9);
+  player.visible=!inspect&&!morning&&(!person||player.position.distanceTo(camera.position)>1.9);
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0&&!S.inquiry&&!mystery.count()&&!S.beam&&!S.photos?.length&&!explore.resumed)intro();

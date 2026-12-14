@@ -1,6 +1,6 @@
 /* Ytor för 1959. GLB-filerna innehåller färg och normaler men inga UV-koordinater.
    Beräkna dem en gång, så räcker en enda texturläsning per pixel för färgen. */
-function createChurchMaterials({images,gravel,wet,compact}){
+function createChurchMaterials({choir,images,gravel,wet,compact}){
   const textures={};
   for(const [key,src] of Object.entries(images||{})){
     textures[key]=new Promise(resolve=>{
@@ -89,7 +89,7 @@ function createChurchMaterials({images,gravel,wet,compact}){
         m.bumpMap=t;
         m.bumpScale=key==='tegel'?-.012:.006;
       }
-      m.onBeforeCompile=rain;
+      m.onBeforeCompile=key==="puts"?sh=>{rain(sh);choir.illuminate(sh)}:rain;
       m.needsUpdate=true;
     });
   };

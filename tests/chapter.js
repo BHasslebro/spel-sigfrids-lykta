@@ -83,10 +83,15 @@
   game.renderPaint();
   game.measure();
   byId('pdone').click();
+  tick();
+  const choir=game.scene.getObjectByName('Östra koret');
+  check(choir?.children.length && choir.children.every(m=>m.geometry.attributes.position.array.every(Number.isFinite)),'Choir geometry');
+  check(byId('dlg').classList.contains('inscription')&&!game.player.visible,'Stone close-up');
   document.querySelector('#opts .main').click();
   document.querySelector('#opts .main').click();
   check(byId('dlg').classList.contains('tower'),'Look up at the lantern');
   tick();
+  check(game.player.visible,'Leave stone close-up');
   finishDialog();
   check(game.S.st===7,'Paint completed');
   walk();
