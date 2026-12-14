@@ -70,6 +70,15 @@
   }
   finishDialog();
   check(game.PT,'Paint runes');
+  const size=new THREE.Box3().setFromObject(game.IT.stone.obj).getSize(new THREE.Vector3());
+  check(Math.abs(size.y-1.15)<.01 && Math.abs(size.z-.58)<.02,'Sm 10 scale');
+  check(game.PT.cells.length>1500,'Missing rune band');
+  game.stroke(300,1010);game.renderPaint();game.measure();
+  check(game.PT.pct===0,'Paint stuck to the uncarved foot');
+  game.PT.last=null;
+  game.stroke(0,420);game.stroke(600,420);game.renderPaint();game.measure();
+  check(game.PT.pct>0 && game.PT.pct<.2,'Brush missed the inscription');
+  game.PT.last=null;
   for(let y=0;y<1120;y+=20){game.stroke(0,y);game.stroke(600,y)}
   game.renderPaint();
   game.measure();

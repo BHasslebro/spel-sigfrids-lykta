@@ -12,7 +12,7 @@ function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player
   for(const key of Object.keys(names)){
     if(typeof stored?.[key]==='string'&&stored[key].startsWith('data:image/jpeg;base64,'))shots[key]=stored[key];
   }
-  const centers={arch:1.55,vakt:1.4,stone:.89};
+  const centers={arch:1.55,vakt:1.4,stone:.58};
   let yaw=0,pitch=0,dirty=false,expose=false,bw=false,current='extra',drag=null;
   const held=new Set();
   const found=()=>subjects.filter(key=>shots[key]);
@@ -63,7 +63,7 @@ function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player
   const point=key=>{
     const v=items[key].obj.position.clone();
     v.y+=centers[key];
-    if(key==='stone')v.x+=.18;
+    if(key==='stone')v.x+=.1;
     return v;
   };
   function identify(){
@@ -113,7 +113,17 @@ function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player
   }
   function shoot(){
     const before=complete();
+    // Behåll bildkällan också när spelaren sparar en närbild på stenen.
+    if(current==='stone'){
+      ctx.save();
+      ctx.fillStyle='#061822dc';ctx.fillRect(0,674,720,46);
+      ctx.fillStyle='#fff4df';ctx.font='15px sans-serif';ctx.textAlign='center';
+      ctx.fillText('Sm 10 · efter Pieter Kuiper · CC BY-SA 3.0 · creativecommons.org/licenses/by-sa/3.0/',360,691,700);
+      ctx.fillText('commons.wikimedia.org/wiki/File:Runestone_Sm10.JPG',360,711);
+      ctx.restore();
+    }
     shots[current]=lens.toDataURL('image/jpeg',.87);
+    dirty=true;
     Lykta.store(storeKey,shots);
     const saved=Lykta.read(storeKey)?.[current]===shots[current];
     state().photos=found();save();ui();

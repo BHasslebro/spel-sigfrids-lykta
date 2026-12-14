@@ -84,11 +84,30 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .pbox{max-width:820px}
 .pgrid{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
-#pcv{height:min(66vh,620px);width:auto;aspect-ratio:600/1120;touch-action:none;cursor:crosshair;border-radius:8px;background:#6f8a6a}
+#pcv{height:min(66vh,620px);width:auto;aspect-ratio:600/1120;touch-action:none;cursor:crosshair;border-radius:8px;background:radial-gradient(ellipse at 45% 45%,#344b51,#071923);box-shadow:inset 0 0 0 1px #ffdc9455}
 .pside{display:flex;flex-direction:column;gap:10px}
 .pmeter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.pmeter span{display:block;height:100%;width:0;background:#c0392b;transition:width .2s}
 #pstat{margin:0;font-size:18px}.pfact{margin:0;color:var(--mute)}
-@media (max-width:700px){.pgrid{grid-template-columns:1fr}#pcv{height:56vh;margin:0 auto}}
+@media (max-width:700px), (max-height:520px){
+  .pbox{padding:10px 14px}
+  .pbox h2{font-size:23px}
+  .pbox .lead{font-size:15px;margin:2px 0 8px}
+  .pgrid{gap:10px}
+  .pside{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  .pside p,.pmeter{grid-column:1/-1}
+  .pmeter{height:7px}
+  #pstat{font-size:16px}
+  .pfact{font-size:14px;line-height:1.35;order:1}
+  #pclose2{grid-column:1;grid-row:3}
+  #pdone{grid-column:2;grid-row:3}
+}
+@media (max-width:700px) and (orientation:portrait){
+  .pgrid{grid-template-columns:1fr}
+  #pcv{height:min(56vh,140vw);margin:0 auto}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #pcv{height:62vh}
+}
 @media (max-width:900px){main{grid-template-columns:1fr}.hint{display:none}.keys{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.keys button.bad{animation:none}}
 </style>
@@ -314,9 +333,12 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <li>Enligt en informationsskylt hittades stenen 1813 i östra väggen, dold under puts.</li>
       <li>Ordet ”viking” kan betyda att Tyke hade varit i viking, eller skilja honom från andra med samma namn.</li>
       <li>Domkyrkan renoverades 1957–1959. Då fick västtornen spiror.</li>
-      <li>Runorna i spelet är skrivna i vanlig stavning efter översättningen. De är ingen exakt avskrift av stenen.</li>
+      <li>Stenen är ungefär 1,15 meter hög och 58 centimeter bred. Ristningen följer ett fotografi av Sm 10. Runorna i ordpusslet är förenklade för att underlätta läsningen.</li>
     </ul>
-    <p class="src">Källor: <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
+    <p class="src">Källor · <a href="https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10" target="_blank" rel="noopener">Smålands runinskrifter 10</a> · <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
+  </div>
+  <div class="card"><h2>Runstenen i spelet</h2>
+    <p class="src">Fotot <a href="https://commons.wikimedia.org/wiki/File:Runestone_Sm10.JPG" target="_blank" rel="noopener">Runestone Sm10.JPG</a> av Pieter Kuiper (2008) ligger till grund för stenens form, ristning och avritning. Djupet är uppskattat och sidornas yta är AI-genererad. Fotot och bearbetningarna av stenen delas under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
   </div>
   <div class="card"><h2>Mus och tangentbord</h2><p>Gå med WASD eller piltangenterna. Kameran följer med i svängarna. Tryck F för att styra blicken med musen. Vänsterklicka eller tryck E för att prata eller undersöka. Esc släpper musen. Du kan också vrida kameran med Z och X.</p></div>
   <div class="card"><h2>Spelhjälp</h2>
@@ -335,7 +357,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <div class="box">
     <div class="prog" id="prog"><span></span><span></span><span></span></div>
     <h2 id="puzH">Tyd runorna</h2>
-    <p class="lead" id="puzLead">Avritningen visar tre ord. Jämför formerna med runradskortet och skriv av dem rune för rune.</p>
+    <p class="lead" id="puzLead">Vi läser tre delar av inskriften. Jämför med runradskortet och skriv av en runa i taget.</p>
     <div class="word run" id="pword"></div>
     <div class="slots" id="pslots"></div>
     <div class="keys" id="pkeys"></div>
@@ -347,7 +369,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <div class="modal" id="pnt" hidden role="dialog" aria-modal="true" aria-labelledby="pntH">
   <div class="box pbox">
     <h2 id="pntH">Måla runorna</h2>
-    <p class="lead">Dra penseln över runorna och runbandet – med musen, fingret eller piltangenterna och mellanslag. Färgen fastnar bara i de inhuggna spåren.</p>
+    <p class="lead">Följ spåren med fingret eller musen. Med tangentbord håller du ned mellanslag och styr med pilarna.</p>
     <div class="pgrid">
       <canvas id="pcv" width="600" height="1120" aria-label="Runstenen. Måla över runorna."></canvas>
       <div class="pside">
@@ -355,7 +377,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
         <p id="pstat" aria-live="polite">0 % av runorna är målade.</p>
         <p class="pfact" id="pfact">Runstenar målades från början. Rött, svart och vitt var vanliga färger, gjorda av bland annat järnoxid och sot.</p>
         <button class="main" id="pdone" disabled>Klart</button>
-        <button id="pclose2">Vänta, jag fortsätter sen</button>
+        <button id="pclose2">Avbryt</button>
       </div>
     </div>
   </div>
@@ -370,6 +392,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ui.js"></script>
 <script src="assets/summer.js"></script>
 <script src="assets/characters.js"></script>
+<script src="assets/sm10-data.js"></script>
+<script src="assets/sm10.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy.js"></script>
 <script src="assets/twilight.js"></script>
@@ -402,8 +426,6 @@ const WORDS=[
   why:"Det fanns ingen g-runa: ᚴ stod för både k och g. Dubbla bokstäver skrevs bara en gång. <b>kunar</b> är alltså <b>Gunnar</b>."},
  {r:"ᚴᚱᛁᛘᛋ ᛋᚢᚾ",q:"Vems son var Gunnar?",opts:["Grims son","Krims sun","Grimas son"],ok:0,
   why:"Igen är ᚴ ett g, och ᚢ i <b>sun</b> är vårt o. Ändelsen -s visar vems: <b>Grims son</b>."}];
-// stenens runband, skrivet i vanlig runsvensk stavning efter översättningen
-const BAND="ᛏᚢᚴᛁ᛫ᚱᛅᛁᛋᛏᛁ᛫ᛋᛏᛅᛁᚾ᛫ᚦᛅᚾᛋᛁ᛫ᛅᚠᛏᛁᛦ᛫ᚴᚢᚾᛅᚱ᛫ᚴᚱᛁᛘᛋ᛫ᛋᚢᚾ᛫ᚴᚢᚦ᛫ᚼᛁᛅᛚᛒᛁ᛫ᛋᛅᛚᚢ᛫ᚼᛅᚾᛋ",INNER="ᛏᚢᚴᛁ᛫ᚢᛁᚴᛁᚴᛦ";
 
 // ---------- 3D ----------
 const fig=$("fig"),cv=$("cv");
@@ -651,39 +673,9 @@ const player=figure({hero:true,build:{h:.94,w:.96},acc:["har_kort"],col:{rock:"#
 player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;
 
 // ---------- runsten ----------
-function stoneBase(g,k){g.save();g.scale(k,k);g.fillStyle="#a7a296";g.beginPath();g.moveTo(26,548);g.lineTo(18,150);g.quadraticCurveTo(40,30,150,14);g.quadraticCurveTo(262,30,282,150);g.lineTo(276,548);g.closePath();g.fill();
-  g.globalAlpha=.25;for(let i=0;i<260;i++){g.fillStyle=i%2?"#8d887c":"#bdb8ab";g.fillRect(20+((i*97)%260),20+((i*61)%520),3+(i%5),3+(i%4))}g.globalAlpha=1;g.restore()}
-function stoneImg(){const c=document.createElement("canvas");c.width=300;c.height=560;const g=c.getContext("2d");stoneBase(g,1);g.drawImage(runeTex,10,24,280,520);return c.toDataURL()}
-const runeTex=document.createElement("canvas");runeTex.width=512;runeTex.height=1024;
-const stoneTex=new THREE.CanvasTexture(runeTex);stoneTex.encoding=THREE.sRGBEncoding;
-function drawRunes(target,mode){const cv0=target||runeTex,g=cv0.getContext("2d");g.clearRect(0,0,512,1024);mode=mode||(S.painted?"painted":"worn");
-  const PAINTED=mode!=="worn",paint=mode==="mask"?"#ffffff":"#c0392b",line=PAINTED?paint:"#6d6258";
-  const pts=[];const up=(x,y0,y1)=>{for(let y=y0;y>=y1;y-=4)pts.push([x,y])};
-  up(118,930,330);for(let a=Math.PI;a>=0;a-=.02)pts.push([256+138*Math.cos(a),330-138*Math.sin(a)]);for(let y=330;y<=930;y+=4)pts.push([394,y]);
-  // bandets kanter
-  g.lineWidth=9;g.lineCap="round";
-  for(const off of[-30,30]){g.beginPath();pts.forEach(([x,y],i)=>{const [nx,ny]=nrm(i);i?g.lineTo(x+nx*off,y+ny*off):g.moveTo(x+nx*off,y+ny*off)});g.strokeStyle=line;g.globalAlpha=PAINTED?1:.5;g.stroke()}
-  function nrm(i){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l,dx/l]}
-  // ormhuvud och svans
-  g.beginPath();g.ellipse(118,960,34,22,0,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(394,930);g.quadraticCurveTo(430,990,360,1000);g.stroke();
-  // runor längs bandet
-  const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  const total=len[len.length-1],n=[...BAND].length,step=total/(n+1);
-  g.font='bold 40px "Noto Sans Runic","Segoe UI Historic",serif';g.textAlign="center";g.textBaseline="middle";
-  let k=0,j=0;for(const ch of BAND){k++;const d=k*step;while(j<len.length-1&&len[j]<d)j++;const [x,y]=pts[j],[nx,ny]=nrm(j);
-    g.save();g.translate(x,y);g.rotate(Math.atan2(ny,nx)+Math.PI/2);g.globalAlpha=PAINTED?1:.25+.4*((k*7919)%13)/13;g.fillStyle=PAINTED?paint:"#6d6258";g.fillText(ch,0,0);g.restore()}
-  // inre rad
-  g.save();g.translate(256,820);g.rotate(-Math.PI/2);g.font='bold 36px "Noto Sans Runic","Segoe UI Historic",serif';g.textAlign="left";
-  [...INNER].forEach((ch,i)=>{g.globalAlpha=PAINTED?1:.22+.25*((i*31)%7)/7;g.fillStyle=PAINTED?paint:"#6d6258";g.fillText(ch,i*40,0)});g.restore();
-  g.globalAlpha=1;if(cv0===runeTex)stoneTex.needsUpdate=true}
-const stone=new THREE.Group();{
-  const geo=new THREE.BoxGeometry(1.05,1.75,.46,6,10,3),p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=(y+.875)/1.75;
-    x*=1-.28*Math.max(0,t-.55)*2;if(t>.85)y-=Math.abs(x)*.5;const n=Math.sin(x*9+y*7)*.018+Math.sin(y*13-z*11)*.014;p.setXYZ(i,x+n,y+n*.6,z+n)}
-  geo.computeVertexNormals();const st=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:"#a8a397",flatShading:true}));st.position.y=.86;st.castShadow=st.receiveShadow=true;stone.add(st);
-  const face=new THREE.Mesh(new THREE.PlaneGeometry(.86,1.5),new THREE.MeshLambertMaterial({map:stoneTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));face.position.set(0,.84,.262);stone.add(face);
-  stone.position.set(33.6,0,3.55);stone.rotation.y=Math.PI/2;scene.add(stone)}
-drawRunes();if(document.fonts&&document.fonts.load)document.fonts.load('34px "Noto Sans Runic"',"ᚠᚢ").then(()=>drawRunes()).catch(()=>{});
+const sm10=createSm10(window.SM10_ART,()=>S.painted);
+const stone=sm10.stone,drawRunes=sm10.show,stoneImg=sm10.closeup;
+scene.add(stone);
 
 // ---------- föremål och personer ----------
 const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#c9a443",emissive:"#5a4410"});
@@ -791,7 +783,7 @@ loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:fal
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};
   for(const [col,x,z,r] of CARS)BLOCK.push(car(col,x,z,r));movingCar=car("#5d2a2a",-120,-52.2,Math.PI/2)},{add:false});
 let loaded=false;
-function ready(){loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
+async function ready(){await sm10.ready;loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
 // ---------- kamera och styrning ----------
@@ -947,7 +939,7 @@ const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopW
   items:IT,verbs:VERB,figure,texture:ctex,circles:CIR,renderer,canvas:cv,resize,notice:mystery.notice,say});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
-  if(!vision)vision=createVision({stone,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
+  if(!vision)vision=createVision({stone,grooves:sm10.glow,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
   remembering=true;
   AUD?.score(0,S.st,true);
   document.body.classList.add("vision");
@@ -1090,23 +1082,22 @@ function paint(){S.painted=true;S.st=7;save();drawRunes();
 // ---------- målning ----------
 let PT=null;
 function openPaint(){const W=600,H=1120,mk=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;return c};
-  const base=mk(),mask=mk(),paintC=mk(),tmp=mk(),off=document.createElement("canvas");off.width=512;off.height=1024;
-  const b=base.getContext("2d");stoneBase(b,2);drawRunes(off,"worn");b.drawImage(off,20,48,560,1040);
-  drawRunes(off,"mask");mask.getContext("2d").drawImage(off,20,48,560,1040);
+  const base=sm10.worn,mask=sm10.mask,paintC=mk(),tmp=mk();
   const sm=document.createElement("canvas");sm.width=100;sm.height=187;const sg=sm.getContext("2d",{willReadFrequently:true});sg.drawImage(mask,0,0,100,187);
   const md=sg.getImageData(0,0,100,187).data,cells=[];for(let i=0;i<md.length;i+=4)if(md[i+3]>60)cells.push(i);
-  PT={base,mask,paintC,tmp,sm,sg,cells,cur:{x:300,y:600},last:null,down:false,pct:0,t:0};
-  $("pnt").hidden=false;$("pdone").disabled=true;renderPaint();measure();$("pclose2").focus()}
+  PT={base,mask,paintC,tmp,sm,sg,cells,radius:matchMedia("(pointer:coarse)").matches?25:15,cur:{x:300,y:600},last:null,down:false,pct:0,t:0};
+  $("pnt").hidden=false;$("pdone").disabled=true;renderPaint();measure();$("pclose2").focus({preventScroll:true})}
 function closePaint(){$("pnt").hidden=true;PT=null;ui()}
 function renderPaint(){if(!PT)return;const c=$("pcv").getContext("2d"),t=PT.tmp.getContext("2d");
   c.clearRect(0,0,600,1120);c.drawImage(PT.base,0,0);
-  t.globalCompositeOperation="copy";t.drawImage(PT.paintC,0,0);t.globalCompositeOperation="destination-in";t.drawImage(PT.mask,0,0);t.globalCompositeOperation="source-over";
-  c.globalAlpha=.18;c.drawImage(PT.paintC,0,0);c.globalAlpha=1;c.drawImage(PT.tmp,0,0);
-  c.strokeStyle="#fff8ec";c.lineWidth=3;c.beginPath();c.arc(PT.cur.x,PT.cur.y,15,0,Math.PI*2);c.stroke();c.strokeStyle="#2a1f16";c.lineWidth=1.5;c.stroke()}
-function stroke(x,y){const g=PT.paintC.getContext("2d");g.strokeStyle="#c0392b";g.fillStyle="#c0392b";g.lineWidth=30;g.lineCap=g.lineJoin="round";
-  g.beginPath();if(PT.last){g.moveTo(PT.last.x,PT.last.y);g.lineTo(x,y);g.stroke()}else{g.arc(x,y,15,0,Math.PI*2);g.fill()}PT.last={x,y};PT.cur={x,y}}
+  t.globalCompositeOperation="copy";t.drawImage(PT.paintC,0,0);t.globalCompositeOperation="destination-in";t.drawImage(PT.mask,0,0);
+  t.globalCompositeOperation="source-in";t.drawImage(sm10.red,0,0);t.globalCompositeOperation="source-over";
+  c.drawImage(PT.tmp,0,0);
+  c.strokeStyle="#fff8ec";c.lineWidth=3;c.beginPath();c.arc(PT.cur.x,PT.cur.y,PT.radius,0,Math.PI*2);c.stroke();c.strokeStyle="#2a1f16";c.lineWidth=1.5;c.stroke()}
+function stroke(x,y){const g=PT.paintC.getContext("2d");g.lineWidth=2*PT.radius;g.lineCap=g.lineJoin="round";
+  g.beginPath();if(PT.last){g.moveTo(PT.last.x,PT.last.y);g.lineTo(x,y);g.stroke()}else{g.arc(x,y,PT.radius,0,Math.PI*2);g.fill()}PT.last={x,y};PT.cur={x,y}}
 function measure(){if(!PT)return;PT.sg.clearRect(0,0,100,187);PT.sg.drawImage(PT.tmp,0,0,100,187);const d=PT.sg.getImageData(0,0,100,187).data;let hit=0;for(const i of PT.cells)if(d[i+3]>40)hit++;
-  PT.pct=hit/PT.cells.length;const pc=Math.min(100,Math.round(PT.pct/.9*100));$("pbar").style.width=pc+"%";
+  PT.pct=hit/PT.cells.length;const pc=PT.pct>=.9?100:Math.floor(PT.pct/.9*100);$("pbar").style.width=pc+"%";
   if(PT.pct>=.9){$("pstat").textContent="Alla runor syns igen!";$("pdone").disabled=false}else $("pstat").textContent=pc+" % av runorna är målade."}
 {const pc=$("pcv");const at=e=>{const r=pc.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*600,y:(e.clientY-r.top)/r.height*1120}};
   pc.addEventListener("pointerdown",e=>{if(!PT)return;pc.setPointerCapture(e.pointerId);PT.down=true;PT.last=null;const p=at(e);stroke(p.x,p.y);renderPaint()});
@@ -1360,7 +1351,7 @@ SAK.scene.background=new THREE.Color("#0c0b0a");SAK.cam.position.set(.2,1.62,2.2
 const CODE="813";
 function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.height=460;const g=c.getContext("2d");g.fillStyle="#e8dcbf";g.fillRect(0,0,c.width,c.height);
   g.globalAlpha=.25;for(let i=0;i<500;i++){g.fillStyle=R()<.5?"#c9b994":"#f3ead2";g.fillRect(R()*c.width,R()*c.height,2,2)}g.globalAlpha=1;
-  g.save();g.translate(70,40);g.filter="sepia(.8) contrast(1.1)";stoneBase(g,.66);g.drawImage(runeTex,7,16,185,343);g.restore();g.filter="none";
+  sm10.sketch(g);
   g.fillStyle="#3b2a18";g.textAlign="center";g.font="italic 17px Georgia,serif";g.fillText("Runsten i Wexiö domkyrka",170,410);g.font="italic 15px Georgia,serif";g.fillText("Funnen i östra muren år 1813.",170,434);
   g.strokeStyle="#8a7650";g.lineWidth=3;g.strokeRect(6,6,c.width-12,c.height-12);return c}
 (function buildSak(){const sc=SAK.scene;
@@ -1412,6 +1403,7 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
   // avritningen i ram på bakväggen
   const avr=new THREE.Group();sc.add(avr);hs(avr,"avr","Avritningen");
   add(new THREE.BoxGeometry(.82,1.06,.05),ek,-.4,1.75,-2.47,avr);const pic=new THREE.CanvasTexture(avrCanvas());pic.encoding=THREE.sRGBEncoding;
+  sm10.ready.then(()=>{pic.image=avrCanvas();pic.needsUpdate=true});
   SAK.pic=add(new THREE.PlaneGeometry(.68,.92),new THREE.MeshStandardMaterial({map:pic,roughness:.9}),-.4,1.75,-2.44,avr);
   SAK.picGone=add(new THREE.PlaneGeometry(.68,.92),new THREE.MeshStandardMaterial({color:"#d9cdb0",roughness:.95}),-.4,1.75,-2.442,avr);
   // moraklockan på högra väggen
@@ -1666,7 +1658,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     if(!murare.userData.slev.visible||talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;a[0].rotation.z=Math.cos(t*2.2)*.22;murare.userData.elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   // fyren över nästa mål
-  const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
+  const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?1.64:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   mystery.tick(dt,now/1000,!blocked);
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=lantern.visible?1.4+Math.sin(now/170)*.25:0;
   // kamera

@@ -1,5 +1,5 @@
 /* Lyktans minne är en fri gestaltning av berättelsen om Tyke. */
-function createVision({stone, person, water, glow, wood}) {
+function createVision({stone, grooves, person, water, glow, wood}) {
   const scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0xfaa773,.026);
   scene.background=new THREE.Color(0xffcc88);
@@ -70,9 +70,11 @@ function createVision({stone, person, water, glow, wood}) {
   scene.add(forest);
   const rune=stone.clone();
   rune.position.set(.74,0,-.8);rune.rotation.y=-.45;
-  rune.children[0].material=new THREE.MeshLambertMaterial({color:0x534038,flatShading:true});
-  rune.children[1].material=new THREE.MeshBasicMaterial({map:stone.children[1].material.map,
-    color:0xffdf77,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  const face=rune.children[1];
+  face.material=face.material.clone();
+  face.material.emissive.set(0xffbf55);
+  face.material.emissiveMap=grooves;
+  face.material.emissiveIntensity=1.6;
   scene.add(rune);
   if(person){
     const tyke=person.clone();

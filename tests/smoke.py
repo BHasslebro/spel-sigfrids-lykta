@@ -466,7 +466,8 @@ def chapter(page, url):
             if (m.map?.name && o.geometry.attributes.uv?.array.every(Number.isFinite))
                 surfaces.add(m.name);
         });
-        return ['tegel','puts','virke','plank'].every(name => surfaces.has(name));
+        return ['tegel','puts','virke','plank'].every(name => surfaces.has(name))
+            && sigfrid1959.IT.stone.obj.children[1].material.map?.image?.width===600;
     }""", polling=100, timeout=10000)
     page.evaluate((ROOT / "tests/chapter.js").read_text())
 

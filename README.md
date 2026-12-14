@@ -51,7 +51,7 @@ Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en
 
 ## Underlag och resurser
 
-Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
+Kommunens kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen). De används som underlag och ingår inte i repot. Avstånd, hus och miljöer är fritt gestaltade. Historien om S:t Sigfrid, Unaman, Sunaman och Vinaman är en legend. Se även `referens.md`.
 
 - `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/characters.js` bygger ansiktsdrag, kläddetaljer, gester och gångcykler för huvudpersonerna. `assets/sacristy.js` styr sakristians kameravinklar och navigering. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
 - `assets/ytor1959.js` innehåller fyra AI-genererade WebP-texturer för västtornens tegel, kalkputs, furu och grus. De är inbäddade för att fungera även utan webbserver. `assets/materials.js` följer träets riktning och lägger teglet i samma höjd på alla väggar. Regnet påverkar både fasader och gångar. Om en bild saknas behåller spelet det procedurgenererade materialet.
@@ -61,6 +61,12 @@ Kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförvaltningen)
 - `assets/quests.js` styr uppdragen och vägvisningen. `assets/mystery.js` ritar kartan och hanterar lågorna. `assets/seals.js` innehåller gåtorna och `assets/twilight.js` bygger himlen, skymningsljuset och båten. Sigillen och båten är fritt gestaltade.
 - `assets/ui.js` och `assets/ui.css` innehåller gemensamma kontroller, ljudeffekter och grafiska detaljer. Bilderna i `assets/koret.webp` och `assets/vaxjo.webp` är AI-genererade för spelet.
 - `vendor/` innehåller three.js r147 och GLTFLoader under MIT-licens. Typsnitten Cinzel, Cormorant Garamond, Manrope och Noto Sans Runic kommer från Fontsource. Licenstexterna ligger intill filerna.
+
+### Runstenen Sm 10
+
+[Runestone Sm10.JPG](https://commons.wikimedia.org/wiki/File:Runestone_Sm10.JPG) av Pieter Kuiper (2008), Wikimedia Commons, används under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fotot och spelets bearbetningar av stenen i `assets/sm10-data.js` och `assets/sm10.js` delas under samma licens. Fotot har förminskats och konverterats till WebP. Konturen och de röda spåren ligger till grund för modellen, den slitna framsidan, avritningen och ytan som går att måla. Sidor och baksida har en AI-genererad textur med fotot som förlaga.
+
+Höjd och bredd följer de publicerade [måtten för Sm 10](https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10), cirka 1,15 × 0,58 meter. Djup och välvning är uppskattade.
 
 ## Modeller från Blender
 
