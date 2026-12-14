@@ -149,3 +149,9 @@
 #defaultControls{margin-bottom:16px}
 
 :is(#opts,#puz,#roofMenu) :is(button,input):focus{outline:3px solid #fff3b7;outline-offset:3px}
+
+#lookSwitch{color:var(--gold);min-width:132px}
+.chapter:has(:is(#dlg,#sak,#lock,#puz,#pnt):not([hidden])) #lookSwitch{display:none}
+@media(max-width:740px),(max-height:510px){
+  #lookSwitch{display:none}
+}

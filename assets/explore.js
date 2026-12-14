@@ -1,7 +1,7 @@
 /* Styrning, kameraföljning och återupptagning ute på kyrkbacken. */
 function controlSettings(){
   const key='sigfrid-controls-v1';
-  const defaults={floating:true,mirror:false,tapWalk:true,sensitivity:100};
+  const defaults={floating:true,mirror:false,tapWalk:true,keyboardFollow:!Summer.reduced.matches,sensitivity:100};
   const prefs={...defaults,...Lykta.read(key)};
   const form=document.getElementById('steering');
   const range=document.getElementById('sensitivity');
@@ -158,7 +158,7 @@ function createExploration({stick,options,canvas,scene,player,cam,defaults,state
   function reset(){
     cancel();newPath(null);lastPose=readPose();changed=false;still=elapsed=pullback=0;
   }
-  return {resumed,frame,newPath,center,cancel,reset,manualTurn(){manual=true;align=null},get pad(){return pad}};
+  return {resumed,frame,newPath,center,cancel,reset,manualTurn(){manual=true;align=null},get turning(){return !!gesture||align!==null},get pad(){return pad}};
 }
 
 // Läs knappar även när en meny visas. Ett kvarhållet tryck får inte bli ett nytt hopp.
@@ -214,4 +214,119 @@ function padSelect(root,pad){
   const delta=pad.pressed(12)||pad.pressed(14)?-1:pad.pressed(13)||pad.pressed(15)?1:0;
   if(delta)items[index<0?0:(index+delta+items.length)%items.length].focus();
   if(pad.pressed(0)&&index>=0)items[index].click();
+}
+
+// Behåll en fast färdriktning medan kameran följer en sväng.
+// Om kamerans egen vridning också styr stegen börjar spelaren gå i cirklar.
+function createKeyboardFollow(){
+  let course=null,side=0,front=0,lastYaw=0;
+  const angle=v=>Math.atan2(Math.sin(v),Math.cos(v));
+  function reset(){course=null}
+  function heading(yaw,x,z,dt,follow){
+    if(!follow||(!x&&!z)){
+      reset();return {move:yaw,view:yaw};
+    }
+    const changed=x!==side||z!==front;
+    if(course===null||changed||Math.abs(angle(yaw-lastYaw))>.00001){
+      course=yaw;
+      side=x;
+    }
+    front=z;
+    // Backa utan att vända kameran 180 grader.
+    const wanted=course+(front<0?0:Math.atan2(side,front));
+    const delta=angle(wanted-yaw);
+    const limit=3.25*dt;
+    const turn=Math.max(-limit,Math.min(limit,delta*(1-Math.exp(-5.6*dt))));
+    lastYaw=yaw+turn;
+    return {move:course,view:lastYaw};
+  }
+  return {heading,reset};
+}
+
+function createDesktopLook(canvas,button,free,onMove,interact,enter,clearInput){
+  let mode='off',lastInput=-Infinity;
+  const fine=matchMedia('(pointer: fine)');
+  const active=()=>mode!=='off';
+  function paint(){
+    button.hidden=!fine.matches&&!active();
+    button.textContent=active()?'Esc · Släpp mus':'F · Fri blick';
+    button.setAttribute('aria-pressed',String(active()));
+    button.title=active()?'Släpp musen (Esc)':'Styr kameran med musen (F)';
+    button.setAttribute('aria-label',button.title);
+  }
+  function stop(){
+    if(!active())return;
+    mode='off';
+    if(document.pointerLockElement===canvas)document.exitPointerLock();
+    paint();
+    clearInput();
+  }
+  function fallback(){
+    if(mode!=='waiting')return;
+    if(!free()){stop();return}
+    mode='hover';paint();
+  }
+  function toggle(){
+    if(active()){stop();return}
+    if(!free())return;
+    enter();
+    button.blur();
+    mode='waiting';paint();
+    // Webbläsaren kräver att spelaren själv aktiverar pekarlåset.
+    if(!canvas.requestPointerLock){fallback();return}
+    try{
+      const request=canvas.requestPointerLock();
+      if(request)request.catch(fallback);
+    }catch{fallback()}
+  }
+  document.addEventListener('pointerlockchange',()=>{
+    if(document.pointerLockElement===canvas){
+      if(!active()||!free()){document.exitPointerLock();return}
+      mode='locked';paint();
+    }else if(mode==='locked')stop();
+  });
+  document.addEventListener('pointerlockerror',fallback);
+  window.addEventListener('blur',stop);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  button.onclick=toggle;
+  fine.addEventListener?.('change',paint);
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+    const key=e.key.toLowerCase();
+    if(key==='escape'&&active()){
+      e.preventDefault();e.stopImmediatePropagation();stop();return;
+    }
+    if(key==='f'&&free()&&!e.target?.matches?.('input,textarea,select,[contenteditable]')){
+      e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle();
+    }
+  },true);
+  // Ett muslås ger relativ rörelse även när pekaren når skärmens kant.
+  document.addEventListener('mousemove',e=>{
+    if(!active()){
+      if(e.target===canvas&&(e.buttons&1))lastInput=performance.now();
+      return;
+    }
+    if(!free())return;
+    if(mode!=='locked'&&(mode!=='hover'||e.target!==canvas))return;
+    const dx=e.movementX||0,dy=e.movementY||0;
+    if(!dx&&!dy)return;
+    lastInput=performance.now();
+    onMove(dx,dy);
+  });
+  // I fri blick har ett klick samma funktion som E. Skicka inte klicket
+  // till marknavigeringen, som annars får pekarens gamla skärmläge.
+  for(const name of ['pointerdown','pointermove','pointerup']){
+    canvas.addEventListener(name,e=>{
+      if(!active()||e.pointerType!=='mouse')return;
+      e.stopImmediatePropagation();
+      if(mode!=='waiting'&&name==='pointerdown'&&e.button===0&&free()){
+        e.preventDefault();interact();
+      }
+    },true);
+  }
+  window.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch')stop();
+  },true);
+  paint();
+  return {stop,active,canFollow:()=>!active()&&performance.now()-lastInput>450};
 }

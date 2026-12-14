@@ -10,9 +10,13 @@ Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön 
 - Under *Dagbok → Styrning* kan du justera kamerans känslighet, välja en fast spak, flytta spaken och klätterpilarna till höger eller slå av gång med tryck på marken. Du kan fortfarande trycka på personer och föremål. Inställningarna sparas lokalt i webbläsaren.
 - Med handkontroll styr du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
-- På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Vrid kameran med musen eller Z och X. Använd E för att prata och mellanslag för att hoppa på ställningen. Flytta mellan runorna med pilarna och välj med Enter.
+- På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Kameran följer svängarna och håller riktningen när du backar. Under *Dagbok → Styrning* kan du stänga av följningen. Med minskad rörelse är den avstängd från början. Vrid kameran med Z och X eller centrera den med R. Använd E för att prata och mellanslag för att hoppa på ställningen. Flytta mellan runorna med pilarna och välj med Enter.
 - Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
+
+### Fri blick på dator
+
+Tryck F eller välj *Fri blick* på kyrkbacken. Rör musen för att se dig omkring. Vänsterklick eller E låter dig prata med en person eller undersöka något i närheten. Om webbläsaren blockerar muslåset fungerar rörelser över spelytan fram till kanten. Tryck Esc för att återgå till att klicka på marken för att gå. Spelet släpper också musen när du öppnar en meny eller inleder ett samtal. Tryck F igen för att återuppta fri blick.
 
 ### Uppdrag och karta
 
@@ -68,6 +72,10 @@ python blender/stationen.py models docs/renders
 python blender/packa.py
 python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb putshus2.glb putshus3.glb trahus.glb bibliotek.glb person.glb bil.glb
 ```
+
+## Kameratester
+
+Kör `node tests/camera.js` för att testa styrning och muslås med simulerade tangenttryck och musrörelser.
 
 ## Webbläsartester
 

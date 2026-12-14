@@ -103,7 +103,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
 <button class="action" id="sakOut" data-icon="back" hidden>Gå ut</button>
-<div class="controls"><button class="action" id="inventory" data-open="journal" data-icon="book" aria-label="Dagbok">Dagbok</button>
+<div class="controls"><button class="action" id="lookSwitch" type="button" hidden>F · Fri blick</button>
+<button class="action" id="inventory" data-open="journal" data-icon="book" aria-label="Dagbok">Dagbok</button>
 <button id="audio" class="round" aria-label="Ljudeffekter"></button>
 <button id="fullscreen" class="round" title="Helskärm" aria-label="Helskärm" data-icon="full"></button></div></header>
 <main>
@@ -139,7 +140,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <div class="location">Växjö<small>Juni 1959</small></div>
       <p>– Stanna! Såg du vem som tände lyktan?</p>
     </div>
-    <div class="hint" id="hint">WASD eller piltangenterna för att gå · Z/X för att rotera kameran · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
+    <div class="hint" id="hint">WASD eller piltangenterna för att gå · <b>F</b> för fri musblick · Esc för att släppa musen · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><span id="stopIcon" aria-hidden="true">×</span></button>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="speechTop">
       <div class="who" id="who"></div><div id="speechProgress"></div>
@@ -289,6 +290,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <summary>Styrning</summary>
   <div class="sensitivity"><label for="sensitivity">Kamerakänslighet</label><output id="sensitivityValue" for="sensitivity"></output></div>
   <input id="sensitivity" type="range" min="40" max="200" step="10" value="100">
+  <label><input id="keyboardFollow" type="checkbox">Låt kameran följa svängar med piltangenter och WASD</label>
   <label><input id="tapWalk" type="checkbox">Gå dit jag trycker på marken</label>
   <label><input id="floating" type="checkbox">Flyttbar styrspak</label>
   <label><input id="mirror" type="checkbox">Styr med höger tumme</label>
@@ -314,6 +316,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </ul>
     <p class="src">Källor: <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
   </div>
+  <div class="card"><h2>Mus och tangentbord</h2><p>Gå med WASD eller piltangenterna. Kameran följer med i svängarna. Tryck F för att styra blicken med musen. Vänsterklicka eller tryck E för att prata eller undersöka. Esc släpper musen. Du kan också vrida kameran med Z och X.</p></div>
   <div class="card"><h2>Spelhjälp</h2>
 <p>Tryck på kamerasymbolen eller använd C för att ta bilder. Den runda pilen eller R flyttar vyn bakom figuren. Tryck på uppdraget eller använd J för att välja vad du vill följa. M öppnar kartan. Ledtråd ger en vink. Visa vägen avslöjar nästa delmål. Dra styrspaken för att gå eller springa, svep för att se dig omkring och tryck på marken för att gå dit.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och vrid kameran med musen eller Z och X. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p><p>Med handkontroll går du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.</p>
 <label><input type="checkbox" id="easy"> Lugn bana med hela plankor</label></div>
@@ -853,7 +856,7 @@ addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),groundP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function freeRoam(){
   return !inSak&&!movie.active&&!remembering&&!ascent.current&&!mystery.modal&&!mystery.crossing&&
-    !inquiry.active&&!press.active&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
+    !inquiry.active&&!press.active&&$("lock").hidden&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
 }
 const explore=createExploration({options:preferences,stick,canvas:cv,scene,player,cam:camS,defaults:initialCam,state:()=>S,save,click,free:freeRoam,collide});
 camT.copy(player.position);
@@ -1509,10 +1512,20 @@ function handlePad(pad,dt){
   }
   if(pad.pressed(0))useKey();
 }
+const keyboardFollow=createKeyboardFollow();
+const desktopLook=createDesktopLook(cv,$("lookSwitch"),freeRoam,(dx,dy)=>{
+  const gain=preferences.sensitivity/100;
+  explore.manualTurn();
+  camS.yaw-=dx*.0032*gain;
+  camS.pitch=THREE.MathUtils.clamp(camS.pitch+dy*.0027*gain,-.26,1.35);
+},useKey,()=>{
+  keyboardFollow.reset();stopWalking();explore.cancel();explore.manualTurn();
+},releaseKeys);
 let last=performance.now(),walkT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   player.visible=true;
   if(camera.view?.enabled)camera.clearViewOffset();
+  if(desktopLook.active()&&!freeRoam())desktopLook.stop();
   const gp=readPad();
   if(inquiry.active){
     if(gp?.pressed(1))$("investigate").close();
@@ -1547,8 +1560,9 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     $("walk").innerHTML=Lykta.icon(pendingAct?"close":"pin")+(pendingAct?"Stanna":"Gå till målet");
   }
   // Rörelsen på marken följer kameran. På ställningen gäller riktningsknapparna.
-  let fwd=0,turn=0;
-  if(keys.w||keys.arrowup)fwd+=1;if(keys.s||keys.arrowdown)fwd-=1;if(keys.a||keys.arrowleft)turn+=1;if(keys.d||keys.arrowright)turn-=1;
+  const kbX=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright));
+  const kbZ=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown));
+  let fwd=kbZ,turn=kbX;
   if(gp){
     turn-=gp.x+Number(!!gp.held(15))-Number(!!gp.held(14));
     fwd-=gp.y+Number(!!gp.held(13))-Number(!!gp.held(12));
@@ -1563,8 +1577,12 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     if(orbit){explore.manualTurn();camS.yaw+=orbit*dt*2.35*preferences.sensitivity/100}
     if(target&&(turn||fwd))stopWalking();
   }
+  const follow=preferences.keyboardFollow&&!blocked&&!target&&!stick.active&&!explore.turning&&!keys.z&&!keys.x&&
+    !gp?.rx&&!gp?.ry&&turn===kbX&&fwd===kbZ&&desktopLook.canFollow();
+  const heading=keyboardFollow.heading(camS.yaw,kbX,kbZ,dt,follow);
+  camS.yaw=heading.view;
   if(!blocked&&(fwd||turn)){
-    const sn=Math.sin(camS.yaw),cs=Math.cos(camS.yaw);
+    const sn=Math.sin(heading.move),cs=Math.cos(heading.move);
     mx=-sn*fwd-cs*turn;mz=-cs*fwd+sn*turn;
     const da=Math.atan2(mx,mz)-player.rotation.y;
     player.rotation.y+=Math.atan2(Math.sin(da),Math.cos(da))*Math.min(1,dt*15)
@@ -1623,7 +1641,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st===7?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
-  camT.lerp(player.position,Math.min(1,dt*11));
+  camT.lerp(player.position,1-Math.exp(-dt*13));
   const distance=explore.frame(dt,now,!!target,!blocked&&stride>.8&&speed>4);
   const sn=Math.sin(camS.yaw),cs=Math.cos(camS.yaw),back=Math.cos(camS.pitch)*distance;
   const head=new THREE.Vector3(camT.x,camT.y+1.44,camT.z);
