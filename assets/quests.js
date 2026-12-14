@@ -7,7 +7,7 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     const s=state(),n=count(),b=s.beam||0;
     const flamesDone=n===3&&s.sketch;
     const objectives=[
-      'Sök upp arkitekten','Få tag i runradskortet','Hitta de försvunna nycklarna',
+      'Undersök bråket om skylten','Få tag i runradskortet','Hitta de försvunna nycklarna',
       'Återlämna nyckelknippan','Samla de två ledtrådarna','Tyd namnet på stenen',
       'Återställ inskriften','Undersök ljuset i tornet','Namnet är räddat'
     ];
@@ -51,7 +51,8 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
         stone:'Sök på utsidan av korets östra vägg. Vänd kameran mot själva runbandet.'}[key]||'',
       log:photos.map(id=>'Fotograferat · '+requests[id])
     };
-    return {main,flame,beam,press};
+    if(s.inquiry?.help)main.log=['Fick låna körens nyckel',...objectives.slice(4,s.st)];
+    return {main,flame,beam,press,case:Inquiry.job(s)};
   }
   function focus(){
     const s=state();
@@ -109,7 +110,8 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     $('jobClue').textContent=q.tip;
     $('jobClue').hidden=hint!==token(q)||q.done;
     $('jobHelp').hidden=q.done;
-    $('jobHelp').textContent=guided?'Stäng av vägvisning':hint===token(q)?'Visa vägen':'Ledtråd';
+    $('jobHelp').textContent=guided?'Stäng av vägvisning':hint===token(q)?(q.key?'Visa vägen':'Jämför spår'):'Ledtråd';
+    $('jobCase').hidden=q.id!=='case';
     $('jobCamera').hidden=q.id!=='press';
     $('jobCamera').textContent=q.done?'Öppna fotoalbum':'Ta fram kameran';
     $('mapTrack').hidden=q.done;
@@ -140,7 +142,9 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
   $('tracker').onclick=()=>showMap();
   $('mapTrack').onclick=()=>follow(selected===focus()?'none':selected,false);
   $('jobHelp').onclick=()=>{
-    const key=token(quests()[selected]);
+    const q=quests()[selected];
+    const key=token(q);
+    if(q.id==='case'&&!q.key&&hint===key){$('jobCase').click();return}
     if(guide===key){guide='';sync();redraw()}
     else if(hint===key)follow(selected,true);
     else{hint=key;redraw();$('jobHelp').scrollIntoView({block:'nearest'})}

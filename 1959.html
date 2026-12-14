@@ -98,6 +98,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/mystery.css">
 <link rel="stylesheet" href="assets/quest.css">
 <link rel="stylesheet" href="assets/explore.css">
+<link rel="stylesheet" href="assets/inquiry.css">
 </head>
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
@@ -214,6 +215,22 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
   </div>
 </dialog>
+<dialog id="investigate" aria-labelledby="caseTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <div class="caseEyebrow">Kyrkbacken &nbsp; / &nbsp; juni 1959</div>
+  <h2 id="caseTitle">Vem ringde?</h2>
+  <section id="caseView" hidden>
+    <canvas id="specimen" width="640" height="640" aria-label="Vrid föremålet med fingret eller piltangenterna"></canvas>
+    <div class="caseInfo"><p id="caseCaption" aria-live="polite"></p>
+    <div class="caseActions"><button id="flipMark" class="action">Vänd</button><button id="readMark" class="action primary">Anteckna</button></div></div>
+  </section>
+  <section id="caseBoard" hidden>
+    <span id="caseCounter"></span><div id="caseCards"></div>
+    <p id="caseResult" role="status"></p>
+    <div class="caseActions" id="suspects" hidden><button data-answer="keeper" class="action">Vaktmästaren</button><button data-answer="elsa" class="action">Elsa Lind</button><button data-answer="mason" class="action">Muraren</button></div>
+    <button class="action" id="caseBack">Fortsätt leta</button>
+  </section>
+</dialog>
 <dialog id="atlas" aria-label="Uppdrag och karta">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
   <div class="jobTabs">
@@ -224,6 +241,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <small>Huvuduppdrag</small>
       <button id="mapMain" data-quest="main">Namnet i stenen<small></small></button>
       <small>Sidouppdrag</small>
+      <button id="mapCase" data-quest="case">Vem ringde?<small></small></button>
       <button id="mapSide" data-quest="flame">De tre lågorna<small></small></button>
       <button id="mapBeam" data-quest="beam">Svalans märke<small></small></button>
       <button id="mapPress" data-quest="press">Morgondagens tidning<small></small></button>
@@ -234,6 +252,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <details id="jobLog"><summary id="jobCount"></summary><ul id="jobHistory"></ul></details>
       <p id="jobClue" role="status" hidden></p>
       <div class="jobActions"><button class="action primary" id="mapTrack"></button><button class="action" id="jobHelp"></button></div>
+      <button id="jobCase" class="action" hidden>Jämför spår</button>
       <button id="jobCamera" class="action" hidden>Ta fram kameran</button>
     </section>
   </div>
@@ -264,6 +283,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <dialog id="journal" aria-label="Dagbok och inställningar">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <div class="card"><h2>Min dagbok</h2><p id="saveIssue" hidden>Lagringen är full eller avstängd. Framstegen finns bara kvar i den här fliken.</p><p id="entry"></p><p id="journalGoal"></p></div>
+<button id="journalCase"><span>Vem ringde?<small>Jämför spår</small></span><b id="caseCount"></b></button>
+<button id="reviewBell" class="action" data-icon="play" hidden>Se inledningen igen</button>
 <details class="card" id="steering">
   <summary>Styrning</summary>
   <div class="sensitivity"><label for="sensitivity">Kamerakänslighet</label><output id="sensitivityValue" for="sensitivity"></output></div>
@@ -297,7 +318,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <p>Tryck på kamerasymbolen eller använd C för att ta bilder. Den runda pilen eller R flyttar vyn bakom figuren. Tryck på uppdraget eller använd J för att välja vad du vill följa. M öppnar kartan. Ledtråd ger en vink. Visa vägen avslöjar nästa delmål. Dra styrspaken för att gå eller springa, svep för att se dig omkring och tryck på marken för att gå dit.</p><p>I sakristian kan du svepa åt sidan, använda pilarna eller välja Alla föremål. Tryck på Undersök för att titta närmare.</p><p>På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa och vrid kameran med musen eller Z och X. Tryck E för att prata eller undersöka. Hoppa med mellanslag på ställningen.</p><p>Med handkontroll går du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.</p>
 <label><input type="checkbox" id="easy"> Lugn bana med hela plankor</label></div>
 <div class="card"><button class="action" id="recall" hidden>Lyft lyktan igen</button> <button id="reset">Börja om kapitlet</button></div>
-<small>Personerna från 1959, skylten, avritningen och anteckningen från 1813 är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
+<small>Personerna från 1959, händelsen med skolklockan, skylten, avritningen och anteckningen från 1813 är påhittade. Runstenen Sm 10 och renoveringen 1957–59 är verkliga. Domkyrkan är modellerad efter historiska fotografier och placerad fritt; omgivningen är förenklad.</small>
 </dialog>
 
 
@@ -350,6 +371,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
+<script src="assets/inquiry.js"></script>
 <script src="assets/quests.js"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -765,7 +787,7 @@ if(!pending)ready();
 const initialCam={yaw:Math.PI/2+.03,pitch:.1,dist:4.8};
 const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
 let route=[],target=null,pendingAct=null,stuck=0,near=null;const keys={};
-addEventListener("keydown",e=>{if(press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
+addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
   if(movie.active){movie.end();e.preventDefault();return}
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
@@ -831,7 +853,7 @@ addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),groundP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function freeRoam(){
   return !inSak&&!movie.active&&!remembering&&!ascent.current&&!mystery.modal&&!mystery.crossing&&
-    !press.active&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
+    !inquiry.active&&!press.active&&!$("journal").open&&$("dlg").hidden&&$("puz").hidden&&$("pnt").hidden;
 }
 const explore=createExploration({options:preferences,stick,canvas:cv,scene,player,cam:camS,defaults:initialCam,state:()=>S,save,click,free:freeRoam,collide});
 camT.copy(player.position);
@@ -851,13 +873,14 @@ function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p
 
 // ---------- dialog ----------
 let dlgOpen={free:true},lineStarted=0;
-function say(who,lines,end,onLine){
+function say(who,lines,end,onLine,morning=false){
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
-  const actor=["arch","vakt","murare"].includes(talkTo);
+  const actor=["arch","vakt","murare","elsa"].includes(talkTo);
   let i=0,seen=-1;
   dlgOpen={free:false};box.hidden=false;
-  box.classList.toggle("conversation",actor);
+  box.classList.toggle("conversation",actor||morning);
+  box.classList.toggle("morning",morning);
   const close=()=>{
     box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
     ui();
@@ -913,6 +936,8 @@ const mystery=createMystery({
   scene,player,items:IT,verbs:VERB,state:()=>S,save,ui,release:releaseKeys,
   stop:stopWalking,texture:ctex,mainTip:goalText,path:goal=>walkingPath(player.position,goal,COL,CIR)
 });
+const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,scene,player,
+  items:IT,verbs:VERB,figure,texture:ctex,circles:CIR,renderer,canvas:cv,resize,notice:mystery.notice,say});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
@@ -927,10 +952,12 @@ function returnToTown(){
 }
 $("recall").onclick=()=>{
   $("journal").close();stopWalking();remember();
-  say("Lyktans minne",[S.reply==="bird"?"När jag berättade om svalan förstod Tyke att någon skulle minnas Gunnar.":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
+  say("Lyktans minne",[S.reply==="school"?"”En hel skolklass”, säger Tyke. ”Då lär han höra dem.”":S.reply==="whisper"?"”Varje kväll”, viskar Tyke. ”Varje kväll.”":S.reply==="bird"?"När jag berättade om svalan förstod Tyke att någon skulle minnas Gunnar.":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
 };
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   if(k==="flame"){mystery.touch();return}
+  if(k==="bell"||k==="ledger"){inquiry.inspect(k);return}
+  if(k==="elsa"){inquiry.speak();return}
   if(k==="arch"||k==="vakt"||k==="murare"){
     const actor=IT[k].obj;
     actor.rotation.y=k==="murare"?0:Math.atan2(player.position.x-actor.position.x,player.position.z-actor.position.z);
@@ -957,10 +984,18 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       st<7?["Jag läste det första namnet och lade undan förstoringsglaset. Tänk om det är längre fram på stenen vi ska leta?"]:
       st===7?["<i>Tyke reste stenen efter Gunnar, Grims son.</i> Nästan tusen år sedan …","Undrar vem de var. Vänta – vad är det som lyser där uppe i ställningen?"]:
       [S.photos?.length===3?"Tre bilder i tidningen! Min mor har redan köpt fem exemplar. Kan jag få din autograf?":"Det blev en bild i tidningen till slut. De ville ha mig framför stenen. Jag klev åt sidan så att hela namnet skulle synas."];
-    say("Arkitekten",lines,S.sketch?[accept]:[ask,accept]);
+    const replies=S.sketch?[accept]:[ask,accept];
+    if(S.inquiry?.choice==="class")replies.unshift(["Din syster vill ta hit klassen",()=>say("Arkitekten",
+      ["Elsa? Hon brukade rätta mina uppsatser med rödpenna. Nu skickar hon hit en hel skolklass för att rätta min skylt.",
+       "Jag ställer fram en bänk åt dem. Det är en rätt lång text för en tioåring."])]);
+    else if(!S.inquiry?.choice)replies.unshift(["Var det du som ringde?",()=>say("Arkitekten",
+      ["Vaktmästaren och jag blev osams om det. Jag trodde att han ville stoppa mig. Men han har ju låtit lyfta ur kläppen.",
+       "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet."])]);
+    say("Arkitekten",lines,replies);
   }
   else if(k==="vakt"){
-    if(st===0)say("Vaktmästaren",["Arkitekten letar efter dig. Han står vid ställningen på västsidan."]);
+    if(st===0)say("Vaktmästaren",["Arkitekten tror att jag ringde för att stoppa honom. Hur skulle det gå till? Kläppen ligger på verkstaden.",
+      "Det finns en låda med lånekort på södra sidan, borta vid koret. Vi antecknar till och med vem som lånar en skruvmejsel."]);
     else if(st===1)say("Vaktmästaren",["Runradskortet? Det ligger inlåst i sakristian. Men jag har tappat hela nyckelknippan!",
       "I morse öppnade jag åt muraren. Sen cyklade jag hit. Nu är det hål i fickan. Hittar du knippan får du låna nyckeln till sakristian."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
     else if(st===2)say("Vaktmästaren",["Titta vid foten av ställningen, i sydvästra hörnet. Den glänser i gruset."]);
@@ -971,15 +1006,16 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     else if(st<7)say("Vaktmästaren",["Stenen hittade man inne i en vägg en gång i tiden, gömd under putsen. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
+    const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
     const clue=st===2?"Vaktmästaren? Jag hörde något skramla när han klev ner. Titta i gruset runt hörnet.":"Svalorna är tillbaka. Då vet man att det är sommar.";
     if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
       "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har letat i trettio år.",
       "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
-      [["Räck honom pennan",()=>{S.beam=3;save();ui()}]]);
-    else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."]);
-    else if(S.beam===3)say("Muraren",[clue,"Min pojk har redan satt upp svalan över sängen."]);
+      witnesses([["Räck honom pennan",()=>{S.beam=3;save();ui()}]]));
+    else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."],witnesses([["Tack",null]]));
+    else if(S.beam===3)say("Muraren",[clue,"Min pojk har redan satt upp svalan över sängen."],witnesses([["Tack",null]]));
     else say("Muraren",[clue,"Du som har ögonen med dig … Min far lagade taket här. Där uppe på nocken ska det finnas ett märke efter honom. Vill du leta?"],
-      [["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]);
+      witnesses([["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]));
   }
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
   else if(k==="door"){
@@ -1002,10 +1038,12 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
           returnToTown();S.st=8;camT.copy(player.position);
           Lykta.play([392,494,587,784]);save();ui();
           say("Nästa morgon",[$("entry").textContent,
-            S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":"När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."]);
+            S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":"När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."],null,null,true);
         }]]);
     };
     const choices=[];
+    if(S.inquiry?.choice==="class")choices.push(["Berätta om skolbarnen",ending("school","”I morgon ska en hel skolklass läsa hans namn.” Tyke skrattar till. ”Allihop på en gång? Då lär han höra dem.”")]);
+    if(S.inquiry?.choice==="quiet")choices.push(["Viskar du också hans namn?",ending("whisper","Du viskar ”Gunnar”. Tyke lutar sig nära och svarar lika tyst. ”Varje kväll.”")]);
     if(S.sketch)choices.push(["Visa teckningen",ending("boat","Du vecklar ut det slitna papperet. Tyke räknar lågorna. ”Tre till som någon minns.”")]);
     if(S.beam===3)choices.push(["Berätta om svalan",ending("bird","Du berättar om Nils, svalan och pojken som väntade i trettio år. Tyke nickar. ”Då förstår du.”")]);
     choices.push(["Läs namnet högt",ending("name","”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han.")]);
@@ -1090,7 +1128,7 @@ function answer(i,o){const w=WORDS[pz.w];const q=$("pq");q.querySelector(".why")
 // ---------- gränssnitt ----------
 function ui(){
   $("entry").textContent=[
-    "Första dagen på sommarjobbet. Det lyser i det västra tornet trots att strömmen är bruten. Någon ropar på mig.",
+    "Min första morgon som sommarhjälp. Klockslag, en fallande murslev, två män som grälar om en skylt. Varför lyste det i det tomma tornet?",
     "”Fel namn.” Arkitekten hörde rösten när han satte upp skylten. Vaktmästaren brukar hålla till vid biblioteket.",
     "Vaktmästaren hade nycklarna när han släppte in muraren. Sedan cyklade han därifrån med ett hål i fickan.",
     "De låg precis där han sa. Nu kan vi öppna sakristian.",
@@ -1100,17 +1138,22 @@ function ui(){
     "”En gång till.” Vem är det som ber mig att läsa namnet igen?",
     "På den nya skylten står det ”Till minne av Gunnar, Grims son”. Under namnet lade arkitekten till en rad. ”Rest av Tyke.”"
   ][S.st];
+  if(S.st===4&&S.inquiry?.help)$("entry").textContent="Elsa lånade mig körens nyckel. En elev tror att arkitekten har läst för lite av stenen. I sakristian finns en avritning och ett runradskort.";
+  if(S.st===8&&S.inquiry?.choice)$("entry").textContent+=S.inquiry.choice==="class"?
+    " Först ut att läsa var en flicka i fyran. Hon pekade på den sista raden.": " Någon hade ställt blommor vid skylten före gryningen. Tidningen nämnde aldrig vem som ringde.";
+  inquiry.sync();
   $("journalGoal").textContent=inSak?sakGoal():"";
   mystery.sync();press.sync();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
+  $("reviewBell").hidden=Summer.reduced.matches||inSak||!!ascent.current||!$("dlg").hidden;
   carried.visible=S.st===8; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
   $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7;lLight.intensity=S.st===7?1.6:0}
 $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort dina fynd och fotografier i 1959?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
   $("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
-  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;explore.reset();press.reset();ui();intro()};
+  S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;explore.reset();press.reset();inquiry.reset();ui();intro()};
 const marker=document.createElement("button");
 marker.className="lbl now";
 marker.onclick=()=>{if(mystery.target())visit(mystery.target())};
@@ -1136,11 +1179,68 @@ function placeLabels(){
   }
   marker.style.transform='translate('+Math.min(w-84,Math.max(84,(v3.x*.5+.5)*w))+'px,'+(-v3.y*.5+.5)*h+'px) translate(-50%,-100%)';
 }
+const dropped=murare.userData.slev.clone();
+scene.add(dropped);
+function afterBell(){
+  dropped.visible=true;dropped.position.set(-16.76,.14,12.28);dropped.rotation.set(0,.74,0);
+  murare.userData.slev.visible=false;
+  vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;arch.rotation.y=.4;
+}
+afterBell();
+function stageBell(t,cam){
+  const fall=THREE.MathUtils.clamp(t-5.67,0,1.63);
+  dropped.visible=t>=5.67;
+  murare.userData.slev.visible=!dropped.visible;
+  if(t>=5&&t<7.4){
+    murare.rotation.y=0;
+    const h=Math.max(.14,13.07-4.9*fall*fall);
+    dropped.position.set(-16.76,h,10.93+fall*.83);
+    dropped.rotation.set(fall*5,fall*2,fall*3);
+    const y=h+.72*Math.max(0,1-fall*2);
+    cam.position.set(-16.7,y+.27,13.72+fall*.42);
+    cam.lookAt(-16.9,y,10.85+fall*.83);
+  }
+  if(t>=7.4&&t<12.8){
+    const first=t<10;
+    vakt.position.set(-5.65,0,16.5);vakt.rotation.y=-1.24;arch.rotation.y=1.24;
+    const pos=first?arch:vakt;
+    const x=pos.position.x+(first ? .14 : -.14);
+    cam.position.set(x+(first ? .48 : -.48),1.69,18.3);
+    cam.lookAt(x,1.51,16.5);
+    Characters.animate(arch,t*1000,.034,first,t-7.4,false);
+    Characters.animate(vakt,t*1000,.034,!first,t-10,false);
+  }
+  if(t>=12.8){
+    afterBell();
+    const u=(t-12.8)/2;
+    inquiry.elsa.position.x=17.64+u*2.96;
+    Characters.walk(inquiry.elsa,u*14,1,1.48,null,.04);
+  }
+}
+let returnPose=null;
 const movie=Summer.opening($("film"),visible=>{
   lantern.visible=halo.visible=visible;
   lLight.intensity=visible?1.8:0;
   halo.scale.setScalar(visible?3.2:7);
-},()=>{camT.copy(player.position);ui()});
+},()=>{
+  afterBell();
+  if(returnPose){
+    player.position.copy(returnPose.position);player.rotation.y=returnPose.angle;
+    inquiry.elsa.position.copy(returnPose.teacher);inquiry.elsa.rotation.y=returnPose.facing;
+    returnPose=null;
+  }else inquiry.reset();
+  camT.copy(player.position);ui();
+},stageBell);
+$("reviewBell").onclick=()=>{
+  $("journal").close();
+  if(!freeRoam()||Summer.reduced.matches)return;
+  stopWalking();releaseKeys();
+  returnPose={position:player.position.clone(),angle:player.rotation.y,
+    teacher:inquiry.elsa.position.clone(),facing:inquiry.elsa.rotation.y};
+  player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;carried.visible=false;
+  inquiry.elsa.position.set(20.6,0,16.6);inquiry.elsa.rotation.y=Math.PI/2;
+  intro();
+};
 function intro(){camT.copy(player.position);movie.begin()}
 
 // ---------- väder ----------
@@ -1367,7 +1467,7 @@ function sakFrame(dt,turn){const f=S.sak,A=SAK.anim,k=Math.min(1,dt*2.5);
   renderer.render(SAK.scene,SAK.cam);
 }
 // ---------- loop ----------
-function resize(){if(press.active){press.refresh();return}const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?57:50;camera.updateProjectionMatrix()}
+function resize(){if(inquiry.active){inquiry.refresh();return}if(press.active){press.refresh();return}const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?57:50;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(fig);resize();
 const readPad=gamepadReader();
 function handlePad(pad,dt){
@@ -1414,6 +1514,11 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   player.visible=true;
   if(camera.view?.enabled)camera.clearViewOffset();
   const gp=readPad();
+  if(inquiry.active){
+    if(gp?.pressed(1))$("investigate").close();
+    else if(gp)padSelect($("investigate"),gp);
+    inquiry.frame();requestAnimationFrame(loop);return
+  }
   if(press.active){press.frame();requestAnimationFrame(loop);return}
   if($("journal").open||$("sakList").open||mystery.modal||document.hidden){requestAnimationFrame(loop);return}
   if(ascent.current){ascent.frame(dt,gp);requestAnimationFrame(loop);return}
@@ -1500,14 +1605,17 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     $("pkey").textContent=gp?"A":"E";
     $("ptxt").textContent=VERB[near];
   }
-  for(const actor of [player,arch,vakt,murare]){
+  inquiry.dedication.animate(now);
+  inquiry.walk(dt,blocked||pendingAct==="elsa"||mystery.target()==="elsa");
+  for(const actor of [player,arch,vakt,murare,inquiry.elsa]){
     const chatting=actor===IT[talkTo]?.obj&&!$("dlg").hidden;
     Characters.animate(actor,now,dt,chatting,Math.max(0,now-lineStarted)/1000,false);
   }
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
   if(murare.userData.arms.length){const a=murare.userData.arms,t=now/1000;// stryker bruk på väggen med sleven
-    if(talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
+    if(!murare.userData.slev.visible&&(S.inquiry?.mason||S.inquiry?.choice)){murare.userData.slev.visible=true;dropped.visible=false}
+    if(!murare.userData.slev.visible||talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);a[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;a[0].rotation.z=Math.cos(t*2.2)*.22;murare.userData.elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   // fyren över nästa mål
   const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
@@ -1521,12 +1629,13 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   const head=new THREE.Vector3(camT.x,camT.y+1.44,camT.z);
   camera.position.set(camT.x+sn*back+cs*.45,Math.max(.36,head.y+Math.sin(camS.pitch)*distance),camT.z+cs*back-sn*.45);
   head.x+=cs*.3;head.z-=sn*.3;
-  const person=!$("dlg").hidden&&(talkTo==="arch"||talkTo==="vakt"||talkTo==="murare")&&IT[talkTo].obj;
-  if(person){
-    if(camera.aspect>=1.36){
+  const person=!$("dlg").hidden&&(talkTo==="arch"||talkTo==="vakt"||talkTo==="murare"||talkTo==="elsa")&&IT[talkTo].obj;
+  const morning=!$("dlg").hidden&&$("dlg").classList.contains("morning");
+  if((person||morning)&&camera.aspect>=1.36){
       const width=fig.clientWidth,height=fig.clientHeight;
       camera.setViewOffset(width,height,width*.245,0,width,height);
-    }
+  }
+  if(person){
     const pos=person.position;
     const angle=person===murare?.1:Math.atan2(player.position.x-pos.x,player.position.z-pos.z)+.32;
     const dist=camera.aspect<.8?1.55:1.82;
@@ -1534,14 +1643,15 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     head.set(pos.x,eye-.265,pos.z);
     camera.position.set(pos.x+Math.sin(angle)*dist,eye-.06,pos.z+Math.cos(angle)*dist);
   }
+  if(morning)inquiry.dedication.frame(camera,head,S.inquiry?.choice==="class");
   const dir=camera.position.clone().sub(head),full=dir.length();dir.normalize();
   ray.set(head,dir);ray.far=full;const hb=ray.intersectObjects(BLOCK,true)[0];ray.far=Infinity;
   if(hb)camera.position.copy(head).addScaledVector(dir,Math.max(.55,hb.distance-.32));
   hideCrowns(head);camera.lookAt(head);
-  player.visible=!person||player.position.distanceTo(camera.position)>1.9;
+  player.visible=!morning&&(!person||player.position.distanceTo(camera.position)>1.9);
   renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
-if(S.st===0&&!mystery.count()&&!S.beam&&!S.photos?.length&&!explore.resumed)intro();
+if(S.st===0&&!S.inquiry&&!mystery.count()&&!S.beam&&!S.photos?.length&&!explore.resumed)intro();
 window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return ascent.current},startClimb,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
 $("prompt").onclick=()=>{if(target)stopWalking();else if(near)act(near)};
 }

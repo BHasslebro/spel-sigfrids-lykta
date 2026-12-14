@@ -25,20 +25,20 @@ const Lykta = (() => {
   function read(key) {try {return JSON.parse(localStorage.getItem(key))} catch {return null}}
   function store(key, value) {try {localStorage.setItem(key,JSON.stringify(value))} catch {}}
   let sound = read('lykta-ljud') !== false, ctx;
-  function play(notes=[392], volume=.06) {
+  function play(notes=[392], volume=.06,durations) {
     if(!sound || !window.AudioContext || navigator.userActivation?.hasBeenActive===false) return;
     ctx ??= new AudioContext();
     if(ctx.state==='suspended') ctx.resume();
     notes.forEach((hz,i)=>{
-      const t=ctx.currentTime+i*.14;
+      const t=ctx.currentTime+i*(durations ? .26 : .14),length=durations?.[i]??1.6;
       for(const ratio of [1,2.01]){
         const osc=ctx.createOscillator(), gain=ctx.createGain();
         osc.frequency.value=hz*ratio;
         gain.gain.setValueAtTime(0,t);
         gain.gain.linearRampToValueAtTime(volume/(ratio**2),t+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+length);
         osc.connect(gain).connect(ctx.destination);
-        osc.start(t);osc.stop(t+1.65);
+        osc.start(t);osc.stop(t+length+.05);
       }
     });
   }

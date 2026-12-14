@@ -1,0 +1,46 @@
+#journalCase{
+  width:100%;margin-bottom:14px;padding:13px 15px;border-radius:12px;
+  background:linear-gradient(96deg,#5c362a,#33292b);border:1px solid #d3a76a88;
+  display:flex;align-items:center;text-align:left;justify-content:space-between;
+  color:#ffe2ae;font:700 23px/1.1 var(--serif)
+}
+#journalCase small{font-size:13px;color:#ffe8ce}
+#caseCount{font:750 13px var(--sans);text-align:right}
+#jobCase{margin-top:12px}
+#investigate{width:min(94vw,560px);max-height:94dvh;padding:24px;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 30% 0%,#224149,#071d29 70%)}
+.caseEyebrow,#caseCounter{color:#ecc787;font:800 11px/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+#investigate h2{margin:4px 30px 12px 0;color:#ffefcd;font-size:clamp(31px,5.5vmin,42px)}
+#specimen{display:block;width:min(100%,46dvh,410px);aspect-ratio:1;margin:auto;touch-action:none;cursor:grab;
+  border:1px solid #e6ca854d;border-radius:50%;box-shadow:0 6px 21px #00101766}
+#specimen:active{cursor:grabbing}
+#caseCaption{font:550 16px/1.5 var(--sans);min-height:3em;text-align:center}
+.caseActions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#caseView .caseActions button{flex:auto}
+#readMark:disabled{opacity:.45}
+#caseCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#caseCards button{
+  position:relative;color:#382d26;background:linear-gradient(135deg,#fff1ce,#e7d2ab);border:2px solid #ffebc1;
+  box-shadow:0 3px 8px #0003;border-radius:5px;padding:14px 12px;text-align:left;font:600 14px/1.44 var(--sans)
+}
+#caseCards b{display:block;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #6b463b38;color:#703529;font:700 22px/1 var(--serif)}
+#caseCards button[aria-pressed=true]{background:#ffe5a7;border-color:#ffa64c;box-shadow:inset 0 0 0 2px #994322}
+#caseCards button[aria-pressed=true]:after{content:"✓";position:absolute;top:-9px;right:-4px;background:#97391e;color:#ffeac4;border-radius:50%;width:24px;line-height:24px;text-align:center}
+#caseResult{padding:10px 12px;border-left:2px solid var(--gold);background:#03161d55;line-height:1.45}
+#caseBack{display:flex;margin:14px auto 0}
+#investigate :focus{outline:2px solid #ffdf97;outline-offset:3px}
+@media(max-width:480px){
+  #investigate{padding:18px 15px}
+  #caseCards button{font-size:13px;padding:12px 8px}
+  #caseCards b{font-size:19px}
+  #suspects button{font-size:13px;padding:7px 9px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #investigate{width:min(95vw,740px);padding:14px 20px}
+  #caseView{display:grid;align-items:center;grid-template-columns:42% 1fr;gap:20px}
+  #specimen{width:min(58dvh,100%)}
+  #caseCards{grid-template-columns:repeat(auto-fit,minmax(133px,1fr))}
+  #caseCards button{font-size:13px}
+}
+
+#reviewBell{width:100%;margin-bottom:14px}

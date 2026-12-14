@@ -92,6 +92,144 @@ def fixed_clock(page):
         """))
 
 
+def investigation(page, url):
+    fixed_clock(page)
+    page.goto(url + "1959.html")
+
+    def resume():
+        page.evaluate("""window.g=sigfrid1959; window.time=performance.now();
+            window.tick=()=>nextFrame(time+=50);tick()""")
+
+    def advance(times=1):
+        for _ in range(times):
+            page.tap("#opts .main")
+
+    def guide():
+        page.evaluate("tick()")
+        page.tap("#tracker")
+        page.tap("#jobHelp")
+        page.tap("#jobHelp")
+        page.evaluate("tick()")
+        page.tap("#walk")
+        page.evaluate("""for(let i=0;i<900&&document.querySelector('#dlg').hidden&&
+            !document.querySelector('#investigate').open;i++)tick();tick()""")
+
+    def identify():
+        page.tap('[data-answer="keeper"]')
+        assert page.evaluate("!g.S.inquiry.proof")
+        page.tap('[data-answer="elsa"]')
+        assert page.evaluate("g.S.inquiry.proof.length===2 && !g.S.inquiry.choice")
+        page.tap("#caseBack")
+
+    resume()
+    for seconds, shot in [(4, "light"), (6, "fall"), (9, "accuse"), (11, "deny"), (14, "call")]:
+        page.evaluate("t=>nextFrame(time+t*1000)", seconds)
+        assert page.locator("#film").get_attribute("data-shot") == shot
+    page.evaluate("time+=15000;tick();tick()")
+    assert page.locator("#film").is_hidden()
+    assert page.evaluate("g.IT.vakt.obj.position.z===-21")
+    page.tap("#tracker")
+    page.tap("#mapCase")
+    page.tap("#mapTrack")
+    for item in ["bell", "ledger"]:
+        guide()
+        assert page.locator("#readMark").is_disabled()
+        if item == "bell":
+            box = page.locator("#specimen").bounding_box()
+            page.mouse.move(box["x"]+box["width"]*.18, box["y"]+box["height"]*.5)
+            page.mouse.down()
+            page.mouse.move(box["x"]+box["width"]*.8, box["y"]+box["height"]*.5)
+            page.mouse.up()
+        else:
+            page.set_viewport_size({"width": 844, "height": 390})
+            page.tap("#flipMark")
+        page.evaluate("tick()")
+        assert "K 17" in page.locator("#caseCaption").inner_text()
+        page.tap("#readMark")
+        assert page.evaluate("id=>g.S.inquiry[id]===true", item)
+        page.tap("#caseBack")
+        page.reload()
+        resume()
+    page.tap("#inventory")
+    page.tap("#journalCase")
+    page.tap("[data-note=ledger]")
+    page.tap("[data-note=bell]")
+    identify()
+    guide()
+    assert "K 17" in page.locator("#txt").inner_text()
+    advance(6)
+    assert page.evaluate("g.S.st===4 && g.S.inquiry.choice==='class' && g.S.focused==='main'")
+    guide()
+    advance()
+    assert page.evaluate("g.inSak && g.S.inv.filter(k=>k==='skey').length===1")
+    page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
+    advance(2)
+    page.get_by_text("Berätta om skolbarnen", exact=True).tap()
+    advance(2)
+    page.evaluate("tick()")
+    assert page.locator("#dlg.morning").is_visible()
+    assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
+    advance(2)
+    assert page.evaluate("g.S.reply==='school' && g.S.st===8")
+    page.evaluate("tick()")
+    coords = page.evaluate("g.player.position.toArray()")
+    page.tap("#inventory")
+    page.tap("#reviewBell")
+    page.evaluate("tick();nextFrame(time+=8250)")
+    assert page.locator("#film").get_attribute("data-shot") == "accuse"
+    page.tap("#film button")
+    assert page.evaluate("g.player.position.toArray()") == coords
+    assert page.evaluate("g.S.st===8 && g.S.inquiry.choice==='class' && g.IT.vakt.obj.position.z===-21")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.tap("#inventory")
+    page.tap("#reset")
+    assert page.evaluate("!g.S.inquiry && g.S.st===0")
+
+    # A previous save with the lost keys can take the witness route without losing other findings.
+    page.evaluate("""localStorage.setItem('sigfrid-1959-v1',JSON.stringify({
+        st:3, inv:['key'], sak:{}, beam:1, flames:2, focused:'case'
+    }))""")
+    page.reload()
+    resume()
+    page.evaluate("g.act('elsa')")
+    page.get_by_text("Vad är det för signal ni använder?", exact=True).tap()
+    advance()
+    assert page.evaluate("g.S.inquiry.lesson")
+    guide()
+    advance()
+    page.get_by_text("Vad hörde du när du tappade sleven?", exact=True).tap()
+    advance()
+    assert page.evaluate("g.S.inquiry.mason")
+    page.evaluate("g.act('bell')")
+    page.tap("#flipMark")
+    page.tap("#readMark")
+    page.tap("[data-note=mason]")
+    page.tap("[data-note=bell]")
+    assert page.locator("#suspects").is_hidden()
+    page.tap("[data-note=bell]")
+    page.tap("[data-note=lesson]")
+    identify()
+    guide()
+    assert "korta" in page.locator("#txt").inner_text()
+    advance(3)
+    page.get_by_text("Vi håller ditt namn utanför", exact=True).tap()
+    advance(2)
+    assert page.evaluate("""g.S.inquiry.choice==='quiet' && g.S.inquiry.returned &&
+        g.S.st===4 && g.S.inv.join()==='skey' && g.S.beam===1 && g.S.flames===2""")
+    guide()
+    advance()
+    assert page.evaluate("g.inSak")
+    page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
+    advance(2)
+    page.get_by_text("Viskar du också hans namn?", exact=True).tap()
+    advance(2)
+    page.evaluate("tick()")
+    assert page.locator("#dlg.morning").is_visible()
+    assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
+    advance(2)
+    assert page.evaluate("g.S.reply==='whisper' && g.S.st===8")
+
+
 def photographer(page, url):
     page.emulate_media(reduced_motion="reduce")
     fixed_clock(page)
@@ -520,8 +658,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (controls, photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
-            touch = test in (controls, mobile, sacristy, flames, scaffold, photographer)
+        for test in (investigation, controls, photographer, scaffold, flames, sacristy, chapter, mobile, time_travel, courier):
+            touch = test in (investigation, controls, mobile, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

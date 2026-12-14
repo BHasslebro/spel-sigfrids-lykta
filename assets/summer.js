@@ -99,7 +99,7 @@ const Summer = (() => {
     return stick;
   }
 
-  function opening(panel, glow, finish) {
+  function opening(panel, glow, finish, stage) {
     let start=null;
     const skip=panel.querySelector('button');
     function end(){
@@ -124,23 +124,34 @@ const Summer = (() => {
       frame(now,cam){
         if(start===null)start=now;
         const t=(now-start)/1000;
-        if(t>=8.5||reduced.matches){end();return}
+        if(t>=14.8||reduced.matches){end();return}
         const portrait=cam.aspect<.82;
-        const shot=t<4.2?'lake':t<6.9?'light':'call';
-        if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
-        glow(shot==='light');
+        const shot=t<3.1?'lake':t<5?'light':t<7.4?'fall':t<10?'accuse':t<12.8?'deny':'call';
+        if(panel.dataset.shot!==shot){
+          panel.dataset.shot=shot;
+          panel.querySelector('p').textContent={
+            light:'Två korta slag. Ett långt.',
+            fall:'Muraren tappar sin slev.',
+            accuse:'”Varför ringde du just när jag satte upp skylten?”',
+            deny:'”Jag? Kläppen ligger ju på verkstaden!”',
+            call:'”Hallå! Du i rött! Vänta!”'
+          }[shot]||'';
+          if(shot==='light')Lykta.play([784,784,784],.063,[.15,.15,1.9]);
+          if(shot==='accuse')Lykta.play([165,329],.04);
+        }
+        glow(shot==='light');stage(t,cam);
         if(shot==='lake'){
-          const u=t/4.2;
+          const u=t/3.1;
           cam.position.set(44-u*24,7+u*10,105-u*26);
           cam.lookAt(-11,portrait?25:20,0);
         }else if(shot==='light'){
-          const u=(t-4.2)/2.7;
+          const u=(t-3.1)/1.9;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
           cam.lookAt(-18.4,29,10.1);
-        }else{
-          const u=Math.pow((8.5-t)/1.6,2);
-          cam.position.set(29.8+u*4,1.92+u*2.6,14.55-u*1.3);
-          cam.lookAt(25,1.44,14.7);
+        }else if(shot==='call'){
+          const u=Math.pow((14.8-t)/2,2);
+          cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);
+          cam.lookAt(23,1.44,15.2);
         }
       }
     };

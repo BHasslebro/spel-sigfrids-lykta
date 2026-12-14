@@ -1,4 +1,4 @@
-/* Detaljer för de fyra huvudpersonerna. Modellen från Blender har ledpunkter i meter. */
+/* Detaljer för huvudpersonerna. Modellen från Blender har ledpunkter i meter. */
 const Characters=(()=>{
   const V=THREE.Vector3;
   const skinMaterial=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -48,7 +48,7 @@ const Characters=(()=>{
   function build(actor,role){
     const u=actor.userData,p=u.body,part=name=>p.getObjectByName(name);
     const head=part('huvud'),hero=role==='hero',architect=role==='arch',keeper=role==='vakt';
-    const skin=hero?0xf3bd92:architect?0xe5ad83:keeper?0xdda17c:0xc9865f;
+    const skin=role==='elsa'?0xedb38c:hero?0xf3bd92:architect?0xe5ad83:keeper?0xdda17c:0xc9865f;
     const hair=hero?0x542619:keeper?0x9d8d79:architect?0x493027:0x442721;
     const brow=keeper?0x716153:hair;
     for(const id of ['ansikte','nasa','mun','ora-1','ora1','oga-1','oga1','bryn-1','bryn1','har_kort']){
@@ -110,6 +110,13 @@ const Characters=(()=>{
         skull.oval(i%3===0?0x72371e:hair,Math.sin(a)*r,.289-r*.55,.077*Math.cos(a)-.024,.049,.073,.058,.65+Math.cos(i)*.45);
       }
       for(let i=-2;i<=2;i++)skull.oval(i%2?0x632b18:0x74391c,i*.036,.272+i*.008,.093-.006*i*i,.036,.062,.032,-.86);
+    }else if(role==='elsa'){
+      skull.oval(hair,0,.24,-.157,.081,.078,.073);
+      for(let i=0;i<6;i++)skull.oval(hair,-.09+i*.031,.268+i*.004,.088,.036,.042,.039,-.62);
+      for(const s of [-1,1]){
+        skull.oval(0xffe6a3,.119*s,.115,.008,.012,.014,.012);
+        skull.oval(hair,s*.113,.212,-.002,.016,.063,.071);
+      }
     }else if(architect){
       skull.seam(0x654431,.003,[-.014,.175,.133],[0,.18,.137],[.014,.175,.133]);
       skull.add(new THREE.CylinderGeometry(.123,.127,.032,32),0x6a4635,0,.29,0,1,1,1.12);
@@ -136,7 +143,10 @@ const Characters=(()=>{
     const shade=hero?0xc57922:architect?0x263344:keeper?0x263128:0x76604a;
     const fabric=hero?0xf3b24d:architect?0x526174:keeper?0x44503a:0x9c8060;
     for(const s of [-1,1]){
-      if(architect||keeper){
+      if(role==='elsa'){
+        cloth.panel(0xffe3b2,[s*.002,1.39,.161],[s*.088,1.345,.134],[s*.125,1.46,.107],[s*.044,1.5,.098]);
+        for(let i=0;i<4;i++)cloth.oval(0xeecc85,.019*s,1.34-i*.103,.135,.009,.009,.007);
+      }else if(architect||keeper){
         cloth.panel(fabric,[s*.012,1.16,.135],[s*.134,1.389,.117],[s*.103,1.407,.127],[s*.146,1.45,.104],[s*.078,1.498,.114]);
         cloth.seam(shade,.0034,[s*.013,1.16,.135],[s*.132,1.387,.116],[s*.106,1.41,.125]);
         cloth.box(fabric,s*.117,1.046,.101,.116,.027,.014,0,s*.38);
@@ -209,9 +219,10 @@ const Characters=(()=>{
     u.body.position.x=Math.cos(phase)*.023*weight;
     u.body.rotation.y=.076*step;
     const bag=u.body.userData.bag;
+    if(!bag)return;
     bag.rotation.z=-.1+.14*step;
     bag.position.y=.89+weight*.024*Math.sin(phase*2-.55);
-    if(carrying.visible){
+    if(carrying?.visible){
       u.arms[1].rotation.x=-.24+step*.14;
       u.elbows[1].rotation.x=-.16;
       carrying.rotation.x=.4-step*.19;
@@ -239,6 +250,7 @@ const Characters=(()=>{
       u.body.position.y+=.004*breath*(1-u.weight);
       return;
     }
+    if(role==="elsa"&&!chatting)return;
     u.body.position.y=.005*breath;
     if(role==='murare')return;
     r.gesture+=(emphasis-r.gesture)*Math.min(1,dt*9);

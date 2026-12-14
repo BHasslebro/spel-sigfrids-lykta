@@ -192,7 +192,7 @@ function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player
     await Promise.all(images.map(i=>i.decode()));
     await document.fonts.ready;
     const page=$('newsprint');
-    printEdition(page,images);
+    printEdition(page,images,state().inquiry?.choice==='class');
     $('downloadPage').href=page.toDataURL('image/jpeg',.92);
     $('prints').hidden=true;$('newspaper').hidden=false;$('frontPage').textContent='Album';
     panel.scrollTop=0;
@@ -200,7 +200,7 @@ function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player
   return {open,refresh,frame,sync,reset,get active(){return panel.open}};
 }
 
-function printEdition(page,photos){
+function printEdition(page,photos,school){
   const g=page.getContext('2d');
   g.fillStyle='#eee2c3';g.fillRect(0,0,page.width,page.height);
   for(let i=0;i<28000;i++){
@@ -214,8 +214,8 @@ function printEdition(page,photos){
   };
   rule(38,3);text('Kyrkbackens Tidning',144,108);rule(171,6);
   text('V Ä X J Ö       •       J U N I    1 9 5 9       •       E X T R A U P P L A G A',212,24,'Manrope');rule(232,2);
-  text('Stenen som kom fram ur muren',326,78);
-  text('Vid domkyrkan arbetar två män med ett namn som nästan försvann.',382,36);
+  text(school?'Fjärdeklassare synade skylten':'Stenen som kom fram ur muren',326,78);
+  text(school?'En elevs fråga fick arkitekten att läsa runorna en gång till.':'Vid domkyrkan arbetar två män med ett namn som nästan försvann.',382,36);
   const picture=(i,x,y,s)=>{
     g.drawImage(photos[i],x,y,s,s);
     g.strokeStyle='#352920';g.lineWidth=3;g.strokeRect(x,y,s,s);
