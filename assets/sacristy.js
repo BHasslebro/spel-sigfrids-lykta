@@ -4,7 +4,7 @@ function sacristyControls(room, use) {
   const views={
     // kamerans position, blickpunkt, synfält i stående respektive liggande läge
     lucka:[[-.12,1.67,.56],[-3.4,1.64,-.3],57,44],
-    skap:[[-.62,1.55,1.94],[-2.55,1.11,-1.89],56,49],
+    skap:[[-.62,1.55,1.94],[-2.55,1.01,-1.89],56,53],
     avr:[[-.19,1.64,.27],[-.4,1.66,-2.44],50,38],
     lampa:[[.15,1.52,2.1],[0,2.55,0],54,44],
     lada:[[1.24,1.22,.19],[1.55,.61,-1.55],60,40],

@@ -49,10 +49,17 @@
   for(let i=0;i<50;i++)tick();
   check(byId('threshold').hidden&&game.inSak,'Enter sacristy');
   check(door.parent===game.scene&&game.SAK.backWall.visible,'Restore door and rear wall');
+  const {sun,dust}=game.SAK.interior;
+  check(!sun.visible&&!dust.visible,"Dark sacristy on entry");
   finishDialog();
   for(const name of ['lucka','klocka','lada','avr','skrin']){
     game.sakUse(game.SAK.hot.findIndex(h=>h.id===name));
     finishDialog();
+    if(name==="lucka"){
+      for(let i=0;i<28;i++)tick();
+      check(game.SAK.panels.every(p=>p.rotation.y*p.userData.s < -2),"Shutters fold into room");
+      check(sun.visible&&dust.visible&&sun.material.opacity>.3,"Sunlight and dust");
+    }
   }
   game.DIAL.splice(0,3,8,1,3);
   byId('lockTry').click();
