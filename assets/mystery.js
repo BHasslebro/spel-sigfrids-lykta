@@ -1,5 +1,5 @@
 /* Frivilligt äventyr. Huvuduppdragets steg ändras aldrig av lågorna. */
-function createMystery({scene,player,items,verbs,state,save,ui,release,stop,texture,mainTip,path}){
+function createMystery({scene,player,items,verbs,state,save,ui,release,stop,texture,path}){
   const $=id=>document.getElementById(id);
   const map=$('atlas'),seal=$('seal'),voyage=$('voyage');
   const sites=[
@@ -46,7 +46,7 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     const n=state().flames;
     return Number.isInteger(n)&&n>=0&&n<=3?n:0;
   }
-  const jobs=createQuests({state,count,save,ui,release,stop,player,items,path,sites,mainTip,notice});
+  const jobs=createQuests({state,count,save,ui,release,stop,player,items,path,sites,notice});
   const {target,showMap}=jobs;
   function notice(title,text,seconds=3.6){
     $('whisper').firstElementChild.textContent=title;

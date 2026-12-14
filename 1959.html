@@ -283,7 +283,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 </dialog>
 <dialog id="journal" aria-label="Dagbok och inställningar">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
-<div class="card"><h2>Min dagbok</h2><p id="saveIssue" hidden>Lagringen är full eller avstängd. Framstegen finns bara kvar i den här fliken.</p><p id="entry"></p><p id="journalGoal"></p></div>
+<div class="card"><h2>Min dagbok</h2><p id="saveIssue" hidden>Lagringen är full eller avstängd. Framstegen finns bara kvar i den här fliken.</p><p id="entry"></p><p id="journalGoal"></p>
+  <details id="past" hidden><summary>Tidigare i berättelsen</summary><ol id="pastEvents" class="chronicle"></ol></details>
+</div>
 <button id="journalCase"><span>Vem ringde?<small>Jämför spår</small></span><b id="caseCount"></b></button>
 <button id="reviewBell" class="action" data-icon="play" hidden>Se inledningen igen</button>
 <details class="card" id="steering">
@@ -876,34 +878,39 @@ function collide(p){const r=.45;for(const b of COL){if(p.x>b[0]-r&&p.x<b[1]+r&&p
 
 // ---------- dialog ----------
 let dlgOpen={free:true},lineStarted=0;
-function say(who,lines,end,onLine,morning=false){
+function say(who,lines,end,onLine,view=""){
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
   const actor=["arch","vakt","murare","elsa"].includes(talkTo);
   let i=0,seen=-1;
   dlgOpen={free:false};box.hidden=false;
-  box.classList.toggle("conversation",actor||morning);
-  box.classList.toggle("morning",morning);
+  box.classList.toggle("conversation",actor||view==="morning");
+  box.classList.toggle("morning",view==="morning");
+  box.classList.toggle("tower",view==="tower"||view==="memory");
   const close=()=>{
     box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
     ui();
   };
   function show(){
     lineStarted=performance.now();box.scrollTop=0;
+    if(view==="memory"){
+      if(i>0&&!remembering)remember();
+      if(i===0&&remembering)returnToTown();
+    }
     if(i>seen){seen=i;onLine?.(i)}
     $("who").textContent=who;$("txt").innerHTML=lines[i];
     progress.replaceChildren();
-    progress.hidden=lines.length<2||!actor;
+    progress.hidden=lines.length<2;
     if(!progress.hidden){
       progress.setAttribute("aria-label","Replik "+(i+1)+" av "+lines.length);
       lines.forEach((_,n)=>{
         const dot=document.createElement("i");dot.classList.toggle("read",n<=i);progress.append(dot);
       });
     }
-    back.hidden=!actor||i===0;
+    back.hidden=i===0;
     opts.replaceChildren();
     const more=i<lines.length-1;
-    const list=more?[["Fortsätt",null]]:end||[["Okej",null]];
+    const list=more?[[view==="memory"&&i===0?"Lyft lyktan":"Fortsätt",null]]:end||[["Okej",null]];
     opts.classList.toggle("choices",list.length>1);
     list.forEach(([text,action],n)=>{
       const b=btn(text,()=>{
@@ -913,9 +920,9 @@ function say(who,lines,end,onLine,morning=false){
       opts.append(b);
     });
     opts.lastElementChild.focus({preventScroll:true});
-    $("txt").onclick=more&&actor?()=>opts.firstElementChild.click():null;
+    $("txt").onclick=more?()=>opts.firstElementChild.click():null;
   }
-  back.onclick=()=>{if(actor&&i>0){i--;show()}};
+  back.onclick=()=>{if(i>0){i--;show()}};
   show();
 }
 function btn(t,f,main){const b=document.createElement("button");b.textContent=t;if(main)b.className="main";b.onclick=f;return b}
@@ -924,20 +931,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("puz").hidden)closePuz()}
 // ---------- berättelsen ----------
 const has=i=>S.inv.includes(i);
 const ITEMS={skey:["🔑","Nyckeln till sakristian"],lkey:["🗝","Den lilla lådnyckeln"],key:["🗝","Vaktmästarens nyckelknippa"],card:["ᚠ","Runradskortet – den yngre runraden"],draw:["📜","Avritningen av runstenen"]};
-function goalText(){return["Prata med arkitekten vid ställningen.",
- "Be vaktmästaren om runradskortet. Han står mellan kyrkan och biblioteket.",
- "Leta efter vaktmästarens nyckelknippa vid foten av ställningen, i sydvästra hörnet.",
- "Ge nyckelknippan till vaktmästaren.",
- "Gå in i sakristian på norra sidan av koret. Där inne finns runradskortet och avritningen.",
- "Gå till runstenen vid korets östra vägg och tyd runorna.",
- "Måla runorna röda igen. Gå till stenen.",
- "Något lyser högst upp i ställningen. Klättra upp dit – stegen står vid sydvästra hörnet.",
- "Du har hittat lyktan! Läs om den verkliga runstenen i dagboken."][S.st]}
 const press=createPressCamera({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,renderer,scene,cam:camS,player,
   items:IT,blocks:BLOCK,canvas:cv,resize,hiddenProps:[beacon,explore.pad],free:freeRoam,sky,trees:CROWNS});
 const mystery=createMystery({
   scene,player,items:IT,verbs:VERB,state:()=>S,save,ui,release:releaseKeys,
-  stop:stopWalking,texture:ctex,mainTip:goalText,path:goal=>walkingPath(player.position,goal,COL,CIR)
+  stop:stopWalking,texture:ctex,path:goal=>walkingPath(player.position,goal,COL,CIR)
 });
 const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,scene,player,
   items:IT,verbs:VERB,figure,texture:ctex,circles:CIR,renderer,canvas:cv,resize,notice:mystery.notice,say});
@@ -957,6 +955,25 @@ $("recall").onclick=()=>{
   $("journal").close();stopWalking();remember();
   say("Lyktans minne",[S.reply==="school"?"”En hel skolklass”, säger Tyke. ”Då lär han höra dem.”":S.reply==="whisper"?"”Varje kväll”, viskar Tyke. ”Varje kväll.”":S.reply==="bird"?"När jag berättade om svalan förstod Tyke att någon skulle minnas Gunnar.":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
 };
+function morning(){
+  talkTo=null;S.st=8;S.dusk=false;
+  Lykta.play([392,494,587,784]);save();ui();
+  say("Nästa morgon",[$("entry").textContent,
+    S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":
+    "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."],null,null,"morning");
+}
+function correctSign(){
+  const ending=S.inquiry?.choice==="class"?"Min syster får ta med sig fyran i morgon. Jag vill höra hur det låter när de läser.":
+    S.inquiry?.choice==="quiet"?"Om någon på tidningen frågar vem som ringde så säger vi bara att det var tur att vi stannade upp.":
+    "När tidningen kommer i morgon får de båda namnen med på bilden.";
+  say("Arkitekten",[
+    "<i>Han lägger avritningen bredvid skylten och följer runorna med tummen.</i><br><br>Jag slutade läsa här. Precis före ordet ”efter”.",
+    "”Till minne av Gunnar, Grims son.” Så ska det stå. Men om jag stryker Tyke försvinner ju han i stället.",
+  ],[["Skriv vem som reste stenen också",()=>say("Arkitekten",[
+    "”Stenen restes av Tyke.” Ja. Håll i den här änden, så målar jag.",
+    "<i>Ni arbetar tills det skymmer. Han drar en tunn linje under Gunnars namn och skriver dit den sista raden.</i><br><br>"+ending
+  ],[["Se skylten nästa morgon",morning]],i=>{if(i===1){S.dusk=true;save()}})]]);
+}
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   if(k==="flame"){mystery.touch();return}
   if(k==="bell"||k==="ledger"){inquiry.inspect(k);return}
@@ -976,36 +993,41 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       ["Jag såg en båt på sjön.", "Med tre ljus? Vänta lite. Jag har en teckning här i fickan. Jag gjorde den när jag var sju.",
        '<img class="sketch" src="assets/teckning.svg" alt="Ett randigt segel och tre små lågor i gult"><i>Han vecklar ut ett nött papper.</i>',"Jag har aldrig visat den för någon förut. Ta den du. Lägg den i din dagbok."]
     ][mystery.count()];
-    const accept=st===0?["Jag ska ta reda på det",()=>{S.st=1;save();ui()}]:["Tack",null];
+    const accept=st===0?["Jag ska läsa resten av stenen",()=>{S.st=1;save();ui()}]:
+      st===7&&S.reply?["Visa vad det står på stenen",correctSign]:["Tack",null];
     const ask=[answers[0],()=>say("Arkitekten",answers.slice(1),[accept],line=>{
       if(line===1&&mystery.count()===3){S.sketch=true;save();ui()}
     })];
-    const lines=st===0?["Du är sommarhjälpen, va? Här. Läs vad jag har skrivit på den nya skylten.<br><br><i>Till minne av Tyke.</i>",
-      "När jag satte upp den i morse tändes en lykta i tornet. Sedan hörde jag en man säga ”Fel namn”. Jag var ensam på hela kyrkbacken.",
-      "I morgon kommer tidningen. Om jag har läst fel måste vi hinna rätta skylten. Vaktmästaren har ett <b>runradskort</b> och en gammal avritning. Vems namn ska det stå här?"]:
-      st<5?["Jag tog ner skylten. Tänkte fråga vaktmästaren om han också hörde rösten. Han brukar äta sin smörgås i skuggan vid biblioteket."]:
-      st<7?["Jag läste det första namnet och lade undan förstoringsglaset. Tänk om det är längre fram på stenen vi ska leta?"]:
-      st===7?["<i>Tyke reste stenen efter Gunnar, Grims son.</i> Nästan tusen år sedan …","Undrar vem de var. Vänta – vad är det som lyser där uppe i ställningen?"]:
+    const lines=st===0?["Du är sommarhjälpen, va? Jag hann slå i en enda spik innan det ringde. Här, läs min skylt.<br><br><i>Till minne av Tyke.</i>",
+      "Tyke är det första namn jag fick fram på stenen. Men när klockan tystnade lyste det i tornet. Där uppifrån hörde jag en man säga ”Fel namn”.",
+      "I morgon kommer tidningen. Innan dess måste vi veta vem stenen restes efter. Vaktmästaren har en avritning och ett runradskort. Kan du läsa resten åt mig?"]:
+      st===1?["Jag tog ner skylten. Vaktmästaren brukar äta sin smörgås i skuggan vid biblioteket. Hälsa att jag är ledsen att jag skrek åt honom."]:
+      st<4?["Jag vågar inte slå i nästa spik förrän vi har läst hela raden."]:
+      st===4?[S.inquiry?.help?"Har Elsa lånat ut körens nyckel? Då kanske du kan hitta den gamla avritningen.":"Fick du låna nyckeln? Avritningen i sakristian visar stenen innan regnet slet på den."]:
+      st===5?["Jag läste det första namnet och lade undan förstoringsglaset. Hur långt fortsätter raden?"]:
+      st===6?["Två namn, säger du? Fyll i de slitna tecknen så jag får se var jag läste fel."]:
+      st===7?(S.reply?["Där är du ju! Jag hörde dig prata med någon där uppe. <i>Han lägger ifrån sig hammaren.</i><br><br>Har du fått veta vems namn som ska stå här?"]:
+        ["Nu lyser det i tornet igen. Så där såg det ut precis innan rösten sa ”Fel namn”. Hörde du också något?"]):
       [S.photos?.length===3?"Tre bilder i tidningen! Min mor har redan köpt fem exemplar. Kan jag få din autograf?":"Det blev en bild i tidningen till slut. De ville ha mig framför stenen. Jag klev åt sidan så att hela namnet skulle synas."];
     const replies=S.sketch?[accept]:[ask,accept];
-    if(S.inquiry?.choice==="class")replies.unshift(["Din syster vill ta hit klassen",()=>say("Arkitekten",
+    if(st<8&&S.inquiry?.choice==="class")replies.unshift(["Din syster vill ta hit klassen",()=>say("Arkitekten",
       ["Elsa? Hon brukade rätta mina uppsatser med rödpenna. Nu skickar hon hit en hel skolklass för att rätta min skylt.",
-       "Jag ställer fram en bänk åt dem. Det är en rätt lång text för en tioåring."])]);
+       "Jag ställer fram en bänk åt dem. Det är en rätt lång text för en tioåring."],[accept])]);
     else if(!S.inquiry?.choice)replies.unshift(["Var det du som ringde?",()=>say("Arkitekten",
       ["Vaktmästaren och jag blev osams om det. Jag trodde att han ville stoppa mig. Men han har ju låtit lyfta ur kläppen.",
-       "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet."])]);
+       "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet."],[accept])]);
     say("Arkitekten",lines,replies);
   }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",["Arkitekten tror att jag ringde för att stoppa honom. Hur skulle det gå till? Kläppen ligger på verkstaden.",
       "Det finns en låda med lånekort på södra sidan, borta vid koret. Vi antecknar till och med vem som lånar en skruvmejsel."]);
-    else if(st===1)say("Vaktmästaren",["Runradskortet? Det ligger inlåst i sakristian. Men jag har tappat hela nyckelknippan!",
-      "I morse öppnade jag åt muraren. Sen cyklade jag hit. Nu är det hål i fickan. Hittar du knippan får du låna nyckeln till sakristian."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
-    else if(st===2)say("Vaktmästaren",["Titta vid foten av ställningen, i sydvästra hörnet. Den glänser i gruset."]);
+    else if(st===1)say("Vaktmästaren",["Jaså, han tänker läsa hela stenen nu? Bra. Kortet visar hur runorna låter, och på avritningen syns de som regnat bort. Båda är inlåsta i sakristian.",
+      "Vänta nu. <i>Han sticker ett finger genom ett hål i fickan.</i> Hela knippan är borta! Jag hade den när jag öppnade åt muraren. Sedan cyklade jag hit. Hittar du den får du låna nyckeln."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
+    else if(st===2)say("Vaktmästaren",["Jag steg av cykeln för att hjälpa muraren med en säck. Han var den siste jag talade med."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
       "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det."],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
-    else if(st===4)say("Vaktmästaren",["Lådnyckeln? Där tiden står still, sa jag ju.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
+    else if(st===4)say("Vaktmästaren",["Lådnyckeln? Jag har en minnesregel för den. Där tiden står still.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
     else if(st<7)say("Vaktmästaren",["Stenen hittade man inne i en vägg en gång i tiden, gömd under putsen. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
@@ -1030,18 +1052,17 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     if(st<5)say("Runstenen",[im+"En grå sten med ett runband som slingrar sig som en orm. Färgen har nästan regnat bort, och bara några runor syns.",
       st<1?"Kanske vet arkitekten mer om den.":"Utan runradskortet och avritningen kan du inte tyda den."]);
     else if(st===5)say("Runstenen",[im+"Du håller upp avritningen. Efter det första namnet fortsätter runbandet runt hela stenen. Hur mycket hann arkitekten läsa?"],[["Vänta lite",null],["Tyd runorna",openPuz]]);
-    else if(st===6)say("Runstenen",[im+"Nu vet du vad det står. Målaren har lämnat en burk röd färg och en pensel."],[["Vänta lite",null],["Börja måla",openPaint]]);
+    else if(st===6)say("Runstenen",[im+"<i>Tyke reste denna sten efter Gunnar, Grims son.</i>",
+      "På skylten står det alltså vem som reste stenen. Namnet på den han ville minnas har nästan regnat bort. Bredvid stenen står målarens burk med röd färg."],[["Vänta lite",null],["Börja måla",openPaint]]);
     else say("Runstenen",[im+"<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>",im+"<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
   else if(k==="ladder"){startClimb()}
-  else if(k==="lantern"&&st>=7){
+  else if(k==="lantern"&&st===7&&!S.reply){
     const ending=(reply,words)=>()=>{
-      S.reply=reply;
-      say("Tyke",[words,"Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”"],
-        [["Tillbaka till 1959",()=>{
-          returnToTown();S.st=8;camT.copy(player.position);
-          Lykta.play([392,494,587,784]);save();ui();
-          say("Nästa morgon",[$("entry").textContent,
-            S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":"När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."],null,null,true);
+      say("Tyke",[words,"Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”<br><br><i>En svala stryker förbi. Du känner åter den sträva bjälken under handen.</i>"],
+        [["Ta med lyktan ner",()=>{
+          returnToTown();S.reply=reply;camT.copy(player.position);save();ui();
+          say("Vid stegen",["Gruset knastrar under skorna. Lyktan i din hand har slocknat. Borta vid ställningen står arkitekten med skylten under armen.<br><br><i>”Till minne av Tyke.”</i> Den går fortfarande att ändra."],
+            [["Tillbaka på kyrkbacken",null]]);
         }]]);
     };
     const choices=[];
@@ -1050,12 +1071,15 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     if(S.sketch)choices.push(["Visa teckningen",ending("boat","Du vecklar ut det slitna papperet. Tyke räknar lågorna. ”Tre till som någon minns.”")]);
     if(S.beam===3)choices.push(["Berätta om svalan",ending("bird","Du berättar om Nils, svalan och pojken som väntade i trettio år. Tyke nickar. ”Då förstår du.”")]);
     choices.push(["Läs namnet högt",ending("name","”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han.")]);
-    say("Lyktan",["Lyktan står i en svart ring på bjälken. Bredvid den ser du två N och en svala. Du tar i handtaget.",
-      "Ett hammarslag. Tornen är borta. En man sitter vid sjön med mejseln i handen. Du känner igen runorna på stenen framför honom.",
+    say("Lyktan",["Under lyktan ser du en ring av sot. Precis som på avritningen från 1813. I träet syns två N med en svala emellan. Handtaget är varmt.",
+      "Ett hammarslag. Du känner våt sand under fötterna. En man vid stranden hugger den sista runan i Gunnars namn.",
       "”Gunnar brukade vissla när han rodde. Jag hör det fortfarande när jag går förbi här.”<br><br>Tyke ser på dig. ”Kommer någon att säga hans namn när jag är borta?”"],
-      choices,i=>{if(i===1)remember()})}}
+      choices,null,"memory")}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
-  say("",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">Runbandet lyser rött mot den grå stenen igen.`,"<i>Tyke reste denna sten efter Gunnar, Grims son …</i>","Innan färgen hunnit torka hör du samma röst som arkitekten. ”En gång till.” Högt över dig tänds lyktan."],[["Titta upp",()=>{ui()}]])}
+  say("Vid koret",[`<img class="st" src="${stoneImg()}" alt="Närbild av runstenen med rödmålade runor">När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
+    "Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”En gång till.”"],
+    [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. Det var härifrån arkitekten hörde rösten."],
+      [["Tillbaka vid stenen",null]],null,"tower")]])}
 
 // ---------- målning ----------
 let PT=null;
@@ -1090,7 +1114,7 @@ function paintPad(dt,dx,dy,on){if(!PT)return;if(!dx&&!dy&&!on){if(PT.last){PT.la
 // ---------- actionsekvens ----------
 const ascent=createAscent({state:()=>S,save,leave:()=>{releaseKeys();ui()},arrive:()=>{
   releaseKeys();ui();
-  if(S.st===7)act("lantern");
+  if(S.st===7&&!S.reply)act("lantern");
   else say("På nocken",[S.beam===2?
     "Bland alla stämplar i bjälken hittar du två sneda N. Någon har ristat en liten svala mellan dem. Vem kan ha gjort det?":
     "En svala flyger tätt förbi ditt öra. Långt där nere ligger sjön som en spegel."],
@@ -1125,33 +1149,23 @@ function answer(i,o){const w=WORDS[pz.w];const q=$("pq");q.querySelector(".why")
   if(i!==w.ok){d.innerHTML="Inte riktigt. Tänk på hur få runor det fanns – en runa fick ofta stå för flera ljud.";q.append(d);return}
   d.innerHTML=w.why;q.append(d);o.querySelectorAll("button").forEach(b=>b.disabled=true);S.solved=Math.max(S.solved,pz.w+1);save();
   [...$("prog").children].forEach((s,k)=>s.classList.toggle("ok",k<S.solved));
-  const next=pz.w<2?btn("Nästa ord",()=>{pz={w:pz.w+1,i:0,done:false};renderPuz()},true):btn("Klart – nu kan stenen målas",()=>{S.st=6;save();closePuz();act("stone")},true);
+  const next=pz.w<2?btn("Nästa ord",()=>{pz={w:pz.w+1,i:0,done:false};renderPuz()},true):btn("Läs hela raden",()=>{S.st=6;save();closePuz();act("stone")},true);
   const r=document.createElement("div");r.className="row";r.append(next);q.append(r);next.focus()}
 
 // ---------- gränssnitt ----------
 function ui(){
-  $("entry").textContent=[
-    "Min första morgon som sommarhjälp. Klockslag, en fallande murslev, två män som grälar om en skylt. Varför lyste det i det tomma tornet?",
-    "”Fel namn.” Arkitekten hörde rösten när han satte upp skylten. Vaktmästaren brukar hålla till vid biblioteket.",
-    "Vaktmästaren hade nycklarna när han släppte in muraren. Sedan cyklade han därifrån med ett hål i fickan.",
-    "De låg precis där han sa. Nu kan vi öppna sakristian.",
-    "Jag fick låna nyckeln. Avritningen och kortet ska finnas där inne.",
-    "Någon skrev på avritningen år 1813. ”Jag svarade att vi hade hittat honom.” Vem menade de?",
-    "Tyke reste stenen efter Gunnar, Grims son. Nu vet jag vilka tecken som ska fyllas i.",
-    "”En gång till.” Vem är det som ber mig att läsa namnet igen?",
-    "På den nya skylten står det ”Till minne av Gunnar, Grims son”. Under namnet lade arkitekten till en rad. ”Rest av Tyke.”"
-  ][S.st];
-  if(S.st===4&&S.inquiry?.help)$("entry").textContent="Elsa lånade mig körens nyckel. En elev tror att arkitekten har läst för lite av stenen. I sakristian finns en avritning och ett runradskort.";
-  if(S.st===8&&S.inquiry?.choice)$("entry").textContent+=S.inquiry.choice==="class"?
-    " Först ut att läsa var en flicka i fyran. Hon pekade på den sista raden.": " Någon hade ställt blommor vid skylten före gryningen. Tidningen nämnde aldrig vem som ringde.";
+  const story=mainStory(S);
+  $("entry").textContent=story.text;
+  $("past").hidden=story.history.length<2;
+  storyHistory($("pastEvents"),story.history.slice(0,-1));
   inquiry.sync();
   $("journalGoal").textContent=inSak?sakGoal():"";
   mystery.sync();press.sync();
   const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
   S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
   $("reviewBell").hidden=Summer.reduced.matches||inSak||!!ascent.current||!$("dlg").hidden;
-  carried.visible=S.st===8; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
-  $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7;lLight.intensity=S.st===7?1.6:0}
+  carried.visible=S.st===8||!!S.reply; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
+  $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7&&!S.reply;lLight.intensity=lantern.visible?1.6:0}
 $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort dina fynd och fotografier i 1959?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
@@ -1231,7 +1245,10 @@ const movie=Summer.opening($("film"),visible=>{
     player.position.copy(returnPose.position);player.rotation.y=returnPose.angle;
     inquiry.elsa.position.copy(returnPose.teacher);inquiry.elsa.rotation.y=returnPose.facing;
     returnPose=null;
-  }else inquiry.reset();
+  }else{
+    inquiry.reset();
+    firstMorning();
+  }
   camT.copy(player.position);ui();
 },stageBell);
 $("reviewBell").onclick=()=>{
@@ -1244,7 +1261,14 @@ $("reviewBell").onclick=()=>{
   inquiry.elsa.position.set(20.6,0,16.6);inquiry.elsa.rotation.y=Math.PI/2;
   intro();
 };
-function intro(){camT.copy(player.position);movie.begin()}
+function firstMorning(){
+  mystery.notice("Min första dag som sommarhjälp","Tre klockslag. Sedan börjar de gräla om en skylt. Vad var det jag missade?",5);
+}
+function intro(){
+  camT.copy(player.position);
+  if(Summer.reduced.matches)firstMorning();
+  else movie.begin();
+}
 
 // ---------- väder ----------
 // Vädret beskrivs av tre värden som glider mjukt mot ett mål: molntäcke (0–1), regn (0–1) och vind (0–1).
@@ -1431,7 +1455,7 @@ function enterSak(){
   SAK.anim.lucka=S.sak.lucka?1:0;SAK.anim.lada=S.sak.lada?1:0;SAK.anim.lock=has("card")?1:0;sakUI();
   if(!S.sak.seen){S.sak.seen=1;save();say("Sakristian",["Det är halvmörkt. Fönsterluckan är stängd, och dagsljuset kommer bara in genom dörren bakom dig.","Svep åt sidan eller använd pilarna för att se dig omkring. Välj <b>Undersök</b> när du vill titta närmare. Du kan också välja ur <b>Alla föremål</b>."])}}
 function exitSak(){if(!$("lock").hidden)closeLock();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
-  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("",["På baksidan av avritningen syns några ord i blyerts.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden finns ett sotigt avtryck. En ring, stor som botten på en lykta."])}ui()}
+  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("Utanför sakristian",["I dagsljuset lyser papperet igenom. Någon har skrivit på baksidan av avritningen.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden syns en ring av sot, stor som botten på en lykta. Vem hade de hittat? Du vänder på bladet. På framsidan slingrar sig en lång rad runor runt stenen."])}ui()}
 function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock").hidden)return;const f=S.sak,done=()=>{save();sakUI()};
   switch(h.id){
   case "lucka":if(!f.lucka)say("Fönsterluckan",["Du lyfter av järnhaken och skjuter upp de tunga ekluckorna. Junisolen faller in över golvet, och nu ser du rummet ordentligt."],[["Bra",()=>{f.lucka=1;done()}]]);
@@ -1440,9 +1464,9 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
     else if(!has("draw"))say("Avritningen",[`<img class="st" src="${avrCanvas().toDataURL()}" alt="Gulnad avritning av runstenen med texten: Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.">En gulnad avritning av runstenen, med varje runa ritad för hand. Under teckningen står det med bläck: <i>Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.</i>`],[["Låt den hänga",null],["Ta avritningen",()=>{S.inv.push("draw");done()}]]);
     else say("Ramen",["Ramen är tom. Avritningen har du i fickan. Under teckningen stod det: <i>Funnen i östra muren år 1813.</i>"]);break;
   case "skap":say("Sakristiskåpet",["Här hänger mässhakarna. Den gröna används nu, under trefaldighetstiden.","Längst ner står kollektbössor och ett paket stearinljus. Inget kort."]);break;
-  case "klocka":if(!f.lkey)say("Moraklockan",["En hög moraklocka, målad i grått och blått. Den tickar inte – visarna har stannat på kvart över tre.","Där tiden står still …"],[["Låt den vara",null],["Öppna luckan till pendeln",()=>say("Moraklockan",["Bakom den stilla pendeln hänger en liten mässingsnyckel på en spik."],[["Ta nyckeln",()=>{f.lkey=1;S.inv.push("lkey");done()}]])]]);
+  case "klocka":if(!f.lkey)say("Moraklockan",["En hög moraklocka, målad i grått och blått. Den tickar inte – visarna har stannat på kvart över tre.",S.inquiry?.help?"På luckan syns en blank fläck efter många tummar.":"Där tiden står still …"],[["Låt den vara",null],["Öppna luckan till pendeln",()=>say("Moraklockan",["Bakom den stilla pendeln hänger en liten mässingsnyckel på en spik."],[["Ta nyckeln",()=>{f.lkey=1;S.inv.push("lkey");done()}]])]]);
     else say("Moraklockan",["Klockan står still. Vaktmästaren drar nog upp den när renoveringen är klar."]);break;
-  case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.","Han sa att han gömt den ”där tiden står still”."]);
+  case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Han sa att han gömt den ”där tiden står still”."]);
     else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
     else say("Lappen",["<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"]);break;
   case "skrin":if(has("card"))say("Skrinet",["Skrinet är tomt nu."]);else openLock();break;
@@ -1606,7 +1630,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     AUD?.score(prog,S.st,false);
     walkT+=prog*(speed>4?2.45:3.3);
   }
-  carried.visible=S.st===8;
+  carried.visible=S.st===8||!!S.reply;
   Characters.walk(player,walkT,stride,speed,carried,dt);
   // närmaste sak att använda
   near=null;let best=1e9;for(const k in IT){const it=IT[k];if(it.show&&!it.show())continue;const p=player.position,o=it.obj.position;
@@ -1638,7 +1662,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   // fyren över nästa mål
   const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?2.4:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   mystery.tick(dt,now/1000,!blocked);
-  walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=S.st===7?1.4+Math.sin(now/170)*.25:0;
+  walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=lantern.visible?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,1-Math.exp(-dt*13));
@@ -1660,6 +1684,10 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     const eye=pos.y+(person===arch?1.78:person===vakt?1.62:1.7);
     head.set(pos.x,eye-.265,pos.z);
     camera.position.set(pos.x+Math.sin(angle)*dist,eye-.06,pos.z+Math.cos(angle)*dist);
+  }
+  if(!$("dlg").hidden&&$("dlg").classList.contains("tower")){
+    camera.position.set(-15,26,19);
+    head.copy(lantern.position);head.y-=1.3;
   }
   if(morning)inquiry.dedication.frame(camera,head,S.inquiry?.choice==="class");
   const dir=camera.position.clone().sub(head),full=dir.length();dir.normalize();

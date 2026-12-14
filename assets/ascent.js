@@ -34,7 +34,7 @@ function createAscent({save,state,leave,arrive}){
     run.paused=true;resetInput();
     $('roofPad').inert=$('roofHud').inert=true;
     $('roofTitle').textContent=first?'Över taken':'Paus';
-    $('roofGoal').textContent=state().st===7?'Nå lyktan innan klockan slår.':
+    $('roofGoal').textContent=state().st===7&&!state().reply?'Rösten som svarade när du läste namnet kom från lyktan på nocken.':
       state().beam===1?'Hitta timmermannens märke på den översta bjälken.':'Ta dig upp till nocken, 28 meter över Växjö.';
     $('roofGo').textContent=first?'Börja klättra':'Fortsätt';
     $('roofRestart').hidden=first;

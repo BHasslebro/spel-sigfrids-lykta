@@ -11,7 +11,7 @@ Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön 
 - Med handkontroll styr du med vänster spak och tittar med höger. Tryck in höger spak för att centrera kameran. Håll B för att springa. A väljer eller hoppar, styrkorset byter svar och Start pausar på ställningen.
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. *Gå ut* finns uppe till vänster.
 - På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Kameran följer svängarna och håller riktningen när du backar. Under *Dagbok → Styrning* kan du stänga av följningen. Med minskad rörelse är den avstängd från början. Vrid kameran med Z och X eller centrera den med R. Använd E för att prata och mellanslag för att hoppa på ställningen. Flytta mellan runorna med pilarna och välj med Enter.
-- Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har hittat lyktan kan du lyfta den igen i dagboken.
+- Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har avslutat huvuduppdraget kan du lyfta lyktan igen i dagboken.
 - Musik och steg börjar efter första inmatningen i spelet. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
 
 ### Fri blick på dator
@@ -22,7 +22,7 @@ Tryck F eller välj *Fri blick* på kyrkbacken. Rör musen för att se dig omkri
 
 Tryck på uppdraget i skärmens övre kant eller använd J. Du kan följa ett uppdrag i taget eller välja *Sluta följa* för att utforska fritt. Uppdragslistan visar aktuella och avklarade delmål. Det går att göra framsteg i alla fem berättelserna oavsett vilket uppdrag du följer.
 
-- I **Namnet i stenen** har en röst ifrågasatt namnet på arkitektens minnesskylt. Ta reda på vem stenen restes efter.
+- I **Namnet i stenen** har en röst ifrågasatt namnet på arkitektens minnesskylt. Ta reda på vem stenen restes efter. Efter mötet vid lyktan återvänder du till arkitekten för att göra färdigt skylten tillsammans. Öppna *Tidigare i berättelsen* i dagboken eller under huvuduppdraget för att läsa om hur du hamnade här.
 - **Vem ringde?** börjar med ett gräl om den nya skylten. Du kan undersöka föremål på kyrkbacken eller fråga vittnen vad de hört. Dra på ett föremål för att vrida det, använd piltangenterna eller välj *Vänd*. Tryck på *Anteckna* när du ser en märkning. I *Dagbok → Vem ringde?* kan du jämföra två spår och pröva din teori. Dina val påverkar samtalen, vägen till sakristian och vad som händer nästa morgon.
 - **De tre lågorna** börjar med ett blått sken på grusgången. Ett sigill kan ristas med fingret eller punkt för punkt. Melodin går att följa med blicken. Efter första sigillet kan du växla mellan dagsljus och skymning på kartan.
 - **Svalans märke** handlar om ett löfte till en liten pojke. Du kan tala med muraren först eller upptäcka spåret själv. De tre lågorna och Svalans märke kan ge nya svarsalternativ i huvudberättelsens slutscen.

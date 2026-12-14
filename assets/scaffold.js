@@ -155,7 +155,7 @@ function scaffoldArt(canvas){
     }
     const y=-pitch*7;
     rect(192,y-6,36,6,ink);
-    if(state.st===7){
+    if(state.st===7&&!state.reply){
       glow(210,y-26,65+Math.sin(t*3)*7,'#ffae22f0');
       rect(202,y-33,16,24,'#ffed93');
       for(const x of [200,218])rect(x,y-35,3,27,ink);

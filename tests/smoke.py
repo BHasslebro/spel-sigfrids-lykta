@@ -114,6 +114,28 @@ def investigation(page, url):
         page.evaluate("""for(let i=0;i<900&&document.querySelector('#dlg').hidden&&
             !document.querySelector('#investigate').open;i++)tick();tick()""")
 
+    def finish_sign(found_keys):
+        advance(3)
+        assert page.evaluate("g.S.st===7 && g.S.reply && !g.scene.getObjectByName('Minnestavlan').visible")
+        page.reload()
+        resume()
+        assert "arkitekten" in page.locator("#goal").inner_text()
+        page.tap("#inventory")
+        page.tap("#past summary")
+        assert "Skolklockan" in page.locator("#pastEvents").inner_text()
+        assert ("Hålet i fickan" in page.locator("#pastEvents").inner_text()) == found_keys
+        page.keyboard.press("Escape")
+        guide()
+        assert "arkitekten" in page.locator("#who").inner_text().lower()
+        advance(4)
+        assert page.evaluate("g.S.st===7 && g.S.dusk")
+        page.get_by_text("Se skylten nästa morgon", exact=True).tap()
+        assert page.evaluate("!g.S.dusk")
+        page.evaluate("tick()")
+        assert page.locator("#dlg.morning").is_visible()
+        assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
+        advance(2)
+
     def identify():
         page.tap('[data-answer="keeper"]')
         assert page.evaluate("!g.S.inquiry.proof")
@@ -165,11 +187,7 @@ def investigation(page, url):
     page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
     advance(2)
     page.get_by_text("Berätta om skolbarnen", exact=True).tap()
-    advance(2)
-    page.evaluate("tick()")
-    assert page.locator("#dlg.morning").is_visible()
-    assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
-    advance(2)
+    finish_sign(found_keys=False)
     assert page.evaluate("g.S.reply==='school' && g.S.st===8")
     page.evaluate("tick()")
     coords = page.evaluate("g.player.position.toArray()")
@@ -222,11 +240,7 @@ def investigation(page, url):
     page.evaluate("g.exitSak();g.S.st=7;g.act('lantern')")
     advance(2)
     page.get_by_text("Viskar du också hans namn?", exact=True).tap()
-    advance(2)
-    page.evaluate("tick()")
-    assert page.locator("#dlg.morning").is_visible()
-    assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
-    advance(2)
+    finish_sign(found_keys=True)
     assert page.evaluate("g.S.reply==='whisper' && g.S.st===8")
 
 

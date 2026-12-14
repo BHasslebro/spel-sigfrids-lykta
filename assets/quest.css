@@ -105,3 +105,9 @@
 #roofZone{display:block;color:#ffefca;font-size:10px;text-transform:uppercase;letter-spacing:.11em}
 #roofLevel{font-size:12px}
 #assist{margin-top:5px}
+
+#past summary,#jobLog:has(.chronicle) summary{cursor:pointer;color:var(--gold);font:700 14px/1.5 var(--sans);padding:10px 0}
+#past .chronicle,#jobHistory.chronicle{list-style:none;padding:0 0 0 8px;margin:6px 0}
+.chronicle li{position:relative;padding:0 0 16px 18px;border-left:1px solid #deb57570;font:500 14px/1.55 var(--sans);color:#e1e9e9}
+.chronicle li:before{content:"";position:absolute;left:-4px;top:8px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.chronicle strong{display:block;color:#ffdc94;font:700 21px/1.2 var(--serif);margin-bottom:4px}

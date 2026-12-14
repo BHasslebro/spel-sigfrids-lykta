@@ -128,3 +128,9 @@
   #sakFinds{margin:8px 0}
   #sakHs{gap:4px}
 }
+
+.chapter:has(#dlg.tower:not([hidden])) header{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .chapter:not(.vision):has(#dlg:is(.tower,.morning):not([hidden])) #cv{animation:sceneLight .65s ease-out}
+  @keyframes sceneLight{from{filter:brightness(.35)}to{filter:saturate(1.09)}}
+}

@@ -1,24 +1,66 @@
+// Samma händelse ger både dagboksanteckningen och nästa mål.
+// Bygg berättelsen från sparade fynd så att äldre sparningar också får en historik.
+function mainStory(s){
+  const c=s.inquiry||{},history=[];
+  const from=c.help?(c.helpFrom??(c.returned?3:0)):s.st;
+  const draw=s.inv.includes('draw'),card=s.inv.includes('card');
+  function event(title,text){history.push({title,text})}
+  function chapter(goal,key,tip){
+    return {title:'Namnet i stenen',id:'main',step:s.st===7&&s.reply?'return':s.st,
+      done:s.st===8,goal,key,tip,text:history.at(-1).text,history};
+  }
+  event('Min första morgon','Jag skulle hjälpa till med en skylt vid domkyrkan. Så ringde det tre gånger. Muraren tappade sin slev och nu grälar arkitekten och vaktmästaren. Jag såg ett ljus i tornet.');
+  if(!s.st)return chapter('Vad hände vid ställningen?','arch','Prata med arkitekten på södra sidan av kyrkan.');
+  if(from>=1)event('Fel namn','På skylten skrev arkitekten ”Till minne av Tyke”. Då hörde han en röst från tornet. ”Fel namn.” Vi måste läsa stenen själva innan tidningen kommer.');
+  if(s.st===1)return chapter('Vem kan hjälpa mig tyda runorna?','vakt','Fråga vaktmästaren vid biblioteket om runradskortet.');
+  if(from>=2)event('Hålet i fickan','Vaktmästaren låste in runradskortet och avritningen i sakristian. Han hade nycklarna när han släppte in muraren. Sedan cyklade han därifrån med ett hål i fickan.');
+  if(s.st===2)return chapter('Hitta de försvunna nycklarna','key','Leta i gruset vid foten av ställningen, i sydvästra hörnet.');
+  if(from>=3)event('I gruset','Jag hittade knippan vid ställningen. Vilken av alla de här nycklarna går till sakristian?');
+  if(s.st===3)return chapter('Lämna tillbaka knippan','vakt','Vaktmästaren väntar på sidan mot biblioteket.');
+  if(c.help){
+    event('Skolklockan','Elsa ringde för att stoppa sin bror. En elev hade sett att runorna fortsätter långt efter namnet Tyke. Tänk om det är fel namn på skylten?');
+    event('Körens nyckel',(c.returned?'Jag lämnade ifrån mig knippan. ':'')+'Elsa lånade mig körens nyckel till sakristian. Med avritningen och runradskortet kan jag pröva elevens idé.');
+  }else event('Sakristian','Vaktmästaren fick tillbaka sin knippa. Jag fick låna nyckeln till sakristian. Där finns en avritning som visar de slitna runorna och ett kort som ger mig ljuden.');
+  if(s.st===4){
+    if(draw||card)event('Mina fynd',draw&&card?'Med kortet och avritningen kan jag läsa även de svagaste tecknen. Ute i dagsljuset syns stenen bäst.':
+      draw?'På avritningen fortsätter raden runt hela stenen. Jag saknar fortfarande kortet som visar hur runorna låter.':
+      'Kortet ger mig ljuden, men flera tecken på stenen är nästan borta. Hur såg de ut när stenen hittades?');
+    return chapter(draw&&card?'Ta med fynden ut':'Undersök sakristian · '+(Number(draw)+Number(card))+'/2','door','Sakristian ligger på korets norra sida. Leta efter avritningen och runradskortet där inne.');
+  }
+  event('Ett rop år 1813','På avritningens baksida finns en ring av sot och en rad i blyerts. ”Jag svarade att vi hade hittat honom.” Vem hittade de när stenen kom fram ur muren?');
+  if(s.st===5)return chapter('Vem handlar inskriften om?','stone','Jämför avritningen med runstenen vid korets östra vägg.');
+  event('Två namn','Tyke reste stenen. Gunnar, Grims son, var den han ville att vi skulle minnas. Det är Gunnars namn som knappt syns längre.');
+  if(s.st===6)return chapter('Gör namnet läsbart igen','stone','Vid stenen finns en pensel och röd färg.');
+  event('En gång till','När jag läste Gunnars namn högt svarade en röst från ställningen. ”En gång till.” Där uppe tändes samma lykta som i morse.');
+  if(s.st===7&&!s.reply)return chapter('Vem svarade från tornet?','ladder','Stegen vid sydvästra hörnet leder upp till lyktan.');
+  const answer={school:'Jag lovade att barnen skulle läsa namnet.',whisper:'Vi viskade namnet tillsammans.',
+    bird:'Jag berättade hur länge muraren letat efter sin fars svala.',boat:'Jag visade honom de tre lågorna på teckningen.'};
+  event('Vid sjön','I lyktans sken mötte jag Tyke. Han undrade vem som skulle säga Gunnars namn när han själv var borta. '+(answer[s.reply]||'Jag läste namnet högt för honom.')+' Arkitekten har fortfarande den gamla skylten.');
+  if(s.st===7)return chapter('Berätta för arkitekten','arch','Arkitekten väntar vid ställningen på kyrkans södra sida.');
+  event('Den sista raden','Jag visade arkitekten ordet ”efter”. Han ville stryka Tyke, men vi hittade ett sätt att behålla båda namnen.');
+  event('Nästa morgon','På skylten står det ”Till minne av Gunnar, Grims son”. Under namnet lade arkitekten till en rad. ”Stenen restes av Tyke.”'+
+    (c.helpFrom===8?'':c.choice==='class'?' En flicka i fyran läste båda raderna högt.':c.choice==='quiet'?' Någon lämnade blommor där före gryningen. Tidningen nämnde aldrig vem som ringde.':''));
+  return chapter('Namnet är räddat',null,'');
+}
+
+function storyHistory(list,events){
+  list.replaceChildren(...events.map(({title,text})=>{
+    const row=document.createElement('li'),heading=document.createElement('strong');
+    heading.textContent=title;
+    row.append(heading,text);
+    return row;
+  }));
+}
+
 /* Valt uppdrag sparas. Hjälpen gäller bara det steg spelaren bad om. */
-function createQuests({state,count,save,ui,release,stop,player,items,path,sites,mainTip,notice}){
+function createQuests({state,count,save,ui,release,stop,player,items,path,sites,notice}){
   const $=id=>document.getElementById(id);
   const map=$('atlas');
   let selected='main',guide='',hint='',last=null;
   function quests(){
     const s=state(),n=count(),b=s.beam||0;
     const flamesDone=n===3&&s.sketch;
-    const objectives=[
-      'Undersök bråket om skylten','Få tag i runradskortet','Hitta de försvunna nycklarna',
-      'Återlämna nyckelknippan','Samla de två ledtrådarna','Tyd namnet på stenen',
-      'Återställ inskriften','Undersök ljuset i tornet','Namnet är räddat'
-    ];
-    const finds=Number(s.inv.includes('draw'))+Number(s.inv.includes('card'));
-    const main={
-      title:'Namnet i stenen',id:'main',step:s.st,done:s.st===8,
-      goal:objectives[s.st]+(s.st===4?' · '+finds+'/2':''),
-      text:$('entry').textContent,tip:mainTip(),
-      key:['arch','vakt','key','vakt','door','stone','stone','ladder',null][s.st],
-      log:objectives.slice(0,s.st)
-    };
+    const main=mainStory(s);
     const flame={
       title:'De tre lågorna',id:'flame',step:n+Number(!!flamesDone),done:!!flamesDone,
       goal:['Undersök det blå skenet','Sök den andra rösten','Följ ljudet av åror',
@@ -51,7 +93,6 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
         stone:'Sök på utsidan av korets östra vägg. Vänd kameran mot själva runbandet.'}[key]||'',
       log:photos.map(id=>'Fotograferat · '+requests[id])
     };
-    if(s.inquiry?.help)main.log=['Fick låna körens nyckel',...objectives.slice(4,s.st)];
     return {main,flame,beam,press,case:Inquiry.job(s)};
   }
   function focus(){
@@ -101,10 +142,13 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     $('jobName').textContent=q.title;
     $('jobText').textContent=q.text;
     $('jobGoal').textContent=(q.done?'✓ ':'◇ ')+q.goal;
-    $('jobLog').hidden=!q.log.length;
     $('jobLog').open=false;
-    $('jobCount').textContent='Avklarade delmål · '+q.log.length;
-    $('jobHistory').replaceChildren(...q.log.map(text=>{
+    const history=q.history?.slice(0,-1);
+    $('jobLog').hidden=!(history||q.log).length;
+    $('jobCount').textContent=history?'Tidigare i berättelsen':'Avklarade delmål · '+q.log.length;
+    $('jobHistory').classList.toggle('chronicle',!!history);
+    if(history)storyHistory($('jobHistory'),history);
+    else $('jobHistory').replaceChildren(...q.log.map(text=>{
       const li=document.createElement('li');li.textContent='✓ '+text;return li;
     }));
     $('jobClue').textContent=q.tip;

@@ -53,6 +53,7 @@
   byId('sakOut').click();
   finishDialog();
   check(game.S.st===5,'Exit sacristy');
+  check(!byId('entry').textContent.includes('Gunnar'),'Journal revealed the solution');
   walk();
   const grid=byId('pkeys');
   const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
@@ -73,6 +74,10 @@
   game.renderPaint();
   game.measure();
   byId('pdone').click();
+  document.querySelector('#opts .main').click();
+  document.querySelector('#opts .main').click();
+  check(byId('dlg').classList.contains('tower'),'Look up at the lantern');
+  tick();
   finishDialog();
   check(game.S.st===7,'Paint completed');
   walk();
@@ -118,8 +123,15 @@
   document.querySelector('#opts .main').click();
   tick();
   check(document.body.classList.contains('vision'),'Lantern memory');
+  byId('speechBack').click();
+  check(!document.body.classList.contains('vision')&&byId('dlg').classList.contains('tower'),'Read the roof scene again');
+  document.querySelector('#opts .main').click();
+  check(document.body.classList.contains('vision'),'Return to memory');
   finishDialog();
-  check(game.S.st===8&&!game.climb,'Completed chapter');
+  check(game.S.st===7&&game.S.reply==='name'&&!game.climb,'Bring the answer back');
+  check(byId('goal').textContent.includes('arkitekten'),'New goal after memory');
+  walk();
+  check(game.S.st===8,'Completed chapter');
   tick();
   byId('inventory').click();
   byId('recall').click();
