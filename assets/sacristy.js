@@ -12,6 +12,7 @@ function sacristyControls(room, use) {
     portratt:[[1.05,1.69,-.88],[3.4,1.86,-1.45],52,41],
     klocka:[[-.75,1.55,.12],[3.2,1.13,.35],53,48]
   };
+  const cardView=[[2.02,1.93,-1.47],[2.02,.92,-1.97],58,41];
   const order=Object.keys(views).map(id=>room.hot.findIndex(h=>h.id===id));
   const buttons=new Map();
   const destination=new THREE.Vector3(),focus=new THREE.Vector3();
@@ -67,7 +68,7 @@ function sacristyControls(room, use) {
     buttons.get(room.sel).focus();
   };
   function render(dt,aspect){
-    const [eye,at,tall,wide]=room.inspectKey?[[2.24,1.18,.40],[3.25,aspect<.85?1.04:1.07,.35],53,44]:views[room.hot[room.sel].id];
+    const [eye,at,tall,wide]=room.inspectCard?cardView:room.inspectKey?[[2.24,1.18,.40],[3.25,aspect<.85?1.04:1.07,.35],53,44]:views[room.hot[room.sel].id];
     const blend=first||Summer.reduced.matches?1:1-Math.exp(-11*dt);
     first=false;
     const cam=room.cam;

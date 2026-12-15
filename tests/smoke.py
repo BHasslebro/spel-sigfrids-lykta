@@ -714,12 +714,31 @@ def sacristy(page, url):
         finish_dialog()
     page.tap("#lockTry")
     assert "Fel kod" in page.locator("#lockMsg").inner_text()
-    for i, count in enumerate([-2, 1, 3]):
+    # Drag across zero and check that cancelling keeps the wheel positions.
+    wheel = page.locator('#dials [role="spinbutton"]').first
+    rect = wheel.bounding_box()
+    x, y = rect["x"] + rect["width"]/2, rect["y"] + 12
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x, y + 57, steps=4)
+    page.mouse.up()
+    assert wheel.get_attribute("aria-valuenow") == "8"
+    page.keyboard.press("Escape")
+    page.tap("#sakInspect")
+    assert wheel.get_attribute("aria-valuenow") == "8"
+    for i, count in enumerate([0, 1, 3]):
         for _ in range(abs(count)):
             label = "ner" if count < 0 else "upp"
             page.tap(f'[aria-label="Hjul {i+1} {label}"]')
     page.tap("#lockTry")
+    page.evaluate("for(let i=0;i<32;i++)tick()")
+    assert page.evaluate("game.SAK.lid.rotation.x < -1.3 && game.SAK.coffer.card.visible")
+    page.tap("#opts button:first-child")
+    page.tap("#sakInspect")
+    assert page.locator("#lock").is_hidden()
     finish_dialog()
+    page.evaluate("tick()")
+    assert page.evaluate("!game.SAK.coffer.card.visible && game.S.inv.filter(x=>x==='card').length===1")
     page.tap("#sakBrowse")
     assert page.locator("#sakFinds li.found").count() == 2
     page.tap("#sakList .close")

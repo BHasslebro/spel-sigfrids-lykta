@@ -353,7 +353,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 
 
 <div class="modal" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockH">
-  <div class="box lockbox" id="lockBox"><h2 id="lockH">Skrinets lås</h2><p class="lead">Ställ in koden med plus och minus.</p>
+  <div class="box lockbox" id="lockBox"><h2 id="lockH">Skrinets lås</h2><p class="lead">Svep på hjulen eller använd plus och minus.</p>
     <div class="dials" id="dials"></div><p id="lockMsg" aria-live="polite" style="min-height:1.4em;margin:0;text-align:center"></p>
     <div class="row"><button id="lockClose">Stäng</button><button id="lockTry" class="main">Öppna</button></div></div></div>
 <div class="modal" id="puz" hidden role="dialog" aria-modal="true" aria-labelledby="puzH">
@@ -400,6 +400,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/choir.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy-interior.js"></script>
+<script src="assets/coffer.js"></script>
 <script src="assets/mora.js"></script>
 <script src="assets/sacristy.js"></script>
 <script src="assets/threshold.js"></script>
@@ -897,7 +898,7 @@ addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||
   if(movie.active){movie.end();e.preventDefault();return}
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
   if(!$("dlg").hidden){
-    if(k==="escape"&&$("dlg").classList.contains("clockKey")){$("opts").firstElementChild.click();return}
+    if(k==="escape"&&$("dlg").matches(".clockKey,.runeCard")){$("opts").firstElementChild.click();return}
     if([" ","enter","e","arrowleft","arrowright","arrowup","arrowdown"].includes(k)){
       e.preventDefault();if(e.repeat)return;
       const choices=Array.from($("opts").children),current=choices.indexOf(document.activeElement);
@@ -921,7 +922,7 @@ addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||
     e.preventDefault();mystery.showMap(k==="m");return
   }
   if(k==="shift")keys.shift=1;
-  if(!$("lock").hidden){lockKey(k,e);return}
+  if(!$("lock").hidden){cofferLock.key(k,e);return}
   if(inSak&&$("dlg").hidden){if(k==="arrowleft"||k==="a"){roomControls.cycle(-1);e.preventDefault()}else if(k==="arrowright"||k==="d"){roomControls.cycle(1);e.preventDefault()}else if(k==="escape")exitSak();
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
   if(!$("pnt").hidden){if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," ","e"].includes(k)){keys[k]=1;e.preventDefault()}if(k==="escape")closePaint();return}
@@ -987,6 +988,7 @@ function say(who,lines,end,onLine,view=""){
   dlgOpen={free:false};box.hidden=false;
   const inspect=view==="inscription";
   if(inspect)inspectStarted=performance.now();
+  box.classList.toggle("runeCard",view==="runeCard");
   box.classList.toggle("clockKey",view==="clockKey");
   box.classList.toggle("inscription",inspect);
   box.classList.toggle("conversation",actor||inspect||view==="morning");
@@ -1514,8 +1516,8 @@ function avrCanvas(){const c=document.createElement("canvas");c.width=340;c.heig
 
   add(new THREE.CylinderGeometry(.06,.08,.03,14),brass,1.0,.825,-2.2);add(new THREE.CylinderGeometry(.015,.02,.3,8),brass,1.0,.98,-2.2);add(new THREE.CylinderGeometry(.022,.022,.22,10),new THREE.MeshStandardMaterial({color:"#f3eee0",roughness:.6}),1.0,1.24,-2.2);
   const skrin=new THREE.Group();sc.add(skrin);hs(skrin,"skrin","Skrinet");
-  add(new THREE.BoxGeometry(.46,.24,.3),ek,2.02,.93,-2.12,skrin);for(const x of[1.86,2.18])add(new THREE.BoxGeometry(.03,.25,.31),iron,x,.93,-2.12,skrin);add(new THREE.BoxGeometry(.12,.09,.012),brass,2.02,.95,-1.966,skrin);
-  const lid=new THREE.Group();lid.position.set(2.02,1.05,-2.27);skrin.add(lid);add(new THREE.BoxGeometry(.48,.06,.32),ek,0,.03,.15,lid);SAK.lid=lid;
+  SAK.coffer=buildCoffer(skrin,add,ctex,ek,iron,brass,FUTH);
+  SAK.lid=SAK.coffer.lid;
   // avritningen i ram på bakväggen
   const avr=new THREE.Group();sc.add(avr);hs(avr,"avr","Avritningen");
   add(new THREE.BoxGeometry(.82,1.06,.05),ek,-.4,1.75,-2.47,avr);const pic=new THREE.CanvasTexture(avrCanvas());pic.encoding=THREE.sRGBEncoding;
@@ -1574,7 +1576,7 @@ function enterSak(){
   roomControls.reset();
   updateSacristy(0,true);sakUI();
   if(!S.sak.seen){S.sak.seen=1;save();say("Sakristian",["Det är halvmörkt. Fönsterluckan är stängd, och dagsljuset kommer bara in genom dörren bakom dig.","Svep åt sidan eller använd pilarna för att se dig omkring. Välj <b>Undersök</b> när du vill titta närmare. Du kan också välja ur <b>Alla föremål</b>."])}}
-function exitSak(){if(!$("lock").hidden)closeLock();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
+function exitSak(){if(!$("lock").hidden)cofferLock.close();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
   if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("Utanför sakristian",["I dagsljuset lyser papperet igenom. Någon har skrivit på baksidan av avritningen.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden syns en ring av sot, stor som botten på en lykta. Vem hade de hittat? Du vänder på bladet. På framsidan slingrar sig en lång rad runor runt stenen."])}ui()}
 function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock").hidden)return;const f=S.sak,done=()=>{save();sakUI()};
   switch(h.id){
@@ -1599,22 +1601,31 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
   case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Han sa att han gömt den ”där tiden står still”."]);
     else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
     else say("Lappen",["<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"]);break;
-  case "skrin":if(has("card"))say("Skrinet",["Skrinet är tomt nu."]);else openLock();break;
+  case "skrin":
+    SAK.sel=i;roomControls.refresh();
+    if(has("card"))say("Skrinet",["Skrinet är tomt nu."]);
+    else if(f.open)showCard();
+    else cofferLock.open();
+    break;
   case "portratt":say("Porträttet",["Ett gammalt porträtt av en präst i svart kappa och vit krage. Namnplåten har mörknat så att den inte går att läsa."]);break;
   case "lampa":say("Glödlampan",["En naken glödlampa. Elektrikerna har brutit strömmen medan kyrkan renoveras, så den lyser inte."]);break}}
 // kodlåset
-const DIAL=[0,0,0];let dialSel=0;
-function lockDraw(){const d=$("dials");d.innerHTML="";DIAL.forEach((v,i)=>{const w=document.createElement("div");w.className="dial"+(i===dialSel?" sel":"");
-  const up=btn("+",()=>{dialSel=i;DIAL[i]=(v+1)%10;lockDraw()}),dn=btn("−",()=>{dialSel=i;DIAL[i]=(v+9)%10;lockDraw()});up.setAttribute("aria-label",`Hjul ${i+1} upp`);dn.setAttribute("aria-label",`Hjul ${i+1} ner`);
-  const b=document.createElement("b");b.textContent=v;b.setAttribute("aria-label",`Hjul ${i+1}: ${v}`);w.append(up,b,dn);d.append(w)})}
-function openLock(){$("lock").hidden=false;$("lockMsg").textContent="";lockDraw();$("lockTry").focus({preventScroll:true})}
-function closeLock(){$("lock").hidden=true}
-function lockTry(){if(DIAL.join("")===CODE){closeLock();S.sak.open=1;save();say("Skrinet",["Klick! Locket går upp. Överst ligger ett gulnat kort med sexton runor och deras ljud: runradskortet."],[["Ta kortet",()=>{S.inv.push("card");save();sakUI()}]])}
-  else{const b=$("lockBox");b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");$("lockMsg").textContent="Låset sitter fast. Fel kod."}}
-function lockKey(k,e){if(["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"].includes(k))e?.preventDefault();
-  if(k==="arrowleft"||k==="a")dialSel=(dialSel+2)%3;else if(k==="arrowright"||k==="d")dialSel=(dialSel+1)%3;else if(k==="arrowup"||k==="w")DIAL[dialSel]=(DIAL[dialSel]+1)%10;else if(k==="arrowdown"||k==="s")DIAL[dialSel]=(DIAL[dialSel]+9)%10;
-  else if(k==="escape"){closeLock();return}else if(k==="e"||(k==="enter"&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e?.preventDefault();lockTry();return}else return;lockDraw()}
-$("lockTry").onclick=lockTry;$("lockClose").onclick=closeLock;$("sakOut").onclick=exitSak;
+const DIAL=[0,0,0];
+const cofferLock=brassLock(DIAL,lockTry,()=>Lykta.sound?AUD?.ac:null);
+function showCard(){
+  say("Skrinet",["På den röda filten ligger ett gulnat kort. Under varje runa står en bokstav med bläck."],[
+    ["Låt det ligga",null],
+    ["Ta kortet",()=>{if(!has("card"))S.inv.push("card");save();sakUI()}]
+  ],null,"runeCard");
+}
+function lockTry(){
+  if($("lock").hidden||!inSak)return;
+  const success=DIAL.join("")===CODE;
+  cofferLock.feedback(success);
+  if(!success)return;
+  cofferLock.close();S.sak.open=1;save();showCard();
+}
+$("sakOut").onclick=exitSak;
 function updateSacristy(dt,snap=false){
   const f=S.sak,A=SAK.anim,k=Math.min(1,dt*2.5);
   const reduced=Summer.reduced.matches;
@@ -1625,7 +1636,9 @@ function updateSacristy(dt,snap=false){
   const moving=snap||open!==A.lucka||drawer!==A.lada||lid!==A.lock;
   A.lucka=open;A.lada=drawer;A.lock=lid;
   for(const p of SAK.panels)p.rotation.y=-p.userData.s*open*2.65;
-  SAK.lada.position.z=drawer*.3;SAK.lid.rotation.x=-lid*1.2;
+  SAK.lada.position.z=drawer*.3;SAK.lid.rotation.x=-lid*1.44;
+  SAK.coffer.card.visible=!has("card");
+  SAK.inspectCard=!$("dlg").hidden&&$("dlg").classList.contains("runeCard");
   SAK.inspectKey=inSak&&!$("dlg").hidden&&$("dlg").classList.contains("clockKey");
   const angle=SAK.clock.hinge.rotation.y;
   SAK.clock.update(SAK.inspectKey,f.lkey,dt,snap||reduced);
@@ -1646,14 +1659,14 @@ function handlePad(pad,dt){
   if(movie.active){if(pad.pressed(0))movie.end();return}
   if(mystery.crossing){if(pad.pressed(0))$("stay").click();return}
   if(!$("dlg").hidden){
-    if(pad.pressed(1)&&$("dlg").classList.contains("clockKey"))$("opts").firstElementChild.click();
+    if(pad.pressed(1)&&$("dlg").matches(".clockKey,.runeCard"))$("opts").firstElementChild.click();
     else if(pad.pressed(1)&&!$("speechBack").hidden)$("speechBack").click();
     else padSelect($("opts"),pad);
     return;
   }
   if(!$("lock").hidden){
     const which=[12,13,14,15,0,1].findIndex(i=>pad.pressed(i));
-    if(which>=0)lockKey(["arrowup","arrowdown","arrowleft","arrowright","e","escape"][which]);
+    if(which>=0)cofferLock.key(["arrowup","arrowdown","arrowleft","arrowright","e","escape"][which]);
     return;
   }
   if(inSak){
