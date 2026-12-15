@@ -170,8 +170,8 @@ const Summer = (() => {
         cam.lookAt(stone.x,.63+2*(1-u),stone.z);
       }else{
         const u=(t-36.04)/11.06;
-        cam.position.set(-16.6-u,29.4,15-u*2.35);
-        cam.lookAt(-18.4,28.95,10.1);
+        cam.position.set(-16.6-u,29.4,15.46-u*2.2);
+        cam.lookAt(-18.4,28.84-u*.24,10.56);
       }
     }
     return {
@@ -218,7 +218,7 @@ const Summer = (() => {
         if(shot==='light'){
           const u=(t-3.1)/1.9;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
-          cam.lookAt(-18.4,29,10.1);
+          cam.lookAt(-18.4,29,10.56);
         }else if(shot==='call'){
           const u=Math.pow((14.8-t)/2,2);
           cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);

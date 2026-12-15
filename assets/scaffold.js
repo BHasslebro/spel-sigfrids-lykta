@@ -157,10 +157,14 @@ function scaffoldArt(canvas){
     rect(192,y-6,36,6,ink);
     if(state.st===7&&!state.reply){
       glow(210,y-26,65+Math.sin(t*3)*7,'#ffae22f0');
-      rect(202,y-33,16,24,'#ffed93');
-      for(const x of [200,218])rect(x,y-35,3,27,ink);
-      poly([[196,y-33],[210,y-45],[224,y-33]],ink);rect(197,y-11,26,5,ink);
-      glow(210,y-21,23,'#fff8b6');dot(210,y-22,5,'#fff');
+      g.beginPath();g.arc(210,y-49,4,0,Math.PI*2);g.strokeStyle=ink;g.lineWidth=2;g.stroke();
+      poly([[196,y-34],[206,y-41],[207,y-46],[213,y-46],[214,y-41],[224,y-34]],ink);
+      rect(196,y-35,28,2,honey);
+      poly([[198,y-33],[222,y-33],[220,y-10],[200,y-10]],ink);
+      poly([[201,y-29],[210,y-32],[219,y-29],[217,y-11],[203,y-11]],gradient(y-32,y-11,'#cc6324','#ffcb50','#bc6220'));
+      glow(210,y-21,14,'#fff8b6');
+      poly([[210,y-15],[207,y-19],[211+Math.sin(t*5),y-28],[213,y-19]],'#fffbe0');
+      rect(197,y-11,26,5,ink);rect(198,y-11,24,1.5,honey);
     }else{
       rect(191,y-29,38,23,wood);rect(192,y-28,36,2,honey);
       for(const x of [198,213]){
