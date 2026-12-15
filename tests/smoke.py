@@ -623,9 +623,27 @@ def mobile(page, url):
     page.click("#inventory")
     assert page.locator("#entry").is_visible()
     page.keyboard.press("Escape")
-    page.evaluate("localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:1,inv:[],sak:{}}))")
     page.goto(url)
+    page.evaluate("localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:1,inv:[],sak:{}}))")
+    page.reload()
     assert "Fortsätt" in page.locator("#start").inner_text()
+    original = page.evaluate("localStorage.getItem('sigfrid-1959-v1')")
+    page.evaluate("localStorage.setItem('sigfrid-film-v1',JSON.stringify({arch:'data:image/jpeg;base64,abc'}))")
+    page.emulate_media(reduced_motion="no-preference")
+    page.tap("#newGame")
+    page.wait_for_url("**/1959.html?spel=2")
+    assert page.evaluate("sigfrid1959.S.st===0 && !sigfrid1959.S.photos?.length")
+    assert page.locator("#film").is_visible()
+    page.tap("#film button:first-child")
+    page.evaluate("sigfrid1959.S.st=4;sigfrid1959.S.sak={};sigfrid1959.enterSak()")
+    assert page.evaluate("JSON.parse(localStorage.getItem('sigfrid-1959-v1-2')).st===4")
+    assert page.evaluate("localStorage.getItem('sigfrid-1959-v1')") == original
+    page.goto(url)
+    page.tap("#start")
+    assert page.locator("#gameList a").count() == 2
+    page.tap('#gameList a[href="1959.html"]')
+    page.wait_for_url("**/1959.html")
+    assert page.evaluate("sigfrid1959.S.st===1 && sigfrid1959.S.photos.includes('arch')")
 
 
 def doorway(page, url):

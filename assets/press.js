@@ -1,11 +1,10 @@
 /* Fotografierna kommer från spelvärlden. Bilddata lagras separat från spelets små, täta sparningar. */
-function createPressCamera({state,save,ui,release,stop,renderer,scene,cam,player,items,blocks,canvas,resize,hiddenProps,free,sky,trees}){
+function createPressCamera({storeKey,state,save,ui,release,stop,renderer,scene,cam,player,items,blocks,canvas,resize,hiddenProps,free,sky,trees}){
   const $=id=>document.getElementById(id);
   const panel=$('finder'),lens=$('negative'),ctx=lens.getContext('2d'),zoom=$('zoom');
   const eye=new THREE.PerspectiveCamera(52,1,.08,1400),ray=new THREE.Raycaster();
   const names={arch:'Arkitekten',vakt:'Vaktmästaren',stone:'Runstenen',extra:'Eget motiv'};
   const subjects=['arch','vakt','stone'];
-  const storeKey='sigfrid-film-v1';
   const clamp=THREE.MathUtils.clamp;
   const shots={};
   const stored=Lykta.read(storeKey);

@@ -428,6 +428,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/materials.js"></script>
 <script src="assets/walk.js"></script>
 <script src="assets/ui.js"></script>
+<script src="assets/saves.js"></script>
 <script src="assets/summer.js"></script>
 <script src="assets/characters.js"></script>
 <script src="assets/sm10-data.js"></script>
@@ -454,7 +455,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 "use strict";
 if(Lykta.webgl()){
 const $=id=>document.getElementById(id);
-const KEY="sigfrid-1959-v1";
+const KEY=Saves.current.key;
 let S={st:0,inv:[],painted:false,solved:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Number.isInteger(s.st)&&s.st>=0&&s.st<=8&&Array.isArray(s.inv))S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
@@ -1083,7 +1084,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("puz").hidden)closePuz()}
 // ---------- berättelsen ----------
 const has=i=>S.inv.includes(i);
 const ITEMS={skey:["🔑","Nyckeln till sakristian"],lkey:["🗝","Den lilla lådnyckeln"],key:["🗝","Vaktmästarens nyckelknippa"],card:["ᚠ","Runradskortet – den yngre runraden"],draw:["📜","Avritningen av runstenen"]};
-const press=createPressCamera({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,renderer,scene,cam:camS,player,
+const press=createPressCamera({storeKey:Saves.current.album,state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,renderer,scene,cam:camS,player,
   items:IT,blocks:BLOCK,canvas:cv,resize,hiddenProps:[beacon,explore.pad],free:freeRoam,sky,trees:CROWNS});
 const mystery=createMystery({
   scene,player,items:IT,verbs:VERB,state:()=>S,save,ui,release:releaseKeys,
@@ -1318,7 +1319,7 @@ function ui(){
   carried.visible=S.st===8||!!S.reply; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
   $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7&&!S.reply;lLight.intensity=lantern.visible?1.6:0}
 $("reset").onclick=()=>{
-  if(!confirm("Börja om kapitlet och ta bort dina fynd och fotografier i 1959?"))return;
+  if(!confirm("Börja om kapitlet och ta bort fynd och fotografier i den här spelomgången?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
   $("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
   S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;explore.reset();press.reset();inquiry.reset();ui();intro()};

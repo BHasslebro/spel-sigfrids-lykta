@@ -67,3 +67,6 @@ nav{width:clamp(280px,23.5vw,420px);display:grid;gap:clamp(10px,1.5vh,20px);marg
 @media(min-aspect-ratio:21/10){.landscape{background-size:100% 100%}}
 @media(max-aspect-ratio:1/1){.series{font-size:max(11px,.21em)}.brand p{font-size:11px}}
 @media(max-height:500px) and (orientation:landscape){.series{font-size:10px}.brand p{font-size:9px}.crest{display:none}main{padding-top:10px}nav{margin-top:2vh}}
+
+#gameList{display:grid;gap:10px}
+#gameList a:hover{border-color:var(--gold)}

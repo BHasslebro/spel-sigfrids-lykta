@@ -32,11 +32,19 @@
   </div>
   <nav aria-label="Huvudmeny">
     <a class="choice primary" id="start" data-icon="play" href="1959.html"><span>Starta äventyret</span></a>
+    <button class="choice" id="newGame" data-icon="plus" hidden>Spela från början</button>
+    <small id="saveError" role="alert" hidden>Den nya omgången kunde inte sparas. Kontrollera webbläsarens lagringsutrymme.</small>
     <button class="choice" data-open="modes" data-icon="map">Fler äventyr</button>
     <button class="choice" data-open="help" data-icon="book">Så spelar du</button>
   </nav>
 </main>
 <button class="about" data-open="about" data-icon="info">Om spelet</button>
+<dialog id="games" aria-labelledby="gamesTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2 id="gamesTitle">Välj spelomgång</h2>
+  <div id="gameList"></div>
+  <p>Varje omgång har egna fynd och ett eget fotoalbum.</p>
+</dialog>
 <dialog id="modes" aria-labelledby="more">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
   <h2 id="more">Fler äventyr</h2>
@@ -64,12 +72,35 @@
   <small>Modellen bygger på tio kartor från Växjö kommun, Samhällsbyggnadsförvaltningen, från 1844 till 2000. Avstånden är förenklade och husen fritt gestaltade. Berättelsen om Sigfrid är en legend.</small>
 </dialog>
 <script src="assets/ui.js"></script>
+<script src="assets/saves.js"></script>
 <script>
+const start=document.getElementById('start'),fresh=document.getElementById('newGame');
+const games=document.getElementById('games'),list=document.getElementById('gameList');
 function resumeLabel(){
-  const progress=Lykta.read('sigfrid-1959-v1');
-  document.querySelector('#start span').textContent=progress?.st===8?'Utforska vidare':(progress?.st||progress?.flames||progress?.beam||progress?.place||progress?.inquiry||progress?.photos?.length)?'Fortsätt äventyret':'Starta äventyret';
+  const saves=Saves.list();
+  fresh.hidden=!saves.length;
+  start.querySelector('span').textContent=!saves.length?'Starta äventyret':
+    saves.length===1&&saves[0].stage===8?'Utforska vidare':'Fortsätt äventyret';
+  start.href=saves[0]?.url||'1959.html';
+  start.onclick=saves.length>1?event=>{event.preventDefault();games.showModal()}:null;
+  list.replaceChildren();
+  const stages=['Kyrkbacken','Vaktmästaren','Nyckelknippan','Till sakristian','Sakristian',
+    'Runstenen','Runorna','Lyktan','Huvuduppdraget klart'];
+  for(const game of saves){
+    const link=document.createElement('a');
+    link.className='adventure';
+    link.href=game.url;
+    link.innerHTML=Lykta.icon('play')+'<span>Omgång '+game.id+'<small>'+stages[game.stage]+'</small></span>';
+    link.onclick=()=>games.close();
+    list.append(link);
+  }
 }
+fresh.onclick=()=>{
+  try{location.assign(Saves.create().url)}
+  catch{document.getElementById('saveError').hidden=false}
+};
 addEventListener('pageshow',resumeLabel);
+addEventListener('storage',resumeLabel);
 const motes=document.querySelector('.motes');
 for(let i=0;i<42;i++){
   const spark=document.createElement('i');
