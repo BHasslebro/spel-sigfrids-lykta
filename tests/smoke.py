@@ -147,10 +147,14 @@ def investigation(page, url):
     resume()
     for seconds, shot in [(6, "water"), (10, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
-                          (50, "bell"), (52, "listen"), (55, "ring"), (58, "ring"),
-                          (59, "drop"), (60, "fall"), (63, "accuse"), (67, "deny"), (72, "call")]:
+                          (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
+                          (59.6, "drop"), (60, "fall"), (61, "fall"), (63, "accuse"), (67, "deny"), (72, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
+        if seconds == 58:
+            assert "all sin dar" in page.inner_text("#film p")
+        if seconds == 61:
+            assert "Se upp där nere!" in page.inner_text("#film p")
     page.evaluate("time+=74100;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")

@@ -161,7 +161,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
-      <audio preload="none" src="assets/intro.mp3?v=2"></audio>
+      <audio preload="none" src="assets/intro.mp3?v=3"></audio>
       <button class="action playIntro" hidden>▶ Spela inledningen</button>
       <div class="filmTitle">Sigfrids lykta</div>
       <div class="location">Växjö<small>Juni 1959</small></div>
@@ -1347,7 +1347,32 @@ function afterBell(){
   vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;arch.rotation.y=.4;
 }
 afterBell();
-function stageBell(shot,t,cam){
+function stageBell(shot,t,cam,speech=null){
+  const {rig,arms,elbows}=murare.userData;
+  if(rig){
+    Characters.animate(murare,t*1000,.034,speech!==null,speech??0,false);
+    const startled=shot==="startle";
+    const dropping=shot==="drop"||shot==="fall";
+    const lift=startled?Math.min(1,t*3):0;
+    const recoil=startled?Math.sin(Math.min(1,t*2)*Math.PI):0;
+    if(shot==="listen")rig.head.rotation.x-=.33*Math.min(1,t/2);
+    if(startled){
+      rig.head.rotation.x-=.48;
+      rig.head.rotation.y=-.28;
+      rig.eyebrow.position.y+=.012;
+      murare.userData.body.position.y+=.035*recoil;
+    }
+    if(dropping)rig.head.rotation.x+=.55*Math.min(1,shot==="drop"?t*2:1);
+    arms[0].rotation.x=-.45-.43*lift-.24*recoil;
+    elbows[0].rotation.x=-.51;
+    arms[1].rotation.x=-.22-.45*recoil;
+    arms[1].rotation.z=-.12-.33*recoil;
+  }
+  if(shot==="startle"){
+    murare.rotation.y=0;
+    cam.position.set(-16.5,13.43,13.28-.24*t);
+    cam.lookAt(-17,13.59,10.4);
+  }
   dropped.visible=["fall","accuse","deny","call"].includes(shot);
   murare.userData.slev.visible=!dropped.visible;
   if(shot==="intro")murare.rotation.y=Math.PI;

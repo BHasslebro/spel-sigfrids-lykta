@@ -122,11 +122,20 @@ const Summer = (() => {
       [50,'bell','Ett kort klockslag.'],
       [51.5,'listen','Ett till.'],
       [55,'ring','Ett långt slag klingar över kyrkbacken.'],
-      [59,'drop',''],
+      [56.76,'startle',''],
+      [59.24,'drop',''],
       [60,'fall','Muraren tappar sin slev.'],
       [63,'accuse','”Varför ringde du just när jag satte upp skylten?”'],
       [67,'deny','”Jag? Kläppen ligger ju på verkstaden!”'],
       [71,'call','”Hallå! Du i rött! Vänta!”']
+    ];
+    // Rösten fortsätter över klippen till lyktan och den fallande sleven.
+    const reactions=[
+      [50.62,51.48,'Hm?'],
+      [53.08,54.64,'Va i…'],
+      [56.76,59.15,'Men… vad i all sin dar?!'],
+      [59.24,60.32,'Oj!'],
+      [60.43,62.63,'Se upp där nere!']
     ];
     let start=null,playing=false,elapsed=0,run=0;
     function listen(){
@@ -213,12 +222,12 @@ const Summer = (() => {
         if(elapsed<47.1){prologue(elapsed,cam,portrait);return}
         if(elapsed>=74){end();return}
         const [at,shot,text]=cues.findLast(([at])=>elapsed>=at);
-        if(panel.dataset.shot!==shot){
-          panel.dataset.shot=shot;
-          caption.textContent=text;
-        }
-        glow(['light','bell','listen','ring'].includes(shot));
-        stage(shot,elapsed-at,cam);
+        const voice=reactions.find(([from,to])=>elapsed>=from&&elapsed<to);
+        const line=voice?'Muraren: '+voice[2]:shot==='fall'&&elapsed>62?'':text;
+        if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
+        if(caption.textContent!==line)caption.textContent=line;
+        glow(['light','bell','listen','ring','startle'].includes(shot));
+        stage(shot,elapsed-at,cam,voice?elapsed-voice[0]:null);
         if(shot==='light'||shot==='bell'){
           const u=(elapsed-47.1)/4.4;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
