@@ -99,34 +99,109 @@ const Summer = (() => {
     return stick;
   }
 
-  function opening(panel, glow, finish, stage) {
-    let start=null;
-    const skip=panel.querySelector('button');
+  function opening(panel, glow, finish, stage, stone) {
+    const track=panel.querySelector('audio'),play=panel.querySelector('.playIntro');
+    const caption=panel.querySelector('p');
+    const lines=[
+      [0,'Växjö. Sommaren 1959.'],
+      [4.85,'Över Växjösjön ligger morgondimman ännu kvar.'],
+      [8.54,'Från kyrkbacken hörs hammarslag och röster.'],
+      [12.68,'Efter alla dessa år ska domkyrkan äntligen få tillbaka sina två torn.'],
+      [18.28,'Men gamla murar bär på gamla hemligheter.'],
+      [23.09,'Och när den gamla putsen faller…'],
+      [25.49,'…vaknar någonting som länge har legat glömt.'],
+      [29.28,'Ett namn, ristat i sten.'],
+      [32.31,'Ett löfte som aldrig infriades.'],
+      [36.04,'Och en lykta…'],
+      [37.4,'…som fortfarande brinner.']
+    ];
+    // Ljudet styr klippen. Efter uttoningen fortsätter klockscenen på spelklockan.
+    let start=null,playing=false,elapsed=0,run=0;
+    function listen(){
+      const id=++run;
+      play.hidden=true;
+      playing=true;
+      track.play().catch(error=>{
+        if(id!==run)return;
+        playing=false;
+        if(error.name==='NotAllowedError')play.hidden=false;
+      });
+    }
     function end(){
       if(panel.hidden)return;
+      ++run;
+      track.pause();
       panel.hidden=true;
       document.body.classList.remove('opening');
       glow(false);
       finish();
     }
-    skip.onclick=end;
+    play.onclick=e=>{e.stopPropagation();listen()};
     panel.addEventListener('click',end);
+    document.addEventListener('visibilitychange',()=>{
+      if(panel.hidden||!playing)return;
+      if(document.hidden){++run;track.pause()}
+      else listen();
+    });
+    function prologue(t,cam,portrait){
+      const shot=t<4.85?'lake':t<8.54?'water':t<12.68?'worker':t<18.28?'towers':
+        t<29.28?'wall':t<36.04?'stone':t<39.69?'lantern':'title';
+      if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
+      const text=lines.findLast(([at])=>at<=t)[1];
+      if(caption.textContent!==text)caption.textContent=text;
+      glow(t>=36.04);
+      stage(0,cam);
+      if(t<8.54){
+        const u=t/8.54;
+        cam.position.set(44-u*24,7+u*10,105-u*26);
+        cam.lookAt(-11,portrait?25:20,0);
+      }else if(t<12.68){
+        const u=(t-8.54)/4.14;
+        cam.position.set(-14-u*1.6,14+u,16-u);
+        cam.lookAt(-17,13.3,10.4);
+      }else if(t<18.28){
+        const u=(t-12.68)/5.6;
+        cam.position.set(-47+u*8,12+u*12,56);
+        cam.lookAt(-16,23+u*6,0);
+      }else if(t<36.04){
+        const u=(Math.min(t,29.28)-18.28)/11;
+        const d=1.95+10*(1-u)**2+Math.max(0,36.04-t)*.05;
+        cam.position.set(stone.x+d,stone.y+1+3*(1-u),stone.z+.44+5*(1-u));
+        cam.lookAt(stone.x,.63+2*(1-u),stone.z);
+      }else{
+        const u=(t-36.04)/11.06;
+        cam.position.set(-16.6-u,29.4,15-u*2.35);
+        cam.lookAt(-18.4,28.95,10.1);
+      }
+    }
     return {
       get active(){return !panel.hidden},
       begin(){
         if(reduced.matches)return;
-        start=null;
+        elapsed=0;start=null;playing=false;
+        play.hidden=true;
         panel.hidden=false;
         panel.dataset.shot='lake';
         document.body.classList.add('opening');
+        if(Lykta.sound){track.currentTime=0;listen()}
       },
       end,
+      accept(){if(play.hidden)end();else listen()},
       frame(now,cam){
-        if(start===null)start=now;
-        const t=(now-start)/1000;
-        if(t>=14.8||reduced.matches){end();return}
+        if(reduced.matches){end();return}
+        if(playing){
+          elapsed=track.currentTime;
+          if(track.ended||track.error)playing=false;
+        }
+        if(!playing&&play.hidden){
+          if(start===null)start=now-elapsed*1000;
+          elapsed=(now-start)/1000;
+        }
         const portrait=cam.aspect<.82;
-        const shot=t<3.1?'lake':t<5?'light':t<7.4?'fall':t<10?'accuse':t<12.8?'deny':'call';
+        if(elapsed<47.1){prologue(elapsed,cam,portrait);return}
+        const t=elapsed-44;
+        if(t>=14.8){end();return}
+        const shot=t<5?'light':t<7.4?'fall':t<10?'accuse':t<12.8?'deny':'call';
         if(panel.dataset.shot!==shot){
           panel.dataset.shot=shot;
           panel.querySelector('p').textContent={
@@ -140,11 +215,7 @@ const Summer = (() => {
           if(shot==='accuse')Lykta.play([165,329],.04);
         }
         glow(shot==='light');stage(t,cam);
-        if(shot==='lake'){
-          const u=t/3.1;
-          cam.position.set(44-u*24,7+u*10,105-u*26);
-          cam.lookAt(-11,portrait?25:20,0);
-        }else if(shot==='light'){
+        if(shot==='light'){
           const u=(t-3.1)/1.9;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
           cam.lookAt(-18.4,29,10.1);

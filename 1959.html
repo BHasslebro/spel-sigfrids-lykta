@@ -118,6 +118,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/quest.css">
 <link rel="stylesheet" href="assets/explore.css">
 <link rel="stylesheet" href="assets/inquiry.css">
+<link rel="stylesheet" href="assets/drawer.css">
+<link rel="stylesheet" href="assets/tracing.css">
 </head>
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
@@ -159,6 +161,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
+      <audio preload="none" src="assets/intro.mp3"></audio>
+      <button class="action playIntro" hidden>▶ Spela inledningen</button>
+      <div class="filmTitle">Sigfrids lykta</div>
       <div class="location">Växjö<small>Juni 1959</small></div>
       <p>– Stanna! Såg du vem som tände lyktan?</p>
     </div>
@@ -295,6 +300,36 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <button id="assist" class="action" hidden>Visa nästa ton</button>
   <button id="sealDone" class="action primary" hidden>Fortsätt</button>
 </dialog>
+<dialog id="tracing" aria-labelledby="traceTitle" aria-describedby="traceHint">
+  <h2 id="traceTitle">Avritningen</h2>
+  <button class="close" aria-label="Stäng">✕</button>
+  <div id="traceFrame" tabindex="0" role="region" aria-label="Avritning av Sm 10. Rulla för att utforska det förstorade bladet.">
+    <canvas id="tracePaper" width="1020" height="1380"></canvas>
+  </div>
+  <p id="traceHint" aria-live="polite"></p>
+  <div class="tools">
+    <button class="action" id="traceLight">Mot solen</button>
+    <button class="action" id="traceFlip">Vänd bladet</button>
+    <button class="action" id="traceZoom">Zooma in</button>
+    <button class="action" id="traceTake">Ta avritningen</button>
+  </div>
+</dialog>
+<dialog id="deskDrawer" aria-labelledby="deskTitle" aria-describedby="deskHint">
+  <h2 id="deskTitle">Skrivbordslådan</h2>
+  <button class="close" aria-label="Stäng">✕</button>
+  <div class="deskWood">
+    <div class="deskTray">
+      <button id="receipt" aria-label="Lyft kvittot">Växjö Järnhandel<span>KVITTO</span>2 gångjärn &nbsp; 1:50<br>1 ask spik &nbsp; 0:75<hr>Betalt &nbsp; 2:25</button>
+      <button id="deskNote" aria-label="Läs vaktmästarens lapp" hidden>Till skrinet<br>✧</button>
+      <button id="deskPhoto" aria-label="Vänd fotografiet av lyktan vid Växjösjön"><span>Varför lyser<br>den än?</span></button>
+      <button id="deskPencil" aria-label="Flytta blyertspennan"></button>
+    </div>
+    <div class="deskFront" aria-hidden="true">
+      <svg viewBox="0 0 160 60"><path d="M78 29H30V13H19V29H10V10H4V36H78" fill="#d6a049"/><ellipse cx="106" cy="32" rx="29" ry="21" fill="none" stroke="#f4c877" stroke-width="8"/></svg>
+    </div>
+  </div>
+  <p id="deskHint" aria-live="polite"></p>
+</dialog>
 <dialog id="sakList" aria-labelledby="roomTitle">
 <button class="close" data-icon="close" aria-label="Stäng"></button>
 <h2 id="roomTitle">Sakristian</h2>
@@ -400,6 +435,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/choir.js"></script>
 <script src="assets/vision.js"></script>
 <script src="assets/sacristy-interior.js"></script>
+<script src="assets/tracing.js"></script>
+<script src="assets/drawer.js"></script>
 <script src="assets/coffer.js"></script>
 <script src="assets/mora.js"></script>
 <script src="assets/sacristy.js"></script>
@@ -888,14 +925,22 @@ if(!pending)ready();
 const initialCam={yaw:Math.PI/2+.03,pitch:.1,dist:4.8};
 const camS={...initialCam};let camT=new THREE.Vector3().copy(player.position);
 let route=[],target=null,pendingAct=null,stuck=0,near=null;const keys={};
-addEventListener("keydown",e=>{if(inquiry.active||press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
+addEventListener("keydown",e=>{if($("tracing").open||$("deskDrawer").open||inquiry.active||press.active||ascent.current||$("journal").open||$("sakList").open||mystery.modal)return;
   const k=e.key.toLowerCase();
   if(entrance?.active){
     e.preventDefault();
     if(!e.repeat&&["escape"," ","enter","e"].includes(k))entrance.end();
     return
   }
-  if(movie.active){movie.end();e.preventDefault();return}
+  if(movie.active){
+    if(k==="tab")return;
+    if(k==="escape")movie.end();
+    else if(!e.repeat&&[" ","enter","e"].includes(k)){
+      if(e.target.closest("#film button"))return;
+      movie.accept()
+    }
+    e.preventDefault();return
+  }
   if(mystery.crossing){if(k==="escape"||k==="e")$("stay").click();return}
   if(!$("dlg").hidden){
     if(k==="escape"&&$("dlg").matches(".clockKey,.runeCard")){$("opts").firstElementChild.click();return}
@@ -1356,7 +1401,7 @@ const movie=Summer.opening($("film"),visible=>{
     firstMorning();
   }
   camT.copy(player.position);ui();
-},stageBell);
+},stageBell,stone.position);
 $("reviewBell").onclick=()=>{
   $("journal").close();
   if(!freeRoam()||Summer.reduced.matches)return;
@@ -1427,7 +1472,7 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
   twilight(dt,t,!!S.dusk,mystery.count()===3);
   choir.update(Summer.reduced.matches?0:t,sun.intensity);
-  if(AUD){AUD.score(0,S.st,false,mystery.crossing);const on=WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
+  if(AUD){if(!movie.active)AUD.score(0,S.st,false,mystery.crossing);const on=!movie.active&&WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
 $("wxSnd").onclick=()=>{if(!Lykta.sound)$("audio").click();WX.sound=!WX.sound;if(WX.sound){startAudio();AUD?.ac.resume()}wxUI()};
 function unlockAudio(){
@@ -1577,14 +1622,14 @@ function enterSak(){
   updateSacristy(0,true);sakUI();
   if(!S.sak.seen){S.sak.seen=1;save();say("Sakristian",["Det är halvmörkt. Fönsterluckan är stängd, och dagsljuset kommer bara in genom dörren bakom dig.","Svep åt sidan eller använd pilarna för att se dig omkring. Välj <b>Undersök</b> när du vill titta närmare. Du kan också välja ur <b>Alla föremål</b>."])}}
 function exitSak(){if(!$("lock").hidden)cofferLock.close();inSak=false;$("sak").hidden=$("sakOut").hidden=true;document.querySelector("header a").hidden=false;$("labels").hidden=false;$("hint").style.visibility="";
-  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("Utanför sakristian",["I dagsljuset lyser papperet igenom. Någon har skrivit på baksidan av avritningen.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden syns en ring av sot, stor som botten på en lykta. Vem hade de hittat? Du vänder på bladet. På framsidan slingrar sig en lång rad runor runt stenen."])}ui()}
+  if(S.st===4&&has("card")&&has("draw")){S.st=5;save();say("Utanför sakristian",S.sak.readBack?["Du följer sotringen med fingret. Vems röst hörde de i muren 1813? Kanske finns svaret bland runorna på framsidan."]:["I dagsljuset lyser papperet igenom. Någon har skrivit på baksidan av avritningen.<br><br><i>1813. När vi knackade bort putsen hörde jag någon ropa. Jag svarade att vi hade hittat honom.</i>","Under raden syns en ring av sot, stor som botten på en lykta. Vem hade de hittat? Du vänder på bladet. På framsidan slingrar sig en lång rad runor runt stenen."])}ui()}
 function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock").hidden)return;const f=S.sak,done=()=>{save();sakUI()};
   switch(h.id){
   case "lucka":if(!f.lucka)say("Fönsterluckan",["Du lyfter av järnhaken och skjuter upp de tunga ekluckorna. Junisolen faller in över golvet, och nu ser du rummet ordentligt."],[["Bra",()=>{f.lucka=1;done()}]]);
     else say("Fönsterluckan",["Luckan står öppen. Utanför ser du kyrkogårdsmuren och björkarna."]);break;
   case "avr":if(!f.lucka)say("Teckningen",["Det hänger en inramad teckning på väggen, men det är för mörkt för att se vad den föreställer."]);
-    else if(!has("draw"))say("Avritningen",[`<img class="st" src="${avrCanvas().toDataURL()}" alt="Gulnad avritning av runstenen med texten: Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.">En gulnad avritning av runstenen, med varje runa ritad för hand. Under teckningen står det med bläck: <i>Runsten i Wexiö domkyrka. Funnen i östra muren år 1813.</i>`],[["Låt den hänga",null],["Ta avritningen",()=>{S.inv.push("draw");done()}]]);
-    else say("Ramen",["Ramen är tom. Avritningen har du i fickan. Under teckningen stod det: <i>Funnen i östra muren år 1813.</i>"]);break;
+    else tracing.open(has("draw"));
+    break;
   case "skap":say("Sakristiskåpet",["Här hänger mässhakarna. Den gröna används nu, under trefaldighetstiden.","Längst ner står kollektbössor och ett paket stearinljus. Inget kort."]);break;
   case "klocka":
     if(f.lkey){say("Moraklockan",["Spiken är tom. Pendeln hänger alldeles stilla."]);break}
@@ -1599,8 +1644,12 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
       }]
     ]);break;
   case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Han sa att han gömt den ”där tiden står still”."]);
-    else if(!f.lada)say("Skrivbordslådan",["Den lilla mässingsnyckeln passar. I lådan ligger kvitton, en blyertspenna och en lapp i vaktmästarens handstil:","<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"],[["Okej",()=>{f.lada=1;S.inv=S.inv.filter(x=>x!=="lkey");done()}]]);
-    else say("Lappen",["<i>Minnesregel för skrinet. Året då stenen kom fram ur muren. Stryk första siffran.</i>"]);break;
+    else {
+      const first=!f.lada;
+      if(first){f.lada=1;f.covered=true;S.inv=S.inv.filter(x=>x!=="lkey");done()}
+      drawerView.open(first,f.covered===true);
+    }
+    break;
   case "skrin":
     SAK.sel=i;roomControls.refresh();
     if(has("card"))say("Skrinet",["Skrinet är tomt nu."]);
@@ -1609,8 +1658,15 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
     break;
   case "portratt":say("Porträttet",["Ett gammalt porträtt av en präst i svart kappa och vit krage. Namnplåten har mörknat så att den inte går att läsa."]);break;
   case "lampa":say("Glödlampan",["En naken glödlampa. Elektrikerna har brutit strömmen medan kyrkan renoveras, så den lyser inte."]);break}}
+const tracing=tracingView(sm10.sketch,
+  ()=>{if(!S.sak.readBack){S.sak.readBack=1;save()}},
+  ()=>{if(!has("draw")){S.inv.push("draw");save();sakUI()}});
+sm10.ready.then(()=>tracing.refresh());
 // kodlåset
 const DIAL=[0,0,0];
+const drawerView=deskDrawer(()=>Lykta.sound?AUD?.ac:null,
+  ()=>say("Vaktmästarens lapp",["<i>Minnesregel för skrinet.<br>Året då stenen kom fram ur muren.<br>Stryk första siffran.</i>"]),
+  ()=>{delete S.sak.covered;save()});
 const cofferLock=brassLock(DIAL,lockTry,()=>Lykta.sound?AUD?.ac:null);
 function showCard(){
   say("Skrinet",["På den röda filten ligger ett gulnat kort. Under varje runa står en bokstav med bläck."],[
@@ -1646,7 +1702,7 @@ function updateSacristy(dt,snap=false){
   SAK.interior.update(open,dt,reduced,moving);
 }
 function sakFrame(dt,turn){
-  if($("dlg").hidden&&$("lock").hidden){const t=Math.sign(Math.round(turn));if(t&&t!==SAK.prevTurn)roomControls.cycle(-t);SAK.prevTurn=t}
+  if(!$("deskDrawer").open&&$("dlg").hidden&&$("lock").hidden){const t=Math.sign(Math.round(turn));if(t&&t!==SAK.prevTurn)roomControls.cycle(-t);SAK.prevTurn=t}
   updateSacristy(dt);
   roomControls.render(dt,camera.aspect);
   renderer.render(SAK.scene,SAK.cam);
@@ -1656,7 +1712,8 @@ function resize(){if(inquiry.active){inquiry.refresh();return}if(press.active){p
 new ResizeObserver(resize).observe(fig);resize();
 const readPad=gamepadReader();
 function handlePad(pad,dt){
-  if(movie.active){if(pad.pressed(0))movie.end();return}
+  if($("deskDrawer").open){drawerView.pad(pad);return}
+  if(movie.active){if(pad.pressed(1))movie.end();else if(pad.pressed(0))movie.accept();return}
   if(mystery.crossing){if(pad.pressed(0))$("stay").click();return}
   if(!$("dlg").hidden){
     if(pad.pressed(1)&&$("dlg").matches(".clockKey,.runeCard"))$("opts").firstElementChild.click();
@@ -1727,6 +1784,11 @@ function loop(now){
   if(press.active){press.frame();requestAnimationFrame(loop);return}
   if($("journal").open||$("sakList").open||mystery.modal||document.hidden){requestAnimationFrame(loop);return}
   if(ascent.current){ascent.frame(dt,gp);requestAnimationFrame(loop);return}
+  if($("tracing").open){
+    if(gp?.pressed(1))$("tracing").close();
+    else if(gp)padSelect($("tracing"),gp);
+    requestAnimationFrame(loop);return
+  }
   if(gp)handlePad(gp,dt);
   if(mystery.crossing){
     mystery.frame(dt,camera,now/1000);updateWeather(dt,now);renderer.render(scene,camera);

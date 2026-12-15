@@ -54,6 +54,17 @@
   finishDialog();
   for(const name of ['lucka','klocka','lada','avr','skrin']){
     game.sakUse(game.SAK.hot.findIndex(h=>h.id===name));
+    if(name==="avr"){
+      check(byId("tracing").open,"Inspect drawing");
+      byId("traceTake").click();
+      check(game.S.inv.includes("draw")&&!game.S.sak.readBack,"Keep unread drawing");
+    }
+    if(name==="lada"){
+      check(byId("deskDrawer").open&&!game.S.inv.includes("lkey"),"Unlock desk");
+      byId("receipt").click();
+      byId("deskNote").click();
+      check(!byId("dlg").hidden,"Read note");
+    }
     if(name==="klocka"){
       const clock=game.SAK.clock;
       byId('opts').querySelector('.main').click();

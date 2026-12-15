@@ -1,0 +1,33 @@
+#deskDrawer{width:min(94vw,570px);padding:16px;max-height:96dvh}
+#deskDrawer h2{font-size:clamp(23px,6vw,32px);margin-bottom:14px}
+#deskHint{min-height:3em;font-size:15px;margin:12px 0 0}
+.deskWood,.deskFront{
+  background:repeating-linear-gradient(2deg,#32150525 0 1px,transparent 2px 6px,#ffdb8d14 7px 8px,transparent 9px 13px),linear-gradient(112deg,#53250e,#a86633 43%,#4b200c);
+  box-shadow:inset 0 0 0 2px #c38b50,inset 0 0 15px #200b02;
+}
+.deskWood{position:relative;overflow:hidden;border-radius:6px;container-type:inline-size}
+.deskTray{position:relative;margin:4%;aspect-ratio:1.55;background:#2c10066b;box-shadow:inset 0 5px 24px #170801}
+.deskTray button{position:absolute;color:#462c18;box-shadow:1px 5px 8px #170600aa;transition:transform .32s}
+.deskTray button:focus-visible{outline:3px solid #fff3ad;outline-offset:3px;z-index:2}
+#receipt{left:10%;top:9%;width:41%;height:78%;transform:rotate(-7deg);background:linear-gradient(85deg,#bf945b,#edd7a6 18%,#dec18b);font:600 3.2cqw var(--serif)}
+#receipt span{display:block;letter-spacing:.16em;margin:5% 0;color:#923923}
+#receipt hr{width:80%;border:0;border-top:1px dashed}
+#deskNote,#deskPhoto.back{background:linear-gradient(172deg,#f9e9bd,#e4cb96 48%,#c6a575 49%,#faeabe 51%,#e0c290);font:italic 600 4.3cqw var(--serif)}
+#deskNote{width:43%;height:48%;top:22%;left:7%;transform:rotate(-9deg)}
+#deskPhoto{right:5%;top:15%;width:40%;height:51%;transform:rotate(8deg);background:center/cover url(vaxjo.webp);border:1.4cqw solid #fff3d4;border-bottom-width:3cqw;filter:sepia(.84)}
+#deskPhoto span{display:none}
+#deskPhoto.back{transform:rotate(-4deg);border:0}
+#deskPhoto.back span{display:inline}
+#deskPencil{width:54%;height:18%;bottom:3%;right:4%;transform:rotate(-6deg);box-shadow:none}
+#deskPencil:before{content:"";position:absolute;inset:36% 0;background:linear-gradient(90deg,#222 3%,#deb382 3% 12%,transparent 12% 93%,#998b72 93% 96%,#442e21 96%),linear-gradient(#7a3418,#ecaa48 35%,#9a491d 52%,#5f270f);clip-path:polygon(0 50%,12% 0,100% 0,100% 100%,12% 100%)}
+#deskPencil.aside{transform:translate(-72%,-350%) rotate(84deg)}
+.deskFront{position:absolute;inset:0;display:grid;place-items:center;transform:translateY(100%)}
+.deskFront:before{content:"";width:13%;aspect-ratio:.8;border-radius:50%;background:radial-gradient(ellipse,#191008 12%,#c2924d 15%,#775027 53%,#ffd484 62%,#69431c 68%);box-shadow:0 4px 9px #241002}
+.deskFront svg{position:absolute;left:48%;width:43%;height:auto;transform-origin:5% 50%;filter:drop-shadow(2px 4px 3px #210e04)}
+@media(prefers-reduced-motion:no-preference){
+  .unlock .deskFront{animation:deskOpen 1.25s both}
+  .unlock .deskFront svg{animation:keyTurn .6s both}
+}
+@media(prefers-reduced-motion:reduce){.deskTray button{transition:none}}
+@keyframes keyTurn{from{transform:translateX(65%) scale(1.3)}55%{transform:none}to{transform:rotate(90deg)}}
+@keyframes deskOpen{0%,46%{transform:none}100%{transform:translateY(100%)}}

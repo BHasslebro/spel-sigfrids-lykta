@@ -94,6 +94,7 @@ def fixed_clock(page):
 
 def investigation(page, url):
     fixed_clock(page)
+    page.add_init_script("localStorage.setItem('lykta-ljud','false')")
     page.goto(url + "1959.html")
 
     def resume():
@@ -144,10 +145,12 @@ def investigation(page, url):
         page.tap("#caseBack")
 
     resume()
-    for seconds, shot in [(4, "light"), (6, "fall"), (9, "accuse"), (11, "deny"), (14, "call")]:
+    for seconds, shot in [(6, "water"), (10, "worker"), (15, "towers"), (24, "wall"),
+                          (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
+                          (50, "fall"), (53, "accuse"), (55, "deny"), (58, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
-    page.evaluate("time+=15000;tick();tick()")
+    page.evaluate("time+=59000;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")
     page.tap("#tracker")
@@ -195,7 +198,7 @@ def investigation(page, url):
     coords = page.evaluate("g.player.position.toArray()")
     page.tap("#inventory")
     page.tap("#reviewBell")
-    page.evaluate("tick();nextFrame(time+=8250)")
+    page.evaluate("tick();nextFrame(time+=52250)")
     assert page.locator("#film").get_attribute("data-shot") == "accuse"
     page.tap("#film button")
     assert page.evaluate("g.player.position.toArray()") == coords
@@ -699,6 +702,34 @@ def sacristy(page, url):
         page.evaluate("tick()")
         assert page.evaluate("game.SAK.hot[game.SAK.sel].id") == key
         page.tap("#sakInspect")
+        if key == "avr":
+            assert "1813" not in page.inner_text("#traceHint")
+            page.tap("#traceLight")
+            assert "1813" in page.inner_text("#traceHint")
+            page.tap("#traceZoom")
+            assert page.eval_on_selector("#traceFrame", "el=>el.scrollTop>0")
+            page.tap("#traceZoom")
+            page.tap("#traceFlip")
+            assert page.evaluate("game.S.sak.readBack")
+            page.keyboard.press("Escape")
+            assert page.evaluate("!game.S.inv.includes('draw')")
+            page.tap("#sakInspect")
+            page.tap("#traceTake")
+            page.tap("#sakInspect")
+            assert "1813" in page.inner_text("#traceHint")
+            page.tap("#traceTake")
+            assert page.evaluate("game.S.inv.filter(x=>x==='draw').length===1")
+        if key == "lada":
+            page.tap("#deskPhoto")
+            assert page.locator("#deskPhoto span").is_visible()
+            page.tap("#deskPencil")
+            page.tap("#receipt")
+            page.tap("#deskNote")
+            assert "Stryk första siffran" in page.locator("#dlg").inner_text()
+            finish_dialog()
+            page.tap("#sakInspect")
+            assert page.locator("#deskNote").is_visible()
+            page.keyboard.press("Escape")
         if key == "klocka":
             page.tap("#opts .main")
             page.tap("#opts .main")

@@ -1,0 +1,13 @@
+#tracing{width:min(96vw,530px);max-height:97dvh;padding:14px}
+#tracing h2{font-size:28px;margin:2px 40px 12px 0}
+#traceFrame{width:min(100%,max(165px,calc((96dvh - 260px)*.73913)));aspect-ratio:340/460;margin:auto;overflow:auto;box-shadow:0 6px 15px #0007;overscroll-behavior:contain}
+#tracePaper{display:block;width:100%;height:auto}
+#traceFrame.large canvas{width:205%}
+#traceHint{font-size:14px;line-height:1.35;min-height:2.7em;margin:10px 0}
+#tracing .tools{display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:6px}
+#tracing .action{padding:5px;font-size:13px}
+#traceTake{grid-column:1/-1;color:#142630;background:var(--gold)}
+@media(orientation:landscape) and (max-height:560px){
+  #tracing[open]{display:grid;width:min(96vw,790px);grid-template-columns:38% 1fr;gap:0 12px;align-items:center}
+  #traceFrame{grid-column:1;grid-row:1/4;width:min(100%,61dvh)}
+}

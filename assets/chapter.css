@@ -195,3 +195,14 @@
   #dlg.runeCard .who{display:none}
   #dlg.runeCard .opts{margin-top:4px}
 }
+
+#film .playIntro{top:48%;left:50%;right:auto;transform:translate(-50%,-50%);background:#071923ed;white-space:nowrap;z-index:1}
+#film .filmTitle{display:none}
+#film[data-shot=title] p{display:none}
+#film[data-shot=title] .filmTitle{
+  display:block;position:absolute;inset:auto 0 12%;
+  font:600 clamp(28px,6vw,80px)/1.15 Cinzel,serif;letter-spacing:.045em;
+  color:#ffe8b1;text-shadow:0 2px 6px #071923,0 0 26px #241007;
+  animation:revealTitle 1.6s ease-out both
+}
+@keyframes revealTitle{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
