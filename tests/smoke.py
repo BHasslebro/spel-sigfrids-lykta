@@ -147,10 +147,11 @@ def investigation(page, url):
     resume()
     for seconds, shot in [(6, "water"), (10, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
-                          (50, "fall"), (53, "accuse"), (55, "deny"), (58, "call")]:
+                          (50, "bell"), (52, "listen"), (55, "ring"), (58, "ring"),
+                          (59, "drop"), (60, "fall"), (63, "accuse"), (67, "deny"), (72, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
-    page.evaluate("time+=59000;tick();tick()")
+    page.evaluate("time+=74100;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")
     page.tap("#tracker")
@@ -198,7 +199,7 @@ def investigation(page, url):
     coords = page.evaluate("g.player.position.toArray()")
     page.tap("#inventory")
     page.tap("#reviewBell")
-    page.evaluate("tick();nextFrame(time+=52250)")
+    page.evaluate("tick();nextFrame(time+=64250)")
     assert page.locator("#film").get_attribute("data-shot") == "accuse"
     page.tap("#film button")
     assert page.evaluate("g.player.position.toArray()") == coords

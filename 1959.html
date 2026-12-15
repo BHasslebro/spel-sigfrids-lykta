@@ -161,7 +161,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
-      <audio preload="none" src="assets/intro.mp3"></audio>
+      <audio preload="none" src="assets/intro.mp3?v=2"></audio>
       <button class="action playIntro" hidden>▶ Spela inledningen</button>
       <div class="filmTitle">Sigfrids lykta</div>
       <div class="location">Växjö<small>Juni 1959</small></div>
@@ -1347,12 +1347,19 @@ function afterBell(){
   vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;arch.rotation.y=.4;
 }
 afterBell();
-function stageBell(t,cam){
-  const fall=THREE.MathUtils.clamp(t-5.67,0,1.63);
-  dropped.visible=t>=5.67;
+function stageBell(shot,t,cam){
+  dropped.visible=["fall","accuse","deny","call"].includes(shot);
   murare.userData.slev.visible=!dropped.visible;
-  if(t>=5&&t<7.4){
+  if(shot==="intro")murare.rotation.y=Math.PI;
+  if(shot==="listen"){
+    const u=Math.min(1,t/1.6);
+    murare.rotation.y=Math.PI*(1-u*u*(3-2*u));
+    cam.position.set(-16.1,13.89,14.4-t*.25);
+    cam.lookAt(-17,13.58,10.4);
+  }
+  if(shot==="drop"||shot==="fall"){
     murare.rotation.y=0;
+    const fall=shot==="drop"?0:Math.min(t,1.63);
     const h=Math.max(.14,13.07-4.9*fall*fall);
     dropped.position.set(-16.76,h,10.93+fall*.83);
     dropped.rotation.set(fall*5,fall*2,fall*3);
@@ -1360,19 +1367,19 @@ function stageBell(t,cam){
     cam.position.set(-16.7,y+.27,13.72+fall*.42);
     cam.lookAt(-16.9,y,10.85+fall*.83);
   }
-  if(t>=7.4&&t<12.8){
-    const first=t<10;
+  if(shot==="accuse"||shot==="deny"){
+    const first=shot==="accuse";
     vakt.position.set(-5.65,0,16.5);vakt.rotation.y=-1.24;arch.rotation.y=1.24;
     const pos=first?arch:vakt;
     const x=pos.position.x+(first ? .14 : -.14);
     cam.position.set(x+(first ? .48 : -.48),1.69,18.3);
     cam.lookAt(x,1.51,16.5);
-    Characters.animate(arch,t*1000,.034,first,t-7.4,false);
-    Characters.animate(vakt,t*1000,.034,!first,t-10,false);
+    Characters.animate(arch,t*1000,.034,first,t,false);
+    Characters.animate(vakt,t*1000,.034,!first,t,false);
   }
-  if(t>=12.8){
+  if(shot==="call"){
     afterBell();
-    const u=(t-12.8)/2;
+    const u=t/3;
     inquiry.elsa.position.x=17.64+u*2.96;
     Characters.walk(inquiry.elsa,u*14,1,1.48,null,.04);
   }

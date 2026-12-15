@@ -115,7 +115,19 @@ const Summer = (() => {
       [36.04,'Och en lykta…'],
       [37.4,'…som fortfarande brinner.']
     ];
-    // Ljudet styr klippen. Efter uttoningen fortsätter klockscenen på spelklockan.
+    // Klockslagen ligger i ljudspåret vid 50, 51,5 och 55 sekunder.
+    // Samma tidslinje används utan ljud och efter sista efterklangen.
+    const cues=[
+      [47.1,'light',''],
+      [50,'bell','Ett kort klockslag.'],
+      [51.5,'listen','Ett till.'],
+      [55,'ring','Ett långt slag klingar över kyrkbacken.'],
+      [59,'drop',''],
+      [60,'fall','Muraren tappar sin slev.'],
+      [63,'accuse','”Varför ringde du just när jag satte upp skylten?”'],
+      [67,'deny','”Jag? Kläppen ligger ju på verkstaden!”'],
+      [71,'call','”Hallå! Du i rött! Vänta!”']
+    ];
     let start=null,playing=false,elapsed=0,run=0;
     function listen(){
       const id=++run;
@@ -150,7 +162,7 @@ const Summer = (() => {
       const text=lines.findLast(([at])=>at<=t)[1];
       if(caption.textContent!==text)caption.textContent=text;
       glow(t>=36.04);
-      stage(0,cam);
+      stage('intro',0,cam);
       if(t<8.54){
         const u=t/8.54;
         cam.position.set(44-u*24,7+u*10,105-u*26);
@@ -199,28 +211,24 @@ const Summer = (() => {
         }
         const portrait=cam.aspect<.82;
         if(elapsed<47.1){prologue(elapsed,cam,portrait);return}
-        const t=elapsed-44;
-        if(t>=14.8){end();return}
-        const shot=t<5?'light':t<7.4?'fall':t<10?'accuse':t<12.8?'deny':'call';
+        if(elapsed>=74){end();return}
+        const [at,shot,text]=cues.findLast(([at])=>elapsed>=at);
         if(panel.dataset.shot!==shot){
           panel.dataset.shot=shot;
-          panel.querySelector('p').textContent={
-            light:'Två korta slag. Ett långt.',
-            fall:'Muraren tappar sin slev.',
-            accuse:'”Varför ringde du just när jag satte upp skylten?”',
-            deny:'”Jag? Kläppen ligger ju på verkstaden!”',
-            call:'”Hallå! Du i rött! Vänta!”'
-          }[shot]||'';
-          if(shot==='light')Lykta.play([784,784,784],.063,[.15,.15,1.9]);
-          if(shot==='accuse')Lykta.play([165,329],.04);
+          caption.textContent=text;
         }
-        glow(shot==='light');stage(t,cam);
-        if(shot==='light'){
-          const u=(t-3.1)/1.9;
+        glow(['light','bell','listen','ring'].includes(shot));
+        stage(shot,elapsed-at,cam);
+        if(shot==='light'||shot==='bell'){
+          const u=(elapsed-47.1)/4.4;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
           cam.lookAt(lamp.x,lamp.y+.2,lamp.z);
+        }else if(shot==='ring'){
+          const u=(elapsed-at)/4;
+          cam.position.set(lamp.x+1.1-.6*u,lamp.y+.32,lamp.z+3.1-u);
+          cam.lookAt(lamp.x,lamp.y+.16,lamp.z);
         }else if(shot==='call'){
-          const u=Math.pow((14.8-t)/2,2);
+          const u=Math.pow((74-elapsed)/3,2);
           cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);
           cam.lookAt(23,1.44,15.2);
         }

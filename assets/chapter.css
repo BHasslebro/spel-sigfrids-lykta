@@ -206,3 +206,5 @@
   animation:revealTitle 1.6s ease-out both
 }
 @keyframes revealTitle{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#film p:empty{display:none}
