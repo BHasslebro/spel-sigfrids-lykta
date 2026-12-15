@@ -26,6 +26,16 @@
     finishDialog();
   }
   check(!byId("film").hidden,"Opening");
+  const lamp=game.scene.children.find(o=>o.name==="Sigfrids lykta");
+  game.scene.updateMatrixWorld(true);
+  const foot=new THREE.Box3().setFromObject(lamp.children[0]);
+  const boards=[];
+  game.scene.traverse(o=>{if(o.material?.name==="plank")boards.push(o)});
+  for(const z of [foot.min.z,foot.max.z]){
+    const ray=new THREE.Raycaster(new THREE.Vector3(lamp.position.x,foot.min.y+.1,z),new THREE.Vector3(0,-1,0));
+    const hit=ray.intersectObjects(boards,false)[0];
+    check(hit&&Math.abs(hit.point.y-foot.min.y)<.001,"Lantern foot rests on scaffold");
+  }
   byId("film").querySelector("button").click();
   check(byId("film").hidden,"Skip opening");
   tick();

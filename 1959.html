@@ -821,7 +821,9 @@ const portal=sacristyDoor(ctex,TX.granit),door=portal.door;
 scene.add(door);
 let entrance=null;
 const {lamp:lantern,carried,flicker}=sigfridLantern();
-lantern.position.set(-18.4,28.5,10.56);
+// Översta sydplankan i stallning.glb har ovansidan 28,08 och kanter vid 9,55 och 10,65.
+lantern.scale.setScalar(.60);
+lantern.position.set(-18.4,28.08+.45*lantern.scale.y,10.1);
 scene.add(lantern);
 const lLight=new THREE.PointLight(0xffc870,0,40,1.5);lLight.position.copy(lantern.position);scene.add(lLight);
 const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(255,246,210,1)");gr.addColorStop(.3,"rgba(255,206,110,.8)");gr.addColorStop(1,"rgba(255,170,60,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
@@ -1379,7 +1381,7 @@ let returnPose=null;
 const movie=Summer.opening($("film"),visible=>{
   lantern.visible=halo.visible=visible;
   lLight.intensity=visible?1.8:0;
-  halo.scale.setScalar(visible?1.85:7);
+  halo.scale.setScalar(visible?1.15:7);
   halo.material.opacity=visible?.23:.75;
 },()=>{
   afterBell();
@@ -1392,7 +1394,7 @@ const movie=Summer.opening($("film"),visible=>{
     firstMorning();
   }
   camT.copy(player.position);ui();
-},stageBell,stone.position);
+},stageBell,stone.position,lantern.position);
 $("reviewBell").onclick=()=>{
   $("journal").close();
   if(!freeRoam()||Summer.reduced.matches)return;
