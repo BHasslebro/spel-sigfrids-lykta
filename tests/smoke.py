@@ -154,6 +154,7 @@ def investigation(page, url):
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
         if shot == "call":
+            assert "Hallå! Du i rött! Vänta!" in page.inner_text("#film p")
             frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
             assert frame == 1 if seconds <= 82.5 else 0 < frame < 1
             x, turn, head = page.evaluate("""() => {
