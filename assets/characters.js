@@ -229,12 +229,12 @@ const Characters=(()=>{
     }
   }
 
-  function animate(actor,now,dt,chatting,elapsed,climbing){
+  function animate(actor,now,dt,chatting,elapsed,climbing,speechDuration=3.6){
     const u=actor.userData,r=u.rig;
     if(!r)return;
     const {head,eye,eyebrow,mouth,role,phase}=r;
     const still=Summer.reduced.matches,t=still?0:now/1000;
-    const speaking=chatting&&!still&&elapsed<3.6;
+    const speaking=chatting&&!still&&elapsed<speechDuration;
     const emphasis=speaking?Math.sin(Math.PI*Math.min(elapsed/1.6,1)):0;
     const breath=still?0:Math.sin(t*2.35+phase);
     const blink=(t+phase)%4.13;

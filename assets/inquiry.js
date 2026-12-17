@@ -243,7 +243,7 @@ const Inquiry=(()=>{
           [['Vi håller ditt namn utanför',()=>confess('quiet')],['Låt klassen visa vad de hittade',()=>confess('class')]]);
       }else say('Elsa Lind',['Du ser ut som en av mina fyror när de har en fråga men inte riktigt vågar ställa den.'],
         [['Vad är det för signal ni använder?',()=>say('Elsa Lind',['Två korta slag och ett långt på skolklockan. Då lägger alla ner pennorna. Till och med de som gått ut skolan för tjugo år sedan.'],[['Anteckna',()=>record('lesson')]])],
-         ['Har du sett arkitekten?',()=>say('Elsa Lind',['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]]);
+         ['Har du sett arkitekten?',()=>say('Elsa Lind',['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]],null,'elsaGreeting');
     }
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',
       ['Två korta, ett långt. Jag släppte sleven på fläcken. Det är lustigt vad händerna minns, va?'],
