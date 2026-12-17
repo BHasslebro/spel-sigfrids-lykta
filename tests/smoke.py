@@ -242,7 +242,7 @@ def investigation(page, url):
     page.reload()
     resume()
     page.evaluate("g.act('elsa')")
-    assert "mina fyror" in page.locator("#txt").inner_text()
+    assert "mina elever" in page.locator("#txt").inner_text()
     assert page.eval_on_selector("#elsaGreeting", "a=>a.paused")
     page.evaluate("document.querySelector('#audio').click()")
     page.wait_for_function("document.querySelector('#elsaGreeting').currentTime > 0.05", polling=50)
