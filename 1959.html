@@ -169,6 +169,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div class="hint" id="hint">WASD eller piltangenterna för att gå · <b>F</b> för fri musblick · Esc för att släppa musen · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><span id="stopIcon" aria-hidden="true">×</span></button>
+    <audio id="elsaGreeting" preload="none" src="assets/elsa-halsning.mp3"></audio>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="speechTop">
       <div class="who" id="who"></div><div id="speechProgress"></div>
       <button id="speechBack" aria-label="Läs föregående replik" data-icon="back" hidden></button>
@@ -432,7 +433,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js"></script>
-<script src="assets/characters.js"></script>
+<script src="assets/characters.js?v=2"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -450,7 +451,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/inquiry.js"></script>
+<script src="assets/inquiry.js?v=2"></script>
 <script src="assets/quests.js"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -1018,13 +1019,28 @@ function collide(p){const r=.45;
   p.x=Math.max(-100,Math.min(100,p.x));p.z=Math.max(-80,Math.min(44,p.z))}
 
 // ---------- dialog ----------
+const greeting=$("elsaGreeting");
+function stopGreeting(){
+  greeting.pause();
+  dlgOpen.greeting=false;
+}
+function syncGreeting(){
+  if(!dlgOpen.greeting)return;
+  if(document.hidden||!Lykta.sound)greeting.pause();
+  else if(!greeting.ended)greeting.play().catch(()=>{});
+}
 let dlgOpen={free:true},lineStarted=0,inspectStarted=0;
 function say(who,lines,end,onLine,view=""){
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
   const actor=["arch","vakt","murare","elsa"].includes(talkTo);
   let i=0,seen=-1;
-  dlgOpen={free:false};box.hidden=false;
+  stopGreeting();
+  dlgOpen={free:false,greeting:view==="elsaGreeting"};box.hidden=false;
+  if(dlgOpen.greeting){
+    greeting.currentTime=0;
+    syncGreeting();
+  }
   const inspect=view==="inscription";
   if(inspect)inspectStarted=performance.now();
   box.classList.toggle("runeCard",view==="runeCard");
@@ -1034,7 +1050,7 @@ function say(who,lines,end,onLine,view=""){
   box.classList.toggle("morning",view==="morning");
   box.classList.toggle("tower",view==="tower"||view==="memory");
   const close=()=>{
-    box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
+    stopGreeting();box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
     ui();
   };
   function show(){
@@ -1314,7 +1330,7 @@ function ui(){
 $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort fynd och fotografier i den här spelomgången?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
-  $("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
+  stopGreeting();$("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
   S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;explore.reset();press.reset();inquiry.reset();ui();intro()};
 const marker=document.createElement("button");
 marker.className="lbl now";
@@ -1522,10 +1538,12 @@ function unlockAudio(){
 addEventListener("pointerdown",unlockAudio,{passive:true});
 addEventListener("keydown",unlockAudio);
 document.addEventListener("visibilitychange",()=>{
+  syncGreeting();
   if(document.hidden){releaseKeys();AUD?.ac.suspend()}
   else if(Lykta.sound)AUD?.ac.resume()
 });
 addEventListener("ljud",()=>{
+  syncGreeting();
   if(!Lykta.sound){WX.sound=false;AUD?.ac.suspend()}
   else unlockAudio();
   wxUI()
@@ -1928,7 +1946,10 @@ function loop(now){
   inquiry.walk(dt,blocked||pendingAct==="elsa"||mystery.target()==="elsa");
   for(const actor of [player,arch,vakt,murare,inquiry.elsa]){
     const chatting=actor===IT[talkTo]?.obj&&!$("dlg").hidden;
-    Characters.animate(actor,now,dt,chatting,Math.max(0,now-lineStarted)/1000,false);
+    const voiced=chatting&&dlgOpen.greeting&&!greeting.paused;
+    const elapsed=voiced?greeting.currentTime:Math.max(0,now-lineStarted)/1000;
+    const pause=voiced&&((elapsed>3.11&&elapsed<3.33)||(elapsed>3.57&&elapsed<3.73));
+    Characters.animate(actor,now,dt,chatting,elapsed,false,voiced?(pause?0:5.52):undefined);
   }
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
