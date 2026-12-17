@@ -84,3 +84,8 @@ body[data-track=flame] :is(#mission,#walk){color:#9ff8ee}
 }
 @media(prefers-reduced-motion:reduce){#disc .light:before,#disc.kindled{animation:none}#disc .stoneWheel,#whisper{transition:none}}
 .sketch{display:block;width:min(100%,360px,53dvh);margin:8px auto 15px;transform:rotate(-1.5deg);filter:drop-shadow(1px 5px 5px #0006)}
+
+/* Håll berättartexten fri från uppdragskortet på mindre liggande skärmar. */
+@media (orientation:landscape) and (max-width:1120px), (orientation:landscape) and (max-height:580px){
+  #whisper{top:auto;bottom:5%;width:min(54%,520px);font-size:clamp(17px,3.8vh,22px);text-wrap:balance}
+}

@@ -182,6 +182,7 @@ function sacristyEntrance({portal,room,renderer,finish,audio}){
   function start(){
     if(active)return;
     elapsed=soundIndex=0;active=true;
+    overlay.style.removeProperty('--frame');
     room.backWall.visible=false;
     room.scene.add(surround,door);door.position.set(0,0,2.72);door.rotation.y=0;
     document.body.classList.add('opening');overlay.hidden=false;
@@ -193,6 +194,7 @@ function sacristyEntrance({portal,room,renderer,finish,audio}){
     while(soundIndex<thresholdCues.length&&elapsed>=thresholdCues[soundIndex][0]){
       play(thresholdCues[soundIndex++]);
     }
+    Summer.letterbox(overlay,3.95-elapsed,.85);
     cam.aspect=aspect;pose(elapsed);
     renderer.render(room.scene,cam);
   }
