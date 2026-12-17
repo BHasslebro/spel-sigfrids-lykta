@@ -212,13 +212,24 @@ def investigation(page, url):
             page.tap("#flipMark")
         page.evaluate("tick()")
         assert "K 17" in page.locator("#caseCaption").inner_text()
+        if item == "bell":
+            page.evaluate("document.querySelector('#audio').click()")
         page.tap("#readMark")
         assert page.evaluate("id=>g.S.inquiry[id]===true", item)
+        thought = page.inner_text("#caseThought")
+        if item == "bell":
+            assert "numren" in thought
+            page.wait_for_function("document.querySelector('#thoughtVoice').currentTime > .05", polling=50)
+            page.evaluate("document.querySelector('#audio').click()")
+        else:
+            assert "ett namn" in thought
+        assert page.eval_on_selector("#thoughtVoice", "a=>a.paused")
         page.tap("#caseBack")
         page.reload()
         resume()
     page.tap("#inventory")
     page.tap("#journalCase")
+    assert page.locator("#caseThought").is_hidden()
     page.tap("[data-note=ledger]")
     page.tap("[data-note=bell]")
     identify()
@@ -270,11 +281,13 @@ def investigation(page, url):
     page.evaluate("document.querySelector('#audio').click()")
     advance()
     assert page.evaluate("g.S.inquiry.lesson")
+    assert "skolsignal" in page.inner_text("#whisper")
     guide()
     advance()
     page.get_by_text("Vad hörde du när du tappade sleven?", exact=True).tap()
     advance()
     assert page.evaluate("g.S.inquiry.mason")
+    assert "låter ju som en signal" in page.inner_text("#whisper")
     page.evaluate("g.act('bell')")
     page.tap("#flipMark")
     page.tap("#readMark")

@@ -6,6 +6,12 @@ const Inquiry=(()=>{
     mason:['Muraren','”Först två korta slag. Sedan ett långt. Jag tappade sleven av rena förskräckelsen.”'],
     lesson:['Skolfröken','Elsa Lind har en egen signal för sin klass. Två korta slag och ett långt betyder att alla ska lägga ner pennorna.']
   };
+  const thoughts={
+    bell:'K 17… Vem håller reda på alla de här numren?',
+    ledger:'Så varje nummer hör ihop med ett namn…',
+    mason:'Två korta och ett långt… Det låter ju som en signal.',
+    lesson:'Undrar hur länge man minns en sån där skolsignal.'
+  };
   const names=Object.keys(notes);
   function job(s){
     const c=s.inquiry||{},found=names.filter(k=>c[k]);
@@ -38,6 +44,12 @@ const Inquiry=(()=>{
       state().inquiry={...data(),...patch};
       save();ui();
     };
+    const voice=$('thoughtVoice');
+    function stopThought(){
+      if(!voice.paused)voice.pause();
+    }
+    addEventListener('ljud',()=>{if(!Lykta.sound)stopThought()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopThought()});
     const dialog=$('investigate'),view=$('caseView'),board=$('caseBoard');
     const elsa=figure({role:'elsa',build:{h:.98,w:.91,d:.95},acc:['kjol','har_knut'],
       col:{rock:'#bb2733',kjol:'#452a35',har:'#442721',skjorta:'#fff1d2',hy:'#edb38c'}});
@@ -151,6 +163,7 @@ const Inquiry=(()=>{
       dialog.scrollTop=0;
     }
     function inspect(key){
+      stopThought();
       current=key;
       for(const model of Object.values(models))studio.remove(model);
       studio.add(models[key]);
@@ -174,19 +187,33 @@ const Inquiry=(()=>{
     };
     dialog.onclose=()=>{
       if(dialog.open)return;
+      stopThought();
       current=null;drag=null;resize();
     };
     function record(key){
       if(data()[key])return;
       write({[key]:true});
       Lykta.play([494,622],.025);
-      notice('Nytt spår i dagboken',notes[key][0]);
+      if(data().proof||data().choice){
+        notice('Nytt spår i dagboken',notes[key][0]);
+        return;
+      }
+      const line='”'+thoughts[key]+'”';
+      if(!current)notice('Nytt spår · '+notes[key][0],line,6);
+      if(Lykta.sound&&!document.hidden){
+        voice.src='assets/tankar/'+key+'.mp3';
+        voice.play().catch(()=>{});
+      }
+      return line;
     }
     $('readMark').onclick=()=>{
       if(!current||!back())return;
-      record(current);showBoard();
+      showBoard(record(current));
     };
-    function showBoard(){
+    function showBoard(line){
+      if(!line)stopThought();
+      $('caseThought').hidden=!line;
+      $('caseThought').textContent=line||'';
       current=null;selected=[];
       view.hidden=true;board.hidden=false;
       $('caseTitle').textContent='Vem ringde?';
@@ -202,6 +229,7 @@ const Inquiry=(()=>{
         button.setAttribute('aria-pressed',String(!!c.proof?.includes(key)));
         button.disabled=!!c.proof;
         button.onclick=()=>{
+          stopThought();
           if(selected.includes(key))selected=selected.filter(k=>k!==key);
           else selected=selected.slice(-1).concat(key);
           for(const el of $('caseCards').children)el.setAttribute('aria-pressed',String(selected.includes(el.dataset.note)));
@@ -275,7 +303,7 @@ const Inquiry=(()=>{
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',
       ['Två korta, ett långt. Jag släppte sleven på fläcken. Det är lustigt vad händerna minns, va?'],
       [['Anteckna',()=>record('mason')]])];
-    return {elsa,dedication,reset,glance,leave,walk,inspect,speak,mason,sync,frame,get active(){return dialog.open},refresh(){dirty=true}};
+    return {elsa,dedication,reset,glance,leave,walk,stopThought,inspect,speak,mason,sync,frame,get active(){return dialog.open},refresh(){dirty=true}};
   }
   return {create,job};
 })();

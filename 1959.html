@@ -169,6 +169,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div class="hint" id="hint">WASD eller piltangenterna för att gå · <b>F</b> för fri musblick · Esc för att släppa musen · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><span id="stopIcon" aria-hidden="true">×</span></button>
+    <audio id="thoughtVoice" preload="none"></audio>
     <audio id="elsaGreeting" preload="none" src="assets/elsa-halsning.mp3?v=2"></audio>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="speechTop">
       <div class="who" id="who"></div><div id="speechProgress"></div>
@@ -254,6 +255,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <div class="caseActions"><button id="flipMark" class="action">Vänd</button><button id="readMark" class="action primary">Anteckna</button></div></div>
   </section>
   <section id="caseBoard" hidden>
+    <p id="caseThought" hidden role="status"></p>
     <span id="caseCounter"></span><div id="caseCards"></div>
     <p id="caseResult" role="status"></p>
     <div class="caseActions" id="suspects" hidden><button data-answer="keeper" class="action">Vaktmästaren</button><button data-answer="elsa" class="action">Elsa Lind</button><button data-answer="mason" class="action">Muraren</button></div>
@@ -451,7 +453,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/inquiry.js?v=4"></script>
+<script src="assets/inquiry.js?v=5"></script>
 <script src="assets/quests.js"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -1031,6 +1033,7 @@ function syncGreeting(){
 }
 let dlgOpen={free:true},lineStarted=0,inspectStarted=0;
 function say(who,lines,end,onLine,view=""){
+  inquiry.stopThought();
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
   const actor=["arch","vakt","murare","elsa"].includes(talkTo);
@@ -1833,6 +1836,7 @@ function loop(now){
   if(camera.view?.enabled)camera.clearViewOffset();
   if(desktopLook.active()&&!freeRoam())desktopLook.stop();
   const gp=readPad();
+  if(!inquiry.active&&!freeRoam())inquiry.stopThought();
   if(entrance.active){
     if(!document.hidden){
       if(gp?.pressed(0)||gp?.pressed(1))entrance.end();
