@@ -173,7 +173,7 @@ const Summer = (() => {
       panel.hidden=true;
       document.body.classList.remove('opening');
       glow(false);
-      finish();
+      finish(elapsed>=84);
     }
     play.onclick=e=>{e.stopPropagation();listen()};
     panel.addEventListener('click',end);
@@ -259,9 +259,6 @@ const Summer = (() => {
           cam.lookAt(lamp.x,lamp.y+.16,lamp.z);
         }else if(shot==='call'){
           letterbox(panel,84-elapsed,1.25);
-          const u=Math.pow((84-elapsed)/3,2);
-          cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);
-          cam.lookAt(23,1.44,15.2);
         }
       }
     };

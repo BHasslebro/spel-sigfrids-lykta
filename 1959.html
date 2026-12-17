@@ -432,7 +432,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
-<script src="assets/summer.js?v=2"></script>
+<script src="assets/summer.js?v=3"></script>
 <script src="assets/characters.js?v=2"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
@@ -451,7 +451,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/inquiry.js?v=3"></script>
+<script src="assets/inquiry.js?v=4"></script>
 <script src="assets/quests.js"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -1433,9 +1433,12 @@ function stageBell(shot,t,cam,speech=null){
   }
   if(shot==="call"){
     afterBell();
-    const u=t/3;
-    inquiry.elsa.position.x=17.64+u*2.96;
-    Characters.walk(inquiry.elsa,u*14,1,1.48,null,.04);
+    inquiry.glance(t);
+    const pull=THREE.MathUtils.smoothstep(t,1.48,3);
+    const x=inquiry.elsa.position.x;
+    const portrait=cam.aspect<.82;
+    cam.position.set(24.1+5.7*pull,1.54+.38*pull+.95*Math.sin(Math.PI*pull),14.55-(portrait?.9:.35)*(1-pull));
+    cam.lookAt(x+(23-x)*pull,1.34+.1*pull,16.6-1.4*pull);
   }
 }
 let returnPose=null;
@@ -1444,14 +1447,18 @@ const movie=Summer.opening($("film"),visible=>{
   lLight.intensity=visible?1.8:0;
   halo.scale.setScalar(visible?1.15:7);
   halo.material.opacity=visible?.23:.75;
-},()=>{
+},completed=>{
   afterBell();
   if(returnPose){
     player.position.copy(returnPose.position);player.rotation.y=returnPose.angle;
     inquiry.elsa.position.copy(returnPose.teacher);inquiry.elsa.rotation.y=returnPose.facing;
+    inquiry.elsa.userData.weight=returnPose.weight;
+    inquiry.walk(0,true);
+    Characters.animate(inquiry.elsa,performance.now(),0,false,0,false);
     returnPose=null;
   }else{
-    inquiry.reset();
+    if(completed)inquiry.leave();
+    else inquiry.reset();
     firstMorning();
   }
   camT.copy(player.position);ui();
@@ -1461,7 +1468,7 @@ $("reviewBell").onclick=()=>{
   if(!freeRoam()||Summer.reduced.matches)return;
   stopWalking();releaseKeys();
   returnPose={position:player.position.clone(),angle:player.rotation.y,
-    teacher:inquiry.elsa.position.clone(),facing:inquiry.elsa.rotation.y};
+    teacher:inquiry.elsa.position.clone(),facing:inquiry.elsa.rotation.y,weight:inquiry.elsa.userData.weight};
   player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;carried.visible=false;
   inquiry.elsa.position.set(20.6,0,16.6);inquiry.elsa.rotation.y=Math.PI/2;
   intro();

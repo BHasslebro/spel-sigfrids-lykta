@@ -43,7 +43,7 @@ const Inquiry=(()=>{
       col:{rock:'#bb2733',kjol:'#452a35',har:'#442721',skjorta:'#fff1d2',hy:'#edb38c'}});
     const dedication=buildDedication(scene,figure,texture);
     const route=[[20.6,16.6],[29,16.6],[35.8,14.4],[35.8,8.5],[35.8,14.4],[29,16.6]];
-    let waypoint,wait,phase;
+    let waypoint,wait,phase,hurrying;
     items.elsa={obj:elsa,reach:[0,0],name:'Kvinnan i rött'};
     verbs.elsa='Tala med kvinnan i rött';
     function updateReach(){
@@ -51,9 +51,35 @@ const Inquiry=(()=>{
     }
     function reset(){
       elsa.position.set(route[0][0],0,route[0][1]);elsa.rotation.y=Math.PI/2;
-      waypoint=1;wait=0;phase=0;updateReach();
+      waypoint=1;wait=0;phase=0;hurrying=false;updateReach();
     }
     reset();
+    // Beräkna stegen från filmtiden så att blicken även fungerar vid låg bildfrekvens.
+    function glance(t){
+      const ease=(a,b)=>THREE.MathUtils.smoothstep(t,a,b);
+      const stop=Math.min(t,.6),go=Math.max(0,t-2.15),rise=Math.min(go,.32);
+      const distance=1.48*(stop-stop*stop/1.2)+2.05*(rise*rise/.64+go-rise);
+      const stride=1-stop/.6+rise/.32;
+      const pivot=ease(.42,1.04)-ease(1.63,2.22);
+      const look=ease(.23,.82)-ease(1.74,2.28);
+      elsa.position.set(23.9-distance,0,route[0][1]);
+      elsa.rotation.y=-Math.PI/2-1.42*pivot;
+      const u=elsa.userData;
+      u.weight=stride;
+      Characters.walk(elsa,distance*4.8,stride,2.05,null,0);
+      if(u.rig){
+        Characters.animate(elsa,t*1000,0,false,0,false);
+        u.body.rotation.y-=.32*pivot;
+        u.rig.head.rotation.y-=.83*look;
+        u.rig.head.rotation.z+=.09*look;
+        u.rig.eyebrow.position.y+=.012*look;
+      }
+      return distance;
+    }
+    function leave(){
+      phase=glance(3)*4.8;
+      waypoint=0;wait=0;hurrying=true;updateReach();
+    }
     function walk(dt,held){
       const p=elsa.position;
       const close=player.position.distanceTo(p)<1.5;
@@ -63,11 +89,12 @@ const Inquiry=(()=>{
         if(close)elsa.rotation.y=Math.atan2(player.position.x-p.x,player.position.z-p.z);
         else if(wait>0)wait-=dt;
         else if(distance<.03){
+          hurrying=false;
           wait=waypoint===0||waypoint===3?5:0;
           elsa.rotation.y=waypoint===0?-1.57:-2.7;
           waypoint=(waypoint+1)%route.length;
         }else{
-          const step=Math.min(distance,dt*1.48);
+          const step=Math.min(distance,dt*(hurrying?2.05:1.48));
           const angle=Math.atan2(x-p.x,z-p.z),diff=angle-elsa.rotation.y;
           elsa.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*10);
           p.x+=(x-p.x)*step/distance;p.z+=(z-p.z)*step/distance;
@@ -248,7 +275,7 @@ const Inquiry=(()=>{
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',
       ['Två korta, ett långt. Jag släppte sleven på fläcken. Det är lustigt vad händerna minns, va?'],
       [['Anteckna',()=>record('mason')]])];
-    return {elsa,dedication,reset,walk,inspect,speak,mason,sync,frame,get active(){return dialog.open},refresh(){dirty=true}};
+    return {elsa,dedication,reset,glance,leave,walk,inspect,speak,mason,sync,frame,get active(){return dialog.open},refresh(){dirty=true}};
   }
   return {create,job};
 })();
