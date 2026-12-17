@@ -429,6 +429,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/walk.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
+<script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js"></script>
 <script src="assets/characters.js"></script>
@@ -540,6 +541,7 @@ const SPL=document.createElement("canvas");SPL.width=SP.w*SP.ppm;SPL.height=SP.h
   for(let x=-58;x<=-38;x+=5)for(const z of[-17,17])spot(x,z,2.6,"rgb(0,80,0)",8);// tunt gräs under lindarna
   for(const pts of G)path(pts,3.3,"rgb(255,0,0)",3);// gruset
   path([[33.18,-5.7],[33.18,5.7]],.86,"rgb(255,0,0)",.55);
+  spot(-16.8,12.3,1.35,"rgb(234,0,0)",2);// grus vid foten av ställningen
   spot(33.7,3.55,1.08,"rgb(255,0,0)",.75);
   g.globalCompositeOperation="source-over"}
 const splatTex=new THREE.CanvasTexture(SPL);splatTex.flipY=false;
@@ -796,7 +798,7 @@ function dress(g,o){const p=PERSON.clone(true),show=new Set(o.acc.flatMap(a=>PAR
   for(const e of g.userData.elbows)e.rotation.x=-.25;
   if(o.hero){Summer.outfit(p);n("armb_h").add(carried)}
   if(o.hero||o.role)Characters.build(g,o.hero?"hero":o.role);
-  if(g.userData.slev){g.userData.slev.position.set(.02,-.35,0);n("armb_v").add(g.userData.slev)}}
+  if(g.userData.slev){g.userData.slev.position.set(.024,-.35,0);g.userData.slev.rotation.set(1.15,.84,0);n("armb_v").add(g.userData.slev)}}
 // gång: höfterna pendlar med a, axlarna med b. Knät böjs när benet är bakom och svingar fram,
 // armbågen böjs när armen svänger fram. Positiv vinkel i x = bakåt.
 function swing(f,a,b){const u=f.userData;if(!u.legs.length)return;u.body.position.y=-(1-Math.cos(a))*.86*u.body.scale.y;// höften sänks när benen sträcks isär, så att foten står kvar i marken
@@ -833,7 +835,7 @@ const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:
 const arch=figure({role:"arch",build:{h:1.05,w:.94,d:.95},acc:["hatt","rulle","har_kort","slips"],col:{rock:"#3b4a5a",byxor:"#30343a",hatt:"#2a2a2a",har:"#4a3a2a"}});arch.position.set(-7,0,16.5);arch.rotation.y=.4;
 const vakt=figure({role:"vakt",build:{h:.96,w:1.16,d:1.35},acc:["keps","har_kort"],col:{rock:"#2f3a2f",byxor:"#2f3a2f",hatt:"#24282a",har:"#9a948a",hy:"#dcae8c"}});vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;
 const murare=figure({role:"murare",build:{h:1.01,w:1.14,d:1.08},acc:["keps","forklade","har_kort"],col:{rock:"#c9c3b2",byxor:"#5a5f68",hatt:"#ece6d4",papper:"#a89c86",har:"#3a2a1c"}});murare.position.set(-17,12.08,10.4);murare.rotation.y=Math.PI;// vänd mot tornväggen
-{const tm=lam("#8a8f94"),wm=lam("#6b5a44");const slev=new THREE.Group();slev.name="slev";{const bl=new THREE.Mesh(new THREE.BoxGeometry(.15,.012,.28),tm);bl.position.set(0,-.12,.04);bl.castShadow=true;const sk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,8),wm);sk.position.y=-.05;const hl=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.08,6),tm);hl.position.set(0,-.1,.0);slev.add(bl,sk,hl)}murare.userData.slev=slev;
+{murare.userData.slev=masonryTrowel();
   const balja=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.3,14),lam("#4a4a4a"));balja.position.set(-16.2,12.23,10.3);balja.castShadow=true;scene.add(balja);
   const bruk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.02,14),lam("#c9c4b6"));bruk.position.set(-16.2,12.36,10.3);scene.add(bruk);
   const lagad=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.3),lam("#d8d3c6"));lagad.position.set(-17.3,13.7,9.73);scene.add(lagad)}
@@ -1339,10 +1341,12 @@ function placeLabels(){
   }
   marker.style.transform='translate('+Math.min(w-84,Math.max(84,(v3.x*.5+.5)*w))+'px,'+(-v3.y*.5+.5)*h+'px) translate(-50%,-100%)';
 }
-const dropped=murare.userData.slev.clone();
-scene.add(dropped);
+const flight=trowelFlight(murare.userData.slev,scene),dropped=flight.tool;
+let released=false;
 function afterBell(){
-  dropped.visible=true;dropped.position.set(-16.76,.14,12.28);dropped.rotation.set(0,.74,0);
+  dropped.visible=true;
+  if(released)flight.place(3);
+  else {dropped.position.set(-16.74,.075,12.28);dropped.rotation.set(0,1.08,0)}
   murare.userData.slev.visible=false;
   vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;arch.rotation.y=.4;
 }
@@ -1363,7 +1367,9 @@ function stageBell(shot,t,cam,speech=null){
       murare.userData.body.position.y+=.035*recoil;
     }
     if(dropping)rig.head.rotation.x+=.55*Math.min(1,shot==="drop"?t*2:1);
-    arms[0].rotation.x=-.45-.43*lift-.24*recoil;
+    const reach=shot==="drop"?Math.min(1,t/.76):1;
+    arms[0].rotation.x=dropping?-.88+.24*reach:-.45-.43*lift-.24*recoil;
+    arms[0].rotation.z=0;
     elbows[0].rotation.x=-.51;
     arms[1].rotation.x=-.22-.45*recoil;
     arms[1].rotation.z=-.12-.33*recoil;
@@ -1375,7 +1381,7 @@ function stageBell(shot,t,cam,speech=null){
   }
   dropped.visible=["fall","accuse","deny","call"].includes(shot);
   murare.userData.slev.visible=!dropped.visible;
-  if(shot==="intro")murare.rotation.y=Math.PI;
+  if(shot==="intro"){murare.rotation.y=Math.PI;released=false}
   if(shot==="listen"){
     const u=Math.min(1,t/1.6);
     murare.rotation.y=Math.PI*(1-u*u*(3-2*u));
@@ -1384,14 +1390,19 @@ function stageBell(shot,t,cam,speech=null){
   }
   if(shot==="drop"||shot==="fall"){
     murare.rotation.y=0;
-    const fall=shot==="drop"?0:Math.min(t,1.63);
-    const h=Math.max(.14,13.07-4.9*fall*fall);
-    dropped.position.set(-16.76,h,10.93+fall*.83);
-    dropped.rotation.set(fall*5,fall*2,fall*3);
-    const y=h+.72*Math.max(0,1-fall*2);
-    cam.position.set(-16.7,y+.27,13.72+fall*.42);
-    cam.lookAt(-16.9,y,10.85+fall*.83);
+    const fall=shot==="drop"?0:t;
+    if(shot==="fall"){
+      if(!released){flight.launch();released=true}
+      flight.place(fall);
+    }
+    const follow=THREE.MathUtils.smoothstep(fall,0,.38);
+    const settle=THREE.MathUtils.smoothstep(fall,1.16,2.24);
+    const y=THREE.MathUtils.lerp(13.55,dropped.position.y,follow);
+    // Kameran bromsar ovanför marken medan sleven fortsätter ner.
+    cam.position.set(-16.22-.39*follow,Math.hypot(y,1.03)+.18,13.4+.88*follow-1.09*settle);
+    cam.lookAt(-16.94,y,10.8+(dropped.position.z-10.8)*follow);
   }
+  if(shot==="accuse"&&released)flight.place(3);
   if(shot==="accuse"||shot==="deny"){
     const first=shot==="accuse";
     vakt.position.set(-5.65,0,16.5);vakt.rotation.y=-1.24;arch.rotation.y=1.24;

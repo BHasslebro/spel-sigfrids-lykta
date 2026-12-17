@@ -148,12 +148,24 @@ def investigation(page, url):
     for seconds, shot in [(6, "water"), (10, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
                           (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
-                          (59.6, "drop"), (60, "fall"), (61, "fall"), (63, "accuse"), (67, "deny"), (72, "call")]:
+                          (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
+                          (63, "accuse"), (67, "deny"), (72, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
         if seconds == 58:
             assert "all sin dar" in page.inner_text("#film p")
+        if seconds == 59.99:
+            page.evaluate("""window.heldTool=g.IT.murare.obj.userData.slev;
+              window.fallenTool=g.scene.getObjectByName('Tappad murslev');
+              window.grip=heldTool.getWorldPosition(new THREE.Vector3())""")
+            assert page.evaluate("heldTool.visible && !fallenTool.visible")
+        if seconds == 60:
+            assert page.evaluate("""!heldTool.visible && fallenTool.visible &&
+                fallenTool.position.distanceTo(grip)<.01""")
+        if seconds == 62.5:
+            assert page.evaluate("""Math.abs(new THREE.Box3().setFromObject(fallenTool).min.y)<.001""")
         if seconds == 61:
+            assert page.evaluate("fallenTool.position.y>7 && fallenTool.position.y<9")
             assert "Se upp där nere!" in page.inner_text("#film p")
     page.evaluate("time+=74100;tick();tick()")
     assert page.locator("#film").is_hidden()

@@ -31,11 +31,14 @@ def build():
         beam(f"stolpe{k}", (x, y, 0), (x, y, top), 0.16, wood)
     for lv in range(1, 16):
         z = lv * 2
+        height = z - 0.05 if lv % 2 == 0 else z
         for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
-            beam(f"rigel{lv}{a}", (*a, z), (*b, z), 0.1, wood)
+            beam(f"rigel{lv}{a}", (*a, height), (*b, height), 0.1, wood)
         if lv % 2 == 0:
+            # Plankorna ligger på riglarna. Låt gavlarna sluta vid långsidornas
+            # innerkant så att hörnen inte har dubbla ytor.
             for name, cx, cy, sx, sy in (("N", (x0 + x1) / 2, y1 - 0.5, x1 - x0, 1.1),
-                                         ("W", x0 + 0.5, 0, 1.1, y1 - y0), ("E", x1 - 0.5, 0, 1.1, y1 - y0)):
+                                         ("W", x0 + 0.5, 0, 1.1, y1 - y0 - 2.1), ("E", x1 - 0.5, 0, 1.1, y1 - y0 - 2.1)):
                 box(f"plank{lv}{name}", sx, sy, 0.08, cx, cy, z, plank)
             # sydsidans plankgång, med luckor där spelets klätterbana har lösa eller saknade plankor
             xs = [x0]
@@ -65,7 +68,7 @@ def build():
                 continue
             beam(f"pinne{i}_{k}", (lx - 0.25, ly, i * 4 + k * 0.33), (lx + 0.25, ly, i * 4 + k * 0.33), 0.05, wood)
     # räcke på översta planet
-    beam("racke_topp", (x0, y0, 29.1), (x1, y0, 29.1), 0.08, wood)
+    beam("racke_topp", (x0, y0 - 0.08, 29.1), (x1, y0 - 0.08, 29.1), 0.08, wood)
     return join_all("stallning")
 
 
