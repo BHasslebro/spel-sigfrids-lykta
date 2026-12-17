@@ -219,8 +219,8 @@ const Inquiry=(()=>{
         s.st=4;
       }
       write({choice,help,helpFrom,returned:help&&hadKeys});
-      say('Elsa Lind',[helpFrom===8?(choice==='class'?'Då tar jag med fyran hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
-        choice==='class'?'I morgon tar jag hit hela fyran. För en gångs skull ska barnen få rätta oss vuxna.':
+      say('Elsa Lind',[helpFrom===8?(choice==='class'?'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
+        choice==='class'?'I morgon tar jag hit alla mina elever. För en gångs skull ska barnen få rätta oss vuxna.':
         'Tack. Det är namnet på stenen jag vill att de ska minnas.',
         help?(data().returned?'Jag lämnar tillbaka knippan åt dig. ':'')+'Jag leder kören. Ta min nyckel till sakristian så kan du själv jämföra runorna med avritningen där inne. I skrinet finns ett kort som visar hur de låter.':
           'Jag ska lägga tillbaka klockan. Om du hör något från tornet nu så är det i alla fall inte jag.']);
@@ -230,7 +230,7 @@ const Inquiry=(()=>{
       elsa.rotation.y=Math.atan2(player.position.x-elsa.position.x,player.position.z-elsa.position.z);
       if(c.choice){
         const morning=state().st===8;
-        const line=c.choice==='class'?(morning?'Hörde du hur de läste? Den tystaste flickan i fyran var den som började.':'Barnen övar på att läsa högt. Hela vägen till skolan hörs de.'):
+        const line=c.choice==='class'?(morning?'Hörde du hur de läste? Den tystaste av mina elever var den som började.':'Barnen övar på att läsa högt. Hela vägen till skolan hörs de.'):
           (morning?'Du höll ditt löfte. Jag satte några blommor vid skylten utan att någon såg mig.':'Jag ska plocka några blommor åt honom i morgon. Ingen behöver få veta vem de är från.');
         return say('Elsa Lind',[line]);
       }
@@ -241,7 +241,7 @@ const Inquiry=(()=>{
           'De skulle just spika fast skylten. Jag tog skolklockan. Nu vågar jag inte säga till min bror att en tioåring kan ha läst bättre än han.',
           state().st===8?'Nu när skylten är rättad … vad får jag berätta för klassen?':'Jag kan förklara klockslagen, men ljuset i tornet såg jag också. Vad ska vi säga till tidningen?'],
           [['Vi håller ditt namn utanför',()=>confess('quiet')],['Låt klassen visa vad de hittade',()=>confess('class')]]);
-      }else say('Elsa Lind',['Du ser ut som en av mina fyror när de har en fråga men inte riktigt vågar ställa den.'],
+      }else say('Elsa Lind',['Du ser ut som en av mina elever när de har en fråga men inte riktigt vågar ställa den.'],
         [['Vad är det för signal ni använder?',()=>say('Elsa Lind',['Två korta slag och ett långt på skolklockan. Då lägger alla ner pennorna. Till och med de som gått ut skolan för tjugo år sedan.'],[['Anteckna',()=>record('lesson')]])],
          ['Har du sett arkitekten?',()=>say('Elsa Lind',['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]],null,'elsaGreeting');
     }
