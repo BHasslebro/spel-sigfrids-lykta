@@ -161,7 +161,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     </div>
     <div id="film" hidden>
       <button class="action">Hoppa över ›</button>
-      <audio preload="none" src="assets/intro.mp3?v=3"></audio>
+      <audio preload="none" src="assets/intro.mp3?v=4"></audio>
       <button class="action playIntro" hidden>▶ Spela inledningen</button>
       <div class="filmTitle">Sigfrids lykta</div>
       <div class="location">Växjö<small>Juni 1959</small></div>
@@ -1353,7 +1353,8 @@ function afterBell(){
 afterBell();
 function stageBell(shot,t,cam,speech=null){
   const {rig,arms,elbows}=murare.userData;
-  if(rig){
+  const conversation=["accuse","deny","question","wonder"].includes(shot);
+  if(rig&&!conversation){
     Characters.animate(murare,t*1000,.034,speech!==null,speech??0,false);
     const startled=shot==="startle";
     const dropping=shot==="drop"||shot==="fall";
@@ -1379,7 +1380,7 @@ function stageBell(shot,t,cam,speech=null){
     cam.position.set(-16.5,13.43,13.28-.24*t);
     cam.lookAt(-17,13.59,10.4);
   }
-  dropped.visible=["fall","accuse","deny","call"].includes(shot);
+  dropped.visible=conversation||shot==="fall"||shot==="call";
   murare.userData.slev.visible=!dropped.visible;
   if(shot==="intro"){murare.rotation.y=Math.PI;released=false}
   if(shot==="listen"){
@@ -1403,15 +1404,16 @@ function stageBell(shot,t,cam,speech=null){
     cam.lookAt(-16.94,y,10.8+(dropped.position.z-10.8)*follow);
   }
   if(shot==="accuse"&&released)flight.place(3);
-  if(shot==="accuse"||shot==="deny"){
-    const first=shot==="accuse";
+  if(conversation){
+    const first=shot==="accuse"||shot==="question";
     vakt.position.set(-5.65,0,16.5);vakt.rotation.y=-1.24;arch.rotation.y=1.24;
     const pos=first?arch:vakt;
     const x=pos.position.x+(first ? .14 : -.14);
-    cam.position.set(x+(first ? .48 : -.48),1.69,18.3);
+    const close=shot==="question"||shot==="wonder";
+    cam.position.set(x+(first ? .7 : -.7),1.69,close?17.85:18.3);
     cam.lookAt(x,1.51,16.5);
-    Characters.animate(arch,t*1000,.034,first,t,false);
-    Characters.animate(vakt,t*1000,.034,!first,t,false);
+    Characters.animate(arch,t*1000,.034,first&&speech!==null,speech??0,false);
+    Characters.animate(vakt,t*1000,.034,!first&&speech!==null,speech??0,false);
   }
   if(shot==="call"){
     afterBell();

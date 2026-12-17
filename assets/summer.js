@@ -125,9 +125,11 @@ const Summer = (() => {
       [56.76,'startle',''],
       [59.24,'drop',''],
       [60,'fall','Muraren tappar sin slev.'],
-      [63,'accuse','”Varför ringde du just när jag satte upp skylten?”'],
-      [67,'deny','”Jag? Kläppen ligger ju på verkstaden!”'],
-      [71,'call','”Hallå! Du i rött! Vänta!”']
+      [63,'accuse',''],
+      [68.9,'deny',''],
+      [73.8,'question',''],
+      [76.7,'wonder',''],
+      [81,'call','”Hallå! Du i rött! Vänta!”']
     ];
     // Rösten fortsätter över klippen till lyktan och den fallande sleven.
     const reactions=[
@@ -136,6 +138,17 @@ const Summer = (() => {
       [56.76,59.15,'Men… vad i all sin dar?!'],
       [59.24,60.32,'Oj!'],
       [60.43,62.63,'Se upp där nere!']
+    ];
+    // Texten ligger kvar under korta pauser. Munnen följer talet i ljudspåret.
+    const dialogue=[
+      [63.18,65.61,'Arkitekten','Men vad i all världen håller du på med?'],
+      [66.03,68.59,'Arkitekten','Varför ringde du precis när jag skulle sätta upp skylten?'],
+      [69.08,69.84,'Vaktmästaren','Jag?'],
+      [70.13,71.28,'Vaktmästaren','Käre nån…'],
+      [71.64,73.22,'Vaktmästaren','Kläppen ligger ju på verkstan!'],
+      [74.06,76.1,'Arkitekten','Hur kan det då ha ringt?'],
+      [77,77.49,'Vaktmästaren','Ja…'],
+      [78.12,79.07,'Vaktmästaren','Det undrar jag också.']
     ];
     let start=null,playing=false,elapsed=0,run=0;
     function listen(){
@@ -220,14 +233,16 @@ const Summer = (() => {
         }
         const portrait=cam.aspect<.82;
         if(elapsed<47.1){prologue(elapsed,cam,portrait);return}
-        if(elapsed>=74){end();return}
+        if(elapsed>=84){end();return}
         const [at,shot,text]=cues.findLast(([at])=>elapsed>=at);
         const voice=reactions.find(([from,to])=>elapsed>=from&&elapsed<to);
-        const line=voice?'Muraren: '+voice[2]:shot==='fall'&&elapsed>62?'':text;
+        const lineCue=dialogue.findLast(([from])=>from>=at&&from<=elapsed);
+        const line=lineCue&&elapsed<80?lineCue[2]+': '+lineCue[3]:voice?'Muraren: '+voice[2]:shot==='fall'&&elapsed>62?'':text;
         if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
         if(caption.textContent!==line)caption.textContent=line;
         glow(['light','bell','listen','ring','startle'].includes(shot));
-        stage(shot,elapsed-at,cam,voice?elapsed-voice[0]:null);
+        const speaking=lineCue&&elapsed<lineCue[1]?lineCue:voice;
+        stage(shot,elapsed-at,cam,speaking?elapsed-speaking[0]:null);
         if(shot==='light'||shot==='bell'){
           const u=(elapsed-47.1)/4.4;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
@@ -237,7 +252,7 @@ const Summer = (() => {
           cam.position.set(lamp.x+1.1-.6*u,lamp.y+.32,lamp.z+3.1-u);
           cam.lookAt(lamp.x,lamp.y+.16,lamp.z);
         }else if(shot==='call'){
-          const u=Math.pow((74-elapsed)/3,2);
+          const u=Math.pow((84-elapsed)/3,2);
           cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);
           cam.lookAt(23,1.44,15.2);
         }

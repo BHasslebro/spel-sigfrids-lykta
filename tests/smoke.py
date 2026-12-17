@@ -149,11 +149,17 @@ def investigation(page, url):
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
                           (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
-                          (63, "accuse"), (67, "deny"), (72, "call")]:
+                          (63, "accuse"), (67, "accuse"), (72, "deny"), (75, "question"),
+                          (78.5, "wonder"), (80.5, "wonder"), (82, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
         if seconds == 58:
             assert "all sin dar" in page.inner_text("#film p")
+        subtitles = {67: "Varför ringde du", 72: "Kläppen", 75: "Hur kan det", 78.5: "Det undrar jag också."}
+        if seconds in subtitles:
+            assert subtitles[seconds] in page.inner_text("#film p")
+        if seconds == 80.5:
+            assert page.locator("#film p").is_hidden()
         if seconds == 59.99:
             page.evaluate("""window.heldTool=g.IT.murare.obj.userData.slev;
               window.fallenTool=g.scene.getObjectByName('Tappad murslev');
@@ -167,7 +173,7 @@ def investigation(page, url):
         if seconds == 61:
             assert page.evaluate("fallenTool.position.y>7 && fallenTool.position.y<9")
             assert "Se upp där nere!" in page.inner_text("#film p")
-    page.evaluate("time+=74100;tick();tick()")
+    page.evaluate("time+=84100;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")
     page.tap("#tracker")
