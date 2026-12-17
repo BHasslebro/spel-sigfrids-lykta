@@ -24,3 +24,14 @@ Vid 81,00 sekunder i `assets/intro.mp3` ropar sommarhjälpen efter Elsa. Hon hej
 Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4, inspelning `7AlskytZTcWLWTNME9Iz`.
 
 > [calling out urgently] Hallå! Du i rött! Vänta!
+
+## Sommarhjälpens tankar
+
+Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4. Ljudet ligger i `assets/tankar/<spår>.mp3`. Varje tanke hörs första gången spelaren antecknar spåret, förutsatt att ljudet är på och spelaren ännu inte har pekat ut Elsa. Texten visas även med ljudet av.
+
+| Spår | Inspelningens ID | Manus |
+|---|---|---|
+| bell | ireLPWg5g4qk0rFuuG8Q | [curious] K sjutton… Vem håller reda på alla de här numren? |
+| ledger | hs9EpNzTvEhdg3Rd80vk | [thoughtfully] Så varje nummer hör ihop med ett namn… |
+| mason | BvAuwUmOTyBm2BTlVR8g | [puzzled] Två korta och ett långt… Det låter ju som en signal. |
+| lesson | CARAkGBZBy0AisRjq5Su | [amused] Undrar hur länge man minns en sån där skolsignal. |
