@@ -2,6 +2,11 @@
 const Summer = (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const V = THREE.Vector3;
+  // Följ scenens klocka även när filmen pausas eller ljudet stängs av.
+  function letterbox(panel,remaining,duration){
+    const u=Math.min(1,Math.max(0,remaining/duration));
+    panel.style.setProperty('--frame',u*u*(3-2*u));
+  }
   function outfit(p) {
     const part = name => p.getObjectByName(name);
     function detail(parent, shape, color, x, y, z) {
@@ -214,6 +219,7 @@ const Summer = (() => {
         if(reduced.matches)return;
         elapsed=0;start=null;playing=false;
         play.hidden=true;
+        panel.style.removeProperty('--frame');
         panel.hidden=false;
         panel.dataset.shot='lake';
         document.body.classList.add('opening');
@@ -252,6 +258,7 @@ const Summer = (() => {
           cam.position.set(lamp.x+1.1-.6*u,lamp.y+.32,lamp.z+3.1-u);
           cam.lookAt(lamp.x,lamp.y+.16,lamp.z);
         }else if(shot==='call'){
+          letterbox(panel,84-elapsed,1.25);
           const u=Math.pow((84-elapsed)/3,2);
           cam.position.set(29.8+u*3,1.92+u*1.6,14.55-u*.8);
           cam.lookAt(23,1.44,15.2);
@@ -457,5 +464,5 @@ const Summer = (() => {
       nextPhrase=ac.currentTime+(stage===7?5:12);
     };
   }
-  return {score,landscape,outfit,joystick,opening,reduced};
+  return {score,landscape,outfit,joystick,opening,letterbox,reduced};
 })();

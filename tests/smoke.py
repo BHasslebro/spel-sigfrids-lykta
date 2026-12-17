@@ -150,9 +150,12 @@ def investigation(page, url):
                           (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
                           (63, "accuse"), (67, "accuse"), (72, "deny"), (75, "question"),
-                          (78.5, "wonder"), (80.5, "wonder"), (82, "call")]:
+                          (78.5, "wonder"), (80.5, "wonder"), (82, "call"), (83.4, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
+        if shot == "call":
+            frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
+            assert frame == 1 if seconds == 82 else 0 < frame < 1
         if seconds == 58:
             assert "all sin dar" in page.inner_text("#film p")
         subtitles = {67: "Varför ringde du", 72: "Kläppen", 75: "Hur kan det", 78.5: "Det undrar jag också."}
@@ -223,6 +226,7 @@ def investigation(page, url):
     page.tap("#reviewBell")
     page.evaluate("tick();nextFrame(time+=64250)")
     assert page.locator("#film").get_attribute("data-shot") == "accuse"
+    assert page.eval_on_selector("#film", "el=>getComputedStyle(el).getPropertyValue('--frame').trim()==='1'")
     page.tap("#film button")
     assert page.evaluate("g.player.position.toArray()") == coords
     assert page.evaluate("g.S.st===8 && g.S.inquiry.choice==='class' && g.IT.vakt.obj.position.z===-21")
