@@ -16,3 +16,11 @@ Kvinnan i rött är Elsa. Ropet i slutet av filmen riktas till henne. När spela
 Karin (`2z4pujvcLHrr5ilDhLnD`), ElevenLabs eleven_v4, inspelning `761vpj623UglJ3vWZK1q`. Ljudnivån har höjts med 5 dB i spelet.
 
 > [warmly] Du ser ut som en av mina elever när de har en fråga, men inte riktigt vågar ställa den.
+
+## Spelaren ropar efter Elsa
+
+Vid 81,00 sekunder i `assets/intro.mp3` ropar sommarhjälpen efter Elsa. Hon hejdar sig under ”Hallå!” och börjar vända sig bort när spelaren ropar ”Vänta!”.
+
+Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4, inspelning `7AlskytZTcWLWTNME9Iz`.
+
+> [calling out urgently] Hallå! Du i rött! Vänta!
