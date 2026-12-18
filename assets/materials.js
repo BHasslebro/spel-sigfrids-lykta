@@ -84,7 +84,8 @@ function createChurchMaterials({choir,images,gravel,wet,compact}){
       m.map=t;
       // Dämpa det gula i furu under den varma sommarsolen.
       if(key==='virke')m.color.setRGB(.62,.73,.92).multiplyScalar(m.name==='plank'?.74:1);
-      else m.color.setScalar(key==='tegel'?.9:.97);
+      else if(key==='tegel')m.color.setRGB(.72,.49,.42);
+      else m.color.setRGB(.59,.124,.069);
       if(!compact&&m.isMeshStandardMaterial){
         m.bumpMap=t;
         m.bumpScale=key==='tegel'?-.012:.006;

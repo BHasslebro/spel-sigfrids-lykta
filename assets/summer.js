@@ -200,8 +200,9 @@ const Summer = (() => {
         cam.lookAt(-17,13.3,10.4);
       }else if(t<18.28){
         const u=(t-12.68)/5.6;
-        cam.position.set(-47+u*8,12+u*12,56);
-        cam.lookAt(-16,23+u*6,0);
+        // Sandgärdsgatans siktlinje. Låt även korsen rymmas innanför filmkanterna.
+        cam.position.set(-119+u*18,19+u*13,5+u*27);
+        cam.lookAt(-18.5,39+u*6,0);
       }else if(t<36.04){
         const u=(Math.min(t,29.28)-18.28)/11;
         const d=1.95+10*(1-u)**2+Math.max(0,36.04-t)*.05;

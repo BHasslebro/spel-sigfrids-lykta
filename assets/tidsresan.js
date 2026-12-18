@@ -206,7 +206,7 @@ const marks=LD.map(d=>{const [id,h,x0,y0,x1,y1,from,to,type,ht,color,info]=d;con
   g.traverse(o=>{if(o.isMesh)pick.push(o)});return{id,from,to,g,f:0,x:(ax+bx)/2,z:(az+bz)/2,top:type==="church"?40:ht+4}});
 // Blender-modeller (glTF). Lådorna ovan står kvar tills modellen har laddats.
 const DOM_TRAPPGAVEL=1850;// teckningen 1821 visar barockhuven, fotot 1870–75 trappgavlarna; exakt år okänt
-const DOM_SPIROR=1959;// renoveringen 1957–59 gav spirorna
+const DOM_SPIROR=1959;// renoveringen 1958–60 gav spirorna
 const MODELS={};
 function loadModels(){if(!THREE.GLTFLoader)return;const ld=new THREE.GLTFLoader();
   const get=(file,ok,bad)=>{const b64=window.SIGFRID_MODELS&&window.SIGFRID_MODELS[file.split("/").pop()];
