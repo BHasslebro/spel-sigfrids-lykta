@@ -121,6 +121,14 @@ def investigation(page, url):
     page.add_init_script("localStorage.setItem('lykta-ljud','false')")
     page.goto(url + "1959.html")
 
+    page.wait_for_function("!!window.sigfrid1959?.IT.elsa.obj.userData.poseElsa", polling=50)
+    assert page.evaluate("""() => {
+        const actor=sigfrid1959.IT.elsa.obj;
+        const skin=actor.getObjectByProperty('isSkinnedMesh',true);
+        return skin.userData.it==='elsa' && skin.material.map.image.width===2048
+            && !actor.userData.body.parent;
+    }""")
+
     def resume():
         page.evaluate("""window.g=sigfrid1959; window.time=performance.now();
             window.tick=()=>nextFrame(time+=50);tick()""")
@@ -188,6 +196,8 @@ def investigation(page, url):
             if seconds == 81.1:
                 approach = x
             elif seconds == 82:
+                assert page.evaluate("""g.IT.elsa.obj.getObjectByProperty('isSkinnedMesh',true)
+                    .morphTargetInfluences[2] > .8""")
                 stopped = x
                 assert stopped < approach and turn < -2.9 and head < -.7
             elif seconds == 82.5:

@@ -93,3 +93,14 @@ Utgångspunkten var att låna rytmen från mysteriets klocksignal och låta en l
 ### Musikprompt
 
 > Instrumental main title for a Swedish mystery adventure. Växjö, June 1959. Intimate Scandinavian folk chamber score, lilting slow 6/8, D major with a fleeting B minor shadow. A warm upright piano opens alone with a memorable three-note call: two short notes rising to a long held note, D E A. A single Swedish fiddle answers with a tender, hummable eight-bar melody. Soft pizzicato cello and fingerpicked nylon guitar give the pulse of footsteps on gravel. Airy clarinet takes the melody under the birches. Halfway, a hushed minor variation with a glint of celesta suggests an ancient lantern stirring. Return to the sunny fiddle tune, then the three piano notes alone with a soft natural decay. Spacious pauses, gentle dynamics, small acoustic ensemble, warm vintage recording, childlike curiosity and quiet wonder.
+
+## Elsa Linds 3D-modell
+
+`models/elsa.glb` är den riggade exporten från Meshy Pro. Modellen har 15 675 trianglar, en färgtextur på 2048 × 2048 pixlar och ett Mixamo-skelett med fingerben. Meshy använde 21 krediter för modell, kontroll och riggning.
+
+- Modell med Meshy T2.5 och textur med N1 – `01a2885c-ac34-75ab-a3bf-189fbcdbb808`
+- Riggning – `01a2885e-03b8-74c6-80cf-57e647c30616`
+
+Kör `python blender/packa.py elsa.js elsa.glb` efter en ändring. Bara 1959 laddar den inbäddade filen. Om modellen saknas används den tidigare figuren.
+
+Exporten saknar animationsklipp och ansiktsrigg. `assets/elsa.js` överför gång, gester och huvudrörelser från spelets figur till skelettet. Blinkningar, ögonbryn och munrörelser simuleras genom små förskjutningar av ansiktets hörnpunkter. Kontrollera ansiktszonerna i viloposen om modellen byts ut.
