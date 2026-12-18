@@ -2,18 +2,18 @@
 
 ## Rollista
 
-Använd **röst-ID** för att spela in nya repliker med samma röst i ElevenLabs. Inspelningens ID identifierar en enskild tagning. De fyra verifierade rösterna använder modellen `eleven_v4` och svenskt tal.
+Använd **röst-ID** för att spela in nya repliker med samma röst i ElevenLabs. Inspelningens ID identifierar en enskild tagning.
 
 | Roll | Röst | Röst-ID | Spelplats |
 |---|---|---|---|
-| Berättaren | Ej identifierad | Saknas | Filmens inledning |
-| Muraren | Ej identifierad | Saknas | Klockslagen och den tappade mursleven |
+| Berättaren | Egenskapad | `fiBRSxpuB9VRZSuD2Mna` | Filmens inledning |
+| Muraren | Egenskapad | `iA24kOZl9uPyKTMnKSCf` | Klockslagen och den tappade mursleven |
 | Arkitekten | Kalle | `ralbuCZ5vQOe3OwaYhYc` | Grälet på kyrkbacken |
 | Vaktmästaren | Brage | `nEJYXtiAMFuP7hh9yoi4` | Grälet på kyrkbacken |
 | Elsa Lind | Karin | `2z4pujvcLHrr5ilDhLnD` | Första samtalet |
 | Sommarhjälpen (spelaren) | Filip | `ISDDl0xPNLMD73L5PQj4` | Ropet och de fyra tankarna |
 
-Berättarens och murarens uppladdade MP3-filer saknar uppgifter om röstnamn, röst-ID och modell. Kontrollera originalprojekten i ElevenLabs innan nya repliker spelas in för dessa roller.
+Kalle, Brage, Karin och Filip spelades in med `eleven_v4`. Vilken modell som användes för de egenskapade rösterna är ännu inte dokumenterat.
 
 ## Filmens ljudspår
 
