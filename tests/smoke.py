@@ -121,7 +121,7 @@ def investigation(page, url):
     page.add_init_script("localStorage.setItem('lykta-ljud','false')")
     page.goto(url + "1959.html")
 
-    page.wait_for_function("!!window.sigfrid1959?.IT.elsa.obj.userData.poseElsa", polling=50)
+    page.wait_for_function("!!window.sigfrid1959?.IT.elsa.obj.userData.poseModel", polling=50)
     assert page.evaluate("""() => {
         const actor=sigfrid1959.IT.elsa.obj;
         const skin=actor.getObjectByProperty('isSkinnedMesh',true);
@@ -216,6 +216,9 @@ def investigation(page, url):
               window.fallenTool=g.scene.getObjectByName('Tappad murslev');
               window.grip=heldTool.getWorldPosition(new THREE.Vector3())""")
             assert page.evaluate("heldTool.visible && !fallenTool.visible")
+            assert page.evaluate("""heldTool.parent.parent.name.endsWith("LeftHand") &&
+                g.IT.murare.obj.getObjectByProperty("isSkinnedMesh",true).userData.it==="murare" &&
+                heldTool.getWorldScale(new THREE.Vector3()).distanceTo(new THREE.Vector3(1,1,1))<.001""")
         if seconds == 60:
             assert page.evaluate("""!heldTool.visible && fallenTool.visible &&
                 fallenTool.position.distanceTo(grip)<.01""")
@@ -310,6 +313,20 @@ def investigation(page, url):
     assert page.eval_on_selector("#elsaGreeting", "a=>a.paused")
     page.evaluate("document.querySelector('#audio').click()")
     page.wait_for_function("document.querySelector('#elsaGreeting').currentTime > 0.05", polling=50)
+    page.wait_for_function("!!g.IT.elsa.obj.userData.poseModel", polling=50)
+    assert page.evaluate("""() => {
+        const audio=document.querySelector('#elsaGreeting');
+        const skin=g.IT.elsa.obj.getObjectByProperty('isSkinnedMesh',true);
+        let sample=.2;
+        Object.defineProperty(audio,'currentTime',{configurable:true,get:()=>sample});
+        try {
+            tick();
+            const open=skin.morphTargetInfluences[0];
+            sample=3.15;
+            tick();
+            return open>.8 && skin.morphTargetInfluences[0]===0;
+        } finally {delete audio.currentTime}
+    }""")
     page.get_by_text("Är du lärarinna?", exact=True).tap()
     assert page.eval_on_selector("#elsaGreeting", "a=>a.paused")
     page.evaluate("document.querySelector('#audio').click()")
