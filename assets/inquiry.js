@@ -3,7 +3,7 @@ const Inquiry=(()=>{
   const notes={
     bell:['Handklockan','På mässingen sitter en liten bricka med numret K 17.'],
     ledger:['Lånekortet','Tre lån i juni. K 12 till muraren, K 17 till Elsa Lind, K 19 till vaktmästaren.'],
-    mason:['Muraren','”Först två korta slag. Sedan ett långt. Jag tappade sleven av rena förskräckelsen.”'],
+    mason:['Muraren','”Två korta, ett långt. Jag släppte sleven på fläcken. Det är lustigt vad händerna minns.”'],
     lesson:['Skolfröken','Elsa Lind har en egen signal för sin klass. Två korta slag och ett långt betyder att alla ska lägga ner pennorna.']
   };
   const thoughts={
@@ -32,9 +32,9 @@ const Inquiry=(()=>{
     };
   }
   function conclusion(c){
-    if(c.helpFrom===8)return c.choice==='class'?'Elsa ringde för att stoppa invigningen. Nu får hon visa klassen hur skylten blev.':'Elsa ringde för att stoppa invigningen. Jag håller hennes namn för mig själv.';
-    return c.choice==='class'?'Elsa ringde för att stoppa invigningen. Hennes klass ska få läsa den rättade skylten först.':
-      'Elsa ringde för att stoppa invigningen. Jag lovade att hålla hennes namn utanför tidningen.';
+    const why='Elsa ringde för att stoppa skylten i sista stund. ';
+    if(c.helpFrom===8)return why+(c.choice==='class'?'Nu får hon visa klassen hur skylten blev.':'Jag håller hennes namn för mig själv.');
+    return why+(c.choice==='class'?'Hennes klass ska få läsa den rättade skylten först.':'Jag lovade att hålla hennes namn utanför tidningen.');
   }
 
   function create({state,save,ui,release,stop,scene,player,items,verbs,figure,texture,circles,renderer,canvas,resize,notice,say}){
@@ -276,7 +276,7 @@ const Inquiry=(()=>{
       write({choice,help,helpFrom,returned:help&&hadKeys});
       say('Elsa Lind',[helpFrom===8?(choice==='class'?'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
         choice==='class'?'I morgon tar jag hit alla mina elever. För en gångs skull ska barnen få rätta oss vuxna.':
-        'Tack. Det är namnet på stenen jag vill att de ska minnas.',
+        'Tack. Det är namnet på stenen som folk ska minnas, inte mitt.',
         help?(data().returned?'Jag lämnar tillbaka knippan åt dig. ':'')+'Jag leder kören. Ta min nyckel till sakristian så kan du själv jämföra runorna med avritningen där inne. I skrinet finns ett kort som visar hur de låter.':
           'Jag ska lägga tillbaka klockan. Om du hör något från tornet nu så är det i alla fall inte jag.']);
     }
@@ -290,15 +290,19 @@ const Inquiry=(()=>{
         return say('Elsa Lind',[line]);
       }
       if(c.proof){
-        const how=c.proof.includes('bell')?'K 17 … Du har sett min underskrift.':'Två korta och ett långt. Tänkte inte på att gamla elever skulle känna igen det.';
+        const how=c.proof.includes('bell')?'K 17 … Du har hittat mitt namn på lånekortet.':'Två korta och ett långt. Jag tänkte inte på att gamla elever skulle känna igen signalen.';
         say('Elsa Lind',[how+' Ja, jag ringde.',
           'Arkitekten är min bror. På skylten skrev han ”Till minne av Tyke”. En av mina elever frågade varför han hade hoppat över halva stenen.',
-          'De skulle just spika fast skylten. Jag tog skolklockan. Nu vågar jag inte säga till min bror att en tioåring kan ha läst bättre än han.',
+          'De skulle just spika fast skylten. Jag tog handklockan och ringde klassens signal. Nu vågar jag inte säga till min bror att en tioåring kan ha läst bättre än han.',
           state().st===8?'Nu när skylten är rättad … vad får jag berätta för klassen?':'Jag kan förklara klockslagen, men ljuset i tornet såg jag också. Vad ska vi säga till tidningen?'],
           [['Vi håller ditt namn utanför',()=>confess('quiet')],['Låt klassen visa vad de hittade',()=>confess('class')]]);
-      }else say('Elsa Lind',['Du ser ut som en av mina elever när de har en fråga men inte riktigt vågar ställa den.'],
-        [['Vad är det för signal ni använder?',()=>say('Elsa Lind',['Två korta slag och ett långt på skolklockan. Då lägger alla ner pennorna. Till och med de som gått ut skolan för tjugo år sedan.'],[['Anteckna',()=>record('lesson')]])],
-         ['Har du sett arkitekten?',()=>say('Elsa Lind',['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]],null,'elsaGreeting');
+      }else{
+        // Namnet visas först när hon har presenterat sig, annars avslöjar talarraden spåret.
+        const who=c.lesson?'Elsa Lind':'Kvinnan i rött';
+        say(who,['Du ser ut som en av mina elever när de har en fråga, men inte riktigt vågar ställa den.'],
+          [['Är du lärarinna?',()=>say('Elsa Lind',['Ja, jag har fyran. Elsa Lind heter jag. När jag vill ha tyst ringer jag två korta slag och ett långt på skolklockan. Då lägger alla ner pennorna. Till och med de som gick ut skolan för tjugo år sedan.'],[['Anteckna',()=>record('lesson')]])],
+           ['Har du sett arkitekten?',()=>say(who,['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]],null,'elsaGreeting');
+      }
     }
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',
       ['Två korta, ett långt. Jag släppte sleven på fläcken. Det är lustigt vad händerna minns, va?'],

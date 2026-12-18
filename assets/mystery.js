@@ -72,7 +72,7 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     $('compass').setAttribute('aria-label','Karta och De tre lågorna, '+n+' av 3');
     $('keepsake').hidden=n!==3||!state().sketch;
     $('tale').textContent=[
-      'Jag såg ett blått sken på grusgången. Jag undrar om någon annan ser den.',
+      'Jag såg ett blått sken på grusgången. Jag undrar om någon annan ser det.',
       'Unaman. Det var namnet jag hörde. Ett eko svarade från porten där solen går ner.',
       'Sunaman. Jag hör åror bakom muren, fast sjön låg alldeles stilla nyss.',
       state().sketch?'Arkitektens teckning. Samma segel. Samma tre ljus. Jag kan se båten igen från kartan.':'Unaman, Sunaman och Vinaman. Jag måste berätta för arkitekten vad jag såg på sjön.'
