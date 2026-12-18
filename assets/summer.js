@@ -189,7 +189,7 @@ const Summer = (() => {
       const text=lines.findLast(([at])=>at<=t)[1];
       if(caption.textContent!==text)caption.textContent=text;
       glow(t>=36.04);
-      stage('intro',0,cam);
+      stage('intro',t,cam);
       if(t<8.54){
         const u=t/8.54;
         cam.position.set(44-u*24,7+u*10,105-u*26);

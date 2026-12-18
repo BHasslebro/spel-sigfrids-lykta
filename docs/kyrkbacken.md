@@ -103,4 +103,21 @@ Utgångspunkten var att låna rytmen från mysteriets klocksignal och låta en l
 
 Kör `python blender/packa.py elsa.js elsa.glb` efter en ändring. Bara 1959 laddar den inbäddade filen. Om modellen saknas används den tidigare figuren.
 
-Exporten saknar animationsklipp och ansiktsrigg. `assets/elsa.js` överför gång, gester och huvudrörelser från spelets figur till skelettet. Blinkningar, ögonbryn och munrörelser simuleras genom små förskjutningar av ansiktets hörnpunkter. Kontrollera ansiktszonerna i viloposen om modellen byts ut.
+Exporten saknar animationsklipp och ansiktsrigg. `assets/mixamo.js` överför gång, gester och huvudrörelser från spelets figur till skelettet. Blinkningar, ögonbryn och munrörelser simuleras genom små förskjutningar av ansiktets hörnpunkter. Kontrollera ansiktszonerna i viloposen om modellen byts ut.
+
+Elsas pupiller, ögonlock och munöppning ritas i figurens material. Talrörelserna för hälsningen följer en tabell med ljudstyrkan i talbandet i 50 ms steg. Vid ny inspelning av `elsa-halsning.mp3` behöver även `elsaSpeech` uppdateras. Övriga repliker har förenklad mimik.
+
+## Murarens 3D-modell
+
+`models/murare.glb` är en riggad export med 13 746 trianglar, en färgtextur på 2048 × 2048 pixlar och ett Mixamo-skelett med fingerben. I spelet är muraren 1,82 m hög med keps. Kör `python blender/packa.py murare.js murare.glb` för att uppdatera den inbäddade filen för 1959.
+
+| Steg | Meshy-ID | Krediter |
+|---|---|---:|
+| Referensbild med Nano Banana 2 Lite | `01a2887e-a1db-7605-a853-da4f176abbea` | 3 |
+| T3 Preview, 15 000 trianglar som mål, N1 | `01a2887f-b0fd-7009-bcfd-97048d7f4210` | 20 |
+| Riggkontroll | `01a28881-f725-75af-851d-7872ffd48948` | 1 |
+| Riggning | `01a28882-3e79-74e3-8fa1-350340c8a670` | 5 |
+
+Ett tidigare T2.5-utkast kostade ytterligare 15 krediter och används inte i spelet.
+
+`assets/mixamo.js` fäster sleven i vänster hand och kompenserar för figurens skala. När fingrarna öppnas tar `assets/trowel.js` över rörelsen från handtagets aktuella position och vinkel. Kontrollera särskilt övergången vid 60 sekunder efter byte av rigg.
