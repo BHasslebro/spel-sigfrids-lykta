@@ -11,6 +11,30 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def menu_music(page, url):
+    page.goto(url)
+    theme = page.locator("#theme")
+    if theme.evaluate("a=>a.paused"):
+        page.click("#music")
+    page.wait_for_function("document.querySelector('#theme').currentTime > .1")
+    assert theme.evaluate("a=>a.loop && a.duration>108 && a.duration<109")
+    page.click("#music")
+    page.click("[data-open=help]")
+    assert theme.evaluate("a=>a.paused")
+    page.keyboard.press("Escape")
+    page.click("#music")
+    page.click("#audio")
+    assert theme.evaluate("a=>a.paused")
+    page.reload()
+    assert theme.evaluate("a=>a.paused")
+    page.click("#audio")
+    page.wait_for_function("document.querySelector('#theme').currentTime > .1")
+    page.click("#start")
+    page.wait_for_url("**/1959.html")
+    assert page.locator("#theme").count() == 0
+    assert page.locator("#film audio").get_attribute("src").startswith("assets/intro.mp3")
+
+
 def time_travel(page, url):
     page.emulate_media(reduced_motion="reduce")
     page.goto(url)
@@ -915,7 +939,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
             touch = test in (investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)

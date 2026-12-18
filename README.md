@@ -4,6 +4,8 @@
 
 [Röster och ljud](docs/kyrkbacken.md) samlar rollistan, ElevenLabs-ID:n, manus, musik och ljudeffekter för *Runorna vid koret*.
 
+I huvudmenyn kan du spela och pausa *Två korta, ett långt* med notknappen. Tryck på den om webbläsaren hindrar musiken från att starta automatiskt. Högtalaren styr allt ljud.
+
 ## Huvudäventyret
 
 Om du har spelat tidigare kan du välja *Fortsätt äventyret* eller *Spela från början* i huvudmenyn. En ny omgång sparas separat i webbläsaren med egna uppdrag, fynd och fotografier. Under *Fortsätt äventyret* väljer du mellan dina omgångar, med den nyaste överst.

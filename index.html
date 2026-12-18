@@ -8,12 +8,18 @@
 <link rel="icon" href="assets/lykta.svg">
 <link rel="preload" href="assets/koret.webp" as="image">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/menu.css">
+<link rel="stylesheet" href="assets/menu.css?v=2">
 </head>
 <body>
 <div class="landscape" aria-hidden="true"><div class="flame"></div></div>
 <div class="motes" aria-hidden="true"></div>
+<audio id="theme" src="assets/huvudtema.mp3" preload="none" loop></audio>
 <div class="controls">
+  <button class="round" id="music" aria-label="Spela huvudtemat" title="Spela huvudtemat">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+      <path d="M9 5v11.2A4 3 0 1 0 11 19V9l9-2v7.2A4 3 0 1 0 22 17V2Z"/>
+    </svg>
+  </button>
   <button class="round" id="audio" aria-label="Ljudeffekter"></button>
   <button class="round" id="fullscreen" data-icon="full" aria-label="Helskärm" title="Helskärm"></button>
 </div>
@@ -69,11 +75,38 @@
   <p>Växjö domkyrka får nya spiror. Det är din första dag på sommarjobbet och någon har tänt en lykta högst upp i ställningen. Men ingen är där.</p>
   <p>Enligt legenden lämnade Sigfrid sina tre systersöner vid kyrkan när han reste bort. Bröderna mördades och deras huvuden sänktes i Växjösjön. Ett ljus över vattnet visade Sigfrid var de låg.</p>
   <p>Runstenen Sm 10 och renoveringen 1957–1959 är verkliga. Personerna i spelet och deras historia är påhittade.</p>
+  <p>Huvudtema · <i>Två korta, ett långt</i>, skapat med Suno.</p>
   <small>Modellen bygger på tio kartor från Växjö kommun, Samhällsbyggnadsförvaltningen, från 1844 till 2000. Avstånden är förenklade och husen fritt gestaltade. Berättelsen om Sigfrid är en legend.</small>
 </dialog>
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
 <script>
+const theme=document.getElementById('theme'),music=document.getElementById('music');
+let musicOn=true;
+function musicLabel(){
+  const label=theme.paused?'Spela huvudtemat':'Pausa huvudtemat';
+  music.title=label;
+  music.setAttribute('aria-label',label);
+  music.style.color=theme.paused?'':'var(--gold)';
+}
+function syncMusic(){
+  if(!musicOn||!Lykta.sound||document.hidden){theme.pause();return}
+  if(theme.paused)theme.play().catch(musicLabel);
+}
+theme.onplay=theme.onpause=musicLabel;
+music.onclick=()=>{
+  musicOn=theme.paused;
+  if(!Lykta.sound)document.getElementById('audio').click();
+  else syncMusic();
+};
+addEventListener('ljud',syncMusic);
+addEventListener('pagehide',()=>theme.pause());
+addEventListener('pageshow',syncMusic);
+document.addEventListener('visibilitychange',syncMusic);
+// Ett klick i menyn kan låsa upp ljudet när automatisk start är spärrad.
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#audio,#music,a,#newGame'))syncMusic();
+});
 const start=document.getElementById('start'),fresh=document.getElementById('newGame');
 const games=document.getElementById('games'),list=document.getElementById('gameList');
 function resumeLabel(){
