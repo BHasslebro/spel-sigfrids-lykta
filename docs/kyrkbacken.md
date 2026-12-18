@@ -78,3 +78,18 @@ Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4. Ljudet ligger i `assets/ta
 - [Elsas hälsning](../assets/elsa-halsning.mp3) och [spelarens tankar](../assets/tankar/) är separata ljudfiler. [Samtalen och ledtrådarna](../assets/inquiry.js) styr när replikerna hörs.
 - [Kyrkbackens miljöljud](../assets/kyrkbacken.js) skapas lokalt med Web Audio. Stegen följer underlaget och gånganimationen. Lövsus, fågelsång och hammarslag varierar med väder, plats och tid på dygnet.
 - [Summer.score](../assets/summer.js) skapar spelmusiken, träknackningen och årtagen. [1959.html](../1959.html) hanterar ljudinställningarna och väderljuden.
+
+## Huvudtema – Två korta, ett långt
+
+Två instrumentala förslag till *Sigfrids lykta*, skapade i Suno med `v6-mini`. Ingen version är ännu inlagd i spelet. Introfilmen använder fortfarande *Distant Church Bells*.
+
+Utgångspunkten var att låna rytmen från mysteriets klocksignal och låta en ljus sommarmelodi glida över i moll. Som musikalisk miljö föreslogs en liten akustisk ensemble i Växjö, juni 1959.
+
+| Version | Längd | Kännetecken enligt Sunos ljudanalys | Suno-ID |
+|---|---|---|---|
+| A | 1 min 48 s | Akustisk gitarr, lätta slagverk och en lång efterklang. Lyssna på öppningens första 15 sekunder. | `fc5da396-7576-400e-b1cb-40a4a30e584e` |
+| B | 1 min 48 s | Ensamt piano som får sällskap av cello. Lyssna efter den låga cellotonen runt 0:45. | `c3bf201c-c44e-40d2-9153-cae57e042463` |
+
+### Musikprompt
+
+> Instrumental main title for a Swedish mystery adventure. Växjö, June 1959. Intimate Scandinavian folk chamber score, lilting slow 6/8, D major with a fleeting B minor shadow. A warm upright piano opens alone with a memorable three-note call: two short notes rising to a long held note, D E A. A single Swedish fiddle answers with a tender, hummable eight-bar melody. Soft pizzicato cello and fingerpicked nylon guitar give the pulse of footsteps on gravel. Airy clarinet takes the melody under the birches. Halfway, a hushed minor variation with a glint of celesta suggests an ancient lantern stirring. Return to the sunny fiddle tune, then the three piano notes alone with a soft natural decay. Spacious pauses, gentle dynamics, small acoustic ensemble, warm vintage recording, childlike curiosity and quiet wonder.
