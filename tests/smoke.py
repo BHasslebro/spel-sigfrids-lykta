@@ -544,6 +544,53 @@ def chapter(page, url):
     page.evaluate((ROOT / "tests/chapter.js").read_text())
 
 
+def churchyard_audio(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(url + "1959.html")
+    page.evaluate("""() => {
+        const create = window.churchyardSound;
+        window.steps = [];
+        window.churchyardSound = ac => {
+            const yard = create(ac);
+            window.context = ac;
+            return {
+                update(...args) {
+                    window.outdoors = args[0]; window.quiet = args[4];
+                    yard.update(...args);
+                },
+                step(...args) { steps.push(args[0]); yard.step(...args); }
+            };
+        };
+        window.g = sigfrid1959;
+        window.time = performance.now();
+        window.tick = () => nextFrame(time+=50);
+        tick();
+    }""")
+    page.keyboard.press("ArrowUp")
+    page.wait_for_function("window.context?.state==='running'", polling=50)
+    page.evaluate("tick()")
+    assert page.evaluate("outdoors && !quiet && !steps.length")
+    for z, gravel in [(15, True), (27, False)]:
+        surface = page.evaluate("""z=>{
+            steps.length=0;
+            g.player.position.set(25,0,z);
+            g.camS.yaw=Math.PI/2; g.keys.w=1;
+            for(let i=0;i<12;i++)tick();
+            g.keys.w=0;
+            return steps;
+        }""", z)
+        assert surface and all((value > .5) == gravel for value in surface), surface
+    page.evaluate("g.act('murare');tick()")
+    assert page.evaluate("outdoors && quiet")
+    page.evaluate("document.querySelector('#audio').click();tick()")
+    assert not page.evaluate("outdoors")
+    page.evaluate("document.querySelector('#audio').click()")
+    page.wait_for_function("context.state==='running'", polling=50)
+    page.evaluate("g.enterSak();tick()")
+    assert page.evaluate("g.inSak && !outdoors")
+
+
 def controls(page, url):
     page.emulate_media(reduced_motion="reduce")
     fixed_clock(page)
@@ -868,7 +915,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
+        for test in (churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
             touch = test in (investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
