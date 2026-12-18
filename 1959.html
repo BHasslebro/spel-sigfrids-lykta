@@ -429,7 +429,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="models/modeller1959.js?v=3"></script>
 <script src="models/elsa.js"></script>
 <script src="models/murare.js"></script>
-<script src="assets/mixamo.js?v=2"></script>
+<script src="models/kyrkbacken.js"></script>
+<script src="assets/mixamo.js?v=3"></script>
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
@@ -926,13 +927,13 @@ for(const t in HT)loadGLB(t+".glb",sc=>{for(const [tt,x,z,r] of HOUSES){if(tt!==
 loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:false});
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};
   for(const [col,x,z,r] of CARS)BLOCK.push(car(col,x,z,r));movingCar=car("#5d2a2a",-120,-52.2,Math.PI/2)},{add:false});
-let elsaModel=null,masonModel=null;
-loadGLB("murare.glb",sc=>{masonModel=sc},{add:false});
-loadGLB("elsa.glb",sc=>{elsaModel=sc},{add:false});
+const castModels={};
+for(const role of ["elsa","murare","arch","vakt"]){
+  loadGLB(role+".glb",sc=>{castModels[role]=sc},{add:false});
+}
 let loaded=false;
 async function ready(){await sm10.ready;
-  if(elsaModel)bindMixamo(inquiry.elsa,elsaModel,"elsa");
-  if(masonModel)bindMixamo(murare,masonModel,"murare");
+  for(const [role,model] of Object.entries(castModels))bindMixamo(IT[role].obj,model,role);
   loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
@@ -1455,10 +1456,43 @@ function stageBell(shot,t,cam,speech=null){
     const pos=first?arch:vakt;
     const x=pos.position.x+(first ? .14 : -.14);
     const close=shot==="question"||shot==="wonder";
-    cam.position.set(x+(first ? .7 : -.7),1.69,close?17.85:18.3);
-    cam.lookAt(x,1.51,16.5);
+    const eye=first?1.69:1.5;
+    if(shot==="accuse"&&cam.aspect>=1.15){
+      // Visa båda innan vi klipper in på den som svarar.
+      const distance=Math.max(2.15,3.2/cam.aspect);
+      cam.position.set(-6.14,1.58,16.5+distance);
+      cam.lookAt(-6.37,1.4,16.5);
+    }else{
+      const tight=close||cam.aspect>=1.15;
+      cam.position.set(x+(first?.7:-.7),first?1.61:1.56,tight?17.85:18.3);
+      cam.lookAt(x,eye-(tight?.14:.2),16.5);
+    }
     Characters.animate(arch,t*1000,.034,first&&speech!==null,speech??0,false);
     Characters.animate(vakt,t*1000,.034,!first&&speech!==null,speech??0,false);
+    // Låt blicken följa höjdskillnaden. Grannen står åt höger respektive vänster.
+    for(const actor of [arch,vakt]){
+      const r=actor.userData.rig;
+      if(!r)continue;
+      const direction=actor===arch?1:-1;
+      r.head.rotation.x+=direction*.14;
+      r.head.rotation.y=direction*(.19+.45*Math.abs(r.head.rotation.y));
+    }
+    const rig=pos.userData.rig;
+    if(rig&&!Summer.reduced.matches){
+      const emphasis=rig.gesture;
+      if(first){
+        // Lyft ritningen vid frågan.
+        arch.userData.arms[1].rotation.x-=.4*emphasis;
+      }else{
+        // Vid ”Jag?” drar han handen mot bröstet.
+        vakt.userData.arms[0].rotation.z*=.42;
+        vakt.userData.elbows[0].rotation.x-=.62*emphasis;
+        if(shot==="wonder")rig.head.rotation.z-=.09*Math.sin(Math.min(1,t/2.5)*Math.PI);
+      }
+    }
+    if(rig&&speech!==null&&!Summer.reduced.matches)rig.mouth.scale.y=1+2.25*speechLevel(churchDialogue[shot],t);
+    arch.userData.poseModel?.();
+    vakt.userData.poseModel?.();
   }
   if(shot==="call"){
     afterBell();
@@ -2002,7 +2036,7 @@ function loop(now){
     if(voiced&&actor===inquiry.elsa&&actor.userData.rig&&!Summer.reduced.matches)
       actor.userData.rig.mouth.scale.y=1+2.25*elsaSpeech(elapsed);
   }
-  inquiry.elsa.userData.poseModel?.();
+  for(const actor of [inquiry.elsa,arch,vakt])actor.userData.poseModel?.();
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
   if(murare.userData.arms.length){const a=murare.userData.arms,t=now/1000;// stryker bruk på väggen med sleven

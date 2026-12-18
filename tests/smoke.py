@@ -181,7 +181,7 @@ def investigation(page, url):
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
                           (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
-                          (63, "accuse"), (67, "accuse"), (72, "deny"), (75, "question"),
+                          (63, "accuse"), (63.45, "accuse"), (65.8, "accuse"), (67, "accuse"), (69.4, "deny"), (72, "deny"), (75, "question"),
                           (78.5, "wonder"), (80.5, "wonder"), (81.1, "call"), (82, "call"), (82.5, "call"), (83.4, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
@@ -195,6 +195,18 @@ def investigation(page, url):
                 g.scene.traverse(o=>{if(o.isMesh&&o.material.name==='bruk')layers.push(o)});
                 return ray.intersectObjects(layers,false).length>0;
             }""")
+        if seconds in (63.45, 65.8, 69.4):
+            arch, keeper = page.evaluate("""() => {
+                const plans=g.IT.arch.obj.getObjectByName('Ritningsrulle');
+                if(!plans?.parent.name.endsWith('RightHand')) throw Error('Ritningsrulle');
+                return ['arch','vakt'].map(role=>{
+                    const actor=g.IT[role].obj,skin=actor.getObjectByProperty('isSkinnedMesh',true);
+                    if(actor.userData.body.parent || skin.userData.it!==role) throw Error(role);
+                    return skin.morphTargetInfluences[0];
+                });
+            }""")
+            assert (arch > .2) == (seconds == 63.45)
+            assert (keeper > .2) == (seconds == 69.4)
         if shot == "call":
             assert "Hallå! Du i rött! Vänta!" in page.inner_text("#film p")
             frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
