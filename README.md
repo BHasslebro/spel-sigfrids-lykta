@@ -91,6 +91,7 @@ python blender/domkyrkan.py models docs/renders
 python blender/stationen.py models docs/renders
 python blender/packa.py
 python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb putshus2.glb putshus3.glb trahus.glb bibliotek.glb person.glb bil.glb
+python blender/packa.py elsa.js elsa.glb
 ```
 
 ## Tester av kamera och förflyttning

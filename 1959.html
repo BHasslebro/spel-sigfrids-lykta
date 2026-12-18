@@ -427,6 +427,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="models/modeller1959.js"></script>
+<script src="models/elsa.js"></script>
+<script src="assets/elsa.js"></script>
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js"></script>
 <script src="assets/walk.js"></script>
@@ -915,8 +917,12 @@ for(const t in HT)loadGLB(t+".glb",sc=>{for(const [tt,x,z,r] of HOUSES){if(tt!==
 loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:false});
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};
   for(const [col,x,z,r] of CARS)BLOCK.push(car(col,x,z,r));movingCar=car("#5d2a2a",-120,-52.2,Math.PI/2)},{add:false});
+let elsaModel=null;
+loadGLB("elsa.glb",sc=>{elsaModel=sc},{add:false});
 let loaded=false;
-async function ready(){await sm10.ready;loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
+async function ready(){await sm10.ready;
+  if(elsaModel)bindElsa(inquiry.elsa,elsaModel);
+  loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
 // ---------- kamera och styrning ----------
@@ -1438,6 +1444,7 @@ function stageBell(shot,t,cam,speech=null){
   if(shot==="call"){
     afterBell();
     inquiry.glance(t);
+    inquiry.elsa.userData.poseElsa?.();
     const pull=THREE.MathUtils.smoothstep(t,1.48,3);
     const x=inquiry.elsa.position.x;
     const portrait=cam.aspect<.82;
@@ -1974,6 +1981,7 @@ function loop(now){
     const pause=voiced&&((elapsed>3.10&&elapsed<3.33)||(elapsed>3.56&&elapsed<3.73));
     Characters.animate(actor,now,dt,chatting,elapsed,false,voiced?(pause?0:5.32):undefined);
   }
+  inquiry.elsa.userData.poseElsa?.();
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
   if(murare.userData.arms.length){const a=murare.userData.arms,t=now/1000;// stryker bruk på väggen med sleven
