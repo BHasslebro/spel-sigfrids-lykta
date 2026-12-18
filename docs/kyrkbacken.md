@@ -1,4 +1,41 @@
-# Grälet på kyrkbacken
+# Röster och ljud i Runorna vid koret
+
+## Rollista
+
+Använd **röst-ID** för att spela in nya repliker med samma röst i ElevenLabs. Inspelningens ID identifierar en enskild tagning. De fyra verifierade rösterna använder modellen `eleven_v4` och svenskt tal.
+
+| Roll | Röst | Röst-ID | Spelplats |
+|---|---|---|---|
+| Berättaren | Ej identifierad | Saknas | Filmens inledning |
+| Muraren | Ej identifierad | Saknas | Klockslagen och den tappade mursleven |
+| Arkitekten | Kalle | `ralbuCZ5vQOe3OwaYhYc` | Grälet på kyrkbacken |
+| Vaktmästaren | Brage | `nEJYXtiAMFuP7hh9yoi4` | Grälet på kyrkbacken |
+| Elsa Lind | Karin | `2z4pujvcLHrr5ilDhLnD` | Första samtalet |
+| Sommarhjälpen (spelaren) | Filip | `ISDDl0xPNLMD73L5PQj4` | Ropet och de fyra tankarna |
+
+Berättarens och murarens uppladdade MP3-filer saknar uppgifter om röstnamn, röst-ID och modell. Kontrollera originalprojekten i ElevenLabs innan nya repliker spelas in för dessa roller.
+
+## Filmens ljudspår
+
+[Introfilmens färdiga mix](../assets/intro.mp3) innehåller berättarröst, musik, klockslag, murarens reaktioner, grälet och spelarens rop. De enskilda originalfilerna ingår inte i repot. [Filmens tidslinje](../assets/summer.js) innehåller undertexterna, inklusive berättarens text i `lines`. Undertexterna kan avvika något från inspelningsmanuset.
+
+- **Berättarröst** från `sigfrids lykta - intro.mp3`.
+- **Musik** från Suno, *Distant Church Bells* (instrumental), artist `bhasslebro`, spår-ID `5c00beda-d812-461d-9a07-7204fed5150a`.
+- **Klockslag** från `A_mysterious_sequenc_#2-1797323056141.mp3`, bearbetad till den mjuka varianten B. Två korta slag vid 50 och 51,5 sekunder följs av ett långt vid 55 sekunder.
+
+### Murarens reaktioner
+
+Tiderna anger när undertexten börjar i filmen.
+
+| Tid (s) | Källfil | Undertext |
+|---|---|---|
+| 50,62 | `murare_grunt.mp3` | Hm? |
+| 53,08 | `murare_reaction_02.mp3` | Va i… |
+| 56,76 | `murare_reaction_03.mp3` | Men… vad i all sin dar?! |
+| 59,24 | `murare_reaction_04.mp3` | Oj! |
+| 60,43 | `murare_reaction_05.mp3` | Se upp där nere! |
+
+### Grälet på kyrkbacken
 
 De fyra inspelningarna hör till `assets/intro.mp3`. Undertexter och talpauser finns i `assets/summer.js`. ElevenLabs-modellen är eleven_v4. Kalle spelar arkitekten och Brage spelar vaktmästaren.
 
@@ -35,3 +72,9 @@ Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4. Ljudet ligger i `assets/ta
 | ledger | hs9EpNzTvEhdg3Rd80vk | [thoughtfully] Så varje nummer hör ihop med ett namn… |
 | mason | BvAuwUmOTyBm2BTlVR8g | [puzzled] Två korta och ett långt… Det låter ju som en signal. |
 | lesson | CARAkGBZBy0AisRjq5Su | [amused] Undrar hur länge man minns en sån där skolsignal. |
+
+## Ljud under spelet
+
+- [Elsas hälsning](../assets/elsa-halsning.mp3) och [spelarens tankar](../assets/tankar/) är separata ljudfiler. [Samtalen och ledtrådarna](../assets/inquiry.js) styr när replikerna hörs.
+- [Kyrkbackens miljöljud](../assets/kyrkbacken.js) skapas lokalt med Web Audio. Stegen följer underlaget och gånganimationen. Lövsus, fågelsång och hammarslag varierar med väder, plats och tid på dygnet.
+- [Summer.score](../assets/summer.js) skapar spelmusiken, träknackningen och årtagen. [1959.html](../1959.html) hanterar ljudinställningarna och väderljuden.

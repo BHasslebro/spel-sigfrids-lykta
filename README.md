@@ -2,6 +2,8 @@
 
 Öppna `index.html` i en modern webbläsare. Hela spelet, inklusive typsnitt, modeller och 3D-motor, kan köras offline. Behåll mappstrukturen när du packar upp det. Det går också att starta en lokal webbserver med `python -m http.server 3000` i projektmappen och öppna [spelet på port 3000](http://localhost:3000/).
 
+[Röster och ljud](docs/kyrkbacken.md) samlar rollistan, ElevenLabs-ID:n, manus, musik och ljudeffekter för *Runorna vid koret*.
+
 ## Huvudäventyret
 
 Om du har spelat tidigare kan du välja *Fortsätt äventyret* eller *Spela från början* i huvudmenyn. En ny omgång sparas separat i webbläsaren med egna uppdrag, fynd och fotografier. Under *Fortsätt äventyret* väljer du mellan dina omgångar, med den nyaste överst.
