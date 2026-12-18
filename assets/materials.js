@@ -77,7 +77,8 @@ function createChurchMaterials({choir,images,gravel,wet,compact}){
   }
   return function apply(mesh){
     const m=mesh.material,key=m.name==='plank'?'virke':m.name;
-    textures[key]?.then(t=>{
+    const fresh=key==='bruk';
+    textures[fresh?'puts':key]?.then(t=>{
       if(!t)return;
       if(key==='virke')lumber(mesh.geometry);
       else masonry(mesh.geometry,key==='tegel');
@@ -85,6 +86,18 @@ function createChurchMaterials({choir,images,gravel,wet,compact}){
       // Dämpa det gula i furu under den varma sommarsolen.
       if(key==='virke')m.color.setRGB(.62,.73,.92).multiplyScalar(m.name==='plank'?.74:1);
       else if(key==='tegel')m.color.setRGB(.72,.49,.42);
+      else if(fresh){
+        // Låt arbetsfältet övergå mjukt i den färdiga röda putsen nedtill.
+        const p=mesh.geometry.attributes.position;
+        const tint=new THREE.BufferAttribute(new Float32Array(p.count*3),3);
+        for(let i=0;i<p.count;i++){
+          const a=THREE.MathUtils.smoothstep(p.getY(i),12.43,13.35);
+          tint.setXYZ(i,.59+.12*a,.124+.15*a,.069+.08*a);
+        }
+        mesh.geometry.setAttribute('color',tint);
+        m.vertexColors=true;
+        m.color.setScalar(1);
+      }
       else m.color.setRGB(.59,.124,.069);
       if(!compact&&m.isMeshStandardMaterial){
         m.bumpMap=t;

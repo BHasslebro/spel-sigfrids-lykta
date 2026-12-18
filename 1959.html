@@ -426,12 +426,12 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="models/modeller1959.js?v=2"></script>
+<script src="models/modeller1959.js?v=3"></script>
 <script src="models/elsa.js"></script>
 <script src="models/murare.js"></script>
-<script src="assets/mixamo.js"></script>
+<script src="assets/mixamo.js?v=2"></script>
 <script src="assets/ytor1959.js"></script>
-<script src="assets/materials.js?v=2"></script>
+<script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
@@ -843,9 +843,17 @@ const arch=figure({role:"arch",build:{h:1.05,w:.94,d:.95},acc:["hatt","rulle","h
 const vakt=figure({role:"vakt",build:{h:.96,w:1.16,d:1.35},acc:["keps","har_kort"],col:{rock:"#2f3a2f",byxor:"#2f3a2f",hatt:"#24282a",har:"#9a948a",hy:"#dcae8c"}});vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;
 const murare=figure({role:"murare",build:{h:1.01,w:1.14,d:1.08},acc:["keps","forklade","har_kort"],col:{rock:"#c9c3b2",byxor:"#5a5f68",hatt:"#ece6d4",papper:"#a89c86",har:"#3a2a1c"}});murare.position.set(-17,12.08,10.4);murare.rotation.y=Math.PI;// vänd mot tornväggen
 {murare.userData.slev=masonryTrowel();
-  const balja=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.3,14),lam("#4a4a4a"));balja.position.set(-16.2,12.23,10.3);balja.castShadow=true;scene.add(balja);
-  const bruk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.02,14),lam("#c9c4b6"));bruk.position.set(-16.2,12.36,10.3);scene.add(bruk);
-  const lagad=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.3),lam("#d8d3c6"));lagad.position.set(-17.3,13.7,9.73);scene.add(lagad)}
+  // Öppen zinkbalja med rullad kant och bruk under kanten.
+  const metal=lam("#67615b"),balja=new THREE.Group();
+  balja.position.set(-16.2,12.08,10.3);
+  const pail=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.3,32,1,true),metal);
+  metal.side=THREE.DoubleSide;
+  pail.position.y=.15; pail.castShadow=pail.receiveShadow=true;
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.28,.014,8,32),lam("#928b80"));
+  rim.rotation.x=Math.PI/2;rim.position.y=.30;
+  const bruk=new THREE.Mesh(new THREE.CylinderGeometry(.27,.22,.235,32),lam("#bca28b"));
+  bruk.position.y=.118;bruk.receiveShadow=true;
+  balja.add(pail,rim,bruk);scene.add(balja)}
 CIR.push([-7,16.5,.6],[14,-21,.6]);
 // folk som promenerar: en mamma med barnvagn runt kyrkan och en herre på trottoaren
 const pram=new THREE.Group();{const bl=lam("#26344a"),wh=lam("#1b1b1b"),ch=lam("#c9c9c9");const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.45,1),bl);body.position.y=.65;pram.add(body);
@@ -1382,7 +1390,7 @@ function afterBell(){
 afterBell();
 function spreadMortar(t){
   const {arms,elbows}=murare.userData;
-  arms[0].rotation.x=-1.15+Math.sin(t*2.2)*.25;
+  arms[0].rotation.x=-.85+Math.sin(t*2.2)*.12;
   arms[0].rotation.z=Math.cos(t*2.2)*.22;
   elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;
 }
@@ -1418,8 +1426,8 @@ function stageBell(shot,t,cam,speech=null){
   }
   dropped.visible=conversation||shot==="fall"||shot==="call";
   murare.userData.slev.visible=!dropped.visible;
-  murare.userData.poseModel?.();
   if(shot==="intro"){murare.rotation.y=Math.PI;released=false}
+  murare.userData.poseModel?.(shot==="intro");
   if(shot==="listen"){
     const u=Math.min(1,t/1.6);
     murare.rotation.y=Math.PI*(1-u*u*(3-2*u));
@@ -2001,7 +2009,7 @@ function loop(now){
     if(!murare.userData.slev.visible&&(S.inquiry?.mason||S.inquiry?.choice)){murare.userData.slev.visible=true;dropped.visible=false}
     if(!murare.userData.slev.visible||talkTo==="murare"&&!$("dlg").hidden){let da=-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*4);a[0].rotation.x=a[0].rotation.x*.9;a[0].rotation.z=0;murare.userData.elbows[0].rotation.x=-.25}
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);spreadMortar(t);a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
-  murare.userData.poseModel?.();
+  murare.userData.poseModel?.(murare.userData.slev.visible&&Math.cos(murare.rotation.y)<-.998);
   // fyren över nästa mål
   const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?1.64:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   mystery.tick(dt,now/1000,!blocked);

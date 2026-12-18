@@ -6,7 +6,7 @@ from common import box, beam, cylinder, hip_roof, mat, window_row
 
 
 def shell(name, rows, material):
-    """Sammanhängande plåtyta mellan horisontella profiler."""
+    """Sammanhängande yta mellan slutna profiler."""
     bm = bmesh.new()
     rings = [[bm.verts.new(p) for p in row] for row in rows]
     for lower, upper in zip(rings, rings[1:]):
@@ -93,6 +93,58 @@ def portal(x, y, side, radius, height, surround, door, metal):
     panel(0,height-.09,2*radius,.1,.18,surround)
 
 
+def plaster(wall, brick):
+    """Färdig puts från marken, med ett ojämnt arbetsfält överst på sydsidan."""
+    from random import Random
+    box("färdig puts", 7.96, 19.5, 12.9, -18.02, 0, 0, wall)
+    box("frilagt tegel", 7.96, 19.5, .9, -18.02, 0, 12.9, brick)
+    fresh = mat("bruk", "#c18160")
+    rng = Random(1959)
+    # Korta drag i olika höjd. Sleven arbetar runt x = -17,3 på det tredje planet.
+    rows = []
+    for i in range(201):
+        x = -22 + i * 7.96 / 200
+        progress = max(0, min(1, (-16.78 - x) / .34))
+        top = 12.99 + .75 * progress + .028 * sin(x * 8) + rng.uniform(-.027, .027)
+        bottom = 12.34 + .07 * sin(x * 3)
+        rows.append([(x, -9.749, bottom), (x, -9.77, 12.89),
+                     (x, -9.77, top - .025), (x, -9.747, top)])
+    shell("färskt bruk", rows, fresh)
+
+
+def belfry(x, y, side, base, spring, radius, lime, dark, wood):
+    """Rundbågig ljudöppning med sammanhängande kalkkant och indragen lucka."""
+    def at(u, depth, z):
+        return (x + u, y + side * depth, z) if side else (x - depth, y + u, z)
+
+    def arch(r, sill, front, material):
+        profile = [(-r, sill), (r, sill)]
+        for i in range(25):
+            a = pi * i / 24
+            profile.append((r * cos(a), spring + r * sin(a)))
+        shell("rundbåge", [[at(u, depth, z) for u, z in profile]
+                          for depth in (front - .05, front)], material)
+
+    arch(radius + .17, base - .15, .06, lime)
+    arch(radius, base, .075, dark)
+    if side:
+        # Välvda smygar med skugga innanför den vita omfattningen.
+        for sign in (-1, 1):
+            box("smyg", .14, .16, spring - base, *at(sign * (radius + .07), .12, base), lime)
+        for i in range(24):
+            a, b = i * pi / 24, (i + 1) * pi / 24
+            r = radius + .07
+            beam("valv", at(r*cos(a), .12, spring+r*sin(a)),
+                 at(r*cos(b), .12, spring+r*sin(b)), .14, lime)
+        box("bleck", 2*radius+.42, .32, .1, *at(0, .13, base-.1), wood)
+        for i in range(-4, 5):
+            u = i * radius / 5
+            height = spring - base + (radius**2-u**2)**.5
+            box("lucka", radius*.185, .04, height, *at(u, .084, base), wood)
+        for h in (.28, 1.94):
+            box("gångjärn", 1.86*radius, .044, .073, *at(0, .116, base+h), dark)
+
+
 def restored(dark, glass, plinth):
     wall = mat("puts","#b74e36")
     brick = mat("tegel","#ac4a32")
@@ -149,14 +201,15 @@ def restored(dark, glass, plinth):
         box("spröjs",.09,.075,5.6,33.18,i,1.1,lime)
 
     # Ett västtorn, med bredare nedre parti i höjd med murarens arbetsplan.
-    box("västparti",7.96,19.5,13.8,-18.02,0,0,brick)
+    plaster(wall, brick)
     shell("skuldror",[ [(-21.99,-w,h),(-14,-w,h),(-14,w,h),(-21.99,w,h)]
                        for w,h in [(9.75,13.79),(7.2,20.35)] ],brick)
     box("västtorn",8,14.4,19.86,-18.01,0,13.74,brick)
     box("taklist",8.37,14.85,.29,-18.01,0,33.36,seam)
     for s in (-1,1):
         spire(3.64*s,copper,seam,brass)
-        window_row("sidogluggar","N" if s>0 else "S",5,2,27.2,1.12,2.56,lime,dark,-18.5,s*7.2,True)
+        for x in (-19.75, -17.25):
+            belfry(x, s*7.2, s, 27.2, 29.76, .56, lime, dark, mat("ljudlucka", "#413329"))
         for z in (2.12,8.04):
             window_row("väst","W",2,1,z,1.05,2.45,lime,glass,-22,s*8.15,True)
         for k in range(3):
@@ -166,8 +219,7 @@ def restored(dark, glass, plinth):
     dial(dark,brass,mat("emalj","#152942"))
     for y in (-3.7,0,3.7):
         r=.51 if y else 1.15
-        window_row("ljud","W",3,1,27.04,2*r,2.55,lime,dark,-22.01,y,True)
-        cylinder("överstycke",r+.16,.09,-22.08,y,29.59,lime,24,"x")
+        belfry(-22.01, y, 0, 27.04, 29.59, r, lime, dark, seam)
     for i in range(-3,4):
         box("galler",.11,.095,3.04,-22.22,i*.29,27.05,seam)
     for i in range(7):

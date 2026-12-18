@@ -54,7 +54,7 @@ function bindMixamo(actor,model,role){
   // Den gamla figurens leder driver rörelserna men dess geometri lämnar scenen.
   actor.remove(u.body);
   actor.add(model);
-  u.poseModel=()=>{
+  u.poseModel=(plastering=false)=>{
     const r=u.rig,h=r.head.rotation,turn=u.body.rotation.y;
     model.position.copy(u.body.position);
     model.position.y*=.54;
@@ -75,7 +75,7 @@ function bindMixamo(actor,model,role){
         b.elbow(0,side*u.elbows[i].rotation.x*.75);
       }
     }
-    if(grip)grip(u.slev.visible);
+    if(grip)grip(u.slev.visible,plastering);
     const weights=skin.morphTargetInfluences;
     weights[0]=(r.mouth.scale.y-1)/2.25;
     weights[1]=1-r.eye.scale.y;
@@ -158,7 +158,18 @@ function attachTrowel(tool,find,joint,scale){
       if(find(bone))fingers.push(joint(bone));
     }
   }
-  return holding=>{
+  const rest=tool.quaternion.clone(),position=new THREE.Vector3();
+  const orientation=new THREE.Quaternion(),pitch=new THREE.Euler();
+  return (holding,plastering)=>{
+    if(plastering){
+      // Sätt spetsen mot putsen (z=9,77). Bladet ligger 71 mm under
+      // greppet och spetsen 317 mm framåt i slevens lokala koordinater.
+      const reach=tool.getWorldPosition(position).z-9.772;
+      const tilt=Math.asin(THREE.MathUtils.clamp(reach/Math.hypot(.317,.071),0,1))-Math.atan2(.071,.317);
+      orientation.setFromEuler(pitch.set(tilt-Math.PI/2,Math.PI,0,'YXZ'));
+      palm.getWorldQuaternion(tool.quaternion).invert().multiply(orientation);
+    }else tool.quaternion.copy(rest);
+
     for(const curl of fingers)curl(0,0,holding?-.95:-.105);
   };
 }
