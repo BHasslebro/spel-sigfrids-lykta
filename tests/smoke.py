@@ -177,7 +177,7 @@ def investigation(page, url):
         page.tap("#caseBack")
 
     resume()
-    for seconds, shot in [(6, "water"), (10, "worker"), (15, "towers"), (24, "wall"),
+    for seconds, shot in [(6, "water"), (9.28, "worker"), (10, "worker"), (10.54, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
                           (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
@@ -185,6 +185,16 @@ def investigation(page, url):
                           (78.5, "wonder"), (80.5, "wonder"), (81.1, "call"), (82, "call"), (82.5, "call"), (83.4, "call")]:
         page.evaluate("t=>nextFrame(time+t*1000)", seconds)
         assert page.locator("#film").get_attribute("data-shot") == shot
+        if shot == "worker":
+            # Measure from the blade tip to the actual rendered plaster, not the brick behind it.
+            assert page.evaluate("""() => {
+                const tool=g.IT.murare.obj.userData.slev;
+                const tip=tool.localToWorld(new THREE.Vector3(0,-.071,.317));
+                const ray=new THREE.Raycaster(tip,new THREE.Vector3(0,0,-1),0,.005);
+                const layers=[];
+                g.scene.traverse(o=>{if(o.isMesh&&o.material.name==='bruk')layers.push(o)});
+                return ray.intersectObjects(layers,false).length>0;
+            }""")
         if shot == "call":
             assert "Hallå! Du i rött! Vänta!" in page.inner_text("#film p")
             frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
@@ -589,7 +599,7 @@ def chapter(page, url):
             if (m.map?.name && o.geometry.attributes.uv?.array.every(Number.isFinite))
                 surfaces.add(m.name);
         });
-        return ['tegel','puts','virke','plank'].every(name => surfaces.has(name))
+        return ['tegel','puts','bruk','virke','plank'].every(name => surfaces.has(name))
             && sigfrid1959.IT.stone.obj.children[1].material.map?.image?.width===600;
     }""", polling=100, timeout=10000)
     page.evaluate((ROOT / "tests/chapter.js").read_text())

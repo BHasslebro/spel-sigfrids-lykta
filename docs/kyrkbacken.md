@@ -121,3 +121,9 @@ Elsas pupiller, ögonlock och munöppning ritas i figurens material. Talrörelse
 Ett tidigare T2.5-utkast kostade ytterligare 15 krediter och används inte i spelet.
 
 `assets/mixamo.js` fäster sleven i vänster hand och kompenserar för figurens skala. När fingrarna öppnas tar `assets/trowel.js` över rörelsen från handtagets aktuella position och vinkel. Kontrollera särskilt övergången vid 60 sekunder efter byte av rigg.
+
+### Puts och murslev
+
+I `blender/restaurering.py` bygger `plaster` den röda putsen från marken och ett skikt färskt bruk vid murarens arbetsplan. Arbetskanten är en tolkning för spelet. Dess läge är inte belagt i fotografierna. Materialet `bruk` får putsens textur och en ljusare ton mot den färska kanten i `assets/materials.js`.
+
+Arbetsytan ligger vid z = 9,77 i spelet. `attachTrowel` i `assets/mixamo.js` vinklar bladet utifrån greppets läge när muraren arbetar. Vid ändringar av vägg, rigg eller slev kontrollerar `tests/smoke.py` kontakten med bruket under tre delar av rörelsen samt övergången till fritt fall.
