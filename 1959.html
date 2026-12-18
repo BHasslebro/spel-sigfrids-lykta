@@ -434,7 +434,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
-<script src="assets/summer.js?v=3"></script>
+<script src="assets/summer.js?v=4"></script>
+<script src="assets/kyrkbacken.js"></script>
 <script src="assets/characters.js?v=2"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
@@ -1108,7 +1109,7 @@ let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,grooves:sm10.glow,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
   remembering=true;
-  AUD?.score(0,S.st,true);
+  AUD?.score(S.st,true);
   document.body.classList.add("vision");
   Lykta.play([146.83,220,329.63,493.88],.055);
 }
@@ -1511,7 +1512,7 @@ for(const w of WALKERS){const u=new THREE.Group(),blk=lam(w.pram?"#5b2a2a":"#1d1
 // ljud: brus som filtreras till regn och vind (startas först när man slår på det)
 let AUD=null;function startAudio(){if(AUD||!(window.AudioContext||window.webkitAudioContext))return;const ac=new (window.AudioContext||window.webkitAudioContext)(),n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<n;i++){const wv=Math.random()*2-1;b=(b+.02*wv)/1.02;d[i]=wv*.5+b*3}
   const mk=(type,f,q)=>{const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=ac.createGain();gn.gain.value=0;src.connect(fl).connect(gn).connect(ac.destination);src.start();return gn};
-  AUD={ac,score:Summer.score(ac,buf),rain:mk("bandpass",1800,.5),wind:mk("lowpass",380,.7)}}
+  AUD={ac,yard:churchyardSound(ac),score:Summer.score(ac,buf),rain:mk("bandpass",1800,.5),wind:mk("lowpass",380,.7)}}
 function setWeather(mode){WX.mode=mode;if(mode!=="auto"){WX.state=mode}WX.next=90+R()*90;wxUI()}
 function wxUI(){const P=WX_PRESET[WX.state];$("wxNow").textContent=P.ic+" "+P.name+(WX.mode==="auto"?" · växlande":"");for(const b of document.querySelectorAll("#wxBtns button"))b.classList.toggle("on",b.dataset.w===WX.mode);$("wxSnd").textContent=WX.sound?"Väderljud på":"Väderljud av"}
 const summerDay=Summer.landscape({scene,people:FIGS,crowns:CROWNS,water,time:WEATHER_U.uTime,software,texture:ctex});
@@ -1537,7 +1538,7 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   twilight(dt,t,!!S.dusk,mystery.count()===3);
   if(lantern.visible)flicker(Summer.reduced.matches?0:t);
   choir.update(Summer.reduced.matches?0:t,sun.intensity);
-  if(AUD){if(!movie.active)AUD.score(0,S.st,false,mystery.crossing);const on=!movie.active&&WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
+  if(AUD){if(!movie.active)AUD.score(S.st,false,mystery.crossing);const on=!movie.active&&WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
 $("wxSnd").onclick=()=>{if(!Lykta.sound)$("audio").click();WX.sound=!WX.sound;if(WX.sound){startAudio();AUD?.ac.resume()}wxUI()};
 function unlockAudio(){
@@ -1836,6 +1837,11 @@ function loop(now){
   if(camera.view?.enabled)camera.clearViewOffset();
   if(desktopLook.active()&&!freeRoam())desktopLook.stop();
   const gp=readPad();
+  if(AUD){
+    const outside=Lykta.sound&&!document.hidden&&AUD.ac.state==="running"&&!movie.active&&
+      !inSak&&!entrance.active&&!remembering&&!ascent.current&&!mystery.crossing;
+    AUD.yard.update(outside,player.position,WX.cur,S.dusk,!freeRoam()||!$("thoughtVoice").paused);
+  }
   if(!inquiry.active&&!freeRoam())inquiry.stopThought();
   if(entrance.active){
     if(!document.hidden){
@@ -1933,8 +1939,14 @@ function loop(now){
     }
     const prog=player.position.distanceTo(before);if(target&&prog<sp*.2){stuck+=dt;if(stuck>.6){stopWalking();cmsg("Vägen är blockerad. Prova en annan plats.",2)}}else stuck=0;
     stride=Math.min(1,prog/Math.max(.001,dt*2));
-    AUD?.score(prog,S.st,false);
+    // Ett fotisätt per halvt varv i gånganimationen.
+    const previous=Math.floor(walkT/Math.PI+.5);
     walkT+=prog*(speed>4?2.45:3.3);
+    const foot=Math.floor(walkT/Math.PI+.5);
+    if(AUD&&foot!==previous){
+      const [gravel]=splatAt(player.position.x,player.position.z);
+      AUD.yard.step(gravel,speed,foot%2?1:-1);
+    }
   }
   carried.visible=S.st===8||!!S.reply;
   Characters.walk(player,walkT,stride,speed,carried,dt);
