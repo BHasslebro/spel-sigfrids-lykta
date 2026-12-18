@@ -93,6 +93,7 @@ python blender/packa.py
 python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb putshus2.glb putshus3.glb trahus.glb bibliotek.glb person.glb bil.glb
 python blender/packa.py elsa.js elsa.glb
 python blender/packa.py murare.js murare.glb
+python blender/packa.py kyrkbacken.js arch.glb vakt.glb
 ```
 
 ## Tester av kamera och förflyttning

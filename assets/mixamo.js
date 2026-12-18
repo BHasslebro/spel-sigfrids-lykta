@@ -24,31 +24,37 @@ function bindMixamo(actor,model,role){
     knee:joint(s+'Leg'),foot:joint(s+'Foot')
   }));
   // Ansiktszoner i respektive modells T-pose.
-  const [mouth,eye,brow]=mason?[.813,.861,.875]:[.827,.8735,.885];
+  const [mouth,eye,brow,scale]={
+    elsa:[.827,.8735,.885,1.74/.950684],
+    murare:[.813,.861,.875,1.82/.946289],
+    arch:[.862,.902,.915,1.88/.999512],
+    vakt:[.748,.805,.824,1.71/.91748]
+  }[role];
+  const teacher=role==='elsa',keeper=role==='vakt';
   const geometry=skin.geometry,vertices=geometry.attributes.position;
   function shape(offset){
     const attr=new THREE.BufferAttribute(new Float32Array(vertices.count*3),3);
     for(let i=0;i<vertices.count;i++){
       const x=Math.abs(vertices.getX(i)),y=vertices.getY(i);
-      if(vertices.getZ(i)>.03&&x<.05&&y>.8)attr.setY(i,offset(x,y));
+      if(vertices.getZ(i)>.03&&x<.05&&y>mouth-.03)attr.setY(i,offset(x,y));
     }
     return attr;
   }
   const bell=x=>Math.exp(-x*x);
   geometry.morphTargetsRelative=true;
   geometry.morphAttributes.position=[
-    shape((x,y)=>mason?-.0045*bell(x/.019)*bell((y-mouth)/.009):
+    shape((x,y)=>!teacher?-.006*bell(x/(keeper?.025:.019))*bell((y-mouth+.004)/.012):
       -.006*bell(x/.014)*bell((y-.829)/.013)*THREE.MathUtils.smoothstep(.834-y,0,.003)),
-    shape((x,y)=>mason?(eye-y)*.83*bell((x-.019)/.014)*bell((y-eye)/.009):0),
+    shape((x,y)=>!teacher?(eye-y)*.83*bell((x-(keeper?.027:.019))/.014)*bell((y-eye)/.009):0),
     shape((x,y)=>.003*bell((x-.02)/.016)*bell((y-brow)/.007))
   ];
   skin.updateMorphTargets();
-  const face=mason?null:elsaFace(skin.material);
+  const face=teacher?elsaFace(skin.material):mason?null:speakerFace(skin.material,mouth,keeper);
   // T-posens utsträckning med marginal för gång och utsträckta armar.
   geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.48,0),.7);
   skin.frustumCulled=true;
   skin.userData.it=role;
-  const scale=mason?1.82/.946289:1.74/.950684;
+  if(role==="arch")attachPlans(find,joint,scale);
   const grip=mason?attachTrowel(u.slev,find,joint,scale):null;
   model.scale.setScalar(scale);
   // Den gamla figurens leder driver rörelserna men dess geometri lämnar scenen.
@@ -67,7 +73,7 @@ function bindMixamo(actor,model,role){
       const leg=u.legs[i].rotation.x*.72,knee=u.knees[i].rotation.x*.72;
       b.thigh(leg);b.knee(knee);b.foot(-.8*(leg+knee));
       const arm=u.arms[i].rotation;
-      if(mason){
+      if(!teacher){
         b.arm(arm.x,0,-side*1.35+arm.z);
         b.elbow(0,side*u.elbows[i].rotation.x);
       }else{
@@ -136,6 +142,17 @@ function elsaFace(material){
 // Läs från ljudets speltid så att tysta stavelser och pauser sluts även vid låg fps.
 function elsaSpeech(seconds){
   const levels='00269409887209738776699766397888766437457778598552009887537742000069763000764196236011078059765207744643220000000';
+  return speechLevel(levels,seconds);
+}
+
+// Ljudstyrkan i intro.mp3 från respektive klipps start, 50 ms per värde.
+const churchDialogue={
+  accuse:'0000037638942107776531189996687899793022189988322111000000002935768875665115510059441057516650661995134794500142000000',
+  deny:'00000111896752321110000032101001085568644699844300000002798207887745851942699731004321000000000000',
+  question:'0000000012358976787591129877449742299522310233100000000000',
+  wonder:'00000000018999765311111110125888977899887873541244210000000000000000000000000000000000',
+};
+function speechLevel(levels,seconds){
   const t=seconds*20,i=Math.floor(t);
   const a=Number(levels[i]||0),b=Number(levels[i+1]||0);
   return THREE.MathUtils.lerp(a,b,t-i)/9;
@@ -172,4 +189,54 @@ function attachTrowel(tool,find,joint,scale){
 
     for(const curl of fingers)curl(0,0,holding?-.95:-.105);
   };
+}
+
+// Ritningen följer höger hand även när arkitekten gestikulerar.
+function attachPlans(find,joint,scale){
+  const hand=find('RightHand'),plans=new THREE.Group();
+  plans.name='Ritningsrulle';
+  plans.userData.it='arch';
+  plans.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion())).invert();
+  plans.position.set(-.057,-.016,.005).applyQuaternion(plans.quaternion);
+  plans.scale.setScalar(1/scale);
+  const paper=new THREE.MeshLambertMaterial({color:0xefe1ba,side:THREE.DoubleSide});
+  const band=new THREE.MeshLambertMaterial({color:0x845032});
+  function cylinder(radius,length,z,material){
+    const part=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,16,1,true),material);
+    part.rotation.x=Math.PI/2;
+    part.position.z=z;
+    part.castShadow=true;
+    plans.add(part);
+  }
+  cylinder(.03,.52,0,paper);
+  cylinder(.026,.53,0,paper);
+  cylinder(.031,.022,.085,band);
+  hand.add(plans);
+  for(const finger of ['Index','Middle','Ring','Pinky']){
+    for(let i=1;i<=3;i++){
+      const name='RightHand'+finger+i;
+      if(find(name))joint(name)(0,0,.91);
+    }
+  }
+}
+
+// En smal mörk öppning mellan läpparna följer käken i modellens lokala rum.
+function speakerFace(material,mouth,keeper){
+  const expression=new THREE.Vector2();
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.speech={value:expression};
+    shader.uniforms.lipCenter={value:new THREE.Vector2(mouth,keeper?.02:.015)};
+    shader.vertexShader='varying vec3 lipPoint;\n'+shader.vertexShader.replace(
+      '#include <morphtarget_vertex>','#include <morphtarget_vertex>\nlipPoint=transformed;');
+    shader.fragmentShader='varying vec3 lipPoint; uniform vec2 speech, lipCenter;\n'+shader.fragmentShader.replace(
+      '#include <map_fragment>',`#include <map_fragment>
+      if(lipPoint.z>.037 && speech.x>.01){
+        float x=lipPoint.x/lipCenter.y;
+        float y=lipPoint.y-lipCenter.x+.003*speech.x;
+        float gap=.0036*speech.x*(1.-x*x);
+        float mask=1.-smoothstep(gap-.0006,gap+.0006,abs(y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.043,.008,.006),mask*min(1.,speech.x*4.));
+      }`);
+  };
+  return expression;
 }

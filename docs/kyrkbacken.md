@@ -127,3 +127,20 @@ Ett tidigare T2.5-utkast kostade ytterligare 15 krediter och används inte i spe
 I `blender/restaurering.py` bygger `plaster` den röda putsen från marken och ett skikt färskt bruk vid murarens arbetsplan. Arbetskanten är en tolkning för spelet. Dess läge är inte belagt i fotografierna. Materialet `bruk` får putsens textur och en ljusare ton mot den färska kanten i `assets/materials.js`.
 
 Arbetsytan ligger vid z = 9,77 i spelet. `attachTrowel` i `assets/mixamo.js` vinklar bladet utifrån greppets läge när muraren arbetar. Vid ändringar av vägg, rigg eller slev kontrollerar `tests/smoke.py` kontakten med bruket under tre delar av rörelsen samt övergången till fritt fall.
+
+## Arkitekten och vaktmästaren
+
+Båda modellerna är riggade med Mixamo och fingerben. Referensbilderna skapades med Nano Banana 2 Lite. Meshy T3 Preview använde 15 000 trianglar som mål och N1 skapade färgtexturerna. Kostnaden var 29 Meshy-krediter per figur, inklusive referensbild, kontroll och riggning.
+
+| Steg | Arkitekten | Vaktmästaren |
+|---|---|---|
+| Referens | `01a2899f-9661-73b6-acd5-e07e1298de71` | `01a2899f-bc37-75a6-8350-5b8d3b22ddf6` |
+| Modell | `01a289a0-4077-7554-a3e7-e8332e1b3641` | `01a289a0-6358-70d5-928d-448c2ae95160` |
+| Riggkontroll | `01a289a0-fd2c-7274-b23d-5ce54a4ae676` | `01a289a1-5b11-7139-bc30-fc2c8bbcba95` |
+| Riggning | `01a289a1-3d5d-7421-aa1f-6d879064955e` | `01a289a1-d227-74dc-8f96-c78389e7708b` |
+| Modell i spelet | `models/arch.glb`, 13 749 trianglar | `models/vakt.glb`, 13 929 trianglar |
+| Höjd med huvudbonad | 1,88 m | 1,71 m |
+
+Spelfilerna använder JPEG i 2048 × 2048 med kvalitet 92 och full färgupplösning. Geometrin och skeletten är oförändrade. Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
+
+`attachPlans` fäster ritningsrullen i arkitektens högra hand. Under grälet styr `stageBell` blickar och gester. `churchDialogue` i `assets/mixamo.js` innehåller ljudstyrkan för varje klipp i 50 ms steg från klippstarten i `assets/summer.js`. Uppdatera tabellen vid ny ljudmix eller ändrade klipptider. Talpauserna följer replikernas tidsgränser. Detta är förenklad mimik utan fonemanalys.
