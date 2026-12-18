@@ -2,34 +2,16 @@
 
   1821       – vitputsad, rödfärgade spåntak, ett torn med kopparhuv och lanternin (teckning 1821).
   trappgavel – ett västtorn med trappgavelkrön och urtavla, trappgavlar längs långhuset (foton ca 1900–1956).
-  spiror     – två västtorn i rött tegel med höga spiror (efter renoveringen 1957–59).
+  spiror     – ett västtorn med dubbla spiror (restaureringen 1958–1960).
 
 Kör:  python domkyrkan.py <utmapp> [rendermapp]
 """
-import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import (reset, mat, box, gable_roof, pyramid, cylinder, window_row, join_all, export, render, frustum, stepped_gable)
-import bmesh
-import bpy
-
-
-def spire(name, r, h, x, y, z, material):
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r, radius2=0.05, depth=h)
-    for v in bm.verts:
-        v.co.x += x
-        v.co.y += y
-        v.co.z += z + h / 2
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.collection.objects.link(ob)
-    ob.data.materials.append(material)
-    return ob
+from common import (reset, mat, box, gable_roof, cylinder, window_row, join_all, export, render, frustum, stepped_gable)
+from restaurering import restored
 
 
 def clock(name, x, y, z, face, m_face, m_hand):
@@ -58,13 +40,11 @@ def build(variant):
         roof = mat("skiffer", "#4d4c48", 0.7)
         tower_roof = roof
         gable_wall = mat("gavel", "#e9e2d4")
+    elif variant == "spiror":
+        restored(dark, glass, plinth)
+        return join_all("domkyrkan_spiror")
     else:
-        # Färgbilden från Sandgärdsgatan 1966: västfasad och torn i rött tegel, mörka spiror.
-        wall = mat("puts", "#e4dbcd")
-        frame = mat("omfattning", "#f3eee4")
-        roof = mat("plat", "#4a4744", 0.6, 0.2)
-        tower_roof = roof
-        gable_wall = mat("tegel", "#b5523b")
+        raise ValueError(variant)
 
     # långhus
     box("sockel", 37, 19, 1.2, 4, 0, 0, plinth)
@@ -117,19 +97,6 @@ def build(variant):
         window_row("ljudW", "W", 6, 2, 24, 1.4, 3.8, frame, glass, tx - 5.05, 0, arch=True)
         cylinder("rosW", 1.4, 0.3, tx - 5.1, 0, 11, glass, 16, "x")
         window_row("portW", "W", 3, 1, 1.2, 2.6, 4.5, frame, dark, tx - 5.05, 0, arch=True)
-    else:
-        tx = -18.5
-        box("vastfasad", 9, 7, 22, tx, 0, 0, gable_wall)
-        stepped_gable("vast_trapp", 7.6, 6.2, 5, tx - 4.6, 0, 22, gable_wall, "W")
-        gable_roof("vastfasad_tak", 9, 7, 5, tx, 0, 22, roof, "x")
-        for yy in (-6.5, 6.5):
-            box(f"torn{yy}", 7, 6.5, 30, tx, yy, 0, gable_wall)
-            box(f"torn_krans{yy}", 7.6, 7.1, .8, tx, yy, 30, gable_wall)
-            spire(f"spira{yy}", 3.1, 40, tx, yy, 30.8, tower_roof)
-            window_row(f"ljud{yy}", "W", 4, 2, 23, 1.2, 3.4, frame, glass, tx - 3.55, yy, arch=True)
-        clock("urW", tx - 4.6, 0, 17, "W", frame, dark)
-        window_row("portW", "W", 3, 1, 1.2, 2.8, 5, frame, dark, tx - 4.55, 0, arch=True)
-        window_row("rosW", "W", 3, 1, 8, 2.4, 5, frame, glass, tx - 4.55, 0, arch=True)
     return join_all(f"domkyrkan_{variant}")
 
 
@@ -140,4 +107,6 @@ if __name__ == "__main__":
         build(v)
         export(os.path.join(out, f"domkyrkan_{v}.glb"))
         if rdir:
-            render(os.path.join(rdir, f"domkyrkan_{v}.png"), target=(3, 0, 14), dist=150, yaw=-130, pitch=16)
+            target = (4.33, .38, 31) if v == "spiror" else (3, 0, 14)
+            options = dict(dist=147, yaw=-38, size=(900, 1000), lens=62) if v == "spiror" else dict(dist=150, yaw=-130)
+            render(os.path.join(rdir, f"domkyrkan_{v}.png"), target=target, pitch=16, **options)

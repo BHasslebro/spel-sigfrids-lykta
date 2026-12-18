@@ -1,6 +1,6 @@
-"""Byggnadsställning runt domkyrkans västtorn under renoveringen 1957–59 (färgbilder 1956 och 1959).
+"""Byggnadsställning runt domkyrkans västtorn under renoveringen 1958–60 (färgbilder 1956 och 1959).
 
-Samma koordinater som domkyrkan.py: tornen står vid x = -18.5, y = ±6.5. Kör:  python stallning.py <utmapp> [rendermapp]
+Samma koordinater som domkyrkan.py: spirorna står vid x = -18.5, y = ±3.64. Kör:  python stallning.py <utmapp> [rendermapp]
 """
 import os
 import sys
@@ -57,6 +57,21 @@ def build():
         ya = y0 + j * (y1 - y0) / 5
         yb = y0 + (j + 1) * (y1 - y0) / 5
         beam(f"stagW{j}", (x0, ya, 0), (x0, yb, top - 1), 0.08, wood)
+    # Förankra överbyggnaden i det smalare tornet. Förbindelserna ligger under
+    # arbetsplanen så att luckorna i klätterbanan förblir öppna.
+    for sign in (-1, 1):
+        for x in (-21.28, -15.52):
+            for z in (20, 24, 28):
+                beam("förankring", (x, sign*10.6, z-.08), (x, sign*7.16, z-.08), .14, wood)
+                beam("konsol", (x, sign*10.6, z-1.6), (x, sign*7.5, z-.08), .1, wood)
+    # Smala ställningsspiror över det översta planet och en stege till huven.
+    for y in (-8.48, -4.24, 4.24, 8.48):
+        beam("spira", (x0, y, 30), (x0, y, 34.8), .105, wood)
+    for y in (4.1, 4.69):
+        beam("vange", (-23.45, y, 28), (-22.42, y, 36), .08, wood)
+    for i in range(1, 23):
+        x, z = -23.45+i*.045, 28+i*.35
+        beam("pinne", (x, 4.1, z), (x, 4.69, z), .055, plank)
     # stegar på utsidan av sydsidan, varannan till vänster och höger, mellan plankgolven (var fjärde meter)
     for i in range(7):
         lx = -21.4 if i % 2 == 0 else -15.4

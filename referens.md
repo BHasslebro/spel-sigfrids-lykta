@@ -93,7 +93,7 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 ## 15. 1955 – domkyrkan från väster
 - Tornet är ljust putsat, med trappgavelkrön, urtavla och flöjel. Det har ett rundfönster ovanför portalen.
 - Höga lövträd står på båda sidor. Platsen framför är stenlagd.
-- Domkyrkan renoverades 1957–1959 (enligt användaren).
+- Domkyrkan renoverades 1958–1960 (enligt användaren).
 
 ## 16. 1870–1875 – från Växjösjön mot domkyrkan
 - Fem trappgavlar längs långhusets södra sida, samt tornet med trappgavelkrön och urtavla. Trappgavelversionen fanns alltså redan omkring 1870.
@@ -128,3 +128,15 @@ Bilderna används bara som underlag för hur staden ska se ut. De ingår inte i 
 - [ ] Prästbostad vid Kanalgatan (bild 16).
 - [ ] Gymnasiehuset med eget torn norr om kyrkan 1844 (bild 12).
 - [ ] Sandgärdsgatan: låga putshus med butiker 1954–1970 (bild 13).
+
+## Sandgärdsgatan under restaureringen 1958–1960
+
+Två färgfoton från väster visar olika långt nedmonterad ställning. I båda syns ett brett gemensamt västtorn, tre ljudöppningar, urtavlan och två ljusa kopparspiror med svängda huvar. Spelåret 1959 visar den högre ställningen så att klätterbanan och lyktan kan vara kvar. Den ursprungliga inspelningens ”två torn” syftar på de båda spirorna.
+
+Kurt von Schmalensees restaurering återgav kyrkan dubbla spiror och högt valmat tak. Trappgavlarna från 1800-talet slopades och blinderingen under huvarna behölls. Nutida foton från väster, sidan och koret har använts för att tolka formerna bakom ställningen. Mått, färgtoner och ställningens infästningar är uppskattningar. Interiörens nya altare, altarkors, predikstol, dopfunt, glasmålningar och lösa stolar ingår inte i exteriörmodellen.
+
+### Meshy-jämförelse
+
+Som jämförelse skapades en fristående kyrka utan ställning från en genererad sydvästvy. Referensbilden bygger på en beskrivning av fotografierna. Nano Banana 2 Lite använde 3 krediter (bild `01a28976-0dea-74c6-a1ca-14981c2163b7`). T3 Preview med N1 använde 20 krediter (modell `01a28976-bef0-777f-a801-47478423799e`). Målet var 30 000 trianglar. Exporten har 31 816 trianglar och är 4,74 MB.
+
+I Meshys sidovy syns öppningar i taket. Tornet är bredare i förhållande till spirorna än på bilderna från Sandgärdsgatan. Spelmodellen i `blender/restaurering.py` har 16 420 trianglar och är 0,85 MB före inbäddning. Den passar den befintliga klätterbanan. Meshy-modellen ingår inte i spelets nedladdning.
