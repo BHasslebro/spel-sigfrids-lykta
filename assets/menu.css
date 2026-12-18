@@ -48,7 +48,7 @@ nav{width:clamp(280px,23.5vw,420px);display:grid;gap:clamp(10px,1.5vh,20px);marg
 @media(max-aspect-ratio:3/4){
   .landscape{background-size:auto 50%;background-position:89% 21dvh}
   .landscape:after{background:linear-gradient(0deg,#04141e 29%,transparent 36%),linear-gradient(180deg,#071923 21%,#071923ba 24%,transparent 33%)}
-  main{padding-top:8dvh}
+  main{padding-top:max(66px,8dvh)}
   .brand{width:100%;font-size:min(13vw,6.6dvh)}
   .brand p{font-size:clamp(10px,2.7vw,15px);letter-spacing:.22em;margin-top:.7em}
   .controls{top:12px;right:15px}

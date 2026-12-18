@@ -81,7 +81,7 @@ Filip (`ISDDl0xPNLMD73L5PQj4`), ElevenLabs eleven_v4. Ljudet ligger i `assets/ta
 
 ## Huvudtema – Två korta, ett långt
 
-Två instrumentala förslag till *Sigfrids lykta*, skapade i Suno med `v6-mini`. Ingen version är ännu inlagd i spelet. Introfilmen använder fortfarande *Distant Church Bells*.
+Två instrumentala förslag till *Sigfrids lykta*, skapade i Suno med `v6-mini`. **Version B** är [huvudmenyns musik](../assets/huvudtema.mp3). Spelfilen är sänkt med 8 dB och har mjuk in- och uttoning. Version A är ett alternativ som inte används i spelet. Introfilmen använder fortfarande *Distant Church Bells*.
 
 Utgångspunkten var att låna rytmen från mysteriets klocksignal och låta en ljus sommarmelodi glida över i moll. Som musikalisk miljö föreslogs en liten akustisk ensemble i Växjö, juni 1959.
 
