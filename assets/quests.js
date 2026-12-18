@@ -9,7 +9,7 @@ function mainStory(s){
     return {title:'Namnet i stenen',id:'main',step:s.st===7&&s.reply?'return':s.st,
       done:s.st===8,goal,key,tip,text:history.at(-1).text,history};
   }
-  event('Min första morgon','Jag skulle hjälpa till med en skylt vid domkyrkan. Så ringde det tre gånger. Muraren tappade sin slev och nu grälar arkitekten och vaktmästaren. Jag såg ett ljus i tornet.');
+  event('Min första morgon','Jag skulle hjälpa till med en skylt vid domkyrkan. Då ringde det, två korta slag och ett långt. Muraren tappade sin slev, och nu grälar arkitekten och vaktmästaren. Jag såg ett ljus i tornet.');
   if(!s.st)return chapter('Vad hände vid ställningen?','arch','Prata med arkitekten på södra sidan av kyrkan.');
   if(from>=1)event('Fel namn','På skylten skrev arkitekten ”Till minne av Tyke”. Då hörde han en röst från tornet. ”Fel namn.” Vi måste läsa stenen själva innan tidningen kommer.');
   if(s.st===1)return chapter('Vem kan hjälpa mig tyda runorna?','vakt','Fråga vaktmästaren vid biblioteket om runradskortet.');
@@ -27,7 +27,7 @@ function mainStory(s){
       'Kortet ger mig ljuden, men flera tecken på stenen är nästan borta. Hur såg de ut när stenen hittades?');
     return chapter(draw&&card?'Ta med fynden ut':'Undersök sakristian · '+(Number(draw)+Number(card))+'/2','door','Sakristian ligger på korets norra sida. Leta efter avritningen och runradskortet där inne.');
   }
-  event('Ett rop år 1813','På avritningens baksida finns en ring av sot och en rad i blyerts. ”Jag svarade att vi hade hittat honom.” Vem hittade de när stenen kom fram ur muren?');
+  event('Ett rop år 1813','På avritningens baksida finns en ring av sot och några rader med blekt bläck. ”Jag svarade att vi hade hittat honom.” Vem hittade de när stenen kom fram ur muren?');
   if(s.st===5)return chapter('Vem handlar inskriften om?','stone','Jämför avritningen med runstenen vid korets östra vägg.');
   event('Två namn','Tyke reste stenen. Gunnar, Grims son, var den han ville att vi skulle minnas. Det är Gunnars namn som knappt syns längre.');
   if(s.st===6)return chapter('Gör namnet läsbart igen','stone','Vid stenen finns en pensel och röd färg.');
@@ -71,11 +71,11 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     };
     const beam={
       title:'Svalans märke',id:'beam',step:b,done:b===3,
-      goal:['Undersök vem som ropar','Sök efter ett märke i träet','Visa märket för muraren','Muraren har fått sitt svar'][b],
+      goal:['Ta reda på vem som visslar','Sök efter ett märke i träet','Visa märket för muraren','Muraren har fått sitt svar'][b],
       text:['Någon visslar högt över kyrkbacken. Mellan stroferna hörs en hammare.',
         'Murarens far lagade taket en vinter. Innan han gick hem lämnade han något åt sin son.',
         'Högst upp, bland timmermännens stämplar, hittade jag två N med en svala emellan.',
-        'Nils Nilsson. Hans son har äntligen hittat märket, och nu ska hans barnbarn få se det.'][b],
+        'Nils Nilsson. Hans son vet äntligen var märket finns, och nu ska barnbarnet få se det.'][b],
       tip:b===1?'Ta stegen vid sydvästra hörnet hela vägen till nocken.':'Ropa till muraren från marken vid ställningen, strax öster om stegen.',
       key:b===1?'ladder':'murare',
       log:['Prata med muraren','Undersök nocken','Tala om vad du såg'].slice(0,b)

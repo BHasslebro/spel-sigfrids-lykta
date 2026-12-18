@@ -300,7 +300,7 @@ def investigation(page, url):
     assert page.eval_on_selector("#elsaGreeting", "a=>a.paused")
     page.evaluate("document.querySelector('#audio').click()")
     page.wait_for_function("document.querySelector('#elsaGreeting').currentTime > 0.05", polling=50)
-    page.get_by_text("Vad är det för signal ni använder?", exact=True).tap()
+    page.get_by_text("Är du lärarinna?", exact=True).tap()
     assert page.eval_on_selector("#elsaGreeting", "a=>a.paused")
     page.evaluate("document.querySelector('#audio').click()")
     advance()

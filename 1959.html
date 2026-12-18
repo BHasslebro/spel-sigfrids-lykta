@@ -472,8 +472,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
 const FUTH=[["ᚠ","f"],["ᚢ","u"],["ᚦ","þ"],["ᚬ","o"],["ᚱ","r"],["ᚴ","k"],["ᚼ","h"],["ᚾ","n"],["ᛁ","i"],["ᛅ","a"],["ᛋ","s"],["ᛏ","t"],["ᛒ","b"],["ᛘ","m"],["ᛚ","l"],["ᛦ","R"]];
 const R2L=Object.fromEntries(FUTH);
 const WORDS=[
- {r:"ᛏᚢᚴᛁ",q:"Vad hette han som reste stenen?",opts:["Tuki","Tyke","Toke"],ok:1,
-  why:"Den yngre runraden hade ingen egen runa för y. Runan ᚢ fick stå för u, o och y, så <b>tuki</b> är namnet <b>Tyke</b>."},
+ {r:"ᛏᚢᚴᛁ",q:"Vad hette han som reste stenen?",opts:["Tuki","Tyke","Tage"],ok:1,
+  why:"Den yngre runraden hade ingen egen runa för y. Runan ᚢ fick stå för u, o och y. I slutet av inskriften står namnet en gång till, och där visar en prick i runan att det är ett y. Alltså är <b>tuki</b> namnet <b>Tyke</b>."},
  {r:"ᚴᚢᚾᛅᚱ",q:"Efter vem restes stenen?",opts:["Kunar","Konrad","Gunnar"],ok:2,
   why:"Det fanns ingen g-runa: ᚴ stod för både k och g. Dubbla bokstäver skrevs bara en gång. <b>kunar</b> är alltså <b>Gunnar</b>."},
  {r:"ᚴᚱᛁᛘᛋ ᛋᚢᚾ",q:"Vems son var Gunnar?",opts:["Grims son","Krims sun","Grimas son"],ok:0,
@@ -1119,7 +1119,7 @@ function returnToTown(){
 }
 $("recall").onclick=()=>{
   $("journal").close();stopWalking();remember();
-  say("Lyktans minne",[S.reply==="school"?"”En hel skolklass”, säger Tyke. ”Då lär han höra dem.”":S.reply==="whisper"?"”Varje kväll”, viskar Tyke. ”Varje kväll.”":S.reply==="bird"?"När jag berättade om svalan förstod Tyke att någon skulle minnas Gunnar.":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
+  say("Lyktans minne",[S.reply==="school"?"”En hel skolklass”, säger Tyke. ”Då lär han höra dem.”":S.reply==="whisper"?"”Varje kväll”, viskar Tyke. ”Varje kväll.”":S.reply==="bird"?"Du berättar om svalan. Tyke nickar. ”Då förstår du.”":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
 };
 function morning(){
   talkTo=null;S.st=8;S.dusk=false;
@@ -1153,7 +1153,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       ["Ser du det blå ljuset?", "Du ser det också? När jag var liten ritade jag av det i gruset. Då hörde jag någon viska mitt namn.",
        "En dag frågade jag mor varför hon kallade på mig. Hon såg så konstig ut. Sedan frågade hon om jag var säker på att det var mitt namn."],
       ["Vem var Unaman?", "Unaman … Det var det jag hörde! Jag var sju år. Jag trodde att mor ropade på mig.",
-       "Hon berättade att Sigfrid hade tre systersöner. Unaman var en av dem. Vill du höra vad de andra hette får du gå runt hörnet till västporten."],
+       "Hon berättade att Sigfrid hade tre systersöner. Unaman var en av dem. Vad de andra hette minns jag inte, men ekot kom alltid från västporten, runt hörnet."],
       ["Hör du årorna?", "Ja. Lyssna noga. Ett årtag, och så en paus. Sedan ett till. Varje kväll sedan vi reste ställningen.",
        "Gå ner till sjön och se efter. Är det någon där ute så hälsa från mig."],
       ["Jag såg en båt på sjön.", "Med tre ljus? Vänta lite. Jag har en teckning här i fickan. Jag gjorde den när jag var sju.",
@@ -1180,27 +1180,27 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       ["Elsa? Hon brukade rätta mina uppsatser med rödpenna. Nu skickar hon hit en hel skolklass för att rätta min skylt.",
        "Jag ställer fram en bänk åt dem. Det är en rätt lång text för en tioåring."],[accept])]);
     else if(!S.inquiry?.choice)replies.unshift(["Var det du som ringde?",()=>say("Arkitekten",
-      ["Vaktmästaren och jag blev osams om det. Jag trodde att han ville stoppa mig. Men han har ju låtit lyfta ur kläppen.",
+      ["Jag? Nej, jag stod ju med hammaren i handen. Jag trodde att vaktmästaren ville stoppa mig, men han har låtit lyfta ur kläppen.",
        "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet."],[accept])]);
     say("Arkitekten",lines,replies);
   }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",["Arkitekten tror att jag ringde för att stoppa honom. Hur skulle det gå till? Kläppen ligger på verkstaden.",
-      "Det finns en låda med lånekort på södra sidan, borta vid koret. Vi antecknar till och med vem som lånar en skruvmejsel."]);
-    else if(st===1)say("Vaktmästaren",["Jaså, han tänker läsa hela stenen nu? Bra. Kortet visar hur runorna låter, och på avritningen syns de som regnat bort. Båda är inlåsta i sakristian.",
+      "Vill du veta vem som har lånat något? Lånekortet ligger på en låda vid koret, på södra sidan. Vi skriver upp till och med vem som lånar en skruvmejsel."]);
+    else if(st===1)say("Vaktmästaren",["Hälsade han så? Då är vi sams igen. Och nu tänker han läsa hela stenen? Bra. Kortet visar hur runorna låter, och på avritningen syns de som regnat bort. Båda är inlåsta i sakristian.",
       "Vänta nu. <i>Han sticker ett finger genom ett hål i fickan.</i> Hela knippan är borta! Jag hade den när jag öppnade åt muraren. Sedan cyklade jag hit. Hittar du den får du låna nyckeln."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
     else if(st===2)say("Vaktmästaren",["Jag steg av cykeln för att hjälpa muraren med en säck. Han var den siste jag talade med."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
       "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det."],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
     else if(st===4)say("Vaktmästaren",["Lådnyckeln? Jag har en minnesregel för den. Där tiden står still.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
-    else if(st<7)say("Vaktmästaren",["Stenen hittade man inne i en vägg en gång i tiden, gömd under putsen. Tänk att den fick sitta där så länge."]);
+    else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
     const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
-    const clue=st===2?"Vaktmästaren? Jag hörde något skramla när han klev ner. Titta i gruset runt hörnet.":"Svalorna är tillbaka. Då vet man att det är sommar.";
+    const clue=st===2?"Vaktmästaren? Jag hörde något skramla när han klev av cykeln. Titta i gruset runt hörnet.":"Svalorna är tillbaka. Då vet man att det är sommar.";
     if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
-      "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har letat i trettio år.",
+      "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har undrat i trettio år.",
       "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
       witnesses([["Räck honom pennan",()=>{S.beam=3;save();ui()}]]));
     else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."],witnesses([["Tack",null]]));
@@ -1711,7 +1711,7 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
         ],null,"clockKey");
       }]
     ]);break;
-  case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst. Den lilla nyckeln sitter inte på vaktmästarens knippa.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Han sa att han gömt den ”där tiden står still”."]);
+  case "lada":if(!f.lkey)say("Skrivbordslådan",["Lådan är låst, och ingen av dina nycklar passar.",S.inquiry?.help?"I dammet på skivan går det att läsa tre ord. ”Tiden står still.”":"Vaktmästaren sa att han gömt lådnyckeln ”där tiden står still”."]);
     else {
       const first=!f.lada;
       if(first){f.lada=1;f.covered=true;S.inv=S.inv.filter(x=>x!=="lkey");done()}
