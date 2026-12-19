@@ -357,9 +357,16 @@ def investigation(page, url):
         try {
             tick();
             const open=skin.morphTargetInfluences[0];
+            const pose=g.IT.elsa.obj.userData.rig.dialogue;
+            const startArm=pose.arm;
+            sample=1;
+            tick();
+            const lifted=pose.arm;
             sample=3.15;
             tick();
-            return open>.8 && skin.morphTargetInfluences[0]===0;
+            return open>.8 && skin.morphTargetInfluences[0]===0
+                && lifted>startArm && pose.arm<lifted && pose.pitch>0
+                && g.player.userData.rig.dialogue!==null;
         } finally {delete audio.currentTime}
     }""")
     page.get_by_text("Är du lärarinna?", exact=True).tap()

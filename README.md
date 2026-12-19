@@ -102,6 +102,7 @@ python blender/packa.py hero.js hero.glb
 Kör `node tests/camera.js` för att testa styrning och muslås med simulerade tangenttryck och musrörelser.
 Kör `node tests/walk.js` för att kontrollera passagerna vid koret, vägen runt kyrkan och kollisioner vid hörn. Uppdatera `churchFootprint()` i `assets/walk.js` när väggarna i Blender flyttas.
 Kör `node tests/stride.js` för att kontrollera fotisättning, armrörelser och lyktgrepp under gång och löpning.
+Kör `node tests/dialogue.js` för att testa gester, lyssnande och minskad rörelse.
 
 ## Webbläsartester
 

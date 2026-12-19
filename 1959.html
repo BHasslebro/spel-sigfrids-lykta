@@ -441,7 +441,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/kyrkbacken.js"></script>
-<script src="assets/characters.js?v=3"></script>
+<script src="assets/characters.js?v=4"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -1052,7 +1052,7 @@ function syncGreeting(){
   else if(!greeting.ended)greeting.play().catch(()=>{});
 }
 let dlgOpen={free:true},lineStarted=0,inspectStarted=0;
-function say(who,lines,end,onLine,view=""){
+function say(who,lines,end,onLine,view="",cues={}){
   inquiry.stopThought();
   releaseKeys();Lykta.play([440],.024);
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
@@ -1078,6 +1078,8 @@ function say(who,lines,end,onLine,view=""){
   };
   function show(){
     lineStarted=performance.now();box.scrollTop=0;
+    dlgOpen.index=i;
+    dlgOpen.cue=cues[i];
     if(view==="memory"){
       if(i>0&&!remembering)remember();
       if(i===0&&remembering)returnToTown();
@@ -1207,7 +1209,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     if(st===0)say("Vaktmästaren",["Arkitekten tror att jag ringde för att stoppa honom. Hur skulle det gå till? Kläppen ligger på verkstaden.",
       "Vill du veta vem som har lånat något? Lånekortet ligger på en låda vid koret, på södra sidan. Vi skriver upp till och med vem som lånar en skruvmejsel."]);
     else if(st===1)say("Vaktmästaren",["Hälsade han så? Då är vi sams igen. Och nu tänker han läsa hela stenen? Bra. Kortet visar hur runorna låter, och på avritningen syns de som regnat bort. Båda är inlåsta i sakristian.",
-      "Vänta nu. <i>Han sticker ett finger genom ett hål i fickan.</i> Hela knippan är borta! Jag hade den när jag öppnade åt muraren. Sedan cyklade jag hit. Hittar du den får du låna nyckeln."],[["Jag letar",()=>{S.st=2;save();ui()}]]);
+      "Vänta nu. <i>Han sticker ett finger genom ett hål i fickan.</i> Hela knippan är borta! Jag hade den när jag öppnade åt muraren. Sedan cyklade jag hit. Hittar du den får du låna nyckeln."],[["Jag letar",()=>{S.st=2;save();ui()}]],null,"",{1:"pocket"});
     else if(st===2)say("Vaktmästaren",["Jag steg av cykeln för att hjälpa muraren med en säck. Han var den siste jag talade med."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
@@ -1221,11 +1223,11 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
       "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har undrat i trettio år.",
       "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
-      witnesses([["Räck honom pennan",()=>{S.beam=3;save();ui()}]]));
+      witnesses([["Räck honom pennan",()=>{S.beam=3;save();ui()}]]),null,"",{1:"roof"});
     else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."],witnesses([["Tack",null]]));
     else if(S.beam===3)say("Muraren",[clue,"Min pojk har redan satt upp svalan över sängen."],witnesses([["Tack",null]]));
     else say("Muraren",[clue,"Du som har ögonen med dig … Min far lagade taket här. Där uppe på nocken ska det finnas ett märke efter honom. Vill du leta?"],
-      witnesses([["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]));
+      witnesses([["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]),null,"",{1:"roof"});
   }
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
   else if(k==="door"){
@@ -1476,6 +1478,11 @@ function stageBell(shot,t,cam,speech=null){
       if(!r)continue;
       const direction=actor===arch?1:-1;
       r.head.rotation.x+=direction*.14;
+      if(actor!==pos&&!Summer.reduced.matches){
+        const reaction=THREE.MathUtils.smoothstep(t,.45,1.1)-THREE.MathUtils.smoothstep(t,1.1,1.95);
+        r.head.rotation.z+=direction*.09*reaction;
+        r.eyebrow.position.y+=.008*reaction;
+      }
       r.head.rotation.y=direction*(.19+.45*Math.abs(r.head.rotation.y));
     }
     const rig=pos.userData.rig;
@@ -2028,14 +2035,17 @@ function loop(now){
   }
   inquiry.dedication.animate(now);
   inquiry.walk(dt,blocked||pendingAct==="elsa"||mystery.target()==="elsa");
+  const speaker=$("dlg").hidden?null:IT[talkTo]?.obj;
+  const voiced=speaker===inquiry.elsa&&dlgOpen.greeting&&!greeting.paused;
+  const lineTime=voiced?greeting.currentTime:Math.max(0,now-lineStarted)/1000;
+  const pause=voiced&&((lineTime>3.10&&lineTime<3.33)||(lineTime>3.56&&lineTime<3.73));
   for(const actor of [player,arch,vakt,murare,inquiry.elsa]){
-    const chatting=actor===IT[talkTo]?.obj&&!$("dlg").hidden;
-    const voiced=chatting&&dlgOpen.greeting&&!greeting.paused;
-    const elapsed=voiced?greeting.currentTime:Math.max(0,now-lineStarted)/1000;
-    const pause=voiced&&((elapsed>3.10&&elapsed<3.33)||(elapsed>3.56&&elapsed<3.73));
-    Characters.animate(actor,now,dt,chatting,elapsed,false,voiced?(pause?0:5.32):undefined);
+    const chatting=actor===speaker;
+    Characters.animate(actor,now,dt,chatting,lineTime,false,voiced?(pause?0:5.32):undefined,true);
+    const partner=chatting?player:actor===player&&speaker?.userData.rig?speaker:null;
+    Characters.converse(actor,partner,dt,lineTime,dlgOpen);
     if(voiced&&actor===inquiry.elsa&&actor.userData.rig&&!Summer.reduced.matches)
-      actor.userData.rig.mouth.scale.y=1+2.25*elsaSpeech(elapsed);
+      actor.userData.rig.mouth.scale.y=1+2.25*elsaSpeech(lineTime);
   }
   for(const actor of [player,inquiry.elsa,arch,vakt])actor.userData.poseModel?.();
   // personer vänder sig mot spelaren när den är nära
