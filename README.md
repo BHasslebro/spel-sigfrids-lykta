@@ -60,7 +60,7 @@ Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en
 Gå med WASD, piltangenterna eller styrspaken. Dra för att vrida kameran och nyp eller rulla för att zooma. E, mellanslag eller Enter pratar och väljer. L lyfter lyktan, R centrerar kameran och J öppnar dagboken. Akt 1 går från vassen till Unamans syn vid sjön. Den innehåller klockspelet med två korta slag och ett långt, och sökandet efter Sunamans fyra toner.
 
 - `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
-- `assets/varend-rig.js` poserar de riggade figurerna och klär dem i dräkter. Gunnar, bröderna, Vinaman och Åsa är tills vidare omfärgade varianter av Tykes och sommarhjälpens modeller.
+- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
 - `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet.
 
 ## Fler äventyr

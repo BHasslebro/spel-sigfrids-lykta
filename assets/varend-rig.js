@@ -53,6 +53,7 @@ const Rig=(()=>{
   }
 
   /* opts: height i meter, rest = modellens höjd i T-pose, mouth = munnens höjd i modellens enheter,
+     face = käkens skala mot Tykes modell (1 för modeller som är ungefär en enhet höga),
      recolor = färgregler, robe = {color,...} fäst vid höften, scarf = färg på huvudduk. */
   function actor(model,opts){
     const root=new THREE.Group();root.name=opts.name||'Figur';
@@ -73,11 +74,11 @@ const Rig=(()=>{
     // Käke som följer talets styrka, samma metod som för figurerna i kapitel 1.
     if(opts.mouth){
       const geo=skin.geometry,verts=geo.attributes.position,jaw=new THREE.BufferAttribute(new Float32Array(verts.count*3),3);
-      const m=opts.mouth,bell=x=>Math.exp(-x*x);
+      const m=opts.mouth,k=opts.face??1,bell=x=>Math.exp(-x*x);
       for(let i=0;i<verts.count;i++){
         const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i);
-        if(z>(opts.mouthZ??.03)&&Math.abs(x)<.05&&y>m-.045&&y<m+.006)
-          jaw.setY(i,-.006*bell(x/.024)*S(m+.006-y,0,.02));
+        if(z>(opts.mouthZ??.03)&&Math.abs(x)<.05*k&&y>m-.045*k&&y<m+.006*k)
+          jaw.setY(i,-.006*k*bell(x/(.024*k))*S(m+.006*k-y,0,.02*k));
       }
       geo.morphTargetsRelative=true;geo.morphAttributes.position=[jaw];skin.updateMorphTargets();
     }

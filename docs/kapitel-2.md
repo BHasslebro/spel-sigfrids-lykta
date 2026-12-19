@@ -27,9 +27,36 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 Akt 1 är spelbar i [1008.html](../1008.html), från vassen till Unamans syn. Akt 2–4 och epilogen är ännu inte byggda. Efter akt 1 berättar en ruta vad som väntar i akt 2.
 
 - **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
-- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa är tills vidare omfärgade varianter av Tykes och sommarhjälpens modeller, med egna dräkter, längder och poser. Egna modeller kan tas fram med Meshy på samma sätt som Tyke.
+- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
 - **Röster.** Berättaren, Tyke och lyktbärarens tankar är röstsatta, se [Inspelat för akt 1](#inspelat-för-akt-1). Gunnar, Unaman, Sunaman, Vinaman, Åsa och Uno visas som text tills deras röster är valda.
 - **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Akt 2–4 kan lägga till fälten som föreslås under *Nya spelmoment*.
+
+### Figurernas modeller
+
+De fem figurerna togs fram som Tyke i kapitel 1, men med fingerben:
+
+- en referensbild i T-pose med Nano Banana 2 Lite
+- en modell med T3 Preview, 15 000 trianglar som mål, och textur med N1
+- en riggkontroll
+- riggning med Mixamo-skelettet och fingerben
+
+Varje figur kostade 29 Meshy-krediter, totalt 145. Riggningen fick figurens längd i meter, så modellerna är i meter och står i T-pose.
+
+`models/*.glb` är Meshys riggade export med 13 600–14 600 trianglar. Texturen är krympt till 1024 × 1024 pixlar, JPEG med kvalitet 92. De inbäddade versionerna ligger i `models/varend.js`, som bara `1008.html` laddar.
+
+| Figur | Längd | Referens | Modell | Riggkontroll | Riggning |
+|---|---:|---|---|---|---|
+| Gunnar | 1,80 m | `01a28f8b-ba8f-7399-9196-43d4a0c7186d` | `01a28f8c-6d66-7018-9f00-6a844d347d10` | `01a28f8d-ca06-7518-bdb6-5e79bc284ab2` | `01a28f8e-bea5-71b2-acee-bd6d7c888c06` |
+| Unaman | 1,80 m | `01a28f8b-c167-7134-a277-1b2be92a3d4c` | `01a28f8c-996e-7110-b75e-e909fcd89428` | `01a28f8d-dddf-7393-8a4c-d07e6bb26de8` | `01a28f8e-d13b-7788-9e2e-aa4dd6660917` |
+| Sunaman | 1,76 m | `01a28f8b-c85f-7723-b586-cfe7f7180938` | `01a28f8c-a19e-762d-9629-36bdaca21a31` | `01a28f8d-e0ee-7279-b49d-e667044822cf` | `01a28f8e-e74a-709b-9be4-c0be33ecee4b` |
+| Vinaman | 1,60 m | `01a28f8b-ceb7-73c1-8eb2-c050004464c5` | `01a28f8c-a978-7304-839e-5cbd182b40ff` | `01a28f8d-e444-73d9-9d95-7d296edd32d0` | `01a28f8e-fa28-76eb-b6a6-acad9199c030` |
+| Åsa | 1,38 m | `01a28f8b-d647-741c-abaf-3e753b36d00e` | `01a28f8c-b1ec-7669-b671-da535206bf7d` | `01a28f8d-e793-7579-be94-a138d7ce0223` | `01a28f8f-0dd4-774b-b064-428b9d1d7af2` |
+
+Rollistan `CAST` i `assets/varend.js` anger modellens höjd (`rest`), munnens höjd (`mouth`) och hur långt fram i ansiktet käken börjar (`mouthZ`). Alla mått är i meter. `face` skalar käkrörelsen från Tykes modellenheter till meter. Unamans skelett har några extra ben för korset, som spelet inte använder. Byter du en modell måste munnens läge mätas om. Kör sedan:
+
+```bash
+python3 blender/packa.py varend.js gunnar.glb unaman.glb sunaman.glb vinaman.glb asa.glb
+```
 
 ## Lyktans regler
 

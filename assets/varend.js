@@ -81,21 +81,13 @@ const candleGlows=world.candles.map(p=>{const g=glow(.35,0xffd08a,.9);g.position
 // ---------- figurerna ----------
 const CAST={
   player:{name:'Du',model:'hero.glb',rest:.9995,height:1.71,mouth:.861},
-  gunnar:{name:'Gunnar',model:'tyke.glb',rest:.96045,height:1.8,mouth:.79,mouthZ:.05,
-    recolor:[{hue:.02,range:.06,minS:.35,minL:.08,maxL:.6,mid:.3,to:'#3d5f86',contrast:.9}]},
+  // Egna Meshy-modeller i meter, se docs/kapitel-2.md. face skalar käkens mått från Tykes modellenheter.
+  gunnar:{name:'Gunnar',model:'gunnar.glb',rest:1.8,height:1.8,mouth:1.594,mouthZ:.074,face:1.87},
   tyke:{name:'Tyke',model:'tyke.glb',rest:.96045,height:1.78,mouth:.79,mouthZ:.05},
-  unaman:{name:'Unaman',model:'tyke.glb',rest:.96045,height:1.8,mouth:.79,mouthZ:.05,
-    recolor:[{hue:.02,range:.06,minS:.35,minL:.08,maxL:.6,mid:.3,to:'#2b2622',contrast:.7}],
-    robe:{color:0x2e2823,length:.93,hem:.36}},
-  sunaman:{name:'Sunaman',model:'hero.glb',rest:.9995,height:1.76,mouth:.861,
-    recolor:[{hue:.12,range:.07,minS:.4,mid:.55,to:'#e8dfcb',contrast:.7},{hue:.6,range:.08,minS:.2,mid:.25,to:'#d9cfb8',contrast:.6}],
-    robe:{color:0xe3d9c2,length:.98,hem:.38}},
-  vinaman:{name:'Vinaman',model:'hero.glb',rest:.9995,height:1.6,mouth:.861,
-    recolor:[{hue:.12,range:.07,minS:.4,mid:.55,to:'#9c7a52',contrast:.8},{hue:.6,range:.08,minS:.2,mid:.25,to:'#6c5a44',contrast:.6}],
-    robe:{color:0x8a6c49,length:.86,hem:.33}},
-  asa:{name:'Åsa',model:'hero.glb',rest:.9995,height:1.38,mouth:.861,
-    recolor:[{hue:.12,range:.07,minS:.4,mid:.55,to:'#5d7d3d',contrast:.8},{hue:.6,range:.08,minS:.2,mid:.25,to:'#5d7d3d',contrast:.6}],
-    robe:{color:0x58753a,length:.76,hem:.3},scarf:0xe9dcc0}
+  unaman:{name:'Unaman',model:'unaman.glb',rest:1.8,height:1.8,mouth:1.584,mouthZ:.09,face:1.87},
+  sunaman:{name:'Sunaman',model:'sunaman.glb',rest:1.76,height:1.76,mouth:1.558,mouthZ:.108,face:1.83},
+  vinaman:{name:'Vinaman',model:'vinaman.glb',rest:1.6,height:1.6,mouth:1.391,mouthZ:.08,face:1.67},
+  asa:{name:'Åsa',model:'asa.glb',rest:1.38,height:1.38,mouth:1.185,mouthZ:.089,face:1.44}
 };
 const people={};
 const order=['player','gunnar','tyke','unaman','sunaman','vinaman','asa'];

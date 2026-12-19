@@ -1,11 +1,12 @@
 """Packar .glb-filer till en .js-fil (base64), eftersom artefaktsidan inte serverar .glb.
 
-Kör:  python blender/packa.py                         -> models/modeller.js med alla utom 1959-filerna
+Kör:  python blender/packa.py                         -> models/modeller.js med alla utom figurerna och 1959-filerna
       python blender/packa.py modeller1959.js a.glb b.glb  -> bara de angivna filerna
 """
 import base64, glob, json, os, sys
 root = os.path.join(os.path.dirname(__file__), "..", "models")
-ONLY_1959 = {"stallning.glb", "putshus2.glb", "putshus3.glb", "trahus.glb", "bibliotek.glb", "person.glb", "bil.glb", "elsa.glb", "murare.glb", "arch.glb", "vakt.glb", "hero.glb", "tyke.glb"}
+ONLY_1959 = {"stallning.glb", "putshus2.glb", "putshus3.glb", "trahus.glb", "bibliotek.glb", "person.glb", "bil.glb", "elsa.glb", "murare.glb", "arch.glb", "vakt.glb", "hero.glb", "tyke.glb",
+             "gunnar.glb", "unaman.glb", "sunaman.glb", "vinaman.glb", "asa.glb"}
 if len(sys.argv) > 2:
     out, files = sys.argv[1], [os.path.join(root, f) for f in sys.argv[2:]]
 else:
