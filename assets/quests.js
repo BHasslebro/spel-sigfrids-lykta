@@ -35,11 +35,11 @@ function mainStory(s){
   if(s.st===7&&!s.reply)return chapter('Vem svarade från tornet?','ladder','Stegen vid sydvästra hörnet leder upp till lyktan.');
   const answer={school:'Jag lovade att barnen skulle läsa namnet.',whisper:'Vi viskade namnet tillsammans.',
     bird:'Jag berättade hur länge muraren letat efter sin fars svala.',boat:'Jag visade honom de tre lågorna på teckningen.'};
-  event('Vid sjön','I lyktans sken mötte jag Tyke. Han undrade vem som skulle säga Gunnars namn när han själv var borta. '+(answer[s.reply]||'Jag läste namnet högt för honom.')+' Arkitekten har fortfarande den gamla skylten.');
+  event('Vid sjön','I lyktans sken mötte jag Tyke. Han hade lovat att Gunnars namn skulle höras vid sjön så länge stenen gick att läsa. '+(answer[s.reply]||'Jag läste namnet högt för honom.')+' Arkitekten har fortfarande den gamla skylten.');
   if(s.st===7)return chapter('Berätta för arkitekten','arch','Arkitekten väntar vid ställningen på kyrkans södra sida.');
   event('Den sista raden','Jag visade arkitekten ordet ”efter”. Han ville stryka Tyke, men vi hittade ett sätt att behålla båda namnen.');
   event('Nästa morgon','På skylten står det ”Till minne av Gunnar, Grims son”. Under namnet lade arkitekten till en rad. ”Stenen restes av Tyke.”'+
-    (c.helpFrom===8?'':c.choice==='class'?' En flicka i fyran läste båda raderna högt.':c.choice==='quiet'?' Någon lämnade blommor där före gryningen. Tidningen nämnde aldrig vem som ringde.':''));
+    (c.helpFrom===8?'':c.choice==='class'?' En av Elsas elever läste båda raderna högt.':c.choice==='quiet'?' Någon lämnade blommor där före gryningen. Tidningen nämnde aldrig vem som ringde.':''));
   return chapter('Namnet är räddat',null,'');
 }
 

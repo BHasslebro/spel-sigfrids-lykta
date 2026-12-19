@@ -298,11 +298,24 @@ const Characters=(()=>{
         pitch+=.075*pause;
         arm=.78*emphasis+(line.greeting?.52*beat(t,3.82,5.25):0);
         brow=emphasis;
+        // Eleven drar i ärmen. Elsa sänker sedan rösten när hon citerar henne.
+        if(line.clip==='elsa-elev'){
+          pitch+=.19*beat(t,4.8,7.6);
+          tilt-=.1*beat(t,7.6,11);
+        }
+        if(line.clip==='elsa-spik')pitch+=.23*beat(t,5.55,7.85);
+        if(line.clip==='elsa-ljus')pitch-=.23*beat(t,2.1,4.7);
       }else if(role==='arch'){
         // Kasta en blick på ritningen i höger hand.
         arm=emphasis;
         yaw-=.23*emphasis;
         pitch+=.21*emphasis+.065*answer;
+        if(line.clip==='arch-namn'){
+          pitch-=.23*beat(t,4.3,7.2);
+          tilt-=.06*beat(t,8.85,10.55);
+        }
+        if(line.clip==='arch-efter')arm+=.55*beat(t,2.85,4.75);
+        if(line.clip==='arch-gunnar')tilt+=.1*beat(t,4.35,7.2);
         brow=answer;
       }else if(role==='vakt'){
         const pocket=line.cue==='pocket'?beat(t,.15,1.9):0;
@@ -313,9 +326,13 @@ const Characters=(()=>{
         tilt=.08*answer;
       }else if(mason){
         const roof=line.cue==='roof'?beat(t,.42,2.45):0;
+        if(line.clip==='murare-grus'){
+          yaw-=.32*beat(t,3.8,6.7);
+          arm=.7*beat(t,4,6.6);
+        }
         pitch-=.67*roof;
         yaw-=.28*roof;
-        arm=.65*emphasis+.48*roof;
+        arm+=.65*emphasis+.48*roof;
         brow=roof;
       }
     }
