@@ -4,7 +4,8 @@ const Saves=(()=>{
   function slot(id){
     const suffix=id===1?'':'-'+id;
     return {id,key:base+suffix,album:'sigfrid-film-v1'+suffix,
-      url:id===1?'1959.html':'1959.html?spel='+id};
+      url:id===1?'1959.html':'1959.html?spel='+id,
+      next:id===1?'1008.html':'1008.html?spel='+id};
   }
   function list(){
     const games=[];
@@ -15,7 +16,7 @@ const Saves=(()=>{
         const game=slot(Number(match[1]||1));
         const s=Lykta.read(key);
         if(game.key===key&&Number.isInteger(s?.st)&&s.st>=0&&s.st<=8&&Array.isArray(s.inv)){
-          games.push({...game,stage:s.st});
+          games.push({...game,stage:s.st,k2:Number.isInteger(s.k2?.steg)?s.k2.steg:0});
         }
       }
     }catch{} // Privat läge kan blockera åtkomst till lagringen.

@@ -54,6 +54,8 @@
 <dialog id="modes" aria-labelledby="more">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
   <h2 id="more">Fler äventyr</h2>
+  <a class="adventure" id="chapter2" data-icon="lamp" aria-disabled="true"><span>Ljuset över sjön<small>Kapitel 2 · Värend 1008</small></span><i data-icon="next"></i></a>
+  <p id="chapter2Text">Låses upp när namnet i stenen är räddat. Lyktan för dig tusen år bakåt, till Sigfrids systersöner vid sjön.</p>
   <a class="adventure" href="tidsresan.html" data-icon="map"><span>Växjö genom tiden<small>1844–2000 · Tio gåtor i 3D</small></span><i data-icon="next"></i></a>
   <p>Vrid staden, välj platsnamn och följ lyktan genom tio historiska kartor.</p>
   <a class="adventure" href="wexio-2d.html" data-icon="mail"><span>Stadens bud<small>Fyra epoker · Kartspel i 2D</small></span><i data-icon="next"></i></a>
@@ -113,8 +115,16 @@ function resumeLabel(){
   const saves=Saves.list();
   fresh.hidden=!saves.length;
   start.querySelector('span').textContent=!saves.length?'Starta äventyret':
-    saves.length===1&&saves[0].stage===8?'Utforska vidare':'Fortsätt äventyret';
-  start.href=saves[0]?.url||'1959.html';
+    saves.length===1&&saves[0].stage===8&&!saves[0].k2?'Utforska vidare':'Fortsätt äventyret';
+  const later=saves[0]?.k2>0;
+  start.href=later?saves[0].next:saves[0]?.url||'1959.html';
+  // Kapitel 2 öppnas från den senaste omgången där namnet är räddat.
+  const ready=saves.find(game=>game.stage===8),chapter2=document.getElementById('chapter2');
+  chapter2.setAttribute('aria-disabled',String(!ready));
+  if(ready)chapter2.href=ready.next;else chapter2.removeAttribute('href');
+  document.getElementById('chapter2Text').textContent=ready?
+    'Lyktan för dig tusen år bakåt, till stranden vid Östrabo. Där väntar Gunnar, Grims son, och Sigfrids tre systersöner.':
+    'Låses upp när namnet i stenen är räddat. Lyktan för dig tusen år bakåt, till Sigfrids systersöner vid sjön.';
   start.onclick=saves.length>1?event=>{event.preventDefault();games.showModal()}:null;
   list.replaceChildren();
   const stages=['Kyrkbacken','Vaktmästaren','Nyckelknippan','Till sakristian','Sakristian',
@@ -122,8 +132,8 @@ function resumeLabel(){
   for(const game of saves){
     const link=document.createElement('a');
     link.className='adventure';
-    link.href=game.url;
-    link.innerHTML=Lykta.icon('play')+'<span>Omgång '+game.id+'<small>'+stages[game.stage]+'</small></span>';
+    link.href=game.k2>0?game.next:game.url;
+    link.innerHTML=Lykta.icon('play')+'<span>Omgång '+game.id+'<small>'+(game.k2>0?'Kapitel 2 · Värend 1008':stages[game.stage])+'</small></span>';
     link.onclick=()=>games.close();
     list.append(link);
   }

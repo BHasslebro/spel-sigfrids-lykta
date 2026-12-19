@@ -277,6 +277,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <button id="mapSide" data-quest="flame">De tre lågorna<small></small></button>
       <button id="mapBeam" data-quest="beam">Svalans märke<small></small></button>
       <button id="mapPress" data-quest="press">Morgondagens tidning<small></small></button>
+      <small id="nextChapter" hidden>Kapitel 2</small>
+      <button id="mapK2" data-quest="k2" hidden>Ljuset över sjön<small></small></button>
     </div>
     <section id="jobDetail">
       <small id="jobType"></small><h2 id="jobName"></h2>
@@ -464,7 +466,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/press.js"></script>
 <script src="assets/repliker.js?v=4"></script>
 <script src="assets/inquiry.js?v=8"></script>
-<script src="assets/quests.js?v=2"></script>
+<script src="assets/quests.js?v=3"></script>
 <script src="assets/mystery.js"></script>
 <script>
 "use strict";
@@ -1192,6 +1194,52 @@ function morning(){
     {sound:"assets/gunnars-vissling.mp3",text:(S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":
     "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt.")+"<br><br><i>Från sjön hörs någon vissla. Fyra toner. Sedan är det tyst. Lyktans handtag blir varmt i din hand.</i>"}],null,null,"morning");
 }
+// ---------- övergången till kapitel 2 ----------
+// Tornklockan slår två korta och ett långt fast kläppen ligger på verkstan.
+function towerBells(){
+  if(!Lykta.sound)return;
+  startAudio();const a=AUD?.ac;if(!a)return;
+  if(a.state==="suspended")a.resume();
+  const out=a.createGain();out.gain.value=.5;out.connect(a.destination);
+  for(const [at,len] of [[0,1.1],[.8,1.1],[1.75,3.4]]){
+    const t=a.currentTime+.15+at;
+    for(const [r,g] of [[.5,1],[1,.8],[1.19,.5],[1.56,.35],[2,.45],[2.51,.2],[3.01,.12]]){
+      const o=a.createOscillator(),v=a.createGain();o.frequency.value=196*r;
+      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.22*g,t+.006);
+      v.gain.exponentialRampToValueAtTime(.0001,t+len*(1.6-r*.25));
+      o.connect(v).connect(out);o.start(t);o.stop(t+len*2);
+    }
+  }
+}
+// Den buren lyktan har ingen låga förrän den tänds av sig själv.
+function lightCarried(){
+  if(carried.userData.lit)return;
+  const flame=lantern.children.find(o=>o.isSprite)?.clone();
+  if(flame){flame.scale.set(.32,.62,1);flame.position.set(0,.1,0);carried.add(flame)}
+  const glow=new THREE.PointLight(0xffb45c,1.4,7,2);glow.position.y=.1;carried.add(glow);
+  carried.traverse(o=>{if(o.material?.color?.getHex?.()===0x677c85)o.material.color.set(0xffffff)});
+  carried.userData.lit=true;
+}
+const chapterTwo=Saves.current.url.replace("1959.html","1008.html");
+function liftLantern(){
+  Lykta.play([294,440,587,740],.05);
+  const veil=document.createElement("div");
+  veil.style.cssText="position:fixed;inset:0;z-index:99;background:#000;opacity:0;transition:opacity 1.4s ease;pointer-events:all";
+  document.body.append(veil);requestAnimationFrame(()=>veil.style.opacity=1);
+  setTimeout(()=>location.assign(chapterTwo),Summer.reduced.matches?200:1500);
+}
+function lanternCall(){
+  const again=S.k2?.steg>0;
+  S.dusk=true;save();ui();lightCarried();
+  const elsa=S.inquiry?.choice&&!again;
+  say("Runstenen",[
+    again?"Runorna glöder röda i skymningen. Lyktans låga lutar mot sjön igen.":
+      "Det har hunnit skymma. Runorna är röda, och Gunnars namn går att läsa ända från grinden.",
+    ...(again?[]:["<i>Då ringer det i tornet. Två korta slag och ett långt.</i><br><br>Men kläppen ligger ju kvar på verkstan.",
+      ...(elsa?["Från skolans trappa hörs Elsa på avstånd. ”Det där var inte jag!”"]:[]),
+      "<i>Lyktan i din hand tänds av sig själv. Lågan lutar mot sjön, fast det är vindstilla.</i>"])
+  ],[["Inte än",null],["Lyft lyktan",liftLantern]],i=>{if(i===1&&!again)towerBells()});
+}
 function correctSign(){
   const ending=S.inquiry?.choice==="class"?"arch-elever":
     S.inquiry?.choice==="quiet"?"arch-tyst":"arch-bild";
@@ -1288,6 +1336,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     else if(st===5)inspect(["Du håller upp avritningen. Efter det första namnet fortsätter runbandet runt hela stenen. Hur mycket hann arkitekten läsa?"],[["Vänta lite",null],["Tyd runorna",openPuz]]);
     else if(st===6)inspect(["<i>Tyke reste denna sten efter Gunnar, Grims son.</i>",
       "På skylten står det alltså vem som reste stenen. Namnet på den han ville minnas har nästan regnat bort. Bredvid stenen står målarens burk med röd färg."],[["Vänta lite",null],["Börja måla",openPaint]]);
+    else if(st===8)lanternCall();
     else inspect(["<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>","<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
   else if(k==="ladder"){startClimb()}
   else if(k==="lantern"&&st===7&&!S.reply){

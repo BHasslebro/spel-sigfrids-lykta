@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ljuset över sjön – Värend omkring år 1008</title>
+<meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Två män heter Gunnar. Sägnen minns den ena. Stenen minns den andra.">
+<link rel="icon" href="assets/lykta.svg">
+<link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/varend.css">
+</head>
+<body class="varend opening">
+<header>
+  <a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
+  <div class="controls">
+    <button class="action" id="journalBtn" data-icon="book" aria-label="Dagbok">Dagbok</button>
+    <button id="audio" class="round" aria-label="Ljudeffekter"></button>
+    <button id="fullscreen" class="round" title="Helskärm" aria-label="Helskärm" data-icon="full"></button>
+  </div>
+</header>
+<main id="fig">
+  <canvas id="cv" tabindex="0" aria-label="Östrabo vid Växjösjön omkring år 1008 i 3D. Gå med piltangenterna eller tryck på marken."></canvas>
+  <div class="era"><b id="eraYear">1008</b><span id="eraText">Värend · Midsommarafton</span></div>
+  <div id="labels"></div>
+  <aside id="tracker" aria-live="polite"><small id="act">Akt 1 · Främlingen med lyktan</small><b id="goal"></b></aside>
+  <button id="center" class="round" aria-label="Centrera kameran bakom figuren" title="Centrera kameran (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/><path d="M12 7l4 10-4-2-4 2z" fill="currentColor" stroke="none"/></svg></button>
+  <button id="raise" class="round" aria-label="Lyft lyktan" title="Lyft lyktan (L)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v3M8 6h8l1 3v8l-2 3H9l-2-3V9z"/><path d="M12 11c-1.5 1.6-1.6 3.4 0 4.6 1.6-1.2 1.5-3 0-4.6Z" fill="currentColor"/></svg></button>
+  <div id="stick" hidden aria-label="Styrspak"><i></i></div>
+  <button class="prompt" id="prompt" hidden><kbd>E</kbd><span id="ptxt"></span></button>
+  <div id="toast" role="status"></div>
+  <div class="shimmer" id="shimmer" hidden><span>1959</span></div>
+  <audio id="lineVoice" preload="none"></audio>
+  <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite">
+    <div class="speechTop"><div class="who" id="who"></div><div id="speechProgress"></div>
+      <button id="speechBack" aria-label="Läs föregående replik" data-icon="back" hidden></button></div>
+    <div class="txt" id="txt"></div><div class="opts" id="opts"></div>
+  </div>
+  <div id="film" hidden>
+    <button class="action" id="skipFilm">Hoppa över ›</button>
+    <button class="action primary" id="playFilm" hidden>▶ Spela inledningen</button>
+    <div class="card" id="filmCard"></div>
+    <p id="filmLine"></p>
+  </div>
+  <div id="fade" hidden></div>
+  <div class="load" id="load"><div><b>Ljuset över sjön</b><span>Dimman lättar …</span></div></div>
+</main>
+
+<dialog id="bellPanel" aria-labelledby="bellTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2 id="bellTitle">Sigfrids klocka</h2>
+  <p id="bellHint">Två korta och ett långt. Tryck kort två gånger och håll sedan kvar.</p>
+  <button id="bellRope" class="bellRope" aria-describedby="bellHint"><span>Dra i repet</span></button>
+  <div id="bellBeats" aria-live="polite"><i></i><i></i><i class="long"></i></div>
+</dialog>
+
+<dialog id="tonePanel" aria-labelledby="toneTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2 id="toneTitle">Sunamans psalm</h2>
+  <p id="toneHint">Lyssna. Svara sedan med kvällens ljud i samma ordning.</p>
+  <div id="toneKeys"></div>
+  <div id="toneDots" aria-hidden="true"></div>
+  <div class="toneRow"><button class="action" id="toneAgain">Sjung igen</button><button class="action" id="toneHelp" hidden>Visa nästa ton</button></div>
+</dialog>
+
+<dialog id="journal" aria-label="Dagbok">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2>Lyktbärarens dagbok</h2>
+  <p id="entry"></p>
+  <p id="journalGoal"></p>
+  <section id="people"><h3>Människorna vid sjön</h3><ul id="cast"></ul></section>
+  <section id="tones" hidden><h3>Kvällens toner</h3><p id="toneList"></p></section>
+  <section class="facts">
+    <h3>Så säger sägnen</h3>
+    <p>Enligt legenden om Sigfrid lämnade den engelske biskopen sina tre systersöner i Värend när han reste till Västergötland för att döpa kung Olof Skötkonung. Unaman var präst, Sunaman diakon och Vinaman subdiakon. Bröderna dödades av en skara värendsbor under ledning av en Gunnar Gröpe.</p>
+    <p>Legenden skrevs ner först på 1200-talet och räknas som en opålitlig källa. Runstenen Sm 10 vid domkyrkan är rest efter en annan Gunnar, Grims son. Att de två var olika män är spelets tolkning.</p>
+    <p class="src">Källor · <a href="https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)" target="_blank" rel="noopener">Sigfrid (missionär)</a> · <a href="https://sv.wikipedia.org/wiki/Unaman,_Sunaman_och_Vinaman" target="_blank" rel="noopener">Unaman, Sunaman och Vinaman</a> · <a href="https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10" target="_blank" rel="noopener">Sm 10</a></p>
+  </section>
+  <section><h3>Styrning</h3>
+    <p>Gå med WASD eller piltangenterna och håll Skift för att springa. E eller mellanslag pratar och undersöker. L lyfter lyktan när den kan visa något. R centrerar kameran. På mobilen drar du nedtill till vänster för att gå och sveper för att se dig omkring. Du kan också trycka på marken eller på en person.</p>
+  </section>
+  <small>Gunnar, Grim, Åsa, Tyke som ung, lyktan och träkyrkans utseende är fritt gestaltade. Sigfrid och hans systersöner finns i legenden. Personerna från 1959 är påhittade.</small>
+  <div class="row"><button class="action" id="replayFilm" data-icon="play">Se inledningen igen</button><button class="action" id="restart">Börja om kapitlet</button><a class="action" id="back1959" href="1959.html" data-icon="church">Kyrkbacken 1959</a></div>
+</dialog>
+
+<dialog id="actEnd" aria-labelledby="endTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <h2 id="endTitle">Slut på akt 1</h2>
+  <p>Unaman har sett karet och de tre ljusen. Han har bestämt sig för att stanna.</p>
+  <p><b>Akt 2 · Vilken Gunnar?</b> är ännu inte byggd. På morgonen sitter en budkavle fastkilad i kyrkdörren …</p>
+  <div class="row"><button class="action primary" id="stayNight">Stanna kvar i natten</button><a class="action" href="index.html">Till menyn</a></div>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="models/tyke.js"></script>
+<script src="models/hero.js"></script>
+<script src="models/modeller1959.js?v=3"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/saves.js"></script>
+<script src="assets/mixamo.js?v=5"></script>
+<script src="assets/lantern.js"></script>
+<script src="assets/summer.js?v=7"></script>
+<script src="assets/repliker.js?v=4"></script>
+<script src="assets/varend-world.js"></script>
+<script src="assets/varend-rig.js"></script>
+<script src="assets/varend.js"></script>
+</body>
+</html>

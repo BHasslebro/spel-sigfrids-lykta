@@ -32,6 +32,8 @@ nav{width:clamp(280px,23.5vw,420px);display:grid;gap:clamp(10px,1.5vh,20px);marg
 .adventure svg{color:var(--gold)}
 .adventure i{margin-left:auto;font-size:15px}
 .adventure+p{font-size:15px;margin:9px 0 24px}
+.adventure[aria-disabled=true]{opacity:.55;cursor:default}
+.adventure[aria-disabled=true]:hover{border-color:var(--border);background:#ffde9a09}
 @media(min-aspect-ratio:21/10){.landscape{background-size:100% auto;background-position:50% 43%}.flame{display:none}}
 @media(max-aspect-ratio:7/5){.landscape{background-size:123% 100%;background-position:78% center}.brand{font-size:7.5vw}main{width:46%}.brand p{font-size:1.35vw}}
 @media(max-aspect-ratio:1/1){

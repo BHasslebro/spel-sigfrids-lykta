@@ -93,25 +93,36 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
         stone:'Sök på utsidan av korets östra vägg. Vänd kameran mot själva runbandet.'}[key]||'',
       log:photos.map(id=>'Fotograferat · '+requests[id])
     };
-    return {main,flame,beam,press,case:Inquiry.job(s)};
+    // Kapitel 2 låses upp när namnet är räddat. Lyktan leder tillbaka till stenen.
+    const went=s.k2?.steg>0;
+    const lantern=s.st===8?{
+      id:'k2',title:'Ljuset över sjön',step:Number(went),done:went,key:went?null:'stone',
+      goal:went?'Lyktan har varit i Värend':'Följ ljuset till stenen',
+      text:went?'Lyktan förde mig till stranden vid Östrabo, år 1008. Där väntade Gunnar i sin båt. Jag kan lyfta lyktan vid stenen igen.':
+        'Vaktmästaren sa att mördarnas ledare i Sigfridslegenden också hette Gunnar. Gunnar Gröpe. Nu brinner lyktan i min hand igen, fast ingen har tänt den. Lågan lutar mot runstenen.',
+      tip:'Runstenen står vid korets östra vägg. Gå dit med lyktan.',
+      log:went?['Lyft lyktan vid stenen']:[]
+    }:null;
+    return {main,flame,beam,press,case:Inquiry.job(s),...(lantern&&{k2:lantern})};
   }
   function focus(){
     const s=state();
     return s.focused??(s.trackFlame?'flame':'main');
   }
   const token=q=>q.id+q.step;
+  const kind=id=>id==='main'?'Huvuduppdrag':id==='k2'?'Kapitel 2':'Sidouppdrag';
   let destination=null;
   function sync(){
     const list=quests(),s=state();
     let active=list[focus()];
     if(active?.done){
-      s.focused=active.id!=='main'&&!list.main.done?'main':'none';
+      s.focused=active.id!=='main'&&!list.main.done?'main':list.k2&&!list.k2.done?'k2':'none';
       save();active=list[focus()];
     }
     if(!active||token(active)!==guide)guide='';
     destination=guide?active.key:null;
     document.body.dataset.track=active?.id||'none';
-    $('mission').textContent=active?(active.id==='main'?'Huvuduppdrag':'Sidouppdrag')+' · '+active.title:'Uppdrag';
+    $('mission').textContent=active?kind(active.id)+' · '+active.title:'Uppdrag';
     $('goal').textContent=active?.goal||(Object.values(list).every(q=>q.done)?'Alla uppdrag slutförda':'Välj uppdrag');
     $('beamNote').textContent=list.beam.text;
     $('beamCard').hidden=!s.beam;
@@ -135,10 +146,13 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     $('tabMap').setAttribute('aria-pressed',String(viewMap));
     for(const button of map.querySelectorAll('[data-quest]')){
       const id=button.dataset.quest,job=list[id];
+      button.hidden=!job;
+      if(!job)continue;
       button.setAttribute('aria-pressed',String(id===selected));
       button.querySelector('small').textContent=job.done?'✓ Slutfört':id===focus()?'◆ Följs':job.step?'Påbörjat':'Tillgängligt';
     }
-    $('jobType').textContent=(selected==='main'?'Huvuduppdrag':'Sidouppdrag')+(q.done?' · Slutfört':'');
+    const head=$('nextChapter');if(head)head.hidden=!list.k2;
+    $('jobType').textContent=kind(selected)+(q.done?' · Slutfört':'');
     $('jobName').textContent=q.title;
     $('jobText').textContent=q.text;
     $('jobGoal').textContent=(q.done?'✓ ':'◇ ')+q.goal;
