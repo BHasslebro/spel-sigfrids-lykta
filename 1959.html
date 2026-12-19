@@ -430,7 +430,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="models/elsa.js"></script>
 <script src="models/murare.js"></script>
 <script src="models/kyrkbacken.js"></script>
-<script src="assets/mixamo.js?v=3"></script>
+<script src="models/hero.js"></script>
+<script src="assets/mixamo.js?v=4"></script>
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
@@ -438,9 +439,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
-<script src="assets/summer.js?v=6"></script>
+<script src="assets/summer.js?v=7"></script>
 <script src="assets/kyrkbacken.js"></script>
-<script src="assets/characters.js?v=2"></script>
+<script src="assets/characters.js?v=3"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -454,7 +455,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/threshold.js?v=2"></script>
 <script src="assets/twilight.js"></script>
 <script src="assets/seals.js"></script>
-<script src="assets/scaffold.js"></script>
+<script src="assets/scaffold.js?v=2"></script>
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
@@ -928,12 +929,12 @@ loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:fal
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};
   for(const [col,x,z,r] of CARS)BLOCK.push(car(col,x,z,r));movingCar=car("#5d2a2a",-120,-52.2,Math.PI/2)},{add:false});
 const castModels={};
-for(const role of ["elsa","murare","arch","vakt"]){
+for(const role of ["elsa","murare","arch","vakt","hero"]){
   loadGLB(role+".glb",sc=>{castModels[role]=sc},{add:false});
 }
 let loaded=false;
 async function ready(){await sm10.ready;
-  for(const [role,model] of Object.entries(castModels))bindMixamo(IT[role].obj,model,role);
+  for(const [role,model] of Object.entries(castModels))bindMixamo(role==="hero"?player:IT[role].obj,model,role,carried);
   loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
@@ -2036,7 +2037,7 @@ function loop(now){
     if(voiced&&actor===inquiry.elsa&&actor.userData.rig&&!Summer.reduced.matches)
       actor.userData.rig.mouth.scale.y=1+2.25*elsaSpeech(elapsed);
   }
-  for(const actor of [inquiry.elsa,arch,vakt])actor.userData.poseModel?.();
+  for(const actor of [player,inquiry.elsa,arch,vakt])actor.userData.poseModel?.();
   // personer vänder sig mot spelaren när den är nära
   for(const n of[arch,vakt]){const dx=player.position.x-n.position.x,dz=player.position.z-n.position.z;if(Math.hypot(dx,dz)<9){let da=Math.atan2(dx,dz)-n.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));n.rotation.y+=da*Math.min(1,dt*4)}}
   if(murare.userData.arms.length){const a=murare.userData.arms,t=now/1000;// stryker bruk på väggen med sleven

@@ -1,7 +1,7 @@
 /* Översätt spelets gång och mimik till Mixamo-skeletten på kyrkbacken. */
-function bindMixamo(actor,model,role){
+function bindMixamo(actor,model,role,carried){
   const u=actor.userData;
-  const mason=role==='murare';
+  const mason=role==='murare',hero=role==='hero';
   let skin;
   model.traverse(o=>{if(o.isSkinnedMesh)skin=o});
   if(!skin||!u.rig)return;
@@ -25,6 +25,7 @@ function bindMixamo(actor,model,role){
   }));
   // Ansiktszoner i respektive modells T-pose.
   const [mouth,eye,brow,scale]={
+    hero:[.861,.901,.91,1.71/.999512],
     elsa:[.827,.8735,.885,1.74/.950684],
     murare:[.813,.861,.875,1.82/.946289],
     arch:[.862,.902,.915,1.88/.999512],
@@ -49,11 +50,12 @@ function bindMixamo(actor,model,role){
     shape((x,y)=>.003*bell((x-.02)/.016)*bell((y-brow)/.007))
   ];
   skin.updateMorphTargets();
-  const face=teacher?elsaFace(skin.material):mason?null:speakerFace(skin.material,mouth,keeper);
+  const face=teacher?elsaFace(skin.material):(mason||hero)?null:speakerFace(skin.material,mouth,keeper);
   // T-posens utsträckning med marginal för gång och utsträckta armar.
   geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.48,0),.7);
   skin.frustumCulled=true;
-  skin.userData.it=role;
+  if(!hero)skin.userData.it=role;
+  const gear=hero?attachGear(actor,carried,find,joint,scale):null;
   if(role==="arch")attachPlans(find,joint,scale);
   const grip=mason?attachTrowel(u.slev,find,joint,scale):null;
   model.scale.setScalar(scale);
@@ -63,17 +65,22 @@ function bindMixamo(actor,model,role){
   u.poseModel=(plastering=false)=>{
     const r=u.rig,h=r.head.rotation,turn=u.body.rotation.y;
     model.position.copy(u.body.position);
-    model.position.y*=.54;
+    if(!hero)model.position.y*=.54;
     model.rotation.y=turn*.35;
-    torso(0,turn*.65);
+    torso(hero?(u.weight||0)*.085:0,turn*.65);
     neck(h.x*.35,h.y*.35,h.z*.35);
     head(h.x*.65,h.y*.65,h.z*.65);
     for(let i=0;i<2;i++){
       const b=sides[i],side=i?-1:1;
-      const leg=u.legs[i].rotation.x*.72,knee=u.knees[i].rotation.x*.72;
+      const stride=hero?1:.72;
+      const leg=u.legs[i].rotation.x*stride,knee=u.knees[i].rotation.x*stride;
       b.thigh(leg);b.knee(knee);b.foot(-.8*(leg+knee));
       const arm=u.arms[i].rotation;
-      if(!teacher){
+      if(hero){
+        const reach=i===1?(carried.visible?.1:.15*Math.max(0,arm.x)):0;
+        b.arm(arm.x,0,-side*(1.36-reach));
+        b.elbow(0,side*u.elbows[i].rotation.x);
+      }else if(!teacher){
         b.arm(arm.x,0,-side*1.35+arm.z);
         b.elbow(0,side*u.elbows[i].rotation.x);
       }else{
@@ -81,6 +88,7 @@ function bindMixamo(actor,model,role){
         b.elbow(0,side*u.elbows[i].rotation.x*.75);
       }
     }
+    if(gear)gear(turn);
     if(grip)grip(u.slev.visible,plastering);
     const weights=skin.morphTargetInfluences;
     weights[0]=(r.mouth.scale.y-1)/2.25;
@@ -239,4 +247,50 @@ function speakerFace(material,mouth,keeper){
       }`);
   };
   return expression;
+}
+
+// Sommarhjälpens väska följer stegen även när den gamla kroppen är dold.
+function attachGear(actor,lamp,find,joint,scale){
+  const body=actor.userData.body,bag=body.userData.bag;
+  const harness=new THREE.Group(),carrier=new THREE.Group();
+  carrier.scale.copy(body.scale);
+  carrier.add(bag);
+  bag.position.set(-.065,.89,-.202);
+  bag.rotation.y=.18;
+  const path=new THREE.CatmullRomCurve3([
+    [-.09,.92,-.17],[-.035,1.1,-.134],[.04,1.225,-.155],[.117,1.335,-.142],
+    [.134,1.382,-.077],[.13,1.382,-.006],[.101,1.34,.073],
+    [.035,1.22,.11],[-.035,1.1,.116],[-.126,.95,.084],[-.18,.92,.014],[-.196,.92,-.171]
+  ].map(p=>new THREE.Vector3(...p)));
+  const strap=new THREE.Mesh(new THREE.TubeGeometry(path,48,.016,8),
+    new THREE.MeshStandardMaterial({color:0x552c1c,roughness:.8}));
+  harness.add(carrier,strap);
+  actor.add(harness);
+
+  const hand=find('RightHand'),pivot=new THREE.Group(),yaw=new THREE.Quaternion();
+  pivot.name='Lyktgrepp';
+  pivot.quaternion.copy(hand.getWorldQuaternion(yaw)).invert();
+  pivot.position.set(-.054,-.014,0).applyQuaternion(pivot.quaternion);
+  pivot.scale.setScalar(1/scale);
+  hand.add(pivot);
+  pivot.add(lamp);
+  lamp.rotation.set(0,0,0);
+  lamp.position.set(0,-1.119*lamp.scale.y,0);
+  const fingers=[];
+  for(const finger of ['Index','Middle','Ring','Pinky']){
+    for(let i=1;i<=3;i++){
+      const name='RightHand'+finger+i;
+      if(find(name))fingers.push(joint(name));
+    }
+  }
+  return turn=>{
+    harness.position.copy(body.position);
+    harness.rotation.y=turn;
+    for(const curl of fingers)curl(0,0,lamp.visible?1.04:.21);
+    if(!lamp.visible)return;
+    // Ringen följer handen, men tyngden drar lyktan lodrätt under greppet.
+    hand.getWorldQuaternion(pivot.quaternion).invert().multiply(actor.getWorldQuaternion(yaw));
+    pivot.rotateX(-turn*1.6);
+    lamp.rotation.x=0;
+  };
 }

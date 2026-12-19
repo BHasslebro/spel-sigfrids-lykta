@@ -206,7 +206,7 @@ const Characters=(()=>{
     for(let i=0;i<2;i++){
       const side=i?-1:1;
       const swing=side*step;
-      const lift=Math.max(0,side*Math.cos(phase))*weight;
+      const lift=Math.max(0,-side*Math.cos(phase))*weight;
       const bend=.045+lift*(run?1.12:.72);
       const thigh=swing*(run?.63:.45)-bend*.46;
       u.legs[i].rotation.x=thigh;

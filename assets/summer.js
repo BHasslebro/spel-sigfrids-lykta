@@ -34,9 +34,19 @@ const Summer = (() => {
     bag.rotation.y=.29;
     p.add(bag);
     const box=(w,h,d,col,x,y,z)=>detail(bag,new THREE.BoxGeometry(w,h,d),col,x,y,z);
-    box(.32,.244,.124,0x552c1c,0,0,0);
-    box(.342,.14,.026,0x93542b,0,.056,-.069);
-    box(.344,.03,.146,0x814420,0,.122,-.006);
+    // Mjukt rundade läderkanter på väskan och locket.
+    function leather(w,h,d,r,color,y,z){
+      const shape=new THREE.Shape(),a=w/2-r,b=h/2-r;
+      shape.moveTo(-a,-b);
+      shape.lineTo(a,-b);shape.lineTo(a,b);shape.lineTo(-a,b);shape.closePath();
+      const geo=new THREE.ExtrudeGeometry(shape,{
+        depth:d-2*r,bevelThickness:r,bevelSize:r,bevelSegments:3
+      });
+      detail(bag,geo.center(),color,0,y,z);
+    }
+    leather(.32,.244,.124,.019,0x552c1c,0,0);
+    leather(.342,.14,.026,.011,0x93542b,.056,-.069);
+    leather(.344,.03,.146,.012,0x814420,.122,-.006);
     for(const x of [-.106,.106]) {
       box(.033,.21,.014,0x402016,x,.003,-.087);
       box(.045,.033,.016,0xe6b760,x,-.026,-.097);

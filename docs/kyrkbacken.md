@@ -144,3 +144,16 @@ Båda modellerna är riggade med Mixamo och fingerben. Referensbilderna skapades
 Spelfilerna använder JPEG i 2048 × 2048 med kvalitet 92 och full färgupplösning. Geometrin och skeletten är oförändrade. Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
 
 `attachPlans` fäster ritningsrullen i arkitektens högra hand. Under grälet styr `stageBell` blickar och gester. `churchDialogue` i `assets/mixamo.js` innehåller ljudstyrkan för varje klipp i 50 ms steg från klippstarten i `assets/summer.js`. Uppdatera tabellen vid ny ljudmix eller ändrade klipptider. Talpauserna följer replikernas tidsgränser. Detta är förenklad mimik utan fonemanalys.
+
+## Sommarhjälpens 3D-modell
+
+Spelaren är 1,71 m lång i scenen. `models/hero.glb` har 13 798 trianglar och en färgtextur på 2048 × 2048 pixlar (JPEG, kvalitet 92, 4:4:4). Packa för offlinebruk med `python blender/packa.py hero.js hero.glb`.
+
+| Steg | Meshy-ID | Beräknade krediter |
+|---|---|---|
+| Referens, Nano Banana 2 Lite | `01a289ab-0966-7310-bd08-36fbaaf6f38e` | 3 |
+| T3 Preview, 15 000 trianglar som mål, N1 | `01a289ac-e6b5-733e-9fdc-514d7c509abc` | 20 |
+| Riggkontroll | `01a289ad-d385-7359-8f64-09359af2e4d4` | 1 |
+| Mixamo med fingerben | `01a289ae-0c47-7054-907d-632ac259a7c3` | 5 |
+
+`Characters.walk` driver ben och armar utifrån tillryggalagd sträcka. `attachGear` i `assets/mixamo.js` flyttar väskan och lyktan från reservfiguren till spelaren. Lyktans vridpunkt ligger i ringen och följer höger hand. Axelremmens mått och handens grepp är anpassade till den här modellen. Klättringen har en separat tecknad figur i `assets/scaffold.js`.
