@@ -170,6 +170,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <div class="hint" id="hint">WASD eller piltangenterna för att gå · <b>F</b> för fri musblick · Esc för att släppa musen · <b>E</b> eller mellanslag: prata och titta. Fungerar också med spelkontroll. Du kan även klicka på marken eller på en person.</div>
     <button class="prompt" id="prompt" hidden><kbd id="pkey">E</kbd><span id="ptxt"></span><span id="stopIcon" aria-hidden="true">×</span></button>
     <audio id="thoughtVoice" preload="none"></audio>
+    <audio id="lineVoice" preload="none"></audio>
     <audio id="elsaGreeting" preload="none" src="assets/elsa-halsning.mp3?v=2"></audio>
     <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite"><div class="speechTop">
       <div class="who" id="who"></div><div id="speechProgress"></div>
@@ -441,7 +442,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/kyrkbacken.js"></script>
-<script src="assets/characters.js?v=4"></script>
+<script src="assets/characters.js?v=5"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -459,8 +460,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/inquiry.js?v=5"></script>
-<script src="assets/quests.js"></script>
+<script src="assets/repliker.js"></script>
+<script src="assets/inquiry.js?v=6"></script>
+<script src="assets/quests.js?v=2"></script>
 <script src="assets/mystery.js"></script>
 <script>
 "use strict";
@@ -1042,14 +1044,28 @@ function collide(p){const r=.45;
 
 // ---------- dialog ----------
 const greeting=$("elsaGreeting");
-function stopGreeting(){
-  greeting.pause();
-  dlgOpen.greeting=false;
+const lineVoice=$("lineVoice");
+function stopSpeech(){
+  dlgOpen.audio?.pause();
+  dlgOpen.audio=null;
 }
-function syncGreeting(){
-  if(!dlgOpen.greeting)return;
-  if(document.hidden||!Lykta.sound)greeting.pause();
-  else if(!greeting.ended)greeting.play().catch(()=>{});
+function syncSpeech(){
+  const audio=dlgOpen.audio;
+  if(!audio)return;
+  if(document.hidden||!Lykta.sound)audio.pause();
+  else if(!audio.ended)audio.play().catch(()=>{});
+}
+function startSpeech(line){
+  stopSpeech();
+  dlgOpen.clip=line.clip;
+  if(dlgOpen.greeting){
+    greeting.currentTime=0;
+    dlgOpen.audio=greeting;
+  }else if(line.clip||line.sound){
+    lineVoice.src=line.sound||"assets/repliker/"+line.clip+".mp3";
+    dlgOpen.audio=lineVoice;
+  }
+  syncSpeech();
 }
 let dlgOpen={free:true},lineStarted=0,inspectStarted=0;
 function say(who,lines,end,onLine,view="",cues={}){
@@ -1058,12 +1074,8 @@ function say(who,lines,end,onLine,view="",cues={}){
   const box=$("dlg"),opts=$("opts"),back=$("speechBack"),progress=$("speechProgress");
   const actor=["arch","vakt","murare","elsa"].includes(talkTo);
   let i=0,seen=-1;
-  stopGreeting();
+  stopSpeech();
   dlgOpen={free:false,greeting:view==="elsaGreeting"};box.hidden=false;
-  if(dlgOpen.greeting){
-    greeting.currentTime=0;
-    syncGreeting();
-  }
   const inspect=view==="inscription";
   if(inspect)inspectStarted=performance.now();
   box.classList.toggle("runeCard",view==="runeCard");
@@ -1073,7 +1085,7 @@ function say(who,lines,end,onLine,view="",cues={}){
   box.classList.toggle("morning",view==="morning");
   box.classList.toggle("tower",view==="tower"||view==="memory");
   const close=()=>{
-    stopGreeting();box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
+    stopSpeech();box.hidden=true;dlgOpen={free:true};back.onclick=null;$("txt").onclick=null;
     ui();
   };
   function show(){
@@ -1085,7 +1097,8 @@ function say(who,lines,end,onLine,view="",cues={}){
       if(i===0&&remembering)returnToTown();
     }
     if(i>seen){seen=i;onLine?.(i)}
-    $("who").textContent=who;$("txt").innerHTML=lines[i];
+    $("who").textContent=who;$("txt").innerHTML=lines[i].text??lines[i];
+    startSpeech(lines[i]);
     progress.replaceChildren();
     progress.hidden=lines.length<2;
     if(!progress.hidden){
@@ -1146,18 +1159,18 @@ function morning(){
   talkTo=null;S.st=8;S.dusk=false;
   Lykta.play([392,494,587,784]);save();ui();
   say("Nästa morgon",[$("entry").textContent,
-    S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":
-    "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt."],null,null,"morning");
+    {sound:"assets/gunnars-vissling.mp3",text:(S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":
+    "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt.")+"<br><br><i>Från sjön hörs någon vissla. Fyra toner. Sedan är det tyst.</i>"}],null,null,"morning");
 }
 function correctSign(){
-  const ending=S.inquiry?.choice==="class"?"Min syster får ta med sig fyran i morgon. Jag vill höra hur det låter när de läser.":
+  const ending=S.inquiry?.choice==="class"?"Min syster får ta med sig sina elever i morgon. Jag vill höra hur det låter när de läser.":
     S.inquiry?.choice==="quiet"?"Om någon på tidningen frågar vem som ringde så säger vi bara att det var tur att vi stannade upp.":
     "När tidningen kommer i morgon får de båda namnen med på bilden.";
   say("Arkitekten",[
-    "<i>Han lägger avritningen bredvid skylten och följer runorna med tummen.</i><br><br>Jag slutade läsa här. Precis före ordet ”efter”.",
-    "”Till minne av Gunnar, Grims son.” Så ska det stå. Men om jag stryker Tyke försvinner ju han i stället.",
+    spoken("arch-efter"),
+    spoken("arch-gunnar")
   ],[["Skriv vem som reste stenen också",()=>say("Arkitekten",[
-    "”Stenen restes av Tyke.” Ja. Håll i den här änden, så målar jag.",
+    spoken("arch-rad"),
     "<i>Ni arbetar tills det skymmer. Han drar en tunn linje under Gunnars namn och skriver dit den sista raden.</i><br><br>"+ending
   ],[["Se skylten nästa morgon",morning]],i=>{if(i===1){S.dusk=true;save()}})]]);
 }
@@ -1185,12 +1198,13 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     const ask=[answers[0],()=>say("Arkitekten",answers.slice(1),[accept],line=>{
       if(line===1&&mystery.count()===3){S.sketch=true;save();ui()}
     })];
-    const lines=st===0?["Du är sommarhjälpen, va? Jag hann slå i en enda spik innan det ringde. Här, läs min skylt.<br><br><i>Till minne av Tyke.</i>",
-      "Tyke är det första namn jag fick fram på stenen. Men när klockan tystnade lyste det i tornet. Där uppifrån hörde jag en man säga ”Fel namn”.",
-      "I morgon kommer tidningen. Innan dess måste vi veta vem stenen restes efter. Vaktmästaren har en avritning och ett runradskort. Kan du läsa resten åt mig?"]:
-      st===1?["Jag tog ner skylten. Vaktmästaren brukar äta sin smörgås i skuggan vid biblioteket. Hälsa att jag är ledsen att jag skrek åt honom."]:
+    const lines=st===0?[
+      spoken("arch-spik","<br><br><i>Till minne av Tyke.</i>"),
+      spoken("arch-namn"),
+      spoken("arch-tidning")]:
+      st===1?["Jag har tagit ner skylten. Fråga vaktmästaren om avritningen. Han brukar äta sin smörgås i skuggan vid biblioteket."]:
       st<4?["Jag vågar inte slå i nästa spik förrän vi har läst hela raden."]:
-      st===4?[S.inquiry?.help?"Har Elsa lånat ut körens nyckel? Då kanske du kan hitta den gamla avritningen.":"Fick du låna nyckeln? Avritningen i sakristian visar stenen innan regnet slet på den."]:
+      st===4?[S.inquiry?.help?"Har du fått låna körens nyckel? I sakristian finns en avritning. Se efter hur långt raden fortsätter efter Tyke.":"Fick du låna nyckeln? Avritningen i sakristian visar stenen innan regnet slet på den."]:
       st===5?["Jag läste det första namnet och lade undan förstoringsglaset. Hur långt fortsätter raden?"]:
       st===6?["Två namn, säger du? Fyll i de slitna tecknen så jag får se var jag läste fel."]:
       st===7?(S.reply?["Där är du ju! Jag hörde dig prata med någon där uppe. <i>Han lägger ifrån sig hammaren.</i><br><br>Har du fått veta vems namn som ska stå här?"]:
@@ -1206,20 +1220,24 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     say("Arkitekten",lines,replies);
   }
   else if(k==="vakt"){
-    if(st===0)say("Vaktmästaren",["Arkitekten tror att jag ringde för att stoppa honom. Hur skulle det gå till? Kläppen ligger på verkstaden.",
-      "Vill du veta vem som har lånat något? Lånekortet ligger på en låda vid koret, på södra sidan. Vi skriver upp till och med vem som lånar en skruvmejsel."]);
-    else if(st===1)say("Vaktmästaren",["Hälsade han så? Då är vi sams igen. Och nu tänker han läsa hela stenen? Bra. Kortet visar hur runorna låter, och på avritningen syns de som regnat bort. Båda är inlåsta i sakristian.",
-      "Vänta nu. <i>Han sticker ett finger genom ett hål i fickan.</i> Hela knippan är borta! Jag hade den när jag öppnade åt muraren. Sedan cyklade jag hit. Hittar du den får du låna nyckeln."],[["Jag letar",()=>{S.st=2;save();ui()}]],null,"",{1:"pocket"});
-    else if(st===2)say("Vaktmästaren",["Jag steg av cykeln för att hjälpa muraren med en säck. Han var den siste jag talade med."]);
+    if(st===0)say("Vaktmästaren",[spoken("vakt-kort"),
+      "Kortet ligger på en låda på södra sidan av koret. Hittar du ett nummer på något som är utlånat, så kan du slå upp det där."]);
+    else if(st===1)say("Vaktmästaren",[spoken("vakt-sak"),spoken("vakt-ficka")],[["Jag letar",()=>{S.st=2;save();ui()}]],null,"",{1:"pocket"});
+    else if(st===2)say("Vaktmästaren",["Jag steg av vid ställningen för att hjälpa muraren med en säck. Fråga honom om han hörde något när jag klev av."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
       "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
       "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det."],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
+    else if(st===4&&S.inquiry?.help)say("Vaktmästaren",[
+      S.inquiry.returned?"Elsa kom förbi med min knippa. Tack för att du hittade den!":
+        S.inquiry.helpFrom===2?"Muraren hittade min knippa i gruset vid ställningen. Det var hål i fickan.":
+        "Jaså, du har körens nyckel? Då kommer du in i sakristian.",
+      "Letar du efter lådnyckeln? Jag gömde den där tiden står still."]);
     else if(st===4)say("Vaktmästaren",["Lådnyckeln? Jag har en minnesregel för den. Där tiden står still.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
     else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
     const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
-    const clue=st===2?"Vaktmästaren? Jag hörde något skramla när han klev av cykeln. Titta i gruset runt hörnet.":"Svalorna är tillbaka. Då vet man att det är sommar.";
+    const clue=st===2?spoken("murare-grus"):"Svalorna är tillbaka. Då vet man att det är sommar.";
     if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
       "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har undrat i trettio år.",
       "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
@@ -1245,7 +1263,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   else if(k==="ladder"){startClimb()}
   else if(k==="lantern"&&st===7&&!S.reply){
     const ending=(reply,words)=>()=>{
-      say("Tyke",[words,"Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”<br><br><i>En svala stryker förbi. Du känner åter den sträva bjälken under handen.</i>"],
+      say("Tyke",[words,"”Jag ska se till att de läser hela raden”, lovar du.<br><br>Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”<br><br><i>En svala stryker förbi. Du känner åter den sträva bjälken under handen.</i>"],
         [["Ta med lyktan ner",()=>{
           returnToTown();S.reply=reply;camT.copy(player.position);save();ui();
           say("Vid stegen",["Gruset knastrar under skorna. Lyktan i din hand har slocknat. Borta vid ställningen står arkitekten med skylten under armen.<br><br><i>”Till minne av Tyke.”</i> Den går fortfarande att ändra."],
@@ -1260,12 +1278,12 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     choices.push(["Läs namnet högt",ending("name","”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han.")]);
     say("Lyktan",["Under lyktan ser du en ring av sot. Precis som på avritningen från 1813. I träet syns två N med en svala emellan. Handtaget är varmt.",
       "Ett hammarslag. Du känner våt sand under fötterna. En man vid stranden hugger den sista runan i Gunnars namn.",
-      "”Gunnar brukade vissla när han rodde. Jag hör det fortfarande när jag går förbi här.”<br><br>Tyke ser på dig. ”Kommer någon att säga hans namn när jag är borta?”"],
+      "”Gunnar brukade vissla när han rodde. Jag lovade honom att hans namn skulle höras här så länge det gick att läsa stenen.”<br><br>Tyke ser på dig. ”Men vem ska säga det när jag är borta?”"],
       choices,null,"memory")}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
   say("Vid koret",[`När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
     "Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”En gång till.”"],
-    [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. Det var härifrån arkitekten hörde rösten."],
+    [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. "+(S.inquiry?.helpFrom===0?"Vem bad dig läsa en gång till?":"Det var härifrån arkitekten hörde rösten.")],
       [["Tillbaka vid stenen",null]],null,"tower")]],null,"inscription")}
 
 // ---------- målning ----------
@@ -1355,7 +1373,7 @@ function ui(){
 $("reset").onclick=()=>{
   if(!confirm("Börja om kapitlet och ta bort fynd och fotografier i den här spelomgången?"))return;
   $("journal").close();returnToTown();stopWalking();if(inSak)exitSak();if(ascent.current)ascent.close();
-  stopGreeting();$("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
+  stopSpeech();$("dlg").hidden=true;dlgOpen={free:true};talkTo=null;
   S={st:0,inv:[],painted:false,solved:0,sak:{}};SAK.visited=false;mystery.reset();DIAL.fill(0);Object.assign(camS,initialCam);save();drawRunes();player.position.set(25,0,15);player.rotation.y=-Math.PI/2+.03;explore.reset();press.reset();inquiry.reset();ui();intro()};
 const marker=document.createElement("button");
 marker.className="lbl now";
@@ -1617,12 +1635,12 @@ function unlockAudio(){
 addEventListener("pointerdown",unlockAudio,{passive:true});
 addEventListener("keydown",unlockAudio);
 document.addEventListener("visibilitychange",()=>{
-  syncGreeting();
+  syncSpeech();
   if(document.hidden){releaseKeys();AUD?.ac.suspend()}
   else if(Lykta.sound)AUD?.ac.resume()
 });
 addEventListener("ljud",()=>{
-  syncGreeting();
+  syncSpeech();
   if(!Lykta.sound){WX.sound=false;AUD?.ac.suspend()}
   else unlockAudio();
   wxUI()
@@ -2036,16 +2054,19 @@ function loop(now){
   inquiry.dedication.animate(now);
   inquiry.walk(dt,blocked||pendingAct==="elsa"||mystery.target()==="elsa");
   const speaker=$("dlg").hidden?null:IT[talkTo]?.obj;
-  const voiced=speaker===inquiry.elsa&&dlgOpen.greeting&&!greeting.paused;
-  const lineTime=voiced?greeting.currentTime:Math.max(0,now-lineStarted)/1000;
-  const pause=voiced&&((lineTime>3.10&&lineTime<3.33)||(lineTime>3.56&&lineTime<3.73));
+  // Ljudets egen klocka stannar vid buffring och vid replikens slut.
+  const voice=dlgOpen.audio;
+  const voiced=speaker&&voice&&Lykta.sound&&(!voice.paused||voice.ended);
+  const lineTime=voiced?voice.currentTime:Math.max(0,now-lineStarted)/1000;
+  const opening=voiced&&!Summer.reduced.matches&&!voice.ended?
+    (dlgOpen.greeting?elsaSpeech(lineTime):speechLevel(repliker[dlgOpen.clip].levels,lineTime)):0;
   for(const actor of [player,arch,vakt,murare,inquiry.elsa]){
     const chatting=actor===speaker;
-    Characters.animate(actor,now,dt,chatting,lineTime,false,voiced?(pause?0:5.32):undefined,true);
+    Characters.animate(actor,now,dt,chatting,lineTime,false,voiced?0:undefined,true);
     const partner=chatting?player:actor===player&&speaker?.userData.rig?speaker:null;
     Characters.converse(actor,partner,dt,lineTime,dlgOpen);
-    if(voiced&&actor===inquiry.elsa&&actor.userData.rig&&!Summer.reduced.matches)
-      actor.userData.rig.mouth.scale.y=1+2.25*elsaSpeech(lineTime);
+    if(voiced&&chatting&&actor.userData.rig)
+      actor.userData.rig.mouth.scale.y=1+2.25*opening;
   }
   for(const actor of [player,inquiry.elsa,arch,vakt])actor.userData.poseModel?.();
   // personer vänder sig mot spelaren när den är nära

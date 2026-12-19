@@ -175,7 +175,11 @@ def investigation(page, url):
         page.evaluate("tick()")
         assert page.locator("#dlg.morning").is_visible()
         assert page.evaluate("g.scene.getObjectByName('Minnestavlan').visible")
-        advance(2)
+        advance()
+        assert "Fyra toner" in page.inner_text("#txt")
+        assert page.eval_on_selector("#lineVoice", "a=>a.src.endsWith('/gunnars-vissling.mp3')")
+        advance()
+        assert page.eval_on_selector("#lineVoice", "a=>a.paused")
 
     def identify():
         page.tap('[data-answer="keeper"]')
@@ -302,6 +306,19 @@ def investigation(page, url):
     identify()
     guide()
     assert "K 17" in page.locator("#txt").inner_text()
+    page.evaluate("document.querySelector('#audio').click()")
+    def playing(clip):
+        page.wait_for_function("""clip=>{
+            const a=document.querySelector('#lineVoice');
+            return a.currentSrc.endsWith('/'+clip+'.mp3') && !a.paused && a.currentTime>.05
+        }""", arg=clip, polling=50)
+    playing("elsa-kort")
+    advance()
+    playing("elsa-elev")
+    page.tap("#speechBack")
+    playing("elsa-kort")
+    page.evaluate("document.querySelector('#audio').click()")
+    assert page.eval_on_selector("#lineVoice", "a=>a.paused")
     advance(6)
     assert page.evaluate("g.S.st===4 && g.S.inquiry.choice==='class' && g.S.focused==='main'")
     guide()
@@ -407,6 +424,24 @@ def investigation(page, url):
     page.get_by_text("Viskar du också hans namn?", exact=True).tap()
     finish_sign(found_keys=True)
     assert page.evaluate("g.S.reply==='whisper' && g.S.st===8")
+
+    # The bell can be solved after the unveiling. The children have not been here yet.
+    page.evaluate("""g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};
+        g.act('elsa')""")
+    advance(3)
+    assert "skylten är rättad" in page.inner_text("#txt")
+    page.get_by_text("Låt klassen visa vad de hittade", exact=True).tap()
+    advance(2)
+    page.evaluate("g.act('elsa')")
+    assert "Efter rasten" in page.inner_text("#txt")
+    advance()
+    for stage, expected in [(0, "körens nyckel"), (2, "Muraren hittade"), (3, "Tack för att du hittade")]:
+        page.evaluate("""stage=>{
+            g.S.st=4;g.S.inquiry={help:true,helpFrom:stage,returned:stage===3};
+            g.act('vakt')
+        }""", stage)
+        assert expected in page.inner_text("#txt")
+        advance(2)
 
 
 def photographer(page, url):

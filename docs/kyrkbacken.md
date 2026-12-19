@@ -164,4 +164,40 @@ Spelaren är 1,71 m lång i scenen. `models/hero.glb` har 13 798 trianglar och e
 
 `say` i `1959.html` kan ta en tabell med gester som sjätte argument. Index börjar på noll. `{1:"pocket"}` får vaktmästaren att titta ner mot fickan på andra sidan i samtalet. `{1:"roof"}` får muraren att lyfta blicken mot taket. En gest följer den sida som visas även när spelaren bläddrar bakåt.
 
-Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Övriga samtal använder tiden sedan repliken visades. I filmens gräl styr `stageBell` lyssnarens reaktion utifrån tiden i respektive klipp. Inställningen för minskad rörelse stänger av de nya gesterna.
+Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Repliker utan inspelat tal använder tiden sedan repliken visades. I filmens gräl styr `stageBell` lyssnarens reaktion utifrån tiden i respektive klipp. Inställningen för minskad rörelse stänger av de nya gesterna.
+
+## Röstsatta samtal efter filmen
+
+17 repliker med Kalle, Brage, Karin och murarens egen röst. Samma röst-ID som i rollistan. ElevenLabs-modellen är `eleven_v4`. Flödet är `SMsiVuuC3tlOvzPfUEGX`. Förhandsberäkningen var totalt 2 027 krediter för två tagningar per replik.
+
+Ändra undertexterna i [manus.json](../assets/repliker/manus.json). Spara ljudfilerna med motsvarande namn i samma katalog och kör `python3 tools/repliker.py` med ffmpeg installerat. Det bygger [repliker.js](../assets/repliker.js) för direkt laddning även från fil. Ljudet läses först när respektive replik visas. Munöppningen följer talenergin mellan 180 och 1 500 Hz i steg om 50 ms. Pauser, betoningar och replikspecifika gester använder samma ljudklocka. Vid omtagning behöver även tidpunkterna i `Characters.converse` kontrolleras.
+
+| Fil utan ändelse | Vald tagning i ElevenLabs |
+|---|---|
+| arch-spik | `7H8LsLkNeb8TAnGQfWzd` |
+| arch-namn | `OUPPD1XHUoP4BOzvApvx` |
+| arch-tidning | `Kmv4zRYJjutUs3Gr4XRJ` |
+| vakt-kort | `JWIyha8clWoVssRPYwrA` |
+| vakt-sak | `aH4cIoEiYRvpOogc4V1u` |
+| vakt-ficka | `7TPjuVXSA3gUNMysp5IJ` |
+| murare-signal | `0Yw3h8rAOv5dlCrxEDU4` |
+| murare-grus | `udnWypvfNMp5vKS2tMX6` |
+| elsa-signal | `6vHFlcqfPqHl25vrq53r` |
+| elsa-kort | `zZwntUCj1jSVUWkQY77p` |
+| elsa-rytm | `BstQInk6luZTKi6R2dDx` |
+| elsa-elev | `3LYjkharSHHDcm3hLzxZ` |
+| elsa-spik | `Cmlnoa0Eti7MByY7xvAB` |
+| elsa-ljus | `yhOyIVriE5KqIjo3oNOz` |
+| arch-efter | `yPB7CNrJmIi3dLdEbwWh` |
+| arch-gunnar | `sW9ZjWVT1o9YHYnkmraz` |
+| arch-rad | `2wY0KMlOgBbJQZwo67VM` |
+
+### Vad spelaren vet
+
+* Arkitekten hörde ”Fel namn” när slagen hade tystnat. Den som gått direkt till Elsa kan missa det samtalet. Den vägen får spelaren själv undra vem som ropar från tornet.
+* Handklockan och lånekortet ger K 17. Muraren och lärarinnan ger signalen. Bara ett av dessa par behövs. Elsas första svar följer det bevis som spelaren faktiskt valde.
+* Har spelaren knippan får Elsa lämna tillbaka den. Har spelaren börjat leta får muraren hitta den. Innan dess känner spelaren bara till körens nyckel.
+* Efter att skylten är klar kan Elsa fortfarande avslöjas. Då beskriver hon ett framtida besök i stället för en uppläsning som aldrig ägde rum.
+* Vid sjön berättar Tyke vad han lovade Gunnar. När skylten rättas blir både den som reste stenen och den som skulle bli ihågkommen nämnda.
+
+[Slutscenens vissling](../assets/gunnars-vissling.mp3) återger de fyra tonerna i sjögåtan i `assets/seals.js`, en oktav högre. Den hörs även om spelaren hoppade över sidospåret. Den är syntetiserad utan rösttjänst och pausas med samma ljudkontroll som replikerna.
