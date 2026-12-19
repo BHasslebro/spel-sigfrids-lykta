@@ -1,10 +1,4 @@
-/* Översätt spelets gång och mimik till Mixamo-skeletten på kyrkbacken. */
-function bindMixamo(actor,model,role,carried){
-  const u=actor.userData;
-  const mason=role==='murare',hero=role==='hero';
-  let skin;
-  model.traverse(o=>{if(o.isSkinnedMesh)skin=o});
-  if(!skin||!u.rig)return;
+function mixamoJoints(model,skin){
   model.updateMatrixWorld(true);
   // Varje ben har egna lokala axlar. Utgå från viloläget i modellens koordinater.
   const find=name=>skin.skeleton.bones.find(b=>b.name.endsWith(name));
@@ -18,6 +12,17 @@ function bindMixamo(actor,model,role,carried){
       bone.quaternion.copy(inverse).multiply(delta).multiply(rest);
     };
   }
+  return {find,joint};
+}
+
+/* Översätt spelets gång och mimik till Mixamo-skeletten på kyrkbacken. */
+function bindMixamo(actor,model,role,carried){
+  const u=actor.userData;
+  const mason=role==='murare',hero=role==='hero';
+  let skin;
+  model.traverse(o=>{if(o.isSkinnedMesh)skin=o});
+  if(!skin||!u.rig)return;
+  const {find,joint}=mixamoJoints(model,skin);
   const neck=joint('Neck'),head=joint('Head'),torso=joint('Spine1');
   const sides=['Left','Right'].map(s=>({
     arm:joint(s+'Arm'),elbow:joint(s+'ForeArm'),thigh:joint(s+'UpLeg'),

@@ -5,7 +5,7 @@ Kör:  python blender/packa.py                         -> models/modeller.js med
 """
 import base64, glob, json, os, sys
 root = os.path.join(os.path.dirname(__file__), "..", "models")
-ONLY_1959 = {"stallning.glb", "putshus2.glb", "putshus3.glb", "trahus.glb", "bibliotek.glb", "person.glb", "bil.glb", "elsa.glb", "murare.glb", "arch.glb", "vakt.glb", "hero.glb"}
+ONLY_1959 = {"stallning.glb", "putshus2.glb", "putshus3.glb", "trahus.glb", "bibliotek.glb", "person.glb", "bil.glb", "elsa.glb", "murare.glb", "arch.glb", "vakt.glb", "hero.glb", "tyke.glb"}
 if len(sys.argv) > 2:
     out, files = sys.argv[1], [os.path.join(root, f) for f in sys.argv[2:]]
 else:

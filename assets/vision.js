@@ -1,5 +1,5 @@
 /* Lyktans minne är en fri gestaltning av berättelsen om Tyke. */
-function createVision({stone, grooves, person, water, glow, wood}) {
+function createVision({stone, grooves, tyke, water, glow, wood}) {
   const scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0xfaa773,.026);
   scene.background=new THREE.Color(0xffcc88);
@@ -74,31 +74,16 @@ function createVision({stone, grooves, person, water, glow, wood}) {
   face.material=face.material.clone();
   face.material.emissive.set(0xffbf55);
   face.material.emissiveMap=grooves;
-  face.material.emissiveIntensity=1.6;
+  face.material.emissiveIntensity=.69;
   scene.add(rune);
-  const tyke=person?.clone();
-  if(tyke){
-    tyke.position.set(-.42,0,-.75);tyke.rotation.y=1.86;
-    tyke.traverse(o=>{
-      if(o.isMesh)o.material=roof;
-      if(['hatt','hatt_kulle','rulle','slips','ansiktsform','sömnad','ögon','ögonbryn','munrörelse'].includes(o.name))o.visible=false;
-      if(['ansikte','nasa','ora-1','ora1'].includes(o.name))o.visible=true;
-    });
-    const hair=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),roof);
-    hair.position.set(0,1.69,-.066);
-    hair.scale.y=1.38;
-    tyke.add(hair);
-    const beard=new THREE.Mesh(new THREE.ConeGeometry(.115,.23,10),roof);
-    beard.position.set(0,1.54,.088);beard.rotation.x=Math.PI;
-    tyke.add(beard);
-    const cloak=new THREE.Mesh(new THREE.CylinderGeometry(.2,.44,1.24,10),roof);
-    cloak.position.set(0,.84,-.09);tyke.add(cloak);
-    scene.add(tyke);
-  }
+  const pose=tyke&&bindTyke(tyke,scene,wood);
+  const fill=new THREE.DirectionalLight(0xfff1de,.64);
+  fill.position.set(-2,3,4);
+  scene.add(fill);
   const foot=new THREE.MeshBasicMaterial({color:0x261d1e,transparent:true,opacity:.58,map:glow,depthWrite:false});
-  for(const x of [-.42,.74]){
+  for(const x of [-.25,.74]){
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3).rotateX(-Math.PI/2),foot);
-    shadow.position.set(x,.012,-.36);scene.add(shadow);
+    shadow.position.set(x,.012,-.72);scene.add(shadow);
   }
   const points=[];
   for(let i=0;i<500;i++)points.push(6*Math.sin(i*22.48),Math.cos(i*13.8)*2.8+2.7,3-i%19);
@@ -107,20 +92,97 @@ function createVision({stone, grooves, person, water, glow, wood}) {
   const sparks=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.084,transparent:true,
     depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(sparks);
-  let previous=0;
-  return (renderer,aspect,t,speaking)=>{
-    // Tyke vänder sig från stenen mot den som lyssnar.
-    const dt=Math.min(.1,Math.max(0,t-previous));
-    previous=t;
-    if(tyke)tyke.rotation.y+=((speaking ? .38 : 1.86)-tyke.rotation.y)*(t?1-Math.exp(-4*dt):1);
-    camera.aspect=aspect;
-    camera.updateProjectionMatrix();
-    const portrait=aspect<.8;
-    chapel.position.x=portrait?-1.65:-3.4;
-    camera.position.set(0,1.4,portrait?7.3:6);
-    camera.lookAt(0,portrait?1.12:1.04,0);
+  return (renderer,aspect,t,clip,voice,freeHeight)=>{
+    pose?.(t,clip,voice);
+    // Centrera mötet i den del av bilden som är fri ovanför dialogrutan.
+    const visible=THREE.MathUtils.clamp(freeHeight,.24,1);
+    const height=Math.max(2.15/aspect,2.28/visible);
+    const distance=height/(2*Math.tan(camera.fov*Math.PI/360));
+    chapel.position.x=aspect<.8?-3.6:-6.4;
+    camera.position.set(.1,1.0,distance-.75);
+    camera.setViewOffset(aspect,1,0,(1-visible)/2,aspect,1);
     sparks.position.set(.22*Math.sin(t*.34),.6*Math.sin(t*.6),.21*Math.sin(t));
-    lamp.intensity=2.2+.22*Math.sin(t*5);
+    lamp.intensity=1.4+.16*Math.sin(t*5);
     renderer.render(scene,camera);
+  };
+}
+
+// Tyke har ett eget Mixamo-skelett. Verktyget följer handens grepp i världskoordinater.
+function bindTyke(model,scene,wood){
+  const skin=model.getObjectByProperty('isSkinnedMesh',true);
+  const {find,joint}=mixamoJoints(model,skin);
+  const spine=joint('Spine1'),head=joint('Head'),neck=joint('Neck');
+  const right=joint('RightArm'),elbow=joint('RightForeArm');
+  const left=joint('LeftArm'),forearm=joint('LeftForeArm');
+  const hand=find('RightHand'),grip=new THREE.Group();
+  grip.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion())).invert();
+  hand.add(grip);
+  const palm=new THREE.Object3D();
+  palm.position.set(-.061,-.032,.003);
+  grip.add(palm);
+  model.name='Tyke';
+  model.scale.setScalar(1.78/.96045);
+  model.position.set(-.25,0,-.75);
+  scene.add(model);
+
+  // Låt underkäke och skägg följa talets styrka utan att dra med näsan.
+  const geo=skin.geometry,verts=geo.attributes.position;
+  const jaw=new THREE.BufferAttribute(new Float32Array(verts.count*3),3);
+  for(let i=0;i<verts.count;i++){
+    const y=verts.getY(i);
+    if(y>.75&&y<.824&&verts.getZ(i)>.05)
+      jaw.setY(i,-.006*Math.exp(-((verts.getX(i)/.035)**2))*THREE.MathUtils.smoothstep(.824-y,0,.026));
+  }
+  // Riggen saknar fingerleder. Böj fingrarna längs en båge runt skaftet.
+  const fingers=new THREE.BufferAttribute(new Float32Array(verts.count*3),3);
+  for(let i=0;i<verts.count;i++){
+    const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i);
+    const length=Math.abs(x)-.436;
+    if(length<=0||Math.abs(y-.738)>.045)continue;
+    const angle=length/.022,radius=y-.714;
+    fingers.setXYZ(i,Math.sign(x)*(Math.sin(angle)*radius-length),
+      radius*(Math.cos(angle)-1),-z*.28*THREE.MathUtils.smoothstep(length,0,.045));
+  }
+  geo.morphTargetsRelative=true;
+  geo.morphAttributes.position=[jaw,fingers];
+  skin.updateMorphTargets();
+
+  const hammer=new THREE.Group();
+  hammer.name="Tykes hammare";
+  const haft=new THREE.Mesh(new THREE.CylinderGeometry(.016,.013,.37,10),
+    new THREE.MeshLambertMaterial({map:wood,color:0xbb804a}));
+  haft.position.y=.095;
+  const iron=new THREE.Mesh(new THREE.BoxGeometry(.145,.065,.068),
+    new THREE.MeshLambertMaterial({color:0x514b47}));
+  iron.position.y=.24;
+  hammer.add(haft,iron);
+  scene.add(hammer);
+  const rest=new THREE.Vector3(-.14,.036,-.32);
+  let prev=null,change=0,from=0,turn=0;
+  return (t,clip,voice)=>{
+    if(clip!==prev){
+      from=turn;change=t;prev=clip;
+    }
+    const age=t-change;
+    const ease=(a,b)=>t?THREE.MathUtils.smoothstep(age,a,b):1;
+    turn=THREE.MathUtils.lerp(from,clip?1:0,ease(0,.92));
+    const home=clip==='tyke-hem',down=home?ease(.05,.85):0;
+    const bow=home?down*(1-ease(.9,1.8)):0;
+    const work=1-turn;
+    const strike=clip||!t?0:1-ease(0,.19);
+    const breath=.014*Math.sin(t*2.7);
+    model.rotation.y=1.81-1.6*turn;
+    spine(.27*work+bow*.96+breath);
+    neck(.13*(1-turn)+.08*bow,-.06*turn);
+    head(.18*(1-turn)+.035*voice+breath,-.085*turn,.042*turn);
+    right(-.66*work-.19-.04*bow,0,1.38);
+    elbow(0,.31+.19*work+.69*strike-.26*bow);
+    left(-.05+breath,0,-1.42);
+    forearm(0,-.18);
+    skin.morphTargetInfluences[0]=t?voice:0;
+    skin.morphTargetInfluences[1]=1-down*.78;
+    palm.getWorldPosition(hammer.position);
+    hammer.position.lerp(rest,down);
+    hammer.rotation.set(1.84*work+1.96*turn-down*.39-strike*1.35,(model.rotation.y-.91*turn)*(1-down),-.08*(1-down),'YXZ');
   };
 }

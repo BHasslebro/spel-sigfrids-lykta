@@ -109,6 +109,7 @@ def fixed_clock(page):
                 super(options);
                 this.render = (scene, camera) => {
                     scene.updateMatrixWorld();
+                    window.renderedScene=scene;
                     camera.updateMatrixWorld();
                 };
             }
