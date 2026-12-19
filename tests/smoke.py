@@ -129,6 +129,14 @@ def investigation(page, url):
             && !actor.userData.body.parent;
     }""")
 
+    assert page.evaluate("""() => {
+        const actor=sigfrid1959.player;
+        const skin=actor.getObjectByProperty('isSkinnedMesh',true);
+        const grip=actor.getObjectByName('Lyktgrepp');
+        return skin && !skin.userData.it && !actor.userData.body.parent
+            && grip.parent.name.endsWith('RightHand') && !grip.children[0].visible;
+    }""")
+
     def resume():
         page.evaluate("""window.g=sigfrid1959; window.time=performance.now();
             window.tick=()=>nextFrame(time+=50);tick()""")
@@ -307,6 +315,11 @@ def investigation(page, url):
     finish_sign(found_keys=False)
     assert page.evaluate("g.S.reply==='school' && g.S.st===8")
     page.evaluate("tick()")
+    assert page.evaluate("""() => {
+        const grip=g.player.getObjectByName('Lyktgrepp'), lamp=grip.children[0];
+        const offset=lamp.getWorldPosition(new THREE.Vector3()).sub(grip.getWorldPosition(new THREE.Vector3()));
+        return lamp.visible && offset.y < -.25 && Math.hypot(offset.x,offset.z)<.04;
+    }""")
     coords = page.evaluate("g.player.position.toArray()")
     teacher = page.evaluate("g.IT.elsa.obj.position.toArray()")
     page.tap("#inventory")

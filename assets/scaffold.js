@@ -195,17 +195,20 @@ function scaffoldArt(canvas){
     const arm=side=>{
       const x=climbing?side*10:air?side*17:-side*wave*11;
       const y=climbing?-43+side*wave*8:air?-36-side*7:-21-Math.abs(wave)*7;
-      limb(0,-35,x*.65-3,climbing?-36:-26,x,y,5,'#e79732');dot(x,y,3,skin);
+      const elbowX=x*.65-3,elbowY=climbing?-36:-26;
+      limb(0,-35,elbowX,elbowY,x,y,4,skin);
+      line(0,-35,elbowX,elbowY,6,'#da8928');
+      dot(elbowX,elbowY,3.3,'#ffbe53');dot(x,y,3,skin);
     };
     arm(-1);
-    poly([[-8,-38],[5,-40],[9,-24],[-8,-21]],'#ffbd39');
+    poly([[-8,-38],[5,-40],[9,-24],[-8,-21]],'#eca035');
     line(5,-38,-8,-24,2.5,wood);
     rect(-13,-29,11,11,'#75361e');rect(-14,-29,12,5,'#ac5325');rect(-9,-25,2,3,honey);
     dot(1,-46,8,skin);dot(8,-45,2,skin);
     if(!climbing)dot(6,-47,1.2,ink);
-    for(const [x,y,r] of [[-5,-46,5],[-5,-51,6],[1,-54,5],[6,-53,4],[9,-52,3]])dot(x,y,r,'#3b1b1b');
-    if(climbing)dot(1,-48,8,'#47201c');
-    line(-5,-56,3,-58,1.3,'#ce703d');rect(-6,-40,12,3,'#b63c22');
+    for(const [x,y,r] of [[-5,-46,5],[-5,-51,6],[1,-54,5],[6,-53,4],[9,-52,3]])dot(x,y,r,'#723721');
+    if(climbing)dot(1,-48,8,'#65301a');
+    line(-5,-56,3,-58,1.3,'#ce703d');rect(-6,-40,12,3,'#ffc460');
     arm(1);g.restore();
   }
   return (c,floor,state)=>{
