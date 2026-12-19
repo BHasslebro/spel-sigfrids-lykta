@@ -305,6 +305,11 @@ const Characters=(()=>{
         }
         if(line.clip==='elsa-spik')pitch+=.23*beat(t,5.55,7.85);
         if(line.clip==='elsa-ljus')pitch-=.23*beat(t,2.1,4.7);
+        if(line.clip==='elsa-koren')arm+=.72*beat(t,1.55,3.8);
+        if(line.clip==='elsa-slag'){
+          tilt-=.08*beat(t,2.1,4.7);
+          pitch-=.15*beat(t,2.5,4.95);
+        }
       }else if(role==='arch'){
         // Kasta en blick på ritningen i höger hand.
         arm=emphasis;
@@ -314,6 +319,9 @@ const Characters=(()=>{
           pitch-=.23*beat(t,4.3,7.2);
           tilt-=.06*beat(t,8.85,10.55);
         }
+        if(line.clip==='arch-torn')pitch-=.39*beat(t,.12,2.65);
+        if(line.clip==='arch-svar')pitch-=.22*beat(t,1.45,4.4);
+        if(line.clip==='arch-kvinna')yaw+=.33*beat(t,.35,2.8);
         if(line.clip==='arch-efter')arm+=.55*beat(t,2.85,4.75);
         if(line.clip==='arch-gunnar')tilt+=.1*beat(t,4.35,7.2);
         brow=answer;
@@ -324,8 +332,20 @@ const Characters=(()=>{
         arm=pocket?0:emphasis;
         brow=answer;
         tilt=.08*answer;
+        if(line.clip==='vakt-nyckel')arm+=.78*beat(t,2.7,4.65);
+        if(line.clip==='vakt-tid'){
+          pitch+=.12*beat(t,2.85,4.95);
+          tilt-=.11*beat(t,5.25,7.5);
+        }
       }else if(mason){
-        const roof=line.cue==='roof'?beat(t,.42,2.45):0;
+        // Blicken följer orden om nocken och minnet av fadern.
+        const roof=line.clip==='murare-tak'?beat(t,3.85,7.35):
+          line.clip==='murare-minne'?beat(t,1.05,5.15):
+          line.cue==='roof'?beat(t,.42,2.45):0;
+        if(line.clip==='murare-nils'){
+          tilt-=.11*beat(t,2.45,4.4);
+          pitch+=.11*beat(t,4.25,5.8);
+        }
         if(line.clip==='murare-grus'){
           yaw-=.32*beat(t,3.8,6.7);
           arm=.7*beat(t,4,6.6);

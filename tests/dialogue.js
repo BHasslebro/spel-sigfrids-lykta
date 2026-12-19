@@ -44,9 +44,30 @@ assert.equal(listening.mouth.scale.y,1);
 assert.equal(player.userData.arms[1].rotation.x,-.24);
 for(let i=0;i<16;i++)frame(player,null,i*.05);
 assert.equal(listening.dialogue,null);
+// Blicken mot nocken kommer senare i frågan än i minnet av pappan.
+for(const [clip,peak] of [['murare-tak',5.6],['murare-minne',3.1]]){
+  const line={clip,index:1,cue:'roof'};
+  for(let i=0;i<6;i++)frame(mason,player,peak-.25+i*.05,line);
+  assert.ok(mason.userData.rig.head.rotation.x<-.2);
+  assert.equal(mason.userData.arms[0].rotation.x,-.3);
+}
 Summer.reduced.matches=true;
 frame(arch,player,.8);
 assert.equal(plan.head.rotation.x,0);
 assert.equal(plan.dialogue.arm,0);
 assert.equal(plan.mouth.scale.y,1);
 console.log('Blickar, gester, lyssnande och minskad rörelse godkända');
+
+const {repliker,spoken}=vm.runInNewContext(
+  fs.readFileSync(__dirname+'/../assets/repliker.js','utf8')+'\n({repliker,spoken})');
+const script=require('../assets/repliker/manus.json');
+assert.deepEqual(Object.keys(repliker),Object.keys(script));
+for(const [key,text] of Object.entries(script)){
+  assert.equal(spoken(key).text,text);
+  assert.match(repliker[key].levels,/^[0-9]*9[0-9]*0$/);
+  assert.ok(fs.statSync(__dirname+'/../assets/repliker/'+key+'.mp3').size>0);
+}
+const line=spoken('elsa-koren','','<i>Knippan</i>');
+assert.equal(line.clip,'elsa-koren');
+assert.equal(line.text,'<i>Knippan</i>'+script['elsa-koren']);
+console.log(Object.keys(script).length,'repliker med undertext, ljud och munrörelser godkända');

@@ -67,8 +67,104 @@ const repliker={
   "arch-rad": {
     "text": "Stenen restes av Tyke. Ja! Håll i den här änden, så målar jag.",
     "levels": "002006777575546540352540037840037530022204499987542000000049986697977897764344300007999876753330000000"
+  },
+  "vakt-bok": {
+    "text": "Jag har kortet här i min anteckningsbok. Har du ett nummer? Då kan vi se vem som skrivit på.",
+    "levels": "09969992466004933576656545553240354004543000000000000339999458964444300000000464978403889575245304766200553300000"
+  },
+  "vakt-cykel": {
+    "text": "Jag steg av vid ställningen för att hjälpa muraren med en säck. Fråga honom om han hörde nåt.",
+    "levels": "0585239966988858400399688666754357508984086788667866555653000530000000000000000036999988967775375764577546532200000000"
+  },
+  "vakt-nyckel": {
+    "text": "Där var den! Tack ska du ha. Här är nyckeln till sakristian. Dörren är på norra sidan av koret.",
+    "levels": "0079998656656554020000000000025862202976456332000000000069997982068445065025005654300000000047999995575076679766740366344334034443000000000"
+  },
+  "vakt-skrin": {
+    "text": "Runradskortet ligger i skrinet på skrivbordet. Avritningen hänger på väggen. Och så var det lådnyckeln…",
+    "levels": "07999988994237930395046853787400077656443004400776436643320000000000000099987896306777653246544266775333200000000000000000000000000000000002530000067664466644554444444564453234453000003322200000000"
+  },
+  "vakt-tid": {
+    "text": "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det.",
+    "levels": "069899999999997786039899755654047686635530033220000000000000005620033334443000033330023322000000000002337400000000000588997304599853047544753587654200000"
+  },
+  "murare-sommar": {
+    "text": "Svalorna är tillbaka. Då vet man att det är sommar.",
+    "levels": "000024997764655545304426433002320000000035999856998403675750665300685433430000000"
+  },
+  "murare-tak": {
+    "text": "Du som har ögonen med dig… Min far lagade taket här. Uppe på nocken ska det finnas ett märke efter honom. Vill du leta?",
+    "levels": "0369652797997689977867777777545442200000000000079740398996998776502866305604543000000000049576097798003865008662856345255765300576305544332000000000375778860587420000"
+  },
+  "murare-virke": {
+    "text": "Far märkte virket själv. Han brukade alltid rita en liten fågel.",
+    "levels": "00699978699800463674005334665442000000000028589378847973056555503655530530285553433200000"
+  },
+  "murare-nils": {
+    "text": "Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
+    "levels": "03425999995488998569972223498545456550000000000000233300354330024432002200000000000004554200454430003200000000000022039689459960699878700000797856665003865400066024304434432000000"
+  },
+  "murare-minne": {
+    "text": "När jag var liten pekade han upp mot taket och sa att han lämnat nåt åt mig där. Jag har undrat i trettio år.",
+    "levels": "0599999978775009976422997099989779425700378670006500560298870476668965668077600764044454300000000000000000000000000000000003756847886556305400347500004655554200000000"
+  },
+  "murare-penna": {
+    "text": "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk.",
+    "levels": "00399886888786863236664334430000000584397980989947768400069777667664055402754300000000"
+  },
+  "murare-pojk": {
+    "text": "Vet du var jag ska sätta upp svalan när jag kommer hem? Alldeles ovanför pojkens säng.",
+    "levels": "02002530444467702885898805936934895000598986775657628576643200000022006997648685449976735702964045400374432000000"
+  },
+  "elsa-bror": {
+    "text": "Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.",
+    "levels": "378876378753443000000000269600986687653300000000003989999696002789868789500075552454347530000000000"
+  },
+  "elsa-klass": {
+    "text": "I morgon tar jag hit mina elever. För en gångs skull ska barnen få rätta oss vuxna.",
+    "levels": "009999999967977537775477206555454555543432000000009830097778785650057553285439877664337563057562034620205752000000000"
+  },
+  "elsa-tyst": {
+    "text": "Tack. Det är namnet på stenen som folk ska minnas, inte mitt.",
+    "levels": "0023464300333200000000000049999999899865302600655454264065430064544433000200009972875530000000000"
+  },
+  "elsa-koren": {
+    "text": "Jag leder kören. Ta min nyckel till sakristian. Där finns en avritning av stenen. I skrinet ligger ett kort som visar hur runorna låter.",
+    "levels": "5699978858504588655433200000000038999999950066446076026400865443000000000005998608637659774588600654520076544230000000000096229999980677577424587200320077688620675486895555667874004540000000"
+  },
+  "elsa-slag": {
+    "text": "Jag ringde bara tre slag. Det du hörde efteråt kom någon annanstans ifrån.",
+    "levels": "00345376435255442044243422365442300000000000006999889977872005997524264877777687776026540503544000000"
+  },
+  "arch-hammare": {
+    "text": "Jag? Nej, jag stod ju med hammaren i handen. Jag trodde att vaktmästaren ville stoppa mig.",
+    "levels": "033996974422000003655899843420000294088689985599778987975796685553320000000008638779546933058840797786620383000777743200000"
+  },
+  "arch-kvinna": {
+    "text": "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet.",
+    "levels": "3993359977867975983003205633765445532457344300020000000038433979677545666430053203300200000"
+  },
+  "arch-torn": {
+    "text": "Nu lyser det i tornet igen. Så där såg det ut precis innan rösten sa ”Fel namn”. Hörde du också något?",
+    "levels": "0002446766677433665650065756650365653333000002220003942053998469599930486332797434998876952067426775400000377876667754320200000000002899999979605388743420200000"
+  },
+  "arch-svar": {
+    "text": "Där är du ju! Jag hörde dig prata med någon där uppe. Har du fått veta vems namn som ska stå här?",
+    "levels": "4498864789998998675542200000006968985689334866400678888465565400443200000000000000000003399838539950577467630587666525632622876433300000000"
+  },
+  "arch-elever": {
+    "text": "Min syster får ta med sig sina elever i morgon. Jag vill höra hur det låter när de läser.",
+    "levels": "079973247422099626256555306326556766666454444432333000000006979658988687977776602656666667540033200000"
+  },
+  "arch-tyst": {
+    "text": "Om någon på tidningen frågar vem som ringde, så säger vi bara att det var tur att vi stannade upp.",
+    "levels": "499999988736022776777632698557747425764777664575332000059876227855484798667500022003669502369655530520664547665000200000"
+  },
+  "arch-bild": {
+    "text": "När tidningen kommer i morgon får de båda namnen med på bilden.",
+    "levels": "037720468768998665766687677536765332039997307899499877567765555247477563332000000"
   }
 };
-function spoken(clip,extra=""){
-  return {clip,text:repliker[clip].text+extra};
+function spoken(clip,extra="",before=""){
+  return {clip,text:before+repliker[clip].text+extra};
 }

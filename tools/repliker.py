@@ -34,7 +34,7 @@ clips = {key: dict(text=text, levels=levels(folder / (key+".mp3")))
 (assets / "repliker.js").write_text(
     "// Genererad av tools/repliker.py\nconst repliker=" +
     json.dumps(clips, ensure_ascii=False, indent=2) + ";\n" +
-    """function spoken(clip,extra=""){
-  return {clip,text:repliker[clip].text+extra};
+    """function spoken(clip,extra="",before=""){
+  return {clip,text:before+repliker[clip].text+extra};
 }
 """, encoding="utf-8")

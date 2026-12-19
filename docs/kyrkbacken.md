@@ -207,3 +207,38 @@ Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Repliker ut
 Handklockan ligger i gräskanten vid södra gången efter att mursleven har fallit. Antecknar spelaren K 17 visas klockan i väskan tills den lämnas tillbaka till Elsa. Detta använder befintliga sparfält för klockan och spelarens val. Om spelaren löser gåtan enbart via vittnena berättar Elsa var hon tappade klockan.
 
 Vaktmästaren visar lånekortet ur sin anteckningsbok på begäran. Samtalsvalet är oberoende av nyckeluppdraget. Repliken `vakt-kort` är klippt från den dokumenterade tagningen för att ta bort den gamla platshänvisningen. Tabellen för munrörelser är ombyggd efter klippet.
+
+### Fler samtal om skolklockan, nycklarna och svalan
+
+Ytterligare 24 repliker spelades in med samma fyra röster och `eleven_v4` i samma flöde. Förhandsberäkningen var 2 303 krediter. Tabellen nedan gäller dessa nya klipp. Totalt finns nu 41 repliker i `assets/repliker` utöver den separata hälsningen.
+
+Murarens sju nya repliker följer arbetet vid ställningen och berättelsen om hans far. När teckningen är klar berättar han vad han ska göra med den när han kommer hem. Vaktmästaren använder samma ljudklipp för ledtråden om var tiden står still även om Elsa lånade ut nyckeln. Arkitektens slutreplik beror på vad spelaren lovade Elsa eller om klockans gåta fortfarande är olöst.
+
+`spoken(clip,extra,before)` visar texten från manuset med eventuell text efter eller före repliken. Scenanvisningar om klockan, knippan och skylten visas i kursiv stil. De läses inte upp av rollfigurerna.
+
+| Fil utan ändelse | Vald tagning i ElevenLabs |
+|---|---|
+| vakt-bok | `V51MysbBCLDdw1eRnUXE` |
+| vakt-cykel | `QpJxPd6O8lAW5mu6GyqY` |
+| vakt-nyckel | `tkGpxwwV23yjHFMv7r4N` |
+| vakt-skrin | `0vl8E1ktJvnkM6Xbsop9` |
+| vakt-tid | `Os2Wlj5RKP0x35M5XXNK` |
+| murare-sommar | `iC4SoUB4nCqO6EAoB7JI` |
+| murare-tak | `pSu6H95tPQzjHumg1GR9` |
+| murare-virke | `k8Wn3LfOQ1SkDqSmV4fa` |
+| murare-nils | `DrnOwFMkokWkXgHeH7Xy` |
+| murare-minne | `nRGLiXnXa078kigtlv9U` |
+| murare-penna | `HrKgPnFVxgRzkfkIDcKX` |
+| murare-pojk | `eBVNY5FTKVF7R9Mum3I0` |
+| elsa-bror | `BkEAu2cAHhPyNw2LDOrn` |
+| elsa-klass | `eGJe5sJwvPRAd5vlk3k5` |
+| elsa-tyst | `3lfrk7Qgwz0yg1dsZR7N` |
+| elsa-koren | `ICwiZin4QotldblSYdQV` |
+| elsa-slag | `jA6cTdN6veWNPobjLVGc` |
+| arch-hammare | `QzZi4ErseezYDj1riNpD` |
+| arch-kvinna | `2MxHiaIeDPVWChCPe0Le` |
+| arch-torn | `Z8V1Qc4oSNivHyQIiAgk` |
+| arch-svar | `F1i3LBPf4xVu3zywWJqt` |
+| arch-elever | `B9HghmA0IdxHSvdfw6tN` |
+| arch-tyst | `6QOnoojZZMqpPMaX6zaj` |
+| arch-bild | `Phkc77qIfJFKM35EovuG` |
