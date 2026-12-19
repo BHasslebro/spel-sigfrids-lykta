@@ -4,6 +4,8 @@
 
 [Röster och ljud](docs/kyrkbacken.md) samlar rollistan, ElevenLabs-ID:n, manus, musik och ljudeffekter för *Runorna vid koret*.
 
+[Seriens manus](docs/manus.md) beskriver lyktans regler, de återkommande motiven och kapitlen från 1959 till i dag. [Kapitel 2, *Ljuset över sjön*](docs/kapitel-2.md), är spelmanuset för resan till Värend omkring år 1008.
+
 I huvudmenyn kan du spela och pausa *Två korta, ett långt* med notknappen. Tryck på den om webbläsaren hindrar musiken från att starta automatiskt. Högtalaren styr allt ljud.
 
 ## Huvudäventyret

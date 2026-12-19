@@ -374,10 +374,11 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
     <ul>
       <li>Enligt en informationsskylt hittades stenen 1813 i östra väggen, dold under puts.</li>
       <li>Ordet ”viking” kan betyda att Tyke hade varit i viking, eller skilja honom från andra med samma namn.</li>
+      <li>Enligt Sigfridslegenden, som skrevs ner först på 1200-talet, leddes de som dödade Sigfrids tre systersöner av en Gunnar Gröpe. Ingen vet om han har något med stenens Gunnar att göra.</li>
       <li>Domkyrkan renoverades 1958–1960. Då återfick västtornet sina dubbla spiror och långhuset sitt höga valmade tak.</li>
       <li>Stenen är ungefär 1,15 meter hög och 58 centimeter bred. Ristningen följer ett fotografi av Sm 10. Runorna i ordpusslet är förenklade för att underlätta läsningen.</li>
     </ul>
-    <p class="src">Källor · <a href="https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10" target="_blank" rel="noopener">Smålands runinskrifter 10</a> · <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
+    <p class="src">Källor · <a href="https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10" target="_blank" rel="noopener">Smålands runinskrifter 10</a> · <a href="https://rundata.info/inscription/sm-10/" target="_blank" rel="noopener">Rundata, Sm 10</a> · <a href="https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)" target="_blank" rel="noopener">Sigfrid (missionär)</a> · <a href="https://runkartan.se/english/rune-stone-sm10-l1953-2489-vaxjo-49-1-in-vaxjo-kronoberg.html" target="_blank" rel="noopener">Runkartan</a> · <a href="https://www.hmdb.org/m.asp?m=193548" target="_blank" rel="noopener">HMdb</a></p>
   </div>
   <div class="card"><h2>Runstenen i spelet</h2>
     <p class="src">Fotot <a href="https://commons.wikimedia.org/wiki/File:Runestone_Sm10.JPG" target="_blank" rel="noopener">Runestone Sm10.JPG</a> av Pieter Kuiper (2008) ligger till grund för stenens form, ristning och avritning. Djupet är uppskattat och sidornas yta är AI-genererad. Fotot och bearbetningarna av stenen delas under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
@@ -1186,7 +1187,7 @@ function morning(){
   Lykta.play([392,494,587,784]);save();ui();
   say("Nästa morgon",[$("entry").textContent,
     {sound:"assets/gunnars-vissling.mp3",text:(S.photos?.length===3?"Arkitekten breder ut tidningen. Där är dina bilder. I fönstret bakom honom speglas lyktan. Den är släckt.":
-    "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt.")+"<br><br><i>Från sjön hörs någon vissla. Fyra toner. Sedan är det tyst.</i>"}],null,null,"morning");
+    "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt.")+"<br><br><i>Från sjön hörs någon vissla. Fyra toner. Sedan är det tyst. Lyktans handtag blir varmt i din hand.</i>"}],null,null,"morning");
 }
 function correctSign(){
   const ending=S.inquiry?.choice==="class"?"arch-elever":
@@ -1211,7 +1212,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     const answers=[
       ["Ser du det blå ljuset?", "Du ser det också? När jag var liten ritade jag av det i gruset. Då hörde jag någon viska mitt namn.",
        "En dag frågade jag mor varför hon kallade på mig. Hon såg så konstig ut. Sedan frågade hon om jag var säker på att det var mitt namn."],
-      ["Vem var Unaman?", "Unaman … Det var det jag hörde! Jag var sju år. Jag trodde att mor ropade på mig.",
+      ["Vem var Unaman?", "Unaman … Det var det jag hörde! Jag var sju år. Mor kallade mig Uno, så jag trodde att det var hon som ropade.",
        "Hon berättade att Sigfrid hade tre systersöner. Unaman var en av dem. Vad de andra hette minns jag inte, men ekot kom alltid från västporten, runt hörnet."],
       ["Hör du årorna?", "Ja. Lyssna noga. Ett årtag, och så en paus. Sedan ett till. Varje kväll sedan vi reste ställningen.",
        "Gå ner till sjön och se efter. Är det någon där ute så hälsa från mig."],
@@ -1259,7 +1260,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       spoken("vakt-tid")]);
     else if(st===4)say("Vaktmästaren",[spoken("vakt-tid"),"Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
     else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Tänk att den fick sitta där så länge."]);
-    else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
+    else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."].concat(st===8?[spoken("vakt-gunnar")]:[]))}
   else if(k==="murare"){
     const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
     const clue=st===2?spoken("murare-grus"):spoken("murare-sommar");
