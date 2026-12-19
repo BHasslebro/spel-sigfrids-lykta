@@ -229,22 +229,23 @@ const Characters=(()=>{
     }
   }
 
-  function animate(actor,now,dt,chatting,elapsed,climbing,speechDuration=3.6){
+  function animate(actor,now,dt,chatting,elapsed,climbing,speechDuration=3.6,dialogue=false){
     const u=actor.userData,r=u.rig;
     if(!r)return;
     const {head,eye,eyebrow,mouth,role,phase}=r;
     const still=Summer.reduced.matches,t=still?0:now/1000;
     const speaking=chatting&&!still&&elapsed<speechDuration;
-    const emphasis=speaking?Math.sin(Math.PI*Math.min(elapsed/1.6,1)):0;
+    const cinematic=chatting&&!dialogue;
+    const emphasis=speaking&&cinematic?Math.sin(Math.PI*Math.min(elapsed/1.6,1)):0;
     const breath=still?0:Math.sin(t*2.35+phase);
     const blink=(t+phase)%4.13;
     eye.scale.y=still?1:Math.min(1,.08+Math.abs(blink-.088)*12);
     eyebrow.position.y=.197+.006*emphasis+.001*breath;
     mouth.scale.y=speaking?1+2.25*Math.abs(Math.sin(14*elapsed)*Math.cos(5*elapsed)):1;
     mouth.position.y=.095-(mouth.scale.y-1)*.002;
-    head.rotation.x=(chatting?.044:0)+breath*.017+emphasis*.056*Math.sin(6*elapsed);
-    head.rotation.y=still?0:chatting?.125+.04*Math.sin(elapsed*3):.087*Math.sin(t*.91+phase);
-    head.rotation.z=chatting?-.045*emphasis:.012*breath;
+    head.rotation.x=(cinematic?.044:0)+breath*.017+emphasis*.056*Math.sin(6*elapsed);
+    head.rotation.y=still||(chatting&&dialogue)?0:cinematic?.125+.04*Math.sin(elapsed*3):.087*Math.sin(t*.91+phase);
+    head.rotation.z=cinematic?-.045*emphasis:.012*breath;
     if(role==='hero'){
       if(climbing){u.body.position.x=u.body.rotation.y=u.weight=0;return}
       u.body.position.y+=.004*breath*(1-u.weight);
@@ -262,5 +263,82 @@ const Characters=(()=>{
     u.arms[1].rotation.z=desk?-.08:-.15;
     u.elbows[1].rotation.x=desk?-.97-.12*signal:-.36-.04*breath;
   }
-  return {build,walk,animate};
+  // En mjuk rörelse med tydlig början och vila mellan betoningarna.
+  function beat(t,start,end){
+    if(t<=start||t>=end)return 0;
+    return Math.sin(Math.PI*(t-start)/(end-start))**2;
+  }
+
+  // Lägg samtalets rörelser ovanpå grundposen som walk och animate nyss satte.
+  function converse(actor,partner,dt,t,line){
+    const u=actor.userData,r=u.rig;
+    if(!r)return;
+    const role=r.role,listener=role==='hero',mason=role==='murare';
+    if(!partner&&!r.dialogue)return;
+    const pose=r.dialogue??={pitch:0,yaw:0,tilt:0,arm:0,brow:0};
+    const still=Summer.reduced.matches;
+    const k=still?1:1-Math.exp(-dt*13);
+    let pitch=0,yaw=0,tilt=0,arm=0,brow=0;
+    if(partner&&!still){
+      const dx=partner.position.x-actor.position.x,dz=partner.position.z-actor.position.z;
+      const angle=Math.atan2(dx,dz)-actor.rotation.y;
+      const clamp=THREE.MathUtils.clamp;
+      yaw=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.48,.48);
+      pitch=clamp(Math.atan2(actor.position.y-partner.position.y,Math.hypot(dx,dz)),-.36,.32);
+      const late=line.index%2?.28:0;
+      const emphasis=beat(t,.12+late,1.52+late);
+      const answer=beat(t,1.5+late,2.7+late);
+      if(listener){
+        // Vänta in talaren och nicka utan att påverka lyktarmen.
+        pitch+=.105*beat(t,.93+late,1.61+late);
+        tilt=.048*answer;
+      }else if(role==='elsa'){
+        const pause=line.greeting?beat(t,2.85,3.83):answer;
+        tilt=-.105*emphasis+.065*pause;
+        pitch+=.075*pause;
+        arm=.78*emphasis+(line.greeting?.52*beat(t,3.82,5.25):0);
+        brow=emphasis;
+      }else if(role==='arch'){
+        // Kasta en blick på ritningen i höger hand.
+        arm=emphasis;
+        yaw-=.23*emphasis;
+        pitch+=.21*emphasis+.065*answer;
+        brow=answer;
+      }else if(role==='vakt'){
+        const pocket=line.cue==='pocket'?beat(t,.15,1.9):0;
+        pitch+=.38*pocket-.08*answer;
+        yaw-=.26*pocket;
+        arm=pocket?0:emphasis;
+        brow=answer;
+        tilt=.08*answer;
+      }else if(mason){
+        const roof=line.cue==='roof'?beat(t,.42,2.45):0;
+        pitch-=.67*roof;
+        yaw-=.28*roof;
+        arm=.65*emphasis+.48*roof;
+        brow=roof;
+      }
+    }
+    pose.pitch+=(pitch-pose.pitch)*k;
+    pose.yaw+=(yaw-pose.yaw)*k;
+    pose.tilt+=(tilt-pose.tilt)*k;
+    pose.arm+=(arm-pose.arm)*k;
+    pose.brow+=(brow-pose.brow)*k;
+    if(!partner&&Math.abs(pose.pitch)+Math.abs(pose.yaw)+Math.abs(pose.tilt)+pose.arm+pose.brow<.001)
+      r.dialogue=null;
+    const h=r.head.rotation;
+    h.x+=pose.pitch;h.y+=pose.yaw;h.z+=pose.tilt;
+    r.eyebrow.position.y+=.007*pose.brow;
+    if(listener)return;
+    const side=mason||role==='arch'?1:0;
+    const a=u.arms[side].rotation,e=u.elbows[side].rotation;
+    if(mason){
+      // Sleven är i vänster hand. Håll högerhanden fri även efter putsning.
+      a.x=.06;a.z=-.12;e.x=-.26;
+    }
+    a.x-=(role==='arch'?.28:.39)*pose.arm;
+    e.x-=(role==='arch'?.19:.82)*pose.arm;
+  }
+
+  return {build,walk,animate,converse};
 })();

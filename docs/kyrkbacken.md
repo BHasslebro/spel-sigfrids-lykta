@@ -157,3 +157,11 @@ Spelaren är 1,71 m lång i scenen. `models/hero.glb` har 13 798 trianglar och e
 | Mixamo med fingerben | `01a289ae-0c47-7054-907d-632ac259a7c3` | 5 |
 
 `Characters.walk` driver ben och armar utifrån tillryggalagd sträcka. `attachGear` i `assets/mixamo.js` flyttar väskan och lyktan från reservfiguren till spelaren. Lyktans vridpunkt ligger i ringen och följer höger hand. Axelremmens mått och handens grepp är anpassade till den här modellen. Klättringen har en separat tecknad figur i `assets/scaffold.js`.
+
+## Kroppsspråk i samtalen
+
+`Characters.converse` i `assets/characters.js` körs efter gång och grundpose men före `poseModel`. Blicken utgår från samtalspartnerns riktning och höjd. Sommarhjälpen nickar med en kort fördröjning. Arkitekten lyfter ritningen med höger hand och muraren gestikulerar med handen som är fri från sleven.
+
+`say` i `1959.html` kan ta en tabell med gester som sjätte argument. Index börjar på noll. `{1:"pocket"}` får vaktmästaren att titta ner mot fickan på andra sidan i samtalet. `{1:"roof"}` får muraren att lyfta blicken mot taket. En gest följer den sida som visas även när spelaren bläddrar bakåt.
+
+Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Övriga samtal använder tiden sedan repliken visades. I filmens gräl styr `stageBell` lyssnarens reaktion utifrån tiden i respektive klipp. Inställningen för minskad rörelse stänger av de nya gesterna.
