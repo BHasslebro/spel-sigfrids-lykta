@@ -271,6 +271,14 @@ def investigation(page, url):
     page.tap("#mapTrack")
     for item in ["bell", "ledger"]:
         guide()
+        if item == "ledger":
+            assert page.evaluate("!g.IT.ledger && !g.IT.bell.obj.visible && !g.IT.bell.show()")
+            assert "Handklocka" in page.text_content("#inv")
+            assert "Vaktmästaren" in page.inner_text("#who")
+            page.get_by_text("Får jag se lånekortet?", exact=True).tap()
+            assert "anteckningsbok" in page.inner_text("#caseCaption")
+        else:
+            assert "gräset" in page.inner_text("#caseCaption")
         assert page.locator("#readMark").is_disabled()
         if item == "bell":
             box = page.locator("#specimen").bounding_box()
@@ -320,6 +328,7 @@ def investigation(page, url):
     page.evaluate("document.querySelector('#audio').click()")
     assert page.eval_on_selector("#lineVoice", "a=>a.paused")
     advance(6)
+    assert "Handklocka" not in page.text_content("#inv")
     assert page.evaluate("g.S.st===4 && g.S.inquiry.choice==='class' && g.S.focused==='main'")
     guide()
     advance()
@@ -425,8 +434,19 @@ def investigation(page, url):
     finish_sign(found_keys=True)
     assert page.evaluate("g.S.reply==='whisper' && g.S.st===8")
 
+    # Asking for the card first must not advance the keeper's key quest.
+    page.evaluate("g.S.inquiry={};g.S.st=1;g.ui();g.act('vakt')")
+    page.get_by_text("Får jag se lånekortet?", exact=True).tap()
+    page.tap("#flipMark")
+    page.tap("#readMark")
+    page.tap("#caseBack")
+    assert page.evaluate("g.S.st===1 && g.S.inquiry.ledger && !g.S.inquiry.bell && g.IT.bell.obj.visible")
+    page.evaluate("g.act('vakt')")
+    advance(2)
+    assert page.evaluate("g.S.st===2")
+
     # The bell can be solved after the unveiling. The children have not been here yet.
-    page.evaluate("""g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};
+    page.evaluate("""g.S.st=8;g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};
         g.act('elsa')""")
     advance(3)
     assert "skylten är rättad" in page.inner_text("#txt")

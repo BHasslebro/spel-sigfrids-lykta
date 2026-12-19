@@ -201,3 +201,9 @@ Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Repliker ut
 * Vid sjön berättar Tyke vad han lovade Gunnar. När skylten rättas blir både den som reste stenen och den som skulle bli ihågkommen nämnda.
 
 [Slutscenens vissling](../assets/gunnars-vissling.mp3) återger de fyra tonerna i sjögåtan i `assets/seals.js`, en oktav högre. Den hörs även om spelaren hoppade över sidospåret. Den är syntetiserad utan rösttjänst och pausas med samma ljudkontroll som replikerna.
+
+### Var finns spåren?
+
+Handklockan ligger i gräskanten vid södra gången efter att mursleven har fallit. Antecknar spelaren K 17 visas klockan i väskan tills den lämnas tillbaka till Elsa. Detta använder befintliga sparfält för klockan och spelarens val. Om spelaren löser gåtan enbart via vittnena berättar Elsa var hon tappade klockan.
+
+Vaktmästaren visar lånekortet ur sin anteckningsbok på begäran. Samtalsvalet är oberoende av nyckeluppdraget. Repliken `vakt-kort` är klippt från den dokumenterade tagningen för att ta bort den gamla platshänvisningen. Tabellen för munrörelser är ombyggd efter klippet.
