@@ -141,6 +141,10 @@ def investigation(page, url):
         page.evaluate("""window.g=sigfrid1959; window.time=performance.now();
             window.tick=()=>nextFrame(time+=50);tick()""")
 
+    def clip(name):
+        assert page.eval_on_selector("#lineVoice", "(a,k)=>a.src.endsWith('/'+k+'.mp3')", name)
+        assert page.evaluate("k=>document.querySelector('#txt').innerText.includes(repliker[k].text)", name)
+
     def advance(times=1):
         for _ in range(times):
             page.tap("#opts .main")
@@ -168,7 +172,9 @@ def investigation(page, url):
         page.keyboard.press("Escape")
         guide()
         assert "arkitekten" in page.locator("#who").inner_text().lower()
+        clip("arch-svar")
         advance(4)
+        clip("arch-tyst" if found_keys else "arch-elever")
         assert page.evaluate("g.S.st===7 && g.S.dusk")
         page.get_by_text("Se skylten nästa morgon", exact=True).tap()
         assert page.evaluate("!g.S.dusk")
@@ -327,7 +333,11 @@ def investigation(page, url):
     playing("elsa-kort")
     page.evaluate("document.querySelector('#audio').click()")
     assert page.eval_on_selector("#lineVoice", "a=>a.paused")
-    advance(6)
+    advance(4)
+    clip("elsa-klass")
+    advance()
+    clip("elsa-koren")
+    advance()
     assert "Handklocka" not in page.text_content("#inv")
     assert page.evaluate("g.S.st===4 && g.S.inquiry.choice==='class' && g.S.focused==='main'")
     guide()
@@ -420,7 +430,11 @@ def investigation(page, url):
     assert "korta" in page.locator("#txt").inner_text()
     advance(3)
     page.get_by_text("Vi håller ditt namn utanför", exact=True).tap()
-    advance(2)
+    clip("elsa-tyst")
+    advance()
+    clip("elsa-koren")
+    assert "knippan" in page.inner_text("#txt")
+    advance()
     assert page.evaluate("""g.S.inquiry.choice==='quiet' && g.S.inquiry.returned &&
         g.S.st===4 && g.S.inv.join()==='skey' && g.S.beam===1 && g.S.flames===2""")
     guide()
@@ -444,6 +458,17 @@ def investigation(page, url):
     page.evaluate("g.act('vakt')")
     advance(2)
     assert page.evaluate("g.S.st===2")
+
+    page.evaluate("g.S.st=3;g.S.inv=['key'];g.act('vakt')")
+    for name in ("vakt-nyckel", "vakt-skrin", "vakt-tid"):
+        clip(name)
+        advance()
+    assert page.evaluate("g.S.st===4 && g.S.inv.join()==='skey'")
+    page.evaluate("g.S.beam=2;g.act('murare')")
+    for name in ("murare-nils", "murare-minne", "murare-penna"):
+        clip(name)
+        advance()
+    assert page.evaluate("g.S.beam===3")
 
     # The bell can be solved after the unveiling. The children have not been here yet.
     page.evaluate("""g.S.st=8;g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};

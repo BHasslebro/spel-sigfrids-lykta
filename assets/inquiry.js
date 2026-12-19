@@ -301,12 +301,14 @@ const Inquiry=(()=>{
       }
       write({choice,help,helpFrom,returned:help&&hadKeys});
       const bell=data().bell?'<i>Du räcker tillbaka handklockan. Elsa torkar av gräset från mässingen.</i><br><br>':
-        'Jag tappade klockan när sleven föll.<br><br><i>Ni går tillbaka till ställningen. Elsa hittar klockan i gräset.</i><br><br>';
-      say('Elsa Lind',[bell+(helpFrom===8?(choice==='class'?'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
-        choice==='class'?'I morgon tar jag hit alla mina elever. För en gångs skull ska barnen få rätta oss vuxna.':
-        'Tack. Det är namnet på stenen som folk ska minnas, inte mitt.'),
-        help?(data().returned?'Jag lämnar tillbaka knippan åt dig. ':helpFrom===2?'Jag ber muraren leta efter knippan. ':'')+'Jag leder kören. Ta min nyckel till sakristian så kan du själv jämföra runorna med avritningen där inne. I skrinet finns ett kort som visar hur de låter.':
-          'Jag ringde bara tre slag. Det du hörde efteråt kom någon annanstans ifrån.']);
+        '<i>Elsa berättar att hon tappade klockan när sleven föll. Ni hittar den i gräset vid ställningen.</i><br><br>';
+      const keys=data().returned?'<i>Elsa tar emot knippan för att lämna tillbaka den.</i><br><br>':
+        helpFrom===2?'<i>Elsa ber muraren leta efter knippan.</i><br><br>':'';
+      const reply=helpFrom===8?bell+(choice==='class'?
+        'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':
+        'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
+        spoken(choice==='class'?'elsa-klass':'elsa-tyst','',bell);
+      say('Elsa Lind',[reply,help?spoken('elsa-koren','',keys):spoken('elsa-slag')]);
     }
     function speak(){
       const c=data();
@@ -328,7 +330,7 @@ const Inquiry=(()=>{
         const who=c.lesson?'Elsa Lind':'Kvinnan i rött';
         say(who,['Du ser ut som en av mina elever när de har en fråga, men inte riktigt vågar ställa den.'],
           [['Är du lärarinna?',()=>say('Elsa Lind',[spoken('elsa-signal')],[['Anteckna',()=>record('lesson')]])],
-           ['Har du sett arkitekten?',()=>say(who,['Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.'])]],null,'elsaGreeting');
+           ['Har du sett arkitekten?',()=>say(who,[spoken('elsa-bror')])]],null,'elsaGreeting');
       }
     }
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',

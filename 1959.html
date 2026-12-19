@@ -442,7 +442,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/kyrkbacken.js"></script>
-<script src="assets/characters.js?v=5"></script>
+<script src="assets/characters.js?v=6"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -460,8 +460,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/repliker.js?v=2"></script>
-<script src="assets/inquiry.js?v=7"></script>
+<script src="assets/repliker.js?v=3"></script>
+<script src="assets/inquiry.js?v=8"></script>
 <script src="assets/quests.js?v=2"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -1169,15 +1169,14 @@ function morning(){
     "När fotografen trycker av ser du lyktan speglas i fönstret. Den är släckt.")+"<br><br><i>Från sjön hörs någon vissla. Fyra toner. Sedan är det tyst.</i>"}],null,null,"morning");
 }
 function correctSign(){
-  const ending=S.inquiry?.choice==="class"?"Min syster får ta med sig sina elever i morgon. Jag vill höra hur det låter när de läser.":
-    S.inquiry?.choice==="quiet"?"Om någon på tidningen frågar vem som ringde så säger vi bara att det var tur att vi stannade upp.":
-    "När tidningen kommer i morgon får de båda namnen med på bilden.";
+  const ending=S.inquiry?.choice==="class"?"arch-elever":
+    S.inquiry?.choice==="quiet"?"arch-tyst":"arch-bild";
   say("Arkitekten",[
     spoken("arch-efter"),
     spoken("arch-gunnar")
   ],[["Skriv vem som reste stenen också",()=>say("Arkitekten",[
     spoken("arch-rad"),
-    "<i>Ni arbetar tills det skymmer. Han drar en tunn linje under Gunnars namn och skriver dit den sista raden.</i><br><br>"+ending
+    spoken(ending,"","<i>Ni arbetar tills det skymmer. Han drar en tunn linje under Gunnars namn och skriver dit den sista raden.</i><br><br>")
   ],[["Se skylten nästa morgon",morning]],i=>{if(i===1){S.dusk=true;save()}})]]);
 }
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
@@ -1213,44 +1212,44 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
       st===4?[S.inquiry?.help?"Har du fått låna körens nyckel? I sakristian finns en avritning. Se efter hur långt raden fortsätter efter Tyke.":"Fick du låna nyckeln? Avritningen i sakristian visar stenen innan regnet slet på den."]:
       st===5?["Jag läste det första namnet och lade undan förstoringsglaset. Hur långt fortsätter raden?"]:
       st===6?["Två namn, säger du? Fyll i de slitna tecknen så jag får se var jag läste fel."]:
-      st===7?(S.reply?["Där är du ju! Jag hörde dig prata med någon där uppe. <i>Han lägger ifrån sig hammaren.</i><br><br>Har du fått veta vems namn som ska stå här?"]:
-        ["Nu lyser det i tornet igen. Så där såg det ut precis innan rösten sa ”Fel namn”. Hörde du också något?"]):
+      st===7?(S.reply?[spoken("arch-svar")]:
+        [spoken("arch-torn")]):
       [S.photos?.length===3?"Tre bilder i tidningen! Min mor har redan köpt fem exemplar. Kan jag få din autograf?":"Det blev en bild i tidningen till slut. De ville ha mig framför stenen. Jag klev åt sidan så att hela namnet skulle synas."];
     const replies=S.sketch?[accept]:[ask,accept];
     if(st<8&&S.inquiry?.choice==="class")replies.unshift(["Din syster vill ta hit klassen",()=>say("Arkitekten",
       ["Elsa? Hon brukade rätta mina uppsatser med rödpenna. Nu skickar hon hit en hel skolklass för att rätta min skylt.",
        "Jag ställer fram en bänk åt dem. Det är en rätt lång text för en tioåring."],[accept])]);
     else if(!S.inquiry?.choice)replies.unshift(["Var det du som ringde?",()=>say("Arkitekten",
-      ["Jag? Nej, jag stod ju med hammaren i handen. Jag trodde att vaktmästaren ville stoppa mig, men han har låtit lyfta ur kläppen.",
-       "En kvinna i rött försvann mot koret. Jag såg aldrig ansiktet."],[accept])]);
+      [spoken("arch-hammare"),
+       spoken("arch-kvinna")],[accept])]);
     say("Arkitekten",lines,replies);
   }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",[spoken("vakt-kort"),
-      "Jag har kortet här i min anteckningsbok. Om du hittar ett nummer på något som är utlånat kan vi se vem som skrivit på."]);
+      spoken("vakt-bok")]);
     else if(st===1)say("Vaktmästaren",[spoken("vakt-sak"),spoken("vakt-ficka")],[["Jag letar",()=>{S.st=2;save();ui()}]],null,"",{1:"pocket"});
-    else if(st===2)say("Vaktmästaren",["Jag steg av vid ställningen för att hjälpa muraren med en säck. Fråga honom om han hörde något när jag klev av."]);
-    else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
-      "Runradskortet ligger i skrinet på skrivbordet. Sexton runor – mer än så hade de inte på vikingatiden. Avritningen av stenen hänger på väggen.",
-      "Jag har en minnesregel för lådnyckeln. Där tiden står still. Det lät klokt när jag kom på det."],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
+    else if(st===2)say("Vaktmästaren",[spoken("vakt-cykel")]);
+    else if(st===3)say("Vaktmästaren",[spoken("vakt-nyckel"),
+      spoken("vakt-skrin"),
+      spoken("vakt-tid")],[["Tack",()=>{S.inv=S.inv.filter(i=>i!=="key");S.inv.push("skey");S.st=4;save();ui()}]]);
     else if(st===4&&S.inquiry?.help)say("Vaktmästaren",[
       S.inquiry.returned?"Elsa kom förbi med min knippa. Tack för att du hittade den!":
         S.inquiry.helpFrom===2?"Muraren hittade min knippa i gruset vid ställningen. Det var hål i fickan.":
         "Jaså, du har körens nyckel? Då kommer du in i sakristian.",
-      "Letar du efter lådnyckeln? Jag gömde den där tiden står still."]);
-    else if(st===4)say("Vaktmästaren",["Lådnyckeln? Jag har en minnesregel för den. Där tiden står still.","Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
+      spoken("vakt-tid")]);
+    else if(st===4)say("Vaktmästaren",[spoken("vakt-tid"),"Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
     else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Tänk att den fick sitta där så länge."]);
     else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."])}
   else if(k==="murare"){
     const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
-    const clue=st===2?spoken("murare-grus"):"Svalorna är tillbaka. Då vet man att det är sommar.";
-    if(S.beam===2)say("Muraren",["Två N och en svala? Det är fars märke. Nils Nilsson. Han brukade säga att svalorna alltid hittar hem.",
-      "Han lagade taket en vinter. När jag var liten pekade han upp och sa att han lämnat något åt mig där. Jag har undrat i trettio år.",
-      "Får jag låna din penna? Jag ska rita av den där svalan åt min pojk."],
+    const clue=st===2?spoken("murare-grus"):spoken("murare-sommar");
+    if(S.beam===2)say("Muraren",[spoken("murare-nils"),
+      spoken("murare-minne"),
+      spoken("murare-penna")],
       witnesses([["Räck honom pennan",()=>{S.beam=3;save();ui()}]]),null,"",{1:"roof"});
-    else if(S.beam===1)say("Muraren",[clue,"Far märkte virket själv. Han brukade alltid rita en liten fågel."],witnesses([["Tack",null]]));
-    else if(S.beam===3)say("Muraren",[clue,"Min pojk har redan satt upp svalan över sängen."],witnesses([["Tack",null]]));
-    else say("Muraren",[clue,"Du som har ögonen med dig … Min far lagade taket här. Där uppe på nocken ska det finnas ett märke efter honom. Vill du leta?"],
+    else if(S.beam===1)say("Muraren",[clue,spoken("murare-virke")],witnesses([["Tack",null]]));
+    else if(S.beam===3)say("Muraren",[clue,spoken("murare-pojk")],witnesses([["Tack",null]]));
+    else say("Muraren",[clue,spoken("murare-tak")],
       witnesses([["En annan gång",null],["Jag ska hålla utkik",()=>{S.beam=1;save();ui()}]]),null,"",{1:"roof"});
   }
   else if(k==="key"){if(st===2)say("",["Du hittar en nyckelknippa i gruset vid ställningen."],[["Ta den",()=>{S.inv.push("key");S.st=3;save();ui()}]])}
