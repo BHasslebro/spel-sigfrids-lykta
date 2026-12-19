@@ -1,0 +1,693 @@
+# Kapitel 2 – Ljuset över sjön
+
+> Värend, midsommar omkring år 1008. Två män heter Gunnar. Sägnen minns den ena. Stenen minns den andra.
+
+Det här är spelmanuset till kapitel 2 i *Sigfrids lykta*. Det tar vid där [Runorna vid koret](kyrkbacken.md) slutar och knyter an till [seriens röda trådar](manus.md). Manuset är skrivet för att kunna byggas med samma verktyg som kapitel 1: samtal med `say`, röstsatta repliker i `assets/repliker`, uppdrag i `assets/quests.js` och korta mellanfilmer.
+
+## I korthet
+
+| | |
+|---|---|
+| **Börjar** | När lyktan drar spelaren bakåt i tiden från kyrkbacken, kvällen efter att skylten rättats. |
+| **Plats** | Östrabo vid Växjösjöns strand, där domkyrkan står i dag. Prästernas träkyrka, Gunnars båtlänning, gården Hov och skogen norrut. |
+| **Tid i berättelsen** | Fyra dagar och tre nätter kring midsommar. |
+| **Spelaren** | Sommarhjälpen från 1959. I Värend kallas spelaren *lyktbäraren*. |
+| **Kärnfråga** | *Vilken Gunnar?* Sägnen säger att Sigfrids systersöner dödas. Spelaren kan inte ändra det. Men spelaren kan avgöra vem som blir ihågkommen för vad. |
+| **Ton** | Filmisk spänning för hela familjen. Våldet sker utanför bild. Det som syns är ljus, ljud och människor som väljer. |
+| **Speltid** | Två till tre timmar. |
+
+### Premissen
+
+Runstenen Sm 10 säger att Tyke reste stenen efter *Gunnar, Grims son*, och ber Gud hjälpa hans själ. Sigfridslegenden, nedskriven på 1200-talet, säger att Sigfrids systersöner dödades av värendsbor *under ledning av Gunnar Gröpe*.
+
+Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfallet. Den andra rodde ut i mörkret för att systersönerna inte skulle bli liggande på sjöns botten. Tyke skrev faderns namn och en kristen bön på stenen för att ingen skulle förväxla dem, och kallade sig själv *viking* av samma skäl. Det är spelets fria tolkning. Se [Fakta och fri tolkning](#fakta-och-fri-tolkning).
+
+## Lyktans regler
+
+Reglerna gäller i hela serien och förklaras aldrig rakt ut. Spelaren upptäcker dem.
+
+1. **Lyktan tänds när ett namn håller på att glömmas**, och någon säger det högt.
+2. **Det finns bara en lykta.** När den möter sig själv i en annan tid brinner båda med samma låga.
+3. **Lyktan ändrar inte det som har hänt.** Den kan bara påverka vad som blir ihågkommet.
+4. **Tidsskimmer.** Håller spelaren upp lyktan syns samma plats i en annan tid som ett blekt skimmer. I kapitel 2 är det oftast kyrkbacken 1959.
+
+## Från 1959 till 1008
+
+Kapitlet låses upp när kapitel 1 är slutfört (`S.st===8`).
+
+1. Morgonen efter rättningen hörs Gunnars vissling från sjön och lyktans handtag blir varmt i spelarens hand.
+2. Vaktmästaren nämner att mördarnas ledare i Sigfridslegenden också hette Gunnar, Gunnar Gröpe.
+3. I skymningen dyker ett nytt delmål upp: *Följ ljuset till stenen*. Vid Sm 10 ringer det i tornet, två korta slag och ett långt, fast kläppen fortfarande ligger på verkstan. Har spelaren lovat Elsa tystnad eller låtit klassen läsa hörs hon på avstånd: ”Det där var inte jag.”
+4. Lyktan tänds av sig själv. Spelaren väljer *Lyft lyktan*. Inledningsfilmen börjar.
+
+## Inledningsfilm (ca 95 sekunder)
+
+Berättarrösten är densamma som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`). Musiken bygger på klockrytmen två korta och ett långt, och på Gunnars fyra toner. Filmen återanvänder domkyrkans tre modeller från *Tidsresan* för resan bakåt.
+
+| Tid (s) | Bild | Berättaren |
+|---:|---|---|
+| 0 | Kyrkbacken i skymning. Lyktan i spelarens hand speglas i stenens röda runor. | Namnet på stenen var räddat. |
+| 5 | Närbild på lågan. Den lutar mot sjön, fast det är vindstilla. | Men lyktan visste något som ingen på kyrkbacken visste. |
+| 10 | Kameran sjunker genom sjöns spegelyta. Spirorna 1959 löses upp. | För nästan tusen år sedan levde två män vid Växjösjön som hette Gunnar. |
+| 17 | Domkyrkan byter skepnad bakåt: trappgavlarna, det vita tornet från 1821, sedan bara skog. | Den ena ville att alla ljus skulle släckas. |
+| 23 | Mörker. Ett enda årtag i vatten. Fyra visslade toner. | Den andra rodde ut i mörkret för att tända dem. |
+| 30 | Titelkort över dimma. | *Värend. Midsommar, omkring år 1008.* |
+| 34 | Långt norrut. En källa i gryningsljus. En gammal man i biskopskåpa öser vatten över en kung. | I Västergötland döper en engelsk biskop en kung. |
+| 42 | Biskopen ser upp, som om han hört något. | Han heter Sigfrid. Hemma i Värend har han lämnat sina tre systersöner. |
+| 50 | En liten träkyrka vid stranden. Tre unga män tänder ljus: en allvarlig, en som sjunger, en som skrattar. | Unaman. Sunaman. Vinaman. |
+| 57 | Lyktan hänger i träkyrkans takbjälke. Den har samma sotring som i tornet 1959. | Och en lykta som aldrig får slockna. |
+| 63 | Skogen. Facklor rör sig mellan träden. En hand ristar runor i en käpp: ᚴᚢᚾᛅᚱ. | |
+| 70 | Hov. En gammal man vid ett eldfat. En annan man ler i skuggan. | Sägnen minns den ena Gunnar. |
+| 77 | En runsten som ännu inte är rest ligger i gräset vid stranden. | Stenen minns den andra. |
+| 84 | Spelaren vaknar i vassen med lyktan i handen. Dimma. Fyra toner hörs på vattnet. | |
+| 92 | Titel: *Ljuset över sjön*. | |
+
+## Rollista
+
+Röst-ID anges för de roller som redan har en röst. Nya röster föreslås med en beskrivning som kan användas direkt i ElevenLabs röstdesign.
+
+| Roll | Ålder | Vem | Röst |
+|---|---|---|---|
+| **Lyktbäraren** (spelaren) | ung | Sommarhjälpen från 1959. Vet hur sägnen slutar och måste bära på det. | Filip `ISDDl0xPNLMD73L5PQj4` |
+| **Gunnar, Grims son** | ca 25 | Fiskare och roddare med randigt segel. Skrattar lätt, visslar Sunamans psalm när han ror, kan inte rista runor. Vill bli döpt men får inte för sin far. | Ny: varm, ung mansröst, lätt skrovlig, leende |
+| **Tyke** | ca 30 | Gunnars fosterbror. Har varit i viking i England och kan några engelska ord. Misstror prästerna men älskar Gunnar. Samma Tyke som spelaren mötte vid stenen i kapitel 1, fast ung. | Bertil `1YQIr4lPAfxMwOCTwqAb`, yngre och hårdare i tonen |
+| **Åsa** | 11 | Gunnars syster. Sjunger i Sunamans barnkör och ser allt. Ärver Vinamans klocksignal. | Ny: pigg flickröst, allvarlig när det gäller |
+| **Grim på Hov** | ca 60 | Gunnars far. Håller blot och ting på Hov som hans far gjorde. Värdig, sorgsen, inte ond. | Ny: djup, långsam, sliten bas |
+| **Gröpe** | ca 40 | Också döpt till Gunnar, men alla säger Gröpe. Skuldsatt, artig, farlig. Vill åt kyrkans silver. | Ny: mjuk, kall, nästan vänlig |
+| **Sigfrid** | ca 60 | Engelsk missionsbiskop. Talar svenska med engelsk brytning och ber om ursäkt för det. Bär en enkel stav av trä. | Ny: äldre engelsk man som talar svenska, varm, lugn |
+| **Unaman** | ca 30 | Präst, den äldste brodern. Byggde träkyrkan. Bär ansvaret och tar beslutet att stanna. | Ny: allvarlig, mörk baryton, engelsk brytning |
+| **Sunaman** | ca 25 | Diakon. Sångare och skämtare. Hans psalm är Gunnars fyra toner. | Ny: ljus tenor, glad, kan sjunga |
+| **Vinaman** | 15 | Subdiakon. Nyfiken, snabb, ringer klockan. Blir spelarens vän. | Ny: ung pojkröst i målbrottet, entusiastisk |
+| **Kåre** | 14 | Gröpes systerson, spejare som inte vill vara det. | Ny: rädd tonårspojke |
+| **Kung Olof** | ca 30 | Nydöpt kung. Kort, torr humor, van att bli åtlydd. | Ny: myndig, torr |
+| **Berättaren** | | Samma som i kapitel 1. | Egenskapad `fiBRSxpuB9VRZSuD2Mna` |
+
+Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer. Namnet är nytt. Det förklarar varför han trodde att mor ropade på honom när han hörde ”Unaman”.
+
+## Platser
+
+- **Vassen och stranden.** Där spelaren vaknar och där tidsskimret visar ställningen 1959.
+- **Träkyrkan vid Östrabo.** Liten stavkyrka med lyktan i takbjälken och en bronsklocka vid dörren. Står där domkyrkans kor står i dag.
+- **Gunnars båtlänning.** Randigt segel, näten, en ristad båt på stäven: Gunnars märke.
+- **Hov.** Grims gård med hov och tingsplats. Skuren högsätesstolpe, eldfat, bänkar.
+- **Gröpes gård.** I skogsbrynet. En krok är ristad över dörren: Gröpes märke.
+- **Skogen och vadet i norr.** Där Tyke och spelaren möter Sigfrid på väg hem.
+- **Sjön i dimma.** Nattens labyrint, med ljuset högt över stranden som enda fasta punkt.
+
+## Akt 1 – Främlingen med lyktan
+
+*Dag 1, kväll. Midsommarafton.*
+
+### 1.1 Vassen
+
+Spelaren vaknar i vassen. Solen har just gått ner. Lyktan brinner. Ute i dimman visslar någon fyra toner, samma toner som från sjön morgonen innan. En båt med randigt segel glider fram.
+
+> **GUNNAR** *[amused]* Du står i vassen som en häger. Ska du över, eller ska du bara bli blöt?
+
+Svarsval:
+
+- **Var är jag?**
+  > **GUNNAR** Vid Östrabo, där prästerna har byggt sin kyrka. Det är midsommarafton. Vill du veta vilket år också får du fråga någon som är klokare än jag.
+- **Vems melodi visslar du?**
+  > **GUNNAR** Sunamans. Han sjunger den i kyrkan. Jag kan inte orden, så jag visslar när jag ror. Fisken bryr sig inte.
+- **Jag har sett din båt förut.** *(om spelaren fick arkitektens teckning i kapitel 1)*
+  > **GUNNAR** *[puzzled]* Med tre små lågor? På min båt? Då har den som ritade sett något som inte jag har sett än.
+
+Gunnar får syn på lyktan och blir allvarlig.
+
+> **GUNNAR** Vänta. Den där lyktan hänger i prästernas kyrka. Hur kommer det sig att du har den?
+>
+> **GUNNAR** Det får du förklara för Unaman. Han är inte lika lätt att roa som jag. Kliv i. Jag heter Gunnar. Grims son, från Hov.
+
+> **LYKTBÄRAREN** *(tanke)* *[stunned, whispering]* Gunnar, Grims son… Det är han. Han som stenen restes efter.
+
+### 1.2 Två lyktor
+
+Vid träkyrkan står bröderna i dörren. I takbjälken hänger en lykta som är exakt likadan som spelarens. När spelaren kliver in fladdrar båda lågorna samtidigt.
+
+> **UNAMAN** *[stern]* Sigfrid gav oss den där lyktan att vårda när han red till kungen. Den hänger där inne. Ändå står du här med den i handen.
+>
+> **VINAMAN** *[excited, whispering]* Unaman, titta! Lågorna rör sig likadant. När den ena fladdrar, fladdrar den andra.
+>
+> **SUNAMAN** *[warm, teasing]* Två lyktor och en låga. Det låter som början på en psalm, bror. Eller på ett bråk.
+
+Svarsval:
+
+- **Jag har hört era namn förut.**
+  > **VINAMAN** Av vem? Ingen härute kan säga dem. De säger Uman, Suman och… ingenting alls när det gäller mig.
+  >
+  > **UNAMAN** Var har du hört dem?
+  >
+  > **LYKTBÄRAREN** Från ett blått ljus vid kyrkan. Om nästan tusen år.
+  >
+  > **UNAMAN** *[quietly]* Tusen år. Står kyrkan kvar då?
+  >
+  > **LYKTBÄRAREN** Den är av sten. Med två torn.
+  >
+  > **UNAMAN** *[moved, almost a whisper]* Då var det inte förgäves.
+- **Jag kommer från en annan tid.**
+  > **UNAMAN** Det säger trollkarlar också. Men Sigfrid har lärt oss att höra folk till slut innan vi dömer dem.
+- **Jag vill hjälpa er.**
+  > **UNAMAN** Med vad? Vi har tak, bröd och en lykta för mycket.
+
+Unaman vill ta lyktan ifrån spelaren. Vinaman kommer till undsättning.
+
+> **VINAMAN** Låt främlingen behålla den. Om den är stulen, så är den stulen från framtiden. Här saknar ingen den än.
+>
+> **UNAMAN** *[sighs]* Behåll den då. Men den lämnar inte Östrabo.
+
+### 1.3 Signalen
+
+Vid dörren hänger en liten bronsklocka som Sigfrid tog med från England.
+
+> **UNAMAN** Två korta och ett långt. Det betyder *kom*. Till mässan, till maten eller när det brinner. Vinaman ringer. Han har de snabbaste händerna.
+>
+> **VINAMAN** *[proudly]* Och de bästa öronen.
+
+> **LYKTBÄRAREN** *(tanke)* *[thoughtfully]* Två korta och ett långt. Samma signal som Elsa använder i skolan.
+
+Har spelaren hört Elsa säga att hon bara ringde tre slag kommer en tanke till:
+
+> **LYKTBÄRAREN** *(tanke)* *[uneasy]* Elsa ringde tre slag. Men någon fortsatte att ringa.
+
+### 1.4 Sunamans sång
+
+Barnen från gårdarna har samlats till midsommarvaka i träkyrkan. Kyrkan firar Johannes döparens dag samma natt som Hov firar midsommarblot. Sunaman lär barnen en psalm. Åsa sjunger falskt och högst.
+
+**Spelmoment – Fyra toner.** Sunaman ber spelaren hjälpa barnen att hitta psalmens fyra toner i kvällsljuden: ett årtag, en svala, klockan och vinden i björkarna. Tonerna är samma som i sjögåtan i kapitel 1 och i Gunnars vissling. Melodin behövs senare för att hitta Gunnar i dimman.
+
+> **SUNAMAN** *[laughing]* Sjung inte vackert, Åsa. Sjung så att Gud hör dig. Han sitter långt bak.
+>
+> **ÅSA** Gunnar visslar den när han ror. Han säger att det är det enda som fisken lyssnar på.
+
+### 1.5 Tyke
+
+Vid båtlänningen slipar Tyke en kniv. Han har ett ärr över ena handen.
+
+> **TYKE** *[gruff, low]* Gunnar har fått för sig att deras gud lyssnar bättre än våra. Jag har varit i England. Där brann deras kyrkor lika bra som våra hov.
+
+Om spelaren mötte Tyke vid stenen i kapitel 1:
+
+> **TYKE** Varför ser du på mig så? Som om du kände mig.
+>
+> Svarsval: **Jag har mött dig förut.**
+>
+> **TYKE** Det har du inte. Jag glömmer aldrig ett ansikte. *[pause]* Men jag glömmer ibland vad jag har lovat.
+
+### 1.6 Natt – Lyktans syn
+
+Spelaren kan inte sova och går ner till stranden. Unaman sitter där. Håller spelaren upp lyktan syns ett blekt skimmer av byggnadsställningen från 1959 över kyrkan. Sedan ändras bilden. Svart vatten. Ett kar av trä. Tre små ljus.
+
+Långt bortifrån hörs en pojkröst.
+
+> **UNO, 7 ÅR** *(tidsskimmer, cirka 1921)* *[small, uncertain]* Mor? Är det du som ropar på mig?
+>
+> **UNAMAN** *[gently]* Nej, lille vän. Men säg mitt namn, så finns det någon som minns det. Unaman.
+>
+> **UNAMAN** *(till spelaren)* Hörde du? Ett barn. Långt borta. Vad är det din lykta gör?
+
+Svarsval:
+
+- **Den visar vad som kommer.** Unaman ser karet. Han är tyst länge.
+  > **UNAMAN** *[calm, resolved]* Då vet jag. Säg inget till mina bröder. Inte än.
+- **Det är ingenting.**
+  > **UNAMAN** Du ljuger dåligt. Det är en god egenskap hos en vän.
+
+Båda vägarna leder till samma insikt. Unaman väljer att stanna, och spelaren förstår att det är just den natt sägnen talar om, eller natten därpå.
+
+## Akt 2 – Vilken Gunnar?
+
+*Dag 2. Midsommardagen.*
+
+### 2.1 Budkaveln
+
+På morgonen sitter en runkäpp fastkilad i kyrkdörren. Åsa hittar den. Spelaren läser runorna med runradskortet från kapitel 1: `ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ`, *kunar kalar*, Gunnar kallar. Under runorna är en krok ristad.
+
+> **ÅSA** *[worried]* Där står Gunnar. Min brors namn på en budkavle. Men Gunnar kan inte rista. Han kan knappt skriva sitt namn i sanden.
+
+**Spelmoment – Runpinnen.** Samma pussel som i kapitel 1: ᚴ står för både k och g, och dubbla bokstäver skrivs en gång. Den som spelat kapitel 1 känner igen ordet direkt.
+
+### 2.2 Utredningen
+
+Uppdraget *Vilken Gunnar?* fungerar som *Vem ringde?* i kapitel 1. Spelaren samlar spår i dagboken och jämför två som hör ihop.
+
+| Spår | Var | Vad det visar |
+|---|---|---|
+| **Budkaveln** | Kyrkdörren | ”Gunnar kallar” och ett krokmärke |
+| **Åsas ord** | Båtlänningen | Gunnar, Grims son, kan inte rista |
+| **Båtens märke** | Gunnars båt | Gunnars eget märke är en båt, inte en krok |
+| **Kroken över dörren** | Gröpes gård | Gröpes märke är en krok |
+| **Skulden** | Grim på Hov | Gröpe är skyldig Grim tre marker silver |
+| **Silverkalken** | Träkyrkan | Kyrkans kalk är värd en hel gård, och Gröpe har frågat vad den väger |
+| **Tykes kniv** | Båtlänningen | Blod på bladet. Ett villospår: det är fiskblod. |
+| **Grims förbud** | Hov | Grim förbjuder Gunnar att döpas. Ett villospår: han vill inte ha blod. |
+
+Före tinget går det att bevisa att **Gunnar, Grims son, inte ristade budkaveln**: Budkaveln och Åsas ord, eller budkaveln och båtens märke. Att Gröpe står bakom kräver fler spår som först dyker upp under natten.
+
+**Samtal.**
+
+> **TYKE** Om jag ville bränna deras kyrka hade jag gjort det i går. Jag tycker inte om dem. Men Gunnar tycker om dem. Det räcker för mig.
+
+> **GRIM** *[old, heavy]* Min far blotade på Hov. Hans far också. Nu vill min son doppas i sjön av en engelsman. Säg mig, lyktbärare. Vad gör man med en son som inte vill ärva?
+>
+> Svarsval: **Han kommer att bli ihågkommen.**
+>
+> **GRIM** Ihågkommen? Av vem?
+>
+> **LYKTBÄRAREN** Av en sten. Med ditt namn på.
+>
+> **GRIM** *[stunned]* Mitt namn?
+>
+> **LYKTBÄRAREN** Gunnar, Grims son.
+>
+> **GRIM** *[long pause, quietly]* Så jag står där också.
+
+> **GRÖPE** *[smooth, cold]* Gunnar heter jag också. Det är ett vanligt namn. Lite för vanligt, kanske.
+>
+> **GRÖPE** Prästerna har ett kärl av silver som är värt en gård. Och de dricker vin ur det. Säg mig, vem är tjuven här?
+
+**Sidouppdrag – Vinamans frågor.** Vinaman vill veta tre saker om framtiden. Svaren förändrar inte handlingen, men hans sista replik i akt 3 beror på dem.
+
+> **VINAMAN** Finns det fortfarande svalor?
+>
+> **VINAMAN** Kommer folk ihåg oss?
+>
+> Svarsval: **Ni finns i stiftets vapen.**
+>
+> **VINAMAN** I ett vapen? Som krigare?
+>
+> **LYKTBÄRAREN** Som tre ansikten.
+>
+> **VINAMAN** *[grinning]* Då hoppas jag att de ritade mig snyggast.
+
+### 2.3 Midsommartinget på Hov
+
+I kvällsljuset samlas Värend till blot och ting. Grim leder. Gröpe reser sig och håller upp budkaveln.
+
+> **GRÖPE** Någon har kallat män till Hov i natt. Läs själva. Det står Gunnar. Och vi vet vilken Gunnar som springer till prästerna varje kväll.
+>
+> **GUNNAR** *[angry]* Jag kan inte ens rista!
+>
+> **GRÖPE** *[smiling]* Har de inte lärt dig det heller? Bara att ljuga?
+
+Spelaren får lägga fram ett bevispar. Med rätt par tystnar skrattet, men ingen anklagar Gröpe. Med fel par skrattar tinget åt främlingen. Oavsett vilket avslutar Grim tinget.
+
+> **GRIM** Inget blod spills på Hov i midsommar. Det är min lag.
+>
+> **GRÖPE** *(viskar till spelaren)* *[whispering]* Hov är inte överallt.
+>
+> **GRIM** *(till Gunnar)* Gå till dina präster, då.
+
+Gunnar går. Han ser sig inte om.
+
+### 2.4 Namnen i lågan
+
+Sent på kvällen i träkyrkan. Barnen sover på bänkarna inför gryningssången. Spelaren berättar vad lyktan visade, eller så har Unaman redan förstått.
+
+> **SUNAMAN** *[laughs softly]* Fly? Vart då? Sigfrid sa: håll ljuset tänt. Han sa inte: håll det tänt om det är lugnt.
+>
+> **VINAMAN** Jag kan springa till Sigfrid!
+>
+> **UNAMAN** Du är femton. Du hinner till Västergötland och tillbaka och har ändå inte fått skägg.
+>
+> **UNAMAN** Någon måste möta Sigfrid vid vadet och berätta vad som händer här. Och någon måste få barnen över sjön om Gröpe kommer.
+
+Innan spelaren väljer håller bröderna sina händer runt spelarens lykta, en i taget.
+
+> **UNAMAN** *[quietly, resolute]* Om ingen annan minns oss, så minns ljuset. Unaman.
+>
+> **SUNAMAN** *[softly, almost singing]* Sunaman.
+>
+> **VINAMAN** *[trying to sound brave]* Vinaman. Och säg det rätt.
+
+Lågan flammar upp. Namnen ekar, tre gånger, som de blå lågorna vid kyrkan i kapitel 1.
+
+> **LYKTBÄRAREN** *(tanke)* *[whispering]* Det var deras röster. Vid kyrkan, 1959.
+
+### 2.5 Valet
+
+Kapitlets huvudval. Båda vägarna leder till samma morgon. Sägnen ändras inte, men spelaren ser olika saker och får olika bevis.
+
+- **Rid med Tyke till Sigfrid** – Väg A, *Ritten*
+- **Stanna och hjälp barnen** – Väg B, *Över sjön*
+
+## Akt 3 – Natten när klockan ringde
+
+*Natt 2.*
+
+### Väg A – Ritten
+
+Tyke och spelaren rider norrut genom skogen. Lyktan lyser upp stigen.
+
+**Spelmoment – Ritten.** En sidovy byggd på samma motor som *Över taken*. Hästen springer själv, spelaren hoppar över stockar, duckar under grenar och väljer stig vid förgreningar. Gröpes spejare följer efter. Med lugnt läge slipper man förföljarna.
+
+Vid en förgrening fångar de en av spejarna, Kåre. Han tappar en kniv med en krok i skaftet.
+
+> **KÅRE** *[scared, breathless]* Det är min morbrors kniv. Han ristade käppen själv. Jag ville inte följa med.
+
+Svarsval:
+
+- **Låt honom gå.**
+  > **TYKE** Spring hem till din mor. *(Kåre kommer frivilligt till kungens ting och vittnar.)*
+- **Ta honom med.** *(Kåre vittnar ändå, men tvingad, och Gröpe kan kalla honom lögnare.)*
+
+Uppe på en ås hör de klockan bakom sig, över skogen. Två korta och ett långt. Om och om igen. Sedan blir det tyst.
+
+> **TYKE** *[very quietly]* Det är pojken. Han ringer efter hjälp.
+>
+> Svarsval: **Vi måste vända!** eller **Vi rider vidare.**
+>
+> **TYKE** Vänder vi nu kommer vi för sent till båda.
+
+> **LYKTBÄRAREN** *(tanke)* *[shaken]* Samma slag som i tornet. Det var det här vi hörde efter Elsas tre.
+
+I gryningen vid vadet möter de Sigfrid och hans följe på väg hem från kungen.
+
+> **SIGFRID** *[old, English accent, gentle]* Ni rider som om natten hade eld i hälarna.
+>
+> **SIGFRID** *(ser lyktan)* Det där är min lykta. Den har brunnit länge, ser jag. Längre än jag kommer att leva.
+>
+> **SIGFRID** Förlåt min svenska. Jag är gammal, och den är ung.
+
+**Bevis från väg A:** Gröpes kniv och Kåres ord.
+
+### Väg B – Över sjön
+
+Midsommarvakan. Barnen sover. Genom tidsskimret syns facklor i skogsbrynet innan någon annan ser dem.
+
+> **UNAMAN** Nu.
+
+**Spelmoment – Barnen över sjön.** Spelaren och Gunnar leder barnen ner till båten. Lyktan måste skärmas av med handen för att inte synas från stranden. Barnen nynnar Sunamans fyra toner för att hålla sig lugna. Om tonerna kommer i otakt vänder sig facklorna mot sjön.
+
+Ute på vattnet börjar klockan ringa bakom dem. Två korta och ett långt, om och om igen. Gunnar lägger ner årorna.
+
+> **GUNNAR** *[quiet, decided]* Ta årorna. Ro dem till Tiutursby. Jag måste tillbaka.
+>
+> **LYKTBÄRAREN** Gunnar, nej!
+>
+> **GUNNAR** Det är min kyrka också nu. Säg till Åsa att jag kommer.
+
+Han glider ner i vattnet och simmar mot stranden. Klockan tystnar. Åsa ser det. Hon säger ingenting förrän de når land.
+
+> **ÅSA** *[trembling]* De ropade ”Gunnar, hit!” Men det var inte till min bror. Det var till honom med kroken.
+
+**Bevis från väg B:** Åsas vittnesmål om ropet och att hon såg silverkalken i Gröpes händer.
+
+### Båda vägarna
+
+Ingen av vägarna visar överfallet. Spelaren hör det bara: klockan, ropet ”Gunnar!” och sedan tystnad. Det är det enda ögonblicket i kapitlet där bilden är svart.
+
+## Akt 4 – Ljuset över sjön
+
+*Dag 3 och natt 3.*
+
+### 4.1 Askan
+
+Träkyrkan är plundrad och nerbränd. Bröderna är borta. Sigfrids lykta från takbjälken ligger krossad i askan. Spelarens lykta är nu den enda. Bronsklockan ligger spräckt vid dörren.
+
+Åsa tar klockan. *(Väg A: spelaren hittar den och ger den till Åsa.)*
+
+> **ÅSA** Jag ska ringa den varje midsommar. Två korta och ett långt. Så att de vet var de ska komma.
+
+Sigfrid kommer fram till askan. Han knäböjer.
+
+> **SIGFRID** *[broken, quiet]* Jag lämnade dem ett ljus. Jag borde ha lämnat dem fler.
+
+Ryktet hinner före. Folk från gårdarna står i en klunga.
+
+> **EN BONDE** Det var Gunnar. Alla hörde hans namn i natt.
+>
+> **GRIM** *(för sig själv)* *[hollow]* Min son var där.
+
+Gunnar är försvunnen. Hans båt också.
+
+### 4.2 Ljuset högt över stranden
+
+I skymningen ser Sigfrid något.
+
+> **SIGFRID** Se. Ett ljus, högt över platsen där kyrkan stod. Där finns ingenting att hänga det i.
+>
+> **TYKE** Ett tecken. Eller en lykta i ett träd vi inte ser.
+
+Håller spelaren upp lyktan syns ställningen från 1959 som ett skimmer. Ljuset är lyktan i tornet, 28 meter upp. Samma ljus som arkitekten såg innan han hörde ”Fel namn”.
+
+> **LYKTBÄRAREN** *(tanke)* *[awed, whispering]* Det är lyktan i tornet. Från min tid.
+
+Ute på sjön visslar någon. Fyra toner, svaga.
+
+> **TYKE** *[hoarse]* Gunnar.
+
+### 4.3 Dimrodden
+
+**Spelmoment – Dimrodden.** Spelaren ror Sigfrid och Tyke ut i dimman. Det finns tre hjälpmedel:
+
+- **Visslingen.** Gunnar visslar en ton i taget. Spelaren svarar med nästa ton i Sunamans psalm. Rätt svar ger en ny vissling närmare. Fel svar ger tystnad.
+- **Ljuset i tornet.** Den enda fasta punkten. Spelaren styr efter det.
+- **Tidsskimret.** Visar strandlinjen 1959 och den grunda viken där vass växer i dag.
+
+Gröpes män letar också i en båt med fackla. De vill sänka det som flyter. Spelaren måste skärma av lyktan och glida in i vassen när facklan kommer nära.
+
+### 4.4 Karet och de tre ljusen
+
+Gunnars båt driver i dimman med det randiga seglet. Gunnar sitter hopsjunken vid relingen. Han håller ett rep. I repet flyter ett kar av trä med locket på. Tre små ljus svävar över det. Det är bilden som arkitekten ritade som sjuåring.
+
+> **GUNNAR** *[weak, smiling]* Jag visslade så länge jag kunde. Någon måste ju höra det.
+>
+> **GUNNAR** De sänkte dem med en sten. Jag skar av repet. De ska inte ligga i mörkret.
+>
+> **SIGFRID** *[whispering]* Min son.
+>
+> **GUNNAR** Ni sa att jag fick bli döpt när jag var redo. Jag är redo nu. Det är väl inte för sent?
+>
+> **SIGFRID** *[gentle]* Det är aldrig för sent för ett namn. Vad vill du heta inför Gud?
+>
+> **GUNNAR** Gunnar. Grims son. Så att ingen tar fel.
+
+Sigfrid öser sjövatten över hans huvud medan det ljusnar. Tyke håller i båten.
+
+### 4.5 Gryningen
+
+> **GUNNAR** *[barely audible]* Tyke… säg mitt namn ibland.
+>
+> **TYKE** *[breaking]* Så länge det finns någon som kan läsa.
+
+Visslingen tystnar. Den sista bilden är solen över sjön och ett tomt årtag i vattnet. Det är detta löfte Tyke berättar om när spelaren möter honom vid stenen i kapitel 1.
+
+## Epilog – Kungens ting
+
+*Dag 4.*
+
+### E.1 Kungen kommer
+
+Kung Olof rider in i Värend med sina män.
+
+> **KUNG OLOF** *[dry, commanding]* Jag blev döpt i en källa för några dagar sedan. Jag hade hoppats att friden skulle hålla längre än så här.
+>
+> **KUNG OLOF** Vem ledde dem? Jag hör att han hette Gunnar.
+
+### E.2 Vilken Gunnar?
+
+Tinget hålls på Hov. Spelaren lägger fram sina spår på samma tavla som i dagboken. Det krävs tre slutsatser, var och en med två spår som hör ihop:
+
+| Slutsats | Spår som räcker |
+|---|---|
+| Gunnar, Grims son, ristade inte budkaveln | Budkaveln och Åsas ord, eller budkaveln och båtens märke |
+| Gröpe ristade budkaveln | Kroken över dörren och budkaveln, eller Gröpes kniv och Kåres ord |
+| Gröpe ville åt silvret | Skulden och silverkalken, eller Åsas vittnesmål |
+
+Fel par får kungen att rynka pannan och Gröpe att le. Spelaren kan försöka igen. Till sist ställer kungen frågan.
+
+> **KUNG OLOF** Vilken Gunnar?
+>
+> Svar: **Gunnar Gröpe.**
+>
+> **LYKTBÄRAREN** Och Gunnar, Grims son, dog för att karet skulle flyta.
+
+### E.3 Skadeståndet
+
+Kungen dömer Gröpe och hans män att betala ett stort skadestånd i guld och silver. Sigfrid vägrar ta emot det.
+
+> **SIGFRID** Jag tar inte silver för mina systersöner. De var inte till salu när de levde.
+>
+> **KUNG OLOF** Någon måste betala.
+>
+> **GRIM** *[slowly]* Ta Hov. Min fars hov och hans fars. Jag har ingen son som ska ärva det nu.
+
+Kyrkan får gårdarna Hov och Tiutursby. Kungen vill att Gröpe ska dö. Sigfrid lägger handen på hans arm.
+
+> **SIGFRID** Låt honom leva. Och komma ihåg.
+
+Svarsval:
+
+- **Låt honom leva.**
+  > **GRÖPE** *[hollow]* Det är värre.
+- **Han förtjänar inget.**
+  > **SIGFRID** Nej. Därför är det en gåva.
+
+### E.4 Tykes sten
+
+Tyke väljer en sten vid stranden.
+
+> **TYKE** Jag ska resa en sten. Med hans fars namn, så att ingen tar fel på Gunnar.
+>
+> Svarsval: **Skriv att Gud ska hjälpa hans själ.**
+>
+> **TYKE** Er gud? *[pause]* Gunnar ville ha honom. Då får han hjälpa Gunnar.
+>
+> Svarsval: **Och vad ska de kalla dig?**
+>
+> **TYKE** Det finns tre Tyke i Värend. Skriv viking, så vet de vilken.
+>
+> **TYKE** *[quietly]* Jag har en känsla av att vi ses igen.
+
+### E.5 Lyktan
+
+Sigfrids egen lykta krossades i branden. Spelaren räcker fram sin.
+
+> **LYKTBÄRAREN** Den här har alltid varit din.
+>
+> **SIGFRID** Hur ska du då hitta hem?
+>
+> **LYKTBÄRAREN** Jag följer ljuset.
+>
+> **SIGFRID** *(ser upp mot ljuset över stranden)* Där ska vi bygga. Under ljuset. Så att den som kommer efter oss vet var de låg.
+
+Sigfrid hänger lyktan på en stolpe vid askan. Lågan och ljuset högt uppe flyter ihop till ett.
+
+### E.6 Hem
+
+Spelaren går ner till vattnet. Gunnars fyra toner hörs en sista gång, fast ingen visslar. Dimman stiger. Kameran stiger med den: träkyrkan, en kyrka av sten, det vita tornet från 1821, trappgavlarna, ställningen 1959.
+
+Spelaren står på nocken i juniskymningen. Lyktan hänger där den alltid har hängt. Sotringen i träet. Handtaget är varmt.
+
+### Krok mot nästa kapitel
+
+I lågan syns en ny bild: män med mejslar vid en kyrkvägg, putsen som faller, en grå sten därunder. Spelaren ropar ”Gunnar?” utan att veta varför. En okänd mansröst svarar genom tiden:
+
+> **MURARE 1813** *[excited, distant]* Vi har hittat honom!
+
+Samma ord som står på avritningens baksida i kapitel 1. Kapitlet slutar med titelkortet *Fortsättning följer*.
+
+## Val och följder
+
+| Val | Var | Vad det påverkar |
+|---|---|---|
+| Visa karet eller ljuga för Unaman | 1.6 | Unamans repliker i 2.4 |
+| Vinamans tre frågor | 2.2 | Vinamans sista replik i 2.4 |
+| Bevispar på midsommartinget | 2.3 | Om tinget skrattar eller tystnar. Ingen påverkan på handlingen. |
+| **Väg A eller B** | 2.5 | Vilka bevis spelaren har, Kåres och Åsas roller, vem som ger Åsa klockan |
+| Låt Kåre gå eller ta honom med | Väg A | Om Kåre vittnar frivilligt |
+| Låt Gröpe leva eller inte | E.3 | Gröpes och Sigfrids sista repliker |
+
+## Från kapitel 1
+
+Sparade val i kapitel 1 ger extra repliker men ändrar aldrig vad som måste hända.
+
+| Fält i kapitel 1 | Ger i kapitel 2 |
+|---|---|
+| `S.sketch` (arkitektens teckning) | Spelaren känner igen Gunnars båt i 1.1 och karet i 4.4 |
+| `S.beam===3` (svalans märke) | Gunnar säger att ”svalorna alltid hittar hem”, samma ord som muraren använde |
+| `S.reply` | Tyke reagerar på spelaren i 1.5. Med `whisper` viskar Tyke namnet i 4.5 i stället för att säga det. |
+| `S.inquiry.choice==='class'` | Åsa vill lära barnen läsa runor ”som fröken i framtiden” |
+| `S.inquiry.choice==='quiet'` | Spelaren förstår varför Elsa valde tystnad: ”Ibland är ett namn tryggast på en sten.” |
+| `S.photos` | Kameran fungerar men bilderna visar bara ljus. Den sista bilden från nocken blir fotografiet i skrivbordslådan. Se [manus.md](manus.md). |
+
+## Nya spelmoment
+
+| Moment | Bygger på | Nytt |
+|---|---|---|
+| Tidsskimmer | Lyktan, `assets/vision.js` | Halvgenomskinlig 1959-scen ovanpå 1008 |
+| Runpinnen | Runpusslet i `1959.html` | Nytt ord, samma runrad |
+| Fyra toner | Sjögåtan i `assets/seals.js` | Tonerna samlas i miljön |
+| Vilken Gunnar? | Dagbokens jämförelse i `assets/inquiry.js` | Tre slutsatser i stället för en |
+| Ritten | `assets/ascent.js` och `assets/scaffold.js` | Horisontell bana med förgreningar |
+| Över sjön och Dimrodden | Båten i `assets/twilight.js` | Rodd, ljud som kompass, skärma av lyktan |
+
+Sparning föreslås i ett eget fält, `S.k2`, så att kapitel 1 är orört: `{akt, vag:'rida'|'stanna', spar:{}, kare, nad, vinaman:[]}`.
+
+## Inspelningsmanus
+
+Samma format som i [kyrkbacken.md](kyrkbacken.md). Ljudtaggarna är skrivna för `eleven_v4`. Filnamnen följer mönstret `roll-ord`. Repliker som bara visas som text står inte här.
+
+| Fil | Roll | Manus |
+|---|---|---|
+| k2-berattare-01 | Berättaren | [calm, intimate] Namnet på stenen var räddat. |
+| k2-berattare-02 | Berättaren | [low] Men lyktan visste något som ingen på kyrkbacken visste. |
+| k2-berattare-03 | Berättaren | För nästan tusen år sedan levde två män vid Växjösjön som hette Gunnar. |
+| k2-berattare-04 | Berättaren | [darker] Den ena ville att alla ljus skulle släckas. |
+| k2-berattare-05 | Berättaren | [softly] Den andra rodde ut i mörkret för att tända dem. |
+| k2-berattare-06 | Berättaren | I Västergötland döper en engelsk biskop en kung. |
+| k2-berattare-07 | Berättaren | Han heter Sigfrid. Hemma i Värend har han lämnat sina tre systersöner. |
+| k2-berattare-08 | Berättaren | [slowly] Unaman. Sunaman. Vinaman. |
+| k2-berattare-09 | Berättaren | Och en lykta som aldrig får slockna. |
+| k2-berattare-10 | Berättaren | [quietly] Sägnen minns den ena Gunnar. Stenen minns den andra. |
+| gunnar-hager | Gunnar | [amused] Du står i vassen som en häger. Ska du över, eller ska du bara bli blöt? |
+| gunnar-lykta | Gunnar | [suddenly serious] Vänta. Den där lyktan hänger i prästernas kyrka. Hur kommer det sig att du har den? |
+| gunnar-namn | Gunnar | Kliv i. Jag heter Gunnar. Grims son, från Hov. |
+| hjalp-gunnar | Lyktbäraren | [stunned, whispering] Gunnar, Grims son… Det är han. |
+| unaman-lykta | Unaman | [stern] Sigfrid gav oss den där lyktan att vårda när han red till kungen. Ändå står du här med den i handen. |
+| vinaman-lagor | Vinaman | [excited, whispering] Unaman, titta! Lågorna rör sig likadant. |
+| sunaman-psalm | Sunaman | [warm, teasing] Två lyktor och en låga. Det låter som början på en psalm, bror. Eller på ett bråk. |
+| unaman-signal | Unaman | Två korta och ett långt. Det betyder kom. Till mässan, till maten eller när det brinner. |
+| tyke-england | Tyke | [gruff, low] Jag har varit i England. Där brann deras kyrkor lika bra som våra hov. |
+| uno-mor | Uno, 7 år | [small, uncertain, distant] Mor? Är det du som ropar på mig? |
+| unaman-uno | Unaman | [gently] Nej, lille vän. Men säg mitt namn, så finns det någon som minns det. Unaman. |
+| asa-budkavle | Åsa | [worried] Där står Gunnar. Min brors namn på en budkavle. Men Gunnar kan inte rista. |
+| grim-sten | Grim | [stunned, then quietly] Mitt namn? … Så jag står där också. |
+| grope-namn | Gröpe | [smooth, cold] Gunnar heter jag också. Det är ett vanligt namn. Lite för vanligt, kanske. |
+| grope-hov | Gröpe | [whispering] Hov är inte överallt. |
+| sunaman-fly | Sunaman | [laughs softly] Fly? Vart då? Sigfrid sa: håll ljuset tänt. Han sa inte: håll det tänt om det är lugnt. |
+| unaman-namn | Unaman | [quietly, resolute] Om ingen annan minns oss, så minns ljuset. Unaman. |
+| sunaman-namn | Sunaman | [softly, almost singing] Sunaman. |
+| vinaman-namn | Vinaman | [trying to sound brave] Vinaman. Och säg det rätt. |
+| tyke-pojken | Tyke | [very quietly] Det är pojken. Han ringer efter hjälp. |
+| gunnar-tillbaka | Gunnar | [quiet, decided] Det är min kyrka också nu. Säg till Åsa att jag kommer. |
+| sigfrid-lykta | Sigfrid | [old, gentle] Det där är min lykta. Den har brunnit länge, ser jag. Längre än jag kommer att leva. |
+| sigfrid-aska | Sigfrid | [broken, quiet] Jag lämnade dem ett ljus. Jag borde ha lämnat dem fler. |
+| gunnar-visslade | Gunnar | [weak, smiling] Jag visslade så länge jag kunde. Någon måste ju höra det. |
+| gunnar-dop | Gunnar | [weak] Gunnar. Grims son. Så att ingen tar fel. |
+| sigfrid-namn | Sigfrid | [gentle] Det är aldrig för sent för ett namn. |
+| gunnar-ibland | Gunnar | [barely audible] Tyke… säg mitt namn ibland. |
+| tyke-lasa | Tyke | [breaking] Så länge det finns någon som kan läsa. |
+| olof-vilken | Kung Olof | [dry, commanding] Vilken Gunnar? |
+| sigfrid-silver | Sigfrid | Jag tar inte silver för mina systersöner. De var inte till salu när de levde. |
+| tyke-viking | Tyke | Det finns tre Tyke i Värend. Skriv viking, så vet de vilken. |
+| murare-1813 | Murare 1813 | [excited, distant] Vi har hittat honom! |
+
+### Röstbeskrivningar
+
+Till ElevenLabs röstdesign, med svenska som språk.
+
+- **Gunnar:** Warm young Swedish man in his mid twenties, slightly husky, smiling voice, a fisherman who laughs easily, natural and unpolished.
+- **Sigfrid:** Elderly English bishop speaking careful Swedish with a soft English accent, warm, calm and unhurried, gentle authority.
+- **Unaman:** Serious English priest around thirty speaking Swedish with a light English accent, dark baritone, measured and steady.
+- **Sunaman:** Cheerful young English deacon speaking Swedish with a light English accent, bright tenor, playful, musical phrasing.
+- **Vinaman:** Fifteen year old boy with an English accent speaking Swedish, voice just breaking, quick and enthusiastic.
+- **Åsa:** Eleven year old Swedish girl, lively and direct, becomes very serious when frightened.
+- **Grim:** Swedish man around sixty, deep, slow and worn bass, dignified and sorrowful.
+- **Gröpe:** Swedish man around forty, soft, cold and almost friendly, quiet menace without raising his voice.
+- **Kung Olof:** Swedish king around thirty, firm and dry, used to being obeyed, short sentences.
+- **Uno, 7 år:** Small Swedish boy, uncertain and curious, recorded as if from far away.
+
+## Ljud och musik
+
+- **Tema:** *Ljuset över sjön* kan byggas på huvudtemats rytm, två korta och ett långt, och på Sunamans fyra toner. Förslag till Suno: *Instrumental cinematic Nordic folk score for a time-travel adventure, Värend in the year 1008. Low drone, frame drum and nyckelharpa, a four-note hymn melody passed from a whistling fisherman to a boys' choir, a small bronze bell ringing two short strokes and one long, rising tension, then a hushed dawn over a misty lake.*
+- **Miljö:** Årtag, vass, lommar, eld, hästhovar på stig, brons­klocka, gryningskör. Klockan och tonerna ska låta likadant som i kapitel 1.
+- **Tystnad:** Överfallet har inget ljud utöver klockan och ropet. Låt tystnaden vara lång.
+
+## Fakta och fri tolkning
+
+| Uppgift | Källa | I spelet |
+|---|---|---|
+| Sigfrid var en engelsk missionsbiskop som verkade i Norge och Sverige under första halvan av 1000-talet. Han är begravd i Växjö. | [Sigfrid (missionär)](https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)) | Som i källan |
+| Enligt legenden var Sigfrid i Västergötland för att döpa Olof Skötkonung i Husaby källa när systersönerna dödades. Dopet brukar enligt traditionen dateras till omkring 1008. Uppgiften om dopet är osäker. | Samma | Dopet visas i inledningsfilmen. Året anges som ”omkring 1008”. |
+| Unaman var präst, Sunaman diakon och Vinaman subdiakon. | [Unaman, Sunaman och Vinaman](https://sv.wikipedia.org/wiki/Unaman,_Sunaman_och_Vinaman) | Som i källan. Åldrar och personligheter är påhittade. |
+| Enligt legenden byggde bröderna en kyrka vid Växjösjöns strand. En ängel i en dröm ska ha visat platsen Östrabo. | [Sigfrid (missionär)](https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)), [Sigfrid of Sweden](https://en.wikipedia.org/wiki/Sigfrid_of_Sweden) | Träkyrkan står där koret står i dag. Ljuset från 1959 som tecken är påhittat. |
+| Bröderna dödades av en skara värendsbor under ledning av Gunnar Gröpe. Sigfrid fann deras huvuden i ett träkar som flöt på Växjösjön. | [Sigfrid (missionär)](https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)) | Överfallet visas aldrig. Att Gunnar, Grims son, skar loss karet är påhittat. |
+| Kungen tvingade förövarna att betala skadestånd i guld och silver. Sigfrid tog inte emot pengarna. Kyrkan fick gårdarna Hov och Tiutursby. | Samma | Som i källan. Att Grim ger bort Hov och att Sigfrid ber för Gröpes liv är påhittat. |
+| Tre huvuden finns i Växjö stifts vapen. | [Unaman, Sunaman och Vinaman](https://sv.wikipedia.org/wiki/Unaman,_Sunaman_och_Vinaman) | Vinaman får veta det |
+| Legenden skrevs ner först på 1200-talet och räknas som en opålitlig källa. | [Sigfrid (missionär)](https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)) | Därför kan spelet leka med vem Gunnar var |
+| Sm 10: Tyke reste stenen efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke viking. Stenen hittades 1813 i korets östra vägg. | [Smålands runinskrifter 10](https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10) | Att stenens Gunnar och legendens Gunnar Gröpe är två olika män, och varför stenen är utformad som den är, är spelets tolkning. Det finns inget känt samband mellan stenen och legenden. |
+| Gunnar, Grim, Åsa, Gröpes person, Kåre, Uno Lind och lyktan | | Påhittade |
+
+Spelet bör säga i dagboken, som i kapitel 1, att personerna är påhittade och att berättelsen om Sigfrid är en legend.

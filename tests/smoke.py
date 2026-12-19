@@ -379,6 +379,10 @@ def investigation(page, url):
     assert page.evaluate("g.IT.elsa.obj.position.toArray()") == teacher
     assert page.evaluate("g.player.position.toArray()") == coords
     assert page.evaluate("g.S.st===8 && g.S.inquiry.choice==='class' && g.IT.vakt.obj.position.z===-21")
+    page.evaluate("g.act('vakt')")
+    advance()
+    clip("vakt-gunnar")
+    advance()
     page.once("dialog", lambda dialog: dialog.accept())
     page.tap("#inventory")
     page.tap("#reset")

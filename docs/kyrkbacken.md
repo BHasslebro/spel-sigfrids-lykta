@@ -224,6 +224,7 @@ Murarens sju nya repliker följer arbetet vid ställningen och berättelsen om h
 | vakt-nyckel | `tkGpxwwV23yjHFMv7r4N` |
 | vakt-skrin | `0vl8E1ktJvnkM6Xbsop9` |
 | vakt-tid | `Os2Wlj5RKP0x35M5XXNK` |
+| vakt-gunnar | `XUWryI7uYqbOi818uay3` |
 | murare-sommar | `iC4SoUB4nCqO6EAoB7JI` |
 | murare-tak | `pSu6H95tPQzjHumg1GR9` |
 | murare-virke | `k8Wn3LfOQ1SkDqSmV4fa` |
@@ -248,10 +249,12 @@ Murarens sju nya repliker följer arbetet vid ställningen och berättelsen om h
 
 Eleven v4 på svenska. Ropet har tre korta ekon (109, 226 och 383 ms). Vid stenen hörs samma röst nära och utan eko. Spelarens ord och scenanvisningarna visas i kursiv text. Dagboken återanvänder svaret som hör till `S.reply`. Hammarslaget och vågorna skapas med Web Audio. Silhuetten vänder sig från stenen när Tyke talar.
 
+`tyke-lofte` spelades in på nytt inför [kapitel 2](kapitel-2.md). Tyke lovar nu att Gunnars namn ska höras tillsammans med faderns, så att ingen tar honom för en annan Gunnar. Den tidigare tagningen var `VQJOrKZOVOca6UG8ZyrM`. Samtidigt tillkom vaktmästarens `vakt-gunnar` om Gunnar Gröpe i Sigfridslegenden. Han säger den morgonen efter mötet med Tyke. Båda klippen ligger i flödet `SMsiVuuC3tlOvzPfUEGX` och kostade 388 krediter för två tagningar vardera. De valda tagningarna har fått ren förstärkning med ffmpeg, 1,6 dB för Tyke och 8,6 dB för vaktmästaren, så att nivån ligger nära de övriga replikerna.
+
 | Replik | Tagning |
 |---|---|
 | tyke-igen | `Oy1GvB8LwZVHKw6MaCgE` |
-| tyke-lofte | `VQJOrKZOVOca6UG8ZyrM` |
+| tyke-lofte | `hZPypysKGKnrb9hGUdJ5` |
 | tyke-school | `J0TpIqOV4RmNSOJYygQD` |
 | tyke-whisper | `olfIMTUTyaarvVI4n6es` |
 | tyke-boat | `a1pQ4muVPLVcdkjBZTUx` |
