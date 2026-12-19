@@ -460,8 +460,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/repliker.js"></script>
-<script src="assets/inquiry.js?v=6"></script>
+<script src="assets/repliker.js?v=2"></script>
+<script src="assets/inquiry.js?v=7"></script>
 <script src="assets/quests.js?v=2"></script>
 <script src="assets/mystery.js"></script>
 <script>
@@ -1111,7 +1111,13 @@ function say(who,lines,end,onLine,view="",cues={}){
     opts.replaceChildren();
     const more=i<lines.length-1;
     const list=more?[[view==="memory"&&i===0?"Lyft lyktan":"Fortsätt",null]]:end||[["Okej",null]];
-    opts.classList.toggle("choices",list.length>1);
+    if(talkTo==="vakt"&&!S.inquiry?.ledger){
+      opts.append(btn("Får jag se lånekortet?",()=>{
+        close();
+        inquiry.inspect("ledger");
+      }));
+    }
+    opts.classList.toggle("choices",list.length+opts.childElementCount>1);
     list.forEach(([text,action],n)=>{
       const b=btn(text,()=>{
         if(more){i++;show();return}
@@ -1120,7 +1126,7 @@ function say(who,lines,end,onLine,view="",cues={}){
       opts.append(b);
     });
     opts.lastElementChild.focus({preventScroll:true});
-    $("txt").onclick=more?()=>opts.firstElementChild.click():null;
+    $("txt").onclick=more?()=>opts.lastElementChild.click():null;
   }
   back.onclick=()=>{if(i>0){i--;show()}};
   show();
@@ -1130,7 +1136,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("puz").hidden)closePuz()}
 
 // ---------- berättelsen ----------
 const has=i=>S.inv.includes(i);
-const ITEMS={skey:["🔑","Nyckeln till sakristian"],lkey:["🗝","Den lilla lådnyckeln"],key:["🗝","Vaktmästarens nyckelknippa"],card:["ᚠ","Runradskortet – den yngre runraden"],draw:["📜","Avritningen av runstenen"]};
+const ITEMS={bell:["🔔","Handklocka · K 17"],skey:["🔑","Nyckeln till sakristian"],lkey:["🗝","Den lilla lådnyckeln"],key:["🗝","Vaktmästarens nyckelknippa"],card:["ᚠ","Runradskortet – den yngre runraden"],draw:["📜","Avritningen av runstenen"]};
 const press=createPressCamera({storeKey:Saves.current.album,state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,renderer,scene,cam:camS,player,
   items:IT,blocks:BLOCK,canvas:cv,resize,hiddenProps:[beacon,explore.pad],free:freeRoam,sky,trees:CROWNS});
 const mystery=createMystery({
@@ -1138,7 +1144,7 @@ const mystery=createMystery({
   stop:stopWalking,texture:ctex,path:goal=>walkingPath(player.position,goal,COL,CIR)
 });
 const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,scene,player,
-  items:IT,verbs:VERB,figure,texture:ctex,circles:CIR,renderer,canvas:cv,resize,notice:mystery.notice,say});
+  items:IT,verbs:VERB,figure,texture:ctex,renderer,canvas:cv,resize,notice:mystery.notice,say});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,grooves:sm10.glow,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
@@ -1176,7 +1182,7 @@ function correctSign(){
 }
 function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   if(k==="flame"){mystery.touch();return}
-  if(k==="bell"||k==="ledger"){inquiry.inspect(k);return}
+  if(k==="bell"){if(IT.bell.show())inquiry.inspect(k);return}
   if(k==="elsa"){inquiry.speak();return}
   if(k==="arch"||k==="vakt"||k==="murare"){
     const actor=IT[k].obj;
@@ -1221,7 +1227,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
   }
   else if(k==="vakt"){
     if(st===0)say("Vaktmästaren",[spoken("vakt-kort"),
-      "Kortet ligger på en låda på södra sidan av koret. Hittar du ett nummer på något som är utlånat, så kan du slå upp det där."]);
+      "Jag har kortet här i min anteckningsbok. Om du hittar ett nummer på något som är utlånat kan vi se vem som skrivit på."]);
     else if(st===1)say("Vaktmästaren",[spoken("vakt-sak"),spoken("vakt-ficka")],[["Jag letar",()=>{S.st=2;save();ui()}]],null,"",{1:"pocket"});
     else if(st===2)say("Vaktmästaren",["Jag steg av vid ställningen för att hjälpa muraren med en säck. Fråga honom om han hörde något när jag klev av."]);
     else if(st===3)say("Vaktmästaren",["Där var den! Tack ska du ha. Här är nyckeln till sakristian – den ligger på norra sidan av koret.",
@@ -1365,8 +1371,10 @@ function ui(){
   inquiry.sync();
   $("journalGoal").textContent=inSak?sakGoal():"";
   mystery.sync();press.sync();
-  const inv=$("inv");inv.innerHTML="";if(!S.inv.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
-  S.inv.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
+  // Även tidigare sparningar använder spåret som kvitto på att klockan är hittad.
+  const carrying=S.inquiry?.bell&&!S.inquiry.choice?[...S.inv,"bell"]:S.inv;
+  const inv=$("inv");inv.innerHTML="";if(!carrying.length)inv.innerHTML='<li class="none">Tomt än så länge.</li>';
+  carrying.forEach(i=>{const li=document.createElement("li");li.innerHTML=`<span class="ic ${i==="card"?"run":""}">${ITEMS[i][0]}</span><span>${ITEMS[i][1]}</span>`;inv.append(li)});
   $("reviewBell").hidden=Summer.reduced.matches||inSak||!!ascent.current||!$("dlg").hidden;
   carried.visible=S.st===8||!!S.reply; $("recall").hidden=S.st!==8||inSak||!!ascent.current||!$("dlg").hidden;
   $("facts").hidden=S.st<7;keyRing.visible=S.st===2;lantern.visible=halo.visible=S.st===7&&!S.reply;lLight.intensity=lantern.visible?1.6:0}
@@ -1446,6 +1454,7 @@ function stageBell(shot,t,cam,speech=null){
     cam.position.set(-16.5,13.43,13.28-.24*t);
     cam.lookAt(-17,13.59,10.4);
   }
+  IT.bell.obj.visible=conversation||shot==="call";
   dropped.visible=conversation||shot==="fall"||shot==="call";
   murare.userData.slev.visible=!dropped.visible;
   if(shot==="intro"){murare.rotation.y=Math.PI;released=false}
@@ -1569,7 +1578,7 @@ function firstMorning(){
 function intro(){
   camT.copy(player.position);
   if(Summer.reduced.matches)firstMorning();
-  else movie.begin();
+  else {IT.bell.obj.visible=false;movie.begin()}
 }
 
 // ---------- väder ----------
@@ -2077,7 +2086,7 @@ function loop(now){
     else{let da=Math.PI-murare.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));murare.rotation.y+=da*Math.min(1,dt*3);spreadMortar(t);a[1].rotation.x=-.35;a[1].rotation.z=-.15;murare.userData.elbows[1].rotation.x=-.5}}
   murare.userData.poseModel?.(murare.userData.slev.visible&&Math.cos(murare.rotation.y)<-.998);
   // fyren över nästa mål
-  const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"?1.2:nx==="stone"?1.64:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
+  const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"||nx==="bell"?1.2:nx==="stone"?1.64:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   mystery.tick(dt,now/1000,!blocked);
   walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=lantern.visible?1.4+Math.sin(now/170)*.25:0;
   // kamera

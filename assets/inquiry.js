@@ -16,17 +16,17 @@ const Inquiry=(()=>{
   function job(s){
     const c=s.inquiry||{},found=names.filter(k=>c[k]);
     const ready=c.bell&&c.ledger||c.mason&&c.lesson;
-    const key=c.proof?'elsa':ready?null:c.mason?'elsa':c.lesson?'murare':c.bell?'ledger':'bell';
+    const key=c.proof?'elsa':ready?null:c.mason?'elsa':c.lesson?'murare':c.bell?'vakt':'bell';
     return {
       id:'case',title:'Vem ringde?',key,done:!!c.choice,
       step:c.choice?6:c.proof?5:found.length,
-      goal:c.choice?'Klockans gåta är löst':c.proof?'Fråga Elsa om signalen':ready?'Jämför dina spår i dagboken':'Undersök klockslagen',
+      goal:c.choice?'Klockans gåta är löst':c.proof?'Fråga Elsa om signalen':ready?'Jämför dina spår i dagboken':key==='vakt'?'Be vaktmästaren visa lånekortet':'Undersök klockslagen',
       text:c.choice?conclusion(c):'Tornets kläpp ligger på verkstaden. Ändå ringde det när skylten skulle upp. På gången skyndar en kvinna i rött bort från ställningen.',
       tip:!key?'Välj två anteckningar med samma nummer eller samma rytm.':{
         elsa:'Kvinnan i rött går mellan den södra gången och koret i öster.',
         murare:'Muraren på ställningen hörde slagen. Ropa upp till honom och fråga.',
-        bell:'Leta efter något av mässing på en trälåda mellan arkitekten och muraren.',
-        ledger:'Vid kyrkans sydöstra hörn ligger ett grönt lånekort på en låda.'
+        bell:'Något blänker i gräskanten vid södra gången, mellan muraren och arkitekten.',
+        vakt:'Vaktmästaren håller reda på alla lån. Fråga honom vid biblioteket på kyrkans norra sida.'
       }[key],
       log:found.map(k=>notes[k][0]).concat(c.proof?['Kopplat samman två spår']:[],c.choice?['Hört Elsas berättelse']:[])
     };
@@ -37,7 +37,7 @@ const Inquiry=(()=>{
     return why+(c.choice==='class'?'Hennes klass ska få läsa den rättade skylten först.':'Jag lovade att hålla hennes namn utanför tidningen.');
   }
 
-  function create({state,save,ui,release,stop,scene,player,items,verbs,figure,texture,circles,renderer,canvas,resize,notice,say}){
+  function create({state,save,ui,release,stop,scene,player,items,verbs,figure,texture,renderer,canvas,resize,notice,say}){
     const $=id=>document.getElementById(id);
     const data=()=>state().inquiry||{};
     const write=patch=>{
@@ -115,18 +115,41 @@ const Inquiry=(()=>{
       }
       Characters.walk(elsa,phase,moving?1:0,1.48,null,dt);
     }
-    // Samma modeller syns på kyrkbacken och i undersökningsvyn.
-    const {props,models}=evidenceModels(texture);
-    for(const [key,x,z,name,verb] of [
-      ['bell',-11.8,12.5,'Handklockan','Lyft klockan'],
-      ['ledger',29,12.25,'Lånekortet','Granska lånekortet']
-    ]){
-      const box=props[key];
-      scene.add(box);box.position.set(x,0,z);circles.push([x,z,.56]);
-      items[key]={obj:box,reach:[x,z+1.65],name};
-      verbs[key]=verb;
-    }
-    for(const key of ['bell','ledger','elsa'])items[key].obj.traverse(o=>o.userData.it=key);
+    // Kortet förvaras hos vaktmästaren. Bara den tappade klockan finns i världen.
+    const models=evidenceModels(texture);
+    const fallen=new THREE.Group(),bell=models.bell.clone();
+    fallen.name='Tappad handklocka';
+    fallen.position.set(-13.45,0,12.94);
+    fallen.rotation.y=.39;
+    // Handtagets knopp och klockans kant vilar mot marken.
+    bell.scale.setScalar(.32);
+    bell.rotation.z=-1.855;
+    bell.position.y=.071;
+    bell.getObjectByName('Kläpp').rotation.z=.48;
+    bell.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    // Kontaktskugga även på enheter utan dynamiska skuggor.
+    const shade=texture(128,64,g=>{
+      function spot(x,y,w,h,opacity){
+        g.save();g.translate(x,y);g.scale(w,h);
+        const fade=g.createRadialGradient(0,0,0,0,0,1);
+        fade.addColorStop(0,'rgba(28,16,5,'+opacity+')');
+        fade.addColorStop(1,'rgba(28,16,5,0)');
+        g.fillStyle=fade;g.fillRect(-1,-1,2,2);g.restore();
+      }
+      spot(52,32,51,30,.46);
+      spot(38,32,20,19,.6);
+      spot(98,32,15,12,.54);
+    });
+    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(.5,.27),
+      new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;
+    shadow.position.y=.003;
+    fallen.add(bell,shadow);
+    scene.add(fallen);
+    items.bell={obj:fallen,reach:[-13.45,14.4],name:'Något blänker i gräset',
+      show:()=>!data().bell&&!data().choice};
+    verbs.bell='Undersök det som blänker';
+    for(const key of ['bell','elsa'])items[key].obj.traverse(o=>o.userData.it=key);
 
     const studio=new THREE.Scene();studio.background=new THREE.Color(0x10232b);
     const eye=new THREE.PerspectiveCamera(32,1,.01,8);
@@ -143,8 +166,10 @@ const Inquiry=(()=>{
       angle=to;dirty=true;
       const marked=back();
       $('readMark').disabled=!marked;
-      $('caseCaption').textContent=marked?notes[current][1]:'Dra för att vrida föremålet. Finns det något på andra sidan?';
-      $('readMark').textContent=data()[current]?'Visa i dagboken':'Anteckna';
+      $('caseCaption').textContent=marked?notes[current][1]:current==='bell'?
+        'En handklocka ligger på sidan i gräset. Vrid den och leta efter ett märke.':
+        'Vaktmästaren tar fram ett kort ur sin anteckningsbok. Vänd på kortet för att se lånen.';
+      $('readMark').textContent=data()[current]?'Visa i dagboken':current==='bell'?'Ta med och anteckna':'Anteckna';
     }
     function frame(){
       if(!dirty||!current)return;
@@ -261,6 +286,7 @@ const Inquiry=(()=>{
     for(const [id,parent] of [['journalCase','journal'],['jobCase','atlas']])$(id).onclick=()=>{$(parent).close();showBoard()};
     function sync(){
       const c=data();
+      fallen.visible=items.bell.show();
       dedication.sync(state());
       $('caseCount').textContent=c.choice?'Löst':c.proof?'Samband hittat':names.filter(k=>c[k]).length+' / 4 spår';
       items.elsa.name=c.lesson||c.proof?'Elsa Lind':'Kvinnan i rött';
@@ -274,11 +300,13 @@ const Inquiry=(()=>{
         s.st=4;
       }
       write({choice,help,helpFrom,returned:help&&hadKeys});
-      say('Elsa Lind',[helpFrom===8?(choice==='class'?'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
+      const bell=data().bell?'<i>Du räcker tillbaka handklockan. Elsa torkar av gräset från mässingen.</i><br><br>':
+        'Jag tappade klockan när sleven föll.<br><br><i>Ni går tillbaka till ställningen. Elsa hittar klockan i gräset.</i><br><br>';
+      say('Elsa Lind',[bell+(helpFrom===8?(choice==='class'?'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
         choice==='class'?'I morgon tar jag hit alla mina elever. För en gångs skull ska barnen få rätta oss vuxna.':
-        'Tack. Det är namnet på stenen som folk ska minnas, inte mitt.',
+        'Tack. Det är namnet på stenen som folk ska minnas, inte mitt.'),
         help?(data().returned?'Jag lämnar tillbaka knippan åt dig. ':helpFrom===2?'Jag ber muraren leta efter knippan. ':'')+'Jag leder kören. Ta min nyckel till sakristian så kan du själv jämföra runorna med avritningen där inne. I skrinet finns ett kort som visar hur de låter.':
-          'Jag lade klockan på lådan vid ställningen. Allt du hörde efter de tre slagen kom någon annanstans ifrån.']);
+          'Jag ringde bara tre slag. Det du hörde efteråt kom någon annanstans ifrån.']);
     }
     function speak(){
       const c=data();
@@ -328,8 +356,12 @@ function evidenceModels(texture){
   }
   mesh(bell,new THREE.CylinderGeometry(.055,.078,.405,32),wood,0,.262,0);
   mesh(bell,new THREE.SphereGeometry(.086,24,16),wood,0,.478,0);
-  mesh(bell,new THREE.CylinderGeometry(.012,.012,.39,10),wood,0,-.236,0);
-  mesh(bell,new THREE.SphereGeometry(.055,16,12),0x6a4830,0,-.447,0);
+  const clapper=group();
+  clapper.name='Kläpp';
+  clapper.position.y=-.045;
+  bell.add(clapper);
+  mesh(clapper,new THREE.CylinderGeometry(.012,.012,.39,10),wood,0,-.191,0);
+  mesh(clapper,new THREE.SphereGeometry(.055,16,12),0x6a4830,0,-.402,0);
   function face(p,w,h,z,map,y=0){
     const plane=mesh(p,new THREE.PlaneGeometry(w,h),map,0,y,z);
     plane.rotation.y=z<0?Math.PI:0;
@@ -341,7 +373,7 @@ function evidenceModels(texture){
     g.font='bold 124px Georgia,serif';g.textAlign='center';g.fillText('K 17',256,142);
     for(const x of [44,468]){g.beginPath();g.arc(x,100,10,0,7);g.fill()}
   });
-  rect(bell,.314,.121,.072,0x825127,0,-.227,-.224);
+  rect(bell,.314,.121,.03,0x825127,0,-.227,-.245);
   face(bell,.31,.12,-.261,plate,-.227);
   const crest=texture(256,256,g=>{
     g.fillStyle='#803822';g.fillRect(0,0,256,256);g.strokeStyle=g.fillStyle='#f9d689';
@@ -368,17 +400,7 @@ function evidenceModels(texture){
   });
   face(ledger,.78,1.04,.026,card(false));face(ledger,.78,1.04,-.026,card(true));
   rect(ledger,.28,.064,.08,gold,0,.475,0);
-  const props={},models={bell,ledger};
-  for(const [key,model] of Object.entries(models)){
-    const prop=props[key]=group();
-    rect(prop,1,.8,.82,0x845337,0,.4,0);
-    for(const y of [.13,.42,.71])rect(prop,1.018,.267,.84,0xa8754a,0,y,0);
-    for(const x of [-.39,.39])rect(prop,.088,.88,.88,0x4a3730,x,.44,0);
-    rect(prop,.98,.04,.84,0xbc8e5c,0,.84,0);
-    const copy=model.clone();prop.add(copy);copy.scale.setScalar(.52);
-    copy.rotation.x=key==='bell'?0:-1.16;copy.position.y=key==='bell'?1.117:.996;
-  }
-  return {props,models};
+  return {bell,ledger};
 }
 
 // Först när namnet är bekräftat kan den nya skylten komma upp vid koret.
