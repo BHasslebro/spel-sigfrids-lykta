@@ -724,7 +724,7 @@ function vision(answer){
     ['unaman',L('unaman-davetjag','Då vet jag. Säg inget till mina bröder. Inte än.')]
   ]:[['unaman',L('unaman-ljuger','Du ljuger dåligt. Det är en god egenskap hos en vän.')],['scen','Han ser ut över vattnet ändå. Han har redan förstått.']];
   talk(lines.concat([
-    ['tanke',L('hjalp-uno','Det var hans röst arkitekten hörde. Uno Lind, sju år gammal.')],
+    ['tanke',L('hjalp-uno','Det var Unamans röst arkitekten hörde. Uno Lind, sju år gammal.')],
     ['tanke','Unaman tänker stanna. Det här är natten sägnen talar om, eller natten därpå.']
   ]),[['Fortsätt',()=>{ghostWant=0;$('shimmer').hidden=true;tubFade=true;cam.shot=null;startStep(7);setTimeout(()=>$('actEnd').showModal(),900)}]]);
 }
@@ -814,9 +814,13 @@ const film=(()=>{
       const c=typeof l==='string'?{text:l}:l;line.textContent=c.text;
       if(c.clip&&Lykta.sound){narr.src='assets/repliker/'+c.clip+'.mp3';narr.play().catch(()=>{})}
     },at));
+    // Med ljud väntar andra repliken tills den första har klingat ut, och bilden räcker tills båda är sagda.
+    const spoken=l=>Lykta.sound&&l?.clip&&repliker[l.clip]?repliker[l.clip].levels.length*50:0;
+    const first=spoken(s.line),second=first?Math.max(first+1000,2200):s.d*500+200;
     if(s.line)say(s.line,300);
-    if(s.line2)say(s.line2,s.d*500+200);
-    timers.push(setTimeout(()=>play(i+1),s.d*1000));
+    if(s.line2)say(s.line2,second);
+    const length=Math.max(s.d*1000,s.line2?second+spoken(s.line2)+800:300+first+800);
+    s.len=length;timers.push(setTimeout(()=>play(i+1),length));
   }
   function clearTimers(){timers.forEach(clearTimeout);timers=[]}
   function start(done){
@@ -834,7 +838,7 @@ const film=(()=>{
   }
   function camera_(cam3){
     const s=shots[idx];if(!active||!s||s.black)return false;
-    const u=MU.smootherstep(Math.min(1,(performance.now()-s.t)/(s.d*1000)),0,1);
+    const u=MU.smootherstep(Math.min(1,(performance.now()-s.t)/(s.len||s.d*1000)),0,1);
     cam3.position.set(...s.from).lerp(new V(...s.to),u);cam3.lookAt(new V(...s.look));
     return true;
   }

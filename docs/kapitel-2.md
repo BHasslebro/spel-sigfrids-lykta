@@ -22,6 +22,15 @@ Runstenen Sm 10 säger att Tyke reste stenen efter *Gunnar, Grims son*, och ber 
 
 Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfallet. Den andra rodde ut i mörkret för att systersönerna inte skulle bli liggande på sjöns botten. Tyke skrev faderns namn och en kristen bön på stenen för att ingen skulle förväxla dem, och kallade sig själv *viking* av samma skäl. Det är spelets fria tolkning. Se [Fakta och fri tolkning](#fakta-och-fri-tolkning).
 
+## Byggstatus
+
+Akt 1 är spelbar i [1008.html](../1008.html), från vassen till Unamans syn. Akt 2–4 och epilogen är ännu inte byggda. Efter akt 1 berättar en ruta vad som väntar i akt 2.
+
+- **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
+- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa är tills vidare omfärgade varianter av Tykes och sommarhjälpens modeller, med egna dräkter, längder och poser. Egna modeller kan tas fram med Meshy på samma sätt som Tyke.
+- **Röster.** Berättaren, Tyke och lyktbärarens tankar är röstsatta, se [Inspelat för akt 1](#inspelat-för-akt-1). Gunnar, Unaman, Sunaman, Vinaman, Åsa och Uno visas som text tills deras röster är valda.
+- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Akt 2–4 kan lägga till fälten som föreslås under *Nya spelmoment*.
+
 ## Lyktans regler
 
 Reglerna gäller i hela serien och förklaras aldrig rakt ut. Spelaren upptäcker dem.
@@ -668,6 +677,33 @@ Till ElevenLabs röstdesign, med svenska som språk.
 - **Gröpe:** Swedish man around forty, soft, cold and almost friendly, quiet menace without raising his voice.
 - **Kung Olof:** Swedish king around thirty, firm and dry, used to being obeyed, short sentences.
 - **Uno, 7 år:** Small Swedish boy, uncertain and curious, recorded as if from far away.
+
+### Inspelat för akt 1
+
+18 repliker med `eleven_v4` i flödet `SMsiVuuC3tlOvzPfUEGX`. Två tagningar per replik kostade totalt 1 172 krediter. Berättaren har samma röst som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`), Tyke spelas av Bertil (`1YQIr4lPAfxMwOCTwqAb`) och lyktbärarens tankar av Filip (`ISDDl0xPNLMD73L5PQj4`). Berättarens sista rad är delad i `k2-berattare-10a` och `k2-berattare-10b`, eftersom filmen visar dem i olika bilder.
+
+Tagningarna transkriberades automatiskt. Där de skilde sig åt valdes den som följde manus bäst. De valda tagningarna har jämnats till omkring −23 LUFS med ren förstärkning och kodats som mono-MP3 i 112 kbit/s, samma format som replikerna i kapitel 1. `tyke-ansikte` begränsades av toppnivån och ligger på −24,8 LUFS. Inledningsfilmen väntar in varje berättarklipp innan nästa rad börjar.
+
+| Fil | Vald tagning |
+|---|---|
+| k2-berattare-01 | `294ETWMwccbAzHktYLpG` |
+| k2-berattare-02 | `dyudBhOSh252udirHku0` |
+| k2-berattare-03 | `kEG0ER5SGMh8qPbV0iol` |
+| k2-berattare-04 | `esTOiIjEU1hRsKbHiUlh` |
+| k2-berattare-05 | `Rq25ok8Pz4bDTILl5mO1` |
+| k2-berattare-06 | `9lVbDPC31jPSrD1lPQEc` |
+| k2-berattare-07 | `pGXi0OWkQh2bjXdU64fd` |
+| k2-berattare-08 | `6gH4mv2fd991b2wYjyOf` |
+| k2-berattare-09 | `mS5bDeSvJ5twwNpBAgqE` |
+| k2-berattare-10a | `gIV80RoV7YhO8tnrkcXZ` |
+| k2-berattare-10b | `mfWffO1HLE3FlDtXPvo8` |
+| tyke-england | `CkRdNCTWHzOVHku7ygtf` |
+| tyke-kande | `Vdi6lYTIOnLM2cN03kDu` |
+| tyke-ansikte | `pQoxDwyEiP9Imzx4Q0k6` |
+| hjalp-gunnar | `mRIuNBhatvrVVaGfjr8R` |
+| hjalp-signal | `LKrxcPbJ4VA9lWymO4p3` |
+| hjalp-elsa | `0WXEMuAOYV1ZY0e1CWcY` |
+| hjalp-uno | `mKyx0SPo7GjhK2KB3cU1` |
 
 ## Ljud och musik
 

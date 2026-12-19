@@ -199,6 +199,78 @@ const repliker={
   "vakt-gunnar": {
     "text": "Vet du vad som är konstigt? I legenden om Sigfrid hette han som ledde mördarna också Gunnar. Gunnar Gröpe. Det kan väl inte vara samma Gunnar?",
     "levels": "00022664054543453064553220025300200000000000099995998999986222897642378447726868853699994666776455760772042298566433443200000000035499767865358764330002640000000000000000004257578944550022687434799574333330000"
+  },
+  "k2-berattare-01": {
+    "text": "Namnet på stenen var räddat.",
+    "levels": "002799999877330562027555444432000046535640343000000000"
+  },
+  "k2-berattare-02": {
+    "text": "Men lyktan visste något som ingen på kyrkbacken visste.",
+    "levels": "00036867598040498873843206777653430002322477000999778964065449634077404665532023432000000"
+  },
+  "k2-berattare-03": {
+    "text": "För nästan tusen år sedan levde två män vid Växjösjön som hette Gunnar.",
+    "levels": "0099995089840279752079876742375345566535798539602258897889876442685795023774347854433006446408547997543300000000"
+  },
+  "k2-berattare-04": {
+    "text": "Den ena ville att alla ljus skulle släckas.",
+    "levels": "005789669998898759844554446503049975688534543000220065542354003430000000000"
+  },
+  "k2-berattare-05": {
+    "text": "Den andra rodde ut i mörkret för att tända dem.",
+    "levels": "0005543999646577634676698765037677640435422365304994455443000000"
+  },
+  "k2-berattare-06": {
+    "text": "I Västergötland döper en engelsk biskop en kung.",
+    "levels": "03997983009999960376445443598708888628998896303568500226830025773348843230000000"
+  },
+  "k2-berattare-07": {
+    "text": "Han heter Sigfrid. Hemma i Värend har han lämnat sina tre systersöner.",
+    "levels": "069999828840038763323430000000000000000699999969988798873446888778666740676700465530484006503886543300000"
+  },
+  "k2-berattare-08": {
+    "text": "Unaman. Sunaman. Vinaman.",
+    "levels": "000489999865544332200000000000000000000279988544433320000000000000003445998856543433200000000"
+  },
+  "k2-berattare-09": {
+    "text": "Och en lykta som aldrig får slockna.",
+    "levels": "3899987890200087420000365405998643777320454005730224420000000"
+  },
+  "k2-berattare-10a": {
+    "text": "Sägnen minns den ena Gunnar.",
+    "levels": "000344799778898778755330777547886476087534664320000"
+  },
+  "k2-berattare-10b": {
+    "text": "Stenen minns den andra.",
+    "levels": "0003335889868665225899554308878896445643000000"
+  },
+  "tyke-england": {
+    "text": "Gunnar har fått för sig att deras gud lyssnar bättre än våra. Jag har varit i England. Där brann deras kyrkor lika bra som våra hov.",
+    "levels": "002047666688565505400355322445303265665640004432344320454206540033434264433443000000000000489895996525746666545432000000002389996369976367878303564205644454300597469972255366666435545202000000"
+  },
+  "tyke-kande": {
+    "text": "Varför ser du på mig så? Som om du kände mig.",
+    "levels": "000033377526622236575662466654334464200000000000249999957445487667667734300000"
+  },
+  "tyke-ansikte": {
+    "text": "Det har du inte. Jag glömmer aldrig ett ansikte. Men jag glömmer ibland vad jag har lovat.",
+    "levels": "0022245788999667864035653000000000099689998850009976538885333570986324420464200000000000005677750000557988876546875546666766656455400320000"
+  },
+  "hjalp-gunnar": {
+    "text": "Gunnar, Grims son … Det är han. Han som stenen restes efter.",
+    "levels": "000466553245542000000035334322000354244000000000000036657657774333000000000036898398200789999788784069267300543000000"
+  },
+  "hjalp-signal": {
+    "text": "Två korta och ett långt. Samma signal som Elsa använder i skolan.",
+    "levels": "00003279860679500078774067056303576754320002200000000000059888289999960892877500898887778633698355653320000"
+  },
+  "hjalp-elsa": {
+    "text": "Elsa ringde tre slag. Men någon fortsatte att ringa.",
+    "levels": "000036540046447675630034437474022564442300000000000000058999999959952039830347605955797444420000"
+  },
+  "hjalp-uno": {
+    "text": "Det var Unamans röst arkitekten hörde. Uno Lind, sju år gammal.",
+    "levels": "003335620035433453443033353000345325233002434553333200000000000000999999768665422000000000455996577666356455442000000"
   }
 };
 function spoken(clip,extra="",before=""){
