@@ -163,6 +163,38 @@ const repliker={
   "arch-bild": {
     "text": "När tidningen kommer i morgon får de båda namnen med på bilden.",
     "levels": "037720468768998665766687677536765332039997307899499877567765555247477563332000000"
+  },
+  "tyke-igen": {
+    "text": "En gång till.",
+    "levels": "008878997747664433220000000000000"
+  },
+  "tyke-lofte": {
+    "text": "Gunnar brukade vissla när han rodde. Jag lovade honom att hans namn skulle höras här så länge det gick att läsa stenen. Men vem ska säga det när jag är borta?",
+    "levels": "0224778877652464265632252000026555555553430034300000000000000000000000007669996999769877665752479860489987620769569998840468853205855498777757555325505874025303444333000000000000000243325532223300354334444444444403330003330000000"
+  },
+  "tyke-school": {
+    "text": "Allihop på en gång? Då lär han höra dem.",
+    "levels": "002074000000200499858687205997775798744440000000024359679689877667876665654200000"
+  },
+  "tyke-whisper": {
+    "text": "Varje kväll. Varje kväll.",
+    "levels": "000049994303530426776322320000000000000000000000000002799865650536874334220000"
+  },
+  "tyke-boat": {
+    "text": "Tre lågor… Tre till som någon minns.",
+    "levels": "26689989865986860566655443332000000000000554565045786655432347999966766554202220000"
+  },
+  "tyke-bird": {
+    "text": "Trettio år… Då förstår du.",
+    "levels": "2779950004895009986687555443200000000000765446758554464430000"
+  },
+  "tyke-name": {
+    "text": "Det var länge sen jag hörde någon annan säga hans namn.",
+    "levels": "000344425689666588788984289877679977787597787655777534977655650076654332000000"
+  },
+  "tyke-hem": {
+    "text": "Då kan jag gå hem nu.",
+    "levels": "00344432059844787749656975554443200000000"
   }
 };
 function spoken(clip,extra="",before=""){

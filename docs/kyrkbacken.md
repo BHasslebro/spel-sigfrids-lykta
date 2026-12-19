@@ -11,6 +11,7 @@ Använd **röst-ID** för att spela in nya repliker med samma röst i ElevenLabs
 | Arkitekten | Kalle | `ralbuCZ5vQOe3OwaYhYc` | Grälet på kyrkbacken |
 | Vaktmästaren | Brage | `nEJYXtiAMFuP7hh9yoi4` | Grälet på kyrkbacken |
 | Elsa Lind | Karin | `2z4pujvcLHrr5ilDhLnD` | Första samtalet |
+| Tyke | Bertil – Swedish Documentary Narrator | `1YQIr4lPAfxMwOCTwqAb` | Ropet från ställningen och minnet vid sjön |
 | Sommarhjälpen (spelaren) | Filip | `ISDDl0xPNLMD73L5PQj4` | Ropet och de fyra tankarna |
 
 Kalle, Brage, Karin och Filip spelades in med `eleven_v4`. Vilken modell som användes för de egenskapade rösterna är ännu inte dokumenterat.
@@ -242,3 +243,18 @@ Murarens sju nya repliker följer arbetet vid ställningen och berättelsen om h
 | arch-elever | `B9HghmA0IdxHSvdfw6tN` |
 | arch-tyst | `6QOnoojZZMqpPMaX6zaj` |
 | arch-bild | `Phkc77qIfJFKM35EovuG` |
+
+## Tyke vid sjön
+
+Eleven v4 på svenska. Ropet har tre korta ekon (109, 226 och 383 ms). Vid stenen hörs samma röst nära och utan eko. Spelarens ord och scenanvisningarna visas i kursiv text. Dagboken återanvänder svaret som hör till `S.reply`. Hammarslaget och vågorna skapas med Web Audio. Silhuetten vänder sig från stenen när Tyke talar.
+
+| Replik | Tagning |
+|---|---|
+| tyke-igen | `Oy1GvB8LwZVHKw6MaCgE` |
+| tyke-lofte | `VQJOrKZOVOca6UG8ZyrM` |
+| tyke-school | `J0TpIqOV4RmNSOJYygQD` |
+| tyke-whisper | `olfIMTUTyaarvVI4n6es` |
+| tyke-boat | `a1pQ4muVPLVcdkjBZTUx` |
+| tyke-bird | `ZYEMoPNjjS1FUgtDBxXf` |
+| tyke-name | `h4yFYNhxcUjQgdZu7hyM` |
+| tyke-hem | `WQHHyi0cH3JeBf5rp47W` |

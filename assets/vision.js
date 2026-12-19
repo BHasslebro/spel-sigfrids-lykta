@@ -76,8 +76,8 @@ function createVision({stone, grooves, person, water, glow, wood}) {
   face.material.emissiveMap=grooves;
   face.material.emissiveIntensity=1.6;
   scene.add(rune);
-  if(person){
-    const tyke=person.clone();
+  const tyke=person?.clone();
+  if(tyke){
     tyke.position.set(-.42,0,-.75);tyke.rotation.y=1.86;
     tyke.traverse(o=>{
       if(o.isMesh)o.material=roof;
@@ -107,7 +107,12 @@ function createVision({stone, grooves, person, water, glow, wood}) {
   const sparks=new THREE.Points(geometry,new THREE.PointsMaterial({map:glow,size:.084,transparent:true,
     depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(sparks);
-  return (renderer,aspect,t)=>{
+  let previous=0;
+  return (renderer,aspect,t,speaking)=>{
+    // Tyke vänder sig från stenen mot den som lyssnar.
+    const dt=Math.min(.1,Math.max(0,t-previous));
+    previous=t;
+    if(tyke)tyke.rotation.y+=((speaking ? .38 : 1.86)-tyke.rotation.y)*(t?1-Math.exp(-4*dt):1);
     camera.aspect=aspect;
     camera.updateProjectionMatrix();
     const portrait=aspect<.8;
