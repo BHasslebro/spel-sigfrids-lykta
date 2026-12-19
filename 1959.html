@@ -433,7 +433,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="models/murare.js"></script>
 <script src="models/kyrkbacken.js"></script>
 <script src="models/hero.js"></script>
-<script src="assets/mixamo.js?v=4"></script>
+<script src="models/tyke.js"></script>
+<script src="assets/mixamo.js?v=5"></script>
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
@@ -447,7 +448,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
-<script src="assets/vision.js?v=2"></script>
+<script src="assets/vision.js?v=3"></script>
 <script src="assets/sacristy-interior.js"></script>
 <script src="assets/tracing.js"></script>
 <script src="assets/drawer.js"></script>
@@ -931,6 +932,8 @@ for(const t in HT)loadGLB(t+".glb",sc=>{for(const [tt,x,z,r] of HOUSES){if(tt!==
 loadGLB("person.glb",sc=>{PERSON=sc;for(const [g,o] of FIGS)dress(g,o)},{add:false});
 loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse(m=>{if(m.isMesh&&m.material.name==="lack"){m.material=m.material.clone();m.material.color.set(col)}});c.position.set(x,0,z);c.rotation.y=r;scene.add(c);return c};
   for(const [col,x,z,r] of CARS)BLOCK.push(car(col,x,z,r));movingCar=car("#5d2a2a",-120,-52.2,Math.PI/2)},{add:false});
+let tykeModel;
+loadGLB("tyke.glb",sc=>{tykeModel=sc},{add:false});
 const castModels={};
 for(const role of ["elsa","murare","arch","vakt","hero"]){
   loadGLB(role+".glb",sc=>{castModels[role]=sc},{add:false});
@@ -1148,7 +1151,7 @@ const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopW
   items:IT,verbs:VERB,figure,texture:ctex,renderer,canvas:cv,resize,notice:mystery.notice,say});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
-  if(!vision)vision=createVision({stone,grooves:sm10.glow,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
+  if(!vision)vision=createVision({stone,grooves:sm10.glow,tyke:tykeModel,water,glow:glowTex,wood:DT.tra});
   remembering=true;
   if(AUD){
     AUD.rain.gain.setTargetAtTime(0,AUD.ac.currentTime,.12);
@@ -1993,7 +1996,9 @@ function loop(now){
       const swell=(.5+.5*Math.sin(2.1*time+.7*Math.sin(1.33*time)))**3;
       AUD.shore.gain.setTargetAtTime(.014+.035*swell,time,.09);
     }
-    vision(renderer,camera.aspect,t,!!dlgOpen.clip);
+    const {clip,audio}=dlgOpen;
+    const voice=clip&&audio&&!audio.paused?speechLevel(repliker[clip].levels,audio.currentTime):0;
+    vision(renderer,camera.aspect,t,clip,voice,$("dlg").offsetTop/innerHeight);
     requestAnimationFrame(loop);return
   }
   if(movie.active){
