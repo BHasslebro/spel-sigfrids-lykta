@@ -446,7 +446,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
-<script src="assets/vision.js"></script>
+<script src="assets/vision.js?v=2"></script>
 <script src="assets/sacristy-interior.js"></script>
 <script src="assets/tracing.js"></script>
 <script src="assets/drawer.js"></script>
@@ -460,7 +460,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/repliker.js?v=3"></script>
+<script src="assets/repliker.js?v=4"></script>
 <script src="assets/inquiry.js?v=8"></script>
 <script src="assets/quests.js?v=2"></script>
 <script src="assets/mystery.js"></script>
@@ -1149,17 +1149,37 @@ let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,grooves:sm10.glow,person:arch.userData.body,water,glow:glowTex,wood:DT.tra});
   remembering=true;
+  if(AUD){
+    AUD.rain.gain.setTargetAtTime(0,AUD.ac.currentTime,.12);
+    AUD.wind.gain.setTargetAtTime(0,AUD.ac.currentTime,.12);
+  }
   AUD?.score(S.st,true);
   document.body.classList.add("vision");
   Lykta.play([146.83,220,329.63,493.88],.055);
 }
 function returnToTown(){
   remembering=false;
+  if(AUD){
+    AUD.rain.gain.cancelScheduledValues(AUD.ac.currentTime);
+    AUD.wind.gain.cancelScheduledValues(AUD.ac.currentTime);
+  }
+  if(AUD)AUD.shore.gain.setTargetAtTime(0,AUD.ac.currentTime,.08);
   document.body.classList.remove("vision");
+}
+const tykeReplies={
+  school:"”I morgon ska en hel skolklass läsa hans namn.” Tyke skrattar till.",
+  whisper:"Du viskar ”Gunnar”. Tyke lutar sig nära och svarar lika tyst.",
+  boat:"Du vecklar ut det slitna papperet. Tyke räknar lågorna.",
+  bird:"Du berättar om Nils, svalan och pojken som väntade i trettio år. Tyke nickar.",
+  name:"”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han."
+};
+function tykeAnswer(reply){
+  const key=Object.hasOwn(tykeReplies,reply)?reply:"name";
+  return spoken("tyke-"+key,"”","<i>"+tykeReplies[key]+"</i><br><br>”");
 }
 $("recall").onclick=()=>{
   $("journal").close();stopWalking();remember();
-  say("Lyktans minne",[S.reply==="school"?"”En hel skolklass”, säger Tyke. ”Då lär han höra dem.”":S.reply==="whisper"?"”Varje kväll”, viskar Tyke. ”Varje kväll.”":S.reply==="bird"?"Du berättar om svalan. Tyke nickar. ”Då förstår du.”":S.reply==="boat"?"Tyke ser på teckningen. ”Tre till som någon minns.”":"Tyke står kvar vid stenen. Du hör ditt svar eka över vattnet. ”Gunnar, Grims son.”"],[["Tillbaka till 1959",returnToTown]]);
+  say("Lyktans minne",[tykeAnswer(S.reply)],[["Tillbaka till 1959",returnToTown]]);
 };
 function morning(){
   talkTo=null;S.st=8;S.dusk=false;
@@ -1267,8 +1287,10 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
     else inspect(["<span class='run' style='font-size:1.3em'>ᛏᚢᚴᛁ ᚴᚢᚾᛅᚱ ᚴᚱᛁᛘᛋ ᛋᚢᚾ</span>","<i>Tyke reste denna sten efter Gunnar, Grims son. Gud hjälpe hans själ. Tyke Viking.</i>"])}
   else if(k==="ladder"){startClimb()}
   else if(k==="lantern"&&st===7&&!S.reply){
-    const ending=(reply,words)=>()=>{
-      say("Tyke",[words,"”Jag ska se till att de läser hela raden”, lovar du.<br><br>Tyke lägger ner hammaren. ”Då kan jag gå hem nu.”<br><br><i>En svala stryker förbi. Du känner åter den sträva bjälken under handen.</i>"],
+    const ending=reply=>()=>{
+      say("Tyke",[tykeAnswer(reply),spoken("tyke-hem",
+        "”<br><br><i>En svala stryker förbi. Du känner åter den sträva bjälken under handen.</i>",
+        "<i>”Jag ska se till att de läser hela raden”, lovar du. Tyke lägger ner hammaren.</i><br><br>”")],
         [["Ta med lyktan ner",()=>{
           returnToTown();S.reply=reply;camT.copy(player.position);save();ui();
           say("Vid stegen",["Gruset knastrar under skorna. Lyktan i din hand har slocknat. Borta vid ställningen står arkitekten med skylten under armen.<br><br><i>”Till minne av Tyke.”</i> Den går fortfarande att ändra."],
@@ -1276,18 +1298,18 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
         }]]);
     };
     const choices=[];
-    if(S.inquiry?.choice==="class")choices.push(["Berätta om skolbarnen",ending("school","”I morgon ska en hel skolklass läsa hans namn.” Tyke skrattar till. ”Allihop på en gång? Då lär han höra dem.”")]);
-    if(S.inquiry?.choice==="quiet")choices.push(["Viskar du också hans namn?",ending("whisper","Du viskar ”Gunnar”. Tyke lutar sig nära och svarar lika tyst. ”Varje kväll.”")]);
-    if(S.sketch)choices.push(["Visa teckningen",ending("boat","Du vecklar ut det slitna papperet. Tyke räknar lågorna. ”Tre till som någon minns.”")]);
-    if(S.beam===3)choices.push(["Berätta om svalan",ending("bird","Du berättar om Nils, svalan och pojken som väntade i trettio år. Tyke nickar. ”Då förstår du.”")]);
-    choices.push(["Läs namnet högt",ending("name","”Gunnar, Grims son.” Du hör din egen röst eka över vattnet. För första gången ler han.")]);
+    if(S.inquiry?.choice==="class")choices.push(["Berätta om skolbarnen",ending("school")]);
+    if(S.inquiry?.choice==="quiet")choices.push(["Viskar du också hans namn?",ending("whisper")]);
+    if(S.sketch)choices.push(["Visa teckningen",ending("boat")]);
+    if(S.beam===3)choices.push(["Berätta om svalan",ending("bird")]);
+    choices.push(["Läs namnet högt",ending("name")]);
     say("Lyktan",["Under lyktan ser du en ring av sot. Precis som på avritningen från 1813. I träet syns två N med en svala emellan. Handtaget är varmt.",
       "Ett hammarslag. Du känner våt sand under fötterna. En man vid stranden hugger den sista runan i Gunnars namn.",
-      "”Gunnar brukade vissla när han rodde. Jag lovade honom att hans namn skulle höras här så länge det gick att läsa stenen.”<br><br>Tyke ser på dig. ”Men vem ska säga det när jag är borta?”"],
+      spoken("tyke-lofte","”","<i>Tyke ser på dig.</i><br><br>”")],
       choices,null,"memory")}}
 function paint(){S.painted=true;S.st=7;save();drawRunes();
   say("Vid koret",[`När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
-    "Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”En gång till.”"],
+    spoken("tyke-igen","”","Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”")],
     [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. "+(S.inquiry?.helpFrom===0?"Vem bad dig läsa en gång till?":"Det var härifrån arkitekten hörde rösten.")],
       [["Tillbaka vid stenen",null]],null,"tower")]],null,"inscription")}
 
@@ -1606,7 +1628,7 @@ for(const w of WALKERS){const u=new THREE.Group(),blk=lam(w.pram?"#5b2a2a":"#1d1
 // ljud: brus som filtreras till regn och vind (startas först när man slår på det)
 let AUD=null;function startAudio(){if(AUD||!(window.AudioContext||window.webkitAudioContext))return;const ac=new (window.AudioContext||window.webkitAudioContext)(),n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<n;i++){const wv=Math.random()*2-1;b=(b+.02*wv)/1.02;d[i]=wv*.5+b*3}
   const mk=(type,f,q)=>{const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=ac.createGain();gn.gain.value=0;src.connect(fl).connect(gn).connect(ac.destination);src.start();return gn};
-  AUD={ac,yard:churchyardSound(ac),score:Summer.score(ac,buf),rain:mk("bandpass",1800,.5),wind:mk("lowpass",380,.7)}}
+  AUD={ac,yard:churchyardSound(ac),score:Summer.score(ac,buf),shore:mk("bandpass",680,.88),rain:mk("bandpass",1800,.5),wind:mk("lowpass",380,.7)}}
 function setWeather(mode){WX.mode=mode;if(mode!=="auto"){WX.state=mode}WX.next=90+R()*90;wxUI()}
 function wxUI(){const P=WX_PRESET[WX.state];$("wxNow").textContent=P.ic+" "+P.name+(WX.mode==="auto"?" · växlande":"");for(const b of document.querySelectorAll("#wxBtns button"))b.classList.toggle("on",b.dataset.w===WX.mode);$("wxSnd").textContent=WX.sound?"Väderljud på":"Väderljud av"}
 const summerDay=Summer.landscape({scene,people:FIGS,crowns:CROWNS,water,time:WEATHER_U.uTime,software,texture:ctex});
@@ -1965,7 +1987,12 @@ function loop(now){
   if(remembering){
     const t=Summer.reduced.matches?0:now/1000;
     WEATHER_U.uTime.value=t;
-    vision(renderer,camera.aspect,t);
+    if(AUD){
+      const time=AUD.ac.currentTime;
+      const swell=(.5+.5*Math.sin(2.1*time+.7*Math.sin(1.33*time)))**3;
+      AUD.shore.gain.setTargetAtTime(.014+.035*swell,time,.09);
+    }
+    vision(renderer,camera.aspect,t,!!dlgOpen.clip);
     requestAnimationFrame(loop);return
   }
   if(movie.active){

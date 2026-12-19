@@ -197,9 +197,14 @@
   walk();
   check(game.S.st===8,'Completed chapter');
   tick();
-  byId('inventory').click();
-  byId('recall').click();
-  check(!byId('journal').open&&document.body.classList.contains('vision'),'Replay memory');
-  finishDialog();
-  check(!document.body.classList.contains('vision'),'Return to town');
+  for(const reply of ['name','school','whisper','boat','bird']){
+    game.S.reply=reply;
+    byId('inventory').click();
+    byId('recall').click();
+    check(!byId('journal').open&&document.body.classList.contains('vision'),'Replay memory');
+    check(byId('lineVoice').src.endsWith('/tyke-'+reply+'.mp3'),'Replay Tyke '+reply);
+    finishDialog();
+    check(!document.body.classList.contains('vision')&&byId('lineVoice').paused,'Return to town');
+  }
+  game.S.reply='name';
 }
