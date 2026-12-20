@@ -236,7 +236,7 @@ function collide(p,r=.38){
 // ---------- dialog ----------
 const lineVoice=$('lineVoice');
 let speech={actor:null,clip:null,open:false};
-function L(key,fallback){return window.repliker?.[key]?{clip:key,text:repliker[key].text}:fallback}
+function L(key,fallback){return typeof repliker==='object'&&repliker[key]?{clip:key,text:repliker[key].text}:fallback}
 function voiceLevel(){
   if(!speech.clip||lineVoice.paused)return 0;
   const lv=repliker[speech.clip]?.levels;if(!lv)return 0;

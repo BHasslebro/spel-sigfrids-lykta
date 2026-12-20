@@ -1128,6 +1128,8 @@ def chapter_two(page, url):
     page.wait_for_function("sigfrid1008.interactables().some(o=>o.id==='gunnar')", polling=100, timeout=20000)
     page.evaluate("sigfrid1008.interactables().find(o=>o.id==='gunnar').act()")
     assert page.locator("#who").inner_text() == "Gunnar"
+    # Repliken ska spelas från sin inspelning, inte bara visas som text.
+    assert page.evaluate("document.getElementById('lineVoice').src").endswith("/assets/repliker/gunnar-hager.mp3")
     assert page.get_attribute("#back1959", "href") == "1959.html"
     page.goto(url)
     assert page.get_attribute("#start", "href") == "1008.html"
