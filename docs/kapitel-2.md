@@ -28,7 +28,7 @@ Akt 1 är spelbar i [1008.html](../1008.html), från vassen till Unamans syn. Ak
 
 - **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
 - **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
-- **Röster.** Berättaren, Tyke och lyktbärarens tankar är röstsatta, se [Inspelat för akt 1](#inspelat-för-akt-1). Gunnar, Unaman, Sunaman, Vinaman, Åsa och Uno visas som text tills deras röster är valda.
+- **Röster.** Alla repliker i akt 1 är röstsatta: berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Åsa, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
 - **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Akt 2–4 kan lägga till fälten som föreslås under *Nya spelmoment*.
 
 ### Figurernas modeller
@@ -105,20 +105,20 @@ Röst-ID anges för de roller som redan har en röst. Nya röster föreslås med
 | Roll | Ålder | Vem | Röst |
 |---|---|---|---|
 | **Lyktbäraren** (spelaren) | ung | Sommarhjälpen från 1959. Vet hur sägnen slutar och måste bära på det. | Filip `ISDDl0xPNLMD73L5PQj4` |
-| **Gunnar, Grims son** | ca 25 | Fiskare och roddare med randigt segel. Skrattar lätt, visslar Sunamans psalm när han ror, kan inte rista runor. Vill bli döpt men får inte för sin far. | Ny: varm, ung mansröst, lätt skrovlig, leende |
+| **Gunnar, Grims son** | ca 25 | Fiskare och roddare med randigt segel. Skrattar lätt, visslar Sunamans psalm när han ror, kan inte rista runor. Vill bli döpt men får inte för sin far. | Egenskapad `DbpHlPtCU9hqtpXeJhNf` |
 | **Tyke** | ca 30 | Gunnars fosterbror. Har varit i viking i England och kan några engelska ord. Misstror prästerna men älskar Gunnar. Samma Tyke som spelaren mötte vid stenen i kapitel 1, fast ung. | Bertil `1YQIr4lPAfxMwOCTwqAb`, yngre och hårdare i tonen |
-| **Åsa** | 11 | Gunnars syster. Sjunger i Sunamans barnkör och ser allt. Ärver Vinamans klocksignal. | Ny: pigg flickröst, allvarlig när det gäller |
+| **Åsa** | 11 | Gunnars syster. Sjunger i Sunamans barnkör och ser allt. Ärver Vinamans klocksignal. | Saga `tPrL2xYfkQnwJhHMMdRM` |
 | **Grim på Hov** | ca 60 | Gunnars far. Håller blot och ting på Hov som hans far gjorde. Värdig, sorgsen, inte ond. | Ny: djup, långsam, sliten bas |
 | **Gröpe** | ca 40 | Också döpt till Gunnar, men alla säger Gröpe. Skuldsatt, artig, farlig. Vill åt kyrkans silver. | Ny: mjuk, kall, nästan vänlig |
 | **Sigfrid** | ca 60 | Engelsk missionsbiskop. Talar svenska med engelsk brytning och ber om ursäkt för det. Bär en enkel stav av trä. | Ny: äldre engelsk man som talar svenska, varm, lugn |
-| **Unaman** | ca 30 | Präst, den äldste brodern. Byggde träkyrkan. Bär ansvaret och tar beslutet att stanna. | Ny: allvarlig, mörk baryton, engelsk brytning |
-| **Sunaman** | ca 25 | Diakon. Sångare och skämtare. Hans psalm är Gunnars fyra toner. | Ny: ljus tenor, glad, kan sjunga |
-| **Vinaman** | 15 | Subdiakon. Nyfiken, snabb, ringer klockan. Blir spelarens vän. | Ny: ung pojkröst i målbrottet, entusiastisk |
+| **Unaman** | ca 30 | Präst, den äldste brodern. Byggde träkyrkan. Bär ansvaret och tar beslutet att stanna. | Egenskapad `VIppjCwHUcgnevcD4srF` |
+| **Sunaman** | ca 25 | Diakon. Sångare och skämtare. Hans psalm är Gunnars fyra toner. | Egenskapad `OYZq6rHGmolgK3IqhDxt` |
+| **Vinaman** | 15 | Subdiakon. Nyfiken, snabb, ringer klockan. Blir spelarens vän. | Niklas `09QCNBNMGAQv9kxVeKaK` |
 | **Kåre** | 14 | Gröpes systerson, spejare som inte vill vara det. | Ny: rädd tonårspojke |
 | **Kung Olof** | ca 30 | Nydöpt kung. Kort, torr humor, van att bli åtlydd. | Ny: myndig, torr |
 | **Berättaren** | | Samma som i kapitel 1. | Egenskapad `fiBRSxpuB9VRZSuD2Mna` |
 
-Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer. Namnet är nytt. Det förklarar varför han trodde att mor ropade på honom när han hörde ”Unaman”.
+Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer. Namnet är nytt. Det förklarar varför han trodde att mor ropade på honom när han hörde ”Unaman”. Han spelas av Lisa `ycdKCM2Fj0Us7dTwCGoM`.
 
 ## Platser
 
@@ -731,6 +731,55 @@ Tagningarna transkriberades automatiskt. Där de skilde sig åt valdes den som f
 | hjalp-signal | `LKrxcPbJ4VA9lWymO4p3` |
 | hjalp-elsa | `0WXEMuAOYV1ZY0e1CWcY` |
 | hjalp-uno | `mKyx0SPo7GjhK2KB3cU1` |
+
+#### Gunnar, bröderna, Åsa och Uno
+
+27 repliker till, i samma flöde och med samma format. Två tagningar per replik kostade 2 300 krediter.
+
+Gunnar, Unaman och Sunaman har egna röster gjorda med röstdesign. Tre förslag togs fram per roll och mättes med Praat: grundton, hur mycket tonhöjden varierar och hur hes rösten är. Gunnar fick det hesaste och mest levande förslaget, Unaman det mörkaste och lugnaste och Sunaman det med mest melodi i rösten.
+
+Röstdesignen gör inga barnröster, så Vinaman (15), Åsa (11) och Uno (7) spelas av svenska röster ur ElevenLabs bibliotek. Vinaman är Niklas, Åsa är Saga, som lät mest levande, och Uno är Lisa, den ljusaste rösten.
+
+| Roll | Röst |
+|---|---|
+| Gunnar | Sigfrids lykta - Gunnar `DbpHlPtCU9hqtpXeJhNf` |
+| Unaman | Sigfrids lykta - Unaman `VIppjCwHUcgnevcD4srF` |
+| Sunaman | Sigfrids lykta - Sunaman `OYZq6rHGmolgK3IqhDxt` |
+| Vinaman | Niklas `09QCNBNMGAQv9kxVeKaK` |
+| Åsa | Saga `tPrL2xYfkQnwJhHMMdRM` |
+| Uno | Lisa `ycdKCM2Fj0Us7dTwCGoM` |
+
+Utöver manusets regianvisningar fick sex repliker en egen ton: viskande i `unaman-hordu`, torr och varm i `unaman-ljuger`, ivrig i `sunaman-toner` och `vinaman-framtid`, en suck i `vinaman-namn-forut` och livlig i `asa-visslar`. Tagningarna valdes på samma sätt som ovan.
+
+| Fil | Vald tagning |
+|---|---|
+| gunnar-hager | `Vj0G9vsrFACYT1lr418U` |
+| gunnar-var | `ibK56E4ZkWQPUsIPokGb` |
+| gunnar-melodi | `Nf9g9lfdBLwK6LOZxED6` |
+| gunnar-teckning | `Ydy6vKFiN4lCiCxBVYh3` |
+| gunnar-lykta | `u8UZ803DdHy5oy8AdeZx` |
+| gunnar-unaman | `IsfuiWknWQ5cqfmmllgH` |
+| gunnar-namn | `rYrtBuoelQeKqIuUManH` |
+| unaman-lykta | `L4QuiIRcuEsMV3NaBGBw` |
+| unaman-behall | `ETj16FYfApPrq1M9hIfP` |
+| unaman-trollkarl | `jX5le2EHvTPxnpbwAzjO` |
+| unaman-hjalpa | `yOW9azW4fZyG0MybWebE` |
+| unaman-tusen | `bwAN0SnhB81AnEqGiO7J` |
+| unaman-forgaves | `2QTLX4r7MHKB6gV5L14W` |
+| unaman-signal | `j48uTaaHrk6gFR2M0vic` |
+| unaman-uno | `gnV5fjANKIrEiyNdwVmE` |
+| unaman-hordu | `g9pg5v5piIdx1ea6yD5M` |
+| unaman-davetjag | `ACVamO5yBzVmpMP2IlyX` |
+| unaman-ljuger | `WXiljGsADAWPRn3BcV5d` |
+| sunaman-psalm | `yKiluE33BzD67YA79CkH` |
+| sunaman-toner | `ZqXdOvLz7nbsD9xiFwPf` |
+| sunaman-sjung | `TXXWhy11c1q2DZlvU2on` |
+| vinaman-lagor | `hWkvrdB4e9gpEHZmSbVn` |
+| vinaman-framtid | `VLvz74KcI6bTwIk7iGB5` |
+| vinaman-namn-forut | `Qhu5K201qoftA7K2Bya1` |
+| vinaman-oron | `O4aGpWk9NSFZ5mwdNiVW` |
+| asa-visslar | `XpN6HefoBNHEZrbbHVRu` |
+| uno-mor | `zCm8sf26U9mPirOLoDrI` |
 
 ## Ljud och musik
 

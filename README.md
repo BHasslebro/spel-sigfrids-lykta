@@ -61,7 +61,7 @@ Gå med WASD, piltangenterna eller styrspaken. Dra för att vrida kameran och ny
 
 - `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
 - `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
-- `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet.
+- `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet. Alla repliker i akt 1 har röst, se [kapitel 2](docs/kapitel-2.md#inspelat-för-akt-1).
 
 ## Fler äventyr
 
