@@ -1185,6 +1185,64 @@ def rowing(page, url):
         && g.world.boat.userData.oars.every(o=>Math.abs(o.position.x)<.4)""")
 
 
+def passage(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""localStorage.setItem('lykta-ljud','false');
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
+    page.goto(url + "1008.html")
+    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    page.evaluate("""() => {
+      const g=window.g=sigfrid1008;
+      let t=performance.now();
+      window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};
+      window.finishTalk=()=>{
+        for(let i=0;i<20&&!document.getElementById('dlg').hidden;i++)
+          document.querySelector('#opts button').click();
+      };
+      g.arrive();step(30);g.near.act();step(25);finishTalk();step(140);
+    }""")
+    assert page.is_visible("#skipPassage") and page.is_hidden("#fade")
+    assert page.evaluate("""g.K.steg===1 && g.people.player.state.pose==='sit'
+        && g.people.gunnar.state.pose==='row' && g.world.uniforms.wake.value>.8
+        && g.world.boat.position.x<-15 && g.people.tyke.root.position.x>10""")
+    page.keyboard.down("ArrowLeft")
+    page.evaluate("step(12)")
+    page.keyboard.up("ArrowLeft")
+    assert page.is_hidden("#lookAround")
+    page.evaluate("step(128)")
+    assert page.evaluate("""g.world.uniforms.embers.value>.9 && g.K.steg===1
+        && Math.abs(g.world.boat.position.x)<6 && g.people.player.state.look<0
+        && JSON.parse(localStorage.getItem('sigfrid-1959-v1')).k2.steg===1""")
+    page.evaluate("step(259)")
+    assert page.evaluate("""g.K.steg===1 && g.people.gunnar.root.position.x<14.2
+        && g.people.player.root.position.x>15 && g.world.boat.userData.oars.every(o=>Math.abs(o.position.x)<.4)""")
+    page.evaluate("step(100)")
+    assert page.is_hidden("#skipPassage")
+    assert page.evaluate("""g.K.steg===2 && g.people.player.state.pose==='stand'
+        && g.people.player.root.position.z>21 && !g.world.uniforms.wake.value
+        && g.world.boat.position.distanceTo(g.world.spots.mooring)<.001""")
+    assert page.evaluate("""() => {
+      const t=g.people.tyke, wrist=()=>t.leftHand.getWorldPosition(new THREE.Vector3());
+      const start=wrist();step(20);
+      return g.world.tykeTools.visible && t.state.sharpening && start.distanceTo(wrist())>.012;
+    }""")
+    page.evaluate("""() => {
+      window.tyke=()=>{
+        g.startStep(5);g.people.player.root.position.set(12.6,0,14.4);step(20);
+        g.interactables().find(i=>i.id==='tyke').act();step(20);finishTalk();
+      };
+      tyke();step(90);
+    }""")
+    assert page.is_visible("#skipPassage") and page.is_hidden("#fade")
+    assert page.evaluate("g.K.steg===5 && g.people.unaman.state.pose==='sit'")
+    page.evaluate("step(100)")
+    assert page.evaluate("g.K.steg===6 && !g.people.tyke.root.visible")
+    page.evaluate("tyke()")
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#skipPassage") and page.evaluate("g.K.steg===6")
+
+
 def budkavel(page, url):
     fixed_clock(page)
     page.emulate_media(reduced_motion="reduce")
@@ -1243,6 +1301,7 @@ def budkavel(page, url):
         page.tap("#meaning button:nth-child(2)")
         advance()
         assert page.evaluate("g.K.steg===9 && g.K.spar.kavel")
+        assert page.evaluate("!g.world.tykeTools.visible && !g.people.tyke.state.sharpening")
         for item in ["kalk", "tyke", proof]:
             visit(item)
             advance()
@@ -1276,7 +1335,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, budkavel, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, budkavel, mobile, time_travel, courier):
             touch = test in (rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
