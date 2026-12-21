@@ -312,12 +312,19 @@ const Characters=(()=>{
         }
       }else if(role==='arch'){
         // Kasta en blick på ritningen i höger hand.
-        arm=emphasis;
-        yaw-=.23*emphasis;
-        pitch+=.21*emphasis+.065*answer;
-        if(line.clip==='arch-namn'){
+        if(line.clip!=='arch-fel'){
+          arm=emphasis;
+          yaw-=.23*emphasis;
+          pitch+=.21*emphasis+.065*answer;
+        }
+        if(line.clip==='arch-rosten'){
           pitch-=.23*beat(t,4.3,7.2);
-          tilt-=.06*beat(t,8.85,10.55);
+          yaw-=.33*beat(t,4.1,7.5);
+          arm+=.42*beat(t,4.8,6.8);
+        }
+        if(line.clip==='arch-fel'){
+          // Han håller kvar spelarens blick och låter ritningen vila.
+          tilt=-.06*beat(t,.12,1.4);
         }
         if(line.clip==='arch-torn')pitch-=.39*beat(t,.12,2.65);
         if(line.clip==='arch-svar')pitch-=.22*beat(t,1.45,4.4);

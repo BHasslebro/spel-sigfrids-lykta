@@ -739,6 +739,9 @@ def flames(page, url):
     page.tap("#speechBack")
     assert page.locator("#txt").inner_text() == first
     page.tap("#opts .main")
+    assert "Fel namn" not in page.inner_text("#txt")
+    page.get_by_text("Vad sa han?", exact=True).tap()
+    assert page.inner_text("#txt") == "”Fel namn.”"
     page.tap("#opts .main")
     page.get_by_text("Jag såg en båt på sjön.", exact=True).tap()
     assert "tre ljus" in page.locator("#txt").inner_text()
@@ -807,6 +810,26 @@ def churchyard_audio(page, url):
             return steps;
         }""", z)
         assert surface and all((value > .5) == gravel for value in surface), surface
+    page.evaluate("g.player.position.set(-7,0,18.6);g.act('arch');tick()")
+    assert "TYKE" in page.inner_text("#txt").upper()
+    page.keyboard.press("Enter")
+    assert "Fel namn" not in page.inner_text("#txt")
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#lineVoice').currentTime > .1", polling=50)
+    assert page.eval_on_selector("#lineVoice", "a=>a.src.endsWith('/arch-fel.mp3')")
+    page.evaluate("tick()")
+    assert page.evaluate("!outdoors && renderedCamera.position.z<18")
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("Enter")
+    page.evaluate("tick()")
+    assert page.evaluate("renderedCamera.getWorldDirection(new THREE.Vector3()).y>.8 && g.S.st===0")
+    page.keyboard.press("ArrowLeft")
+    page.evaluate("tick()")
+    assert page.evaluate("outdoors && renderedCamera.position.z<19")
+    assert "Fel namn" not in page.inner_text("#txt")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+    assert page.evaluate("g.S.st===1")
     page.evaluate("g.act('murare');tick()")
     assert page.evaluate("outdoors && quiet")
     page.evaluate("document.querySelector('#audio').click();tick()")

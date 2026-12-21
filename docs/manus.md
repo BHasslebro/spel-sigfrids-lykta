@@ -96,6 +96,32 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 
 **ELSA**  Två korta och ett långt. Då lägger alla ner pennorna. Fast en och annan hinner sätta punkt.
 
+### Vid ställningen – Fel namn
+
+*Spelaren kan gå direkt till Uno eller komma hit efter att ha följt Elsa. Uno talar om skylten. Han vet ännu inte vem som ringde.*
+
+**UNO**  Du är sommarhjälpen, va? Håll i skylten en stund. Jag hann slå i en enda spik. Sen ringde det.
+
+*På skylten står det ”Till minne av Tyke”.*
+
+**SOMMARHJÄLPEN**  Hur fick du fram namnet?
+
+**UNO**  Jag fick fram ett namn på stenen. Tyke. Men när det blev tyst hörde jag en man uppe i tornet. Han sa bara två ord.
+
+*Uno har tittat upp förbi dig. Nu ser han på dig igen. Ljudet från kyrkbacken dör bort. Vänta på spelarens fråga.*
+
+**SOMMARHJÄLPEN**  Vad sa han?
+
+**UNO**  ”Fel namn.”
+
+*Låt spelaren själv titta upp mot tornet. Muraren står kvar på sitt plan. Vem kan ha stått så högt över honom? Inget svar. Man kan vända sig tillbaka, lyssna igen eller gå vidare direkt.*
+
+**SOMMARHJÄLPEN**  Tänk om han har rätt?
+
+**UNO**  I morgon kommer tidningen. Tänk om jag har satt fel namn på skylten! Vaktmästaren har en avritning och ett runradskort. Kan du läsa resten åt mig?
+
+*Spelaren kan ta på sig uppdraget eller fråga vidare. Det är fortfarande Uno som återger rösten. Tyke ska inte höras här.*
+
 ### Trådar som kapitel 1 lämnar öppna
 
 | Tråd | Var i kapitel 1 | Svar |
