@@ -435,12 +435,44 @@ const Varend=(()=>{
     church.position.set(0,base-.05,-6);group.add(church);
     // Långhuset är ihåligt så att man ser in genom den öppna dörren.
     const L=8.4,W=5.2,H=3.4;
+    // Västra väggen ligger nära kameran. Baka in ådring, springor och takskugga
+    // i samma karta så att väggen också får djup när skuggkartor är avstängda.
+    const west=canvasTexture(1024,672,(g,w,h)=>{
+      const rand=random(1042);
+      for(let x=0;x<w;x+=64){
+        const l=14+rand()*8;
+        const board=g.createLinearGradient(x,0,x+64,0);
+        for(const [at,k] of [[0,0],[.045,.35],[.075,1.3],[.14,1],[.9,.86],[1,.32]])
+          board.addColorStop(at,'hsl(24,38%,'+(l*k)+'%)');
+        g.fillStyle=board;g.fillRect(x,0,64,h);
+        const knot=90+rand()*550;
+        for(let i=0;i<190;i++){
+          const a=rand()*60+3,b=rand()*h;
+          g.strokeStyle=i%3?'#1a0a0540':'#cc9f6b26';
+          g.beginPath();
+          for(let j=0;j<18;j++){
+            const y=b-j*9;
+            g.lineTo(x+a+Math.sin(y*.023+a)*1.5+Math.sign(a-31)*6*Math.exp(-(((y-knot)/27)**2)),y);
+          }
+          g.stroke();
+        }
+        g.fillStyle='#160906a0';g.beginPath();g.ellipse(x+32,knot,3,8,.1,0,Math.PI*2);g.fill();
+      }
+      const shade=g.createLinearGradient(0,0,0,h);
+      for(const [at,color] of [[0,'#080614ec'],[.38,'#0b0c1c44'],[.75,'#160d170a'],[1,'#08050ce0']])shade.addColorStop(at,color);
+      g.fillStyle=shade;g.fillRect(0,0,w,h);
+      for(const x of [348,676]){
+        const edge=g.createLinearGradient(x-62,0,x+62,0);
+        edge.addColorStop(0,'#10090a00');edge.addColorStop(.5,'#10090af2');edge.addColorStop(1,'#10090a00');
+        g.fillStyle=edge;g.fillRect(x-62,198,124,h);
+      }
+    });
     function wall(w,h,x,z,ry,door){
       const shape=new THREE.Shape([new THREE.Vector2(-w/2,0),new THREE.Vector2(w/2,0),new THREE.Vector2(w/2,h),new THREE.Vector2(-w/2,h)]);
       if(door){const hole=new THREE.Path();hole.moveTo(-.75,0);hole.lineTo(.75,0);hole.lineTo(.75,2.25);hole.quadraticCurveTo(0,2.7,-.75,2.25);hole.lineTo(-.75,0);shape.holes.push(hole)}
       const geo=new THREE.ExtrudeGeometry(shape,{depth:.16,bevelEnabled:false});
-      const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.25,uv.getY(i)*.25);
-      const m=add(new THREE.Mesh(geo,wood),x,0,z,church);m.rotation.y=ry;return m;
+      const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,door?.5+uv.getX(i)/w:uv.getX(i)*.25,uv.getY(i)/(door?h:4));
+      const m=add(new THREE.Mesh(geo,door?lam(0xffffff,{map:west}):wood),x,0,z,church);m.rotation.y=ry;return m;
     }
     wall(L,H,0,-W/2,0);wall(L,H,0,W/2-.16,0);
     wall(W,H,-L/2,0,Math.PI/2,true);wall(W,H,L/2-.16,0,Math.PI/2);
@@ -517,8 +549,43 @@ const Varend=(()=>{
       add(new THREE.Mesh(new THREE.BoxGeometry(.16,2.38,.165),oak),-L/2-.07,1.19,side*.84,church);
       for(const y of [.23,2.17])add(new THREE.Mesh(new THREE.BoxGeometry(.175,.085,.178),iron),-L/2-.07,y,side*.84,church);
     }
+    // Smala, flätade skärningar i dörrposterna.
+    const carving=canvasTexture(64,512,(g,w,h)=>{
+      for(let x of [5,59]){g.fillStyle='#241008';g.fillRect(x,0,2,h)}
+      for(let phase of [-1,1]){
+        for(const [dy,width,color] of [[1,9,'#30160b'],[-1,4,'#a77747']]){
+          g.strokeStyle=color;g.lineWidth=width;g.beginPath();
+          for(let y=0;y<=h;y++)g.lineTo(32+phase*17*Math.sin(y*Math.PI/64),y+dy);
+          g.stroke();
+        }
+      }
+    });
+    const relief=lam(0xffffff,{map:carving,alphaTest:.5});
+    for(const side of [-1,1]){
+      const strip=add(new THREE.Mesh(new THREE.PlaneGeometry(.14,1.83),relief),-L/2-.152,1.2,side*.84,church);
+      strip.rotation.y=-Math.PI/2;
+    }
     const arch=new THREE.QuadraticBezierCurve3(new V(0,2.29,-.84),new V(0,2.9,0),new V(0,2.29,.84));
     add(new THREE.Mesh(new THREE.TubeGeometry(arch,16,.094,8),oak),-L/2-.07,0,0,church);
+    // En enda lätt ljuskägla genom dammet i långhuset.
+    const haze=canvasTexture(256,256,(g,w,h)=>{
+      const rand=random(840);
+      for(let y=0;y<h;y++){
+        const u=y/h,center=54+u*123,spread=28+u*58;
+        const grad=g.createLinearGradient(center-spread,0,center+spread,0);
+        grad.addColorStop(0,'#ffb56a00');grad.addColorStop(.5,'#ffda88');grad.addColorStop(1,'#ffb56a00');
+        g.globalAlpha=Math.sin(u*Math.PI)**.65*(1-u*.68);g.fillStyle=grad;g.fillRect(0,y,w,1);
+      }
+      g.fillStyle='#fff4cc';
+      for(let i=0;i<70;i++){
+        const u=rand();g.globalAlpha=rand()*.84;
+        g.fillRect(54+123*u+(rand()-.5)*(50+100*u),u*h,1,1);
+      }
+    });
+    const shaft=add(new THREE.Mesh(new THREE.PlaneGeometry(3.9,3.2),new THREE.MeshBasicMaterial({
+      map:haze,transparent:true,opacity:.26,depthWrite:false,blending:THREE.AdditiveBlending
+    })),-1.45,1.6,0,church);
+    shaft.rotation.y=-Math.PI/2;shaft.castShadow=false;shaft.receiveShadow=false;
     spots.door=new V(-L/2-1.6,height(-L/2-1.6,-6),-6);
     spots.altar=new V(L/2-.7,base+1.2,-6);
     colliders.push([-L/2-.1,L/2+2.6,-6-W/2-.1,-6+W/2+.1]);
@@ -848,7 +915,7 @@ const Varend=(()=>{
       }
 
     }
-    return {group,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,church,bell:bellPivot,boat,water,waterMat,
+    return {group,shaft,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,church,bell:bellPivot,boat,water,waterMat,
       reeds,candles,update,uniforms,hull,SHORE};
   }
   return {build,height,random,canvasTexture};

@@ -319,7 +319,17 @@ function click(e){
   // Personer och föremål först, sedan marken.
   let best=null,bestD=1e9;
   for(const it of interactables()){
-    if(it.id==='threshold'&&player().root.position.x>SP.door.x+1.5)continue;
+    if(it.id==='threshold'){
+      const point=threshold.approachPoint();
+      const marker=labelEls.get('goal');
+      if(marker?.dataset.seen&&marker.style.opacity==='1'){
+        const box=marker.getBoundingClientRect();
+        if(e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom){
+          threshold.followTrail();return;
+        }
+      }
+      if(point!==it.pos()||player().root.position.x>SP.door.x+1.5)continue;
+    }
     const p=it.pos();const d=ray.ray.distanceToPoint(p.clone().add(new V(0,it.h??1,0)));
     if(d<(it.hit??.8)&&d<bestD){best=it;bestD=d}
   }
@@ -457,6 +467,13 @@ const Audio=(()=>{
     g.gain.linearRampToValueAtTime(.09,a.currentTime+3);
     amb={g};
   }
+  function hush(){
+    if(!amb||!Lykta.sound)return;
+    const t=ac.currentTime,g=amb.g.gain;
+    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);
+    g.linearRampToValueAtTime(.008,t+.36);g.setValueAtTime(.008,t+1.9);
+    g.linearRampToValueAtTime(.09,t+4);
+  }
   function loon(){
     const a=ctx();if(!a)return;const t=a.currentTime;
     const o=a.createOscillator(),v=a.createGain();o.type='sine';
@@ -499,7 +516,7 @@ const Audio=(()=>{
       osc.start(start);osc.stop(start+1.65);
     }
   }
-  return {ctx,bell,sing,tone,ambience,loon,oar,scrape,horn};
+  return {ctx,bell,sing,tone,ambience,hush,loon,oar,scrape,horn};
 })();
 const whistle=new window.Audio('assets/gunnars-vissling.mp3');whistle.preload='auto';
 addEventListener('ljud',()=>{if(!Lykta.sound)whistle.pause()});
@@ -832,7 +849,7 @@ const passage=createPassage({world,people,camera,cam,stroke:strokeBoat,stow,whis
   stageNight(){placeCast(true)},
   setNight(n){nightTarget=nightLevel=n},
   finish(kind){
-    if(kind==='boat'){startStep(2);moor()}
+    if(kind==='boat'){startStep(2);moor();cam.yaw=.54}
     else startStep(6);
   }
 });
@@ -1237,6 +1254,8 @@ function frame(now){
   skyU.time.value=clock;
   // Natten glider fram långsamt.
   if(!film.active)nightLevel+=(nightTarget-nightLevel)*Math.min(1,dt*.35);
+  // I skuggan under takfoten tränger kvällsljuset undan för lyktornas sken.
+  const porch=loaded&&!day&&!film.active?1-MU.smoothstep(player().root.position.distanceTo(SP.door),2.6,11):0;
   const n=nightLevel+mist*(.53+.31*(1-reeds.light));
   scene.fog.near=MU.lerp(60,5,mist);scene.fog.far=MU.lerp(330,25+14*reeds.visibility,mist);
   skyU.night.value=n;
@@ -1246,6 +1265,9 @@ function frame(now){
   scene.fog.color.setRGB(MU.lerp(.91,.32,n),MU.lerp(.73,.38,n),MU.lerp(.56,.55,n));
   sun.intensity=MU.lerp(1.7,.18,n);sun.color.setRGB(1,MU.lerp(.77,.82,n),MU.lerp(.54,1,n));
   hemi.intensity=MU.lerp(.65,.38,n);hemi.color.setRGB(MU.lerp(1,.55,n),MU.lerp(.85,.65,n),MU.lerp(.71,1,n));
+  sun.intensity*=1-.76*porch;
+  hemi.intensity*=1-.32*porch;
+  hemi.color.b+=.24*porch;
   world.waterMat.color.setRGB(MU.lerp(.3,.12,n),MU.lerp(.43,.2,n),MU.lerp(.49,.33,n));
   world.waterMat.specular.setRGB(MU.lerp(1,.45,n),MU.lerp(.84,.5,n),MU.lerp(.63,.7,n));
   renderer.toneMappingExposure=MU.lerp(.9,1.05,n);
@@ -1259,6 +1281,7 @@ function frame(now){
   // Lyktorna fladdrar i takt; när en ny låga tänds flammar båda upp.
   const flare=MU.clamp(1-(now-flareT)/1600,0,1);
   const pulse=K.steg===2&&!film.active?threshold.light():0;
+  world.shaft.material.opacity=.15+.11*porch+.15*pulse;
   mine.flicker(clock);theirs.flicker(clock);
   if(pulse){
     for(const light of [mine,theirs]){
@@ -1272,7 +1295,9 @@ function frame(now){
   const lit=shore?reeds.light:1;
   lampHalo.material.opacity=.22*fl*lit;
   beamHalo.material.opacity=.22*fl;
-  lampLight.intensity*=lit;
+  lampLight.intensity*=lit*(1+.72*porch);
+  lampHalo.scale.setScalar(.67+.4*porch+.28*pulse);
+  beamHalo.scale.copy(lampHalo.scale);
   mine.flame.material.opacity=lit;
   mine.glass.material.color.setRGB(.16+.84*lit,.21+.79*lit,.28+.72*lit);
   candleGlows.forEach((g,i)=>g.material.opacity=.7+.2*Math.sin(clock*8+i*3));
@@ -1519,7 +1544,7 @@ function updateHud(){
     arrow.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
     arrow.hidden=false;
   }
-  if(!morning()&&g&&$('dlg').hidden&&nearIt?.id!==g.id&&!labelEls.get(g.id)?.dataset.seen)label('goal','Mål',g.pos.clone().add(new V(0,g.h,0)),'goal');
+  if(!morning()&&g&&$('dlg').hidden&&nearIt?.id!==g.id&&!labelEls.get(g.id)?.dataset.seen)label('goal',g.id==='threshold'?'Kyrkporten':'Mål',g.pos.clone().add(new V(0,g.h,0)),'goal');
   for(const [k,el] of labelEls){if(!el.dataset.seen)el.style.opacity=0}
   const prompt=$('prompt');
   $('tracker').hidden=K.steg===2&&(nearIt?.id==='threshold'||threshold.watching);
@@ -1533,7 +1558,10 @@ function goalPoint(){
     return target&&people[target]?{id:target,pos:people[target].root.position}:null;
   }
   if(st<=1)return null;
-  if(st===2)return player().root.position.distanceTo(SP.door)>4?{id:'threshold',pos:SP.door,h:2.6}:null;
+  if(st===2){
+    const pos=threshold.approachPoint();
+    return player().root.position.distanceTo(SP.door)>4?{id:'threshold',pos,h:pos.z>-3?1.3:2.6}:null;
+  }
   if(st===3&&threshold.leaving)return null;
   if(st===3)return {id:'unaman',pos:people.unaman.root.position,h:2.3};
   if(st===4&&K.sunamanTalat&&K.toner.length<4)return null;
@@ -1557,7 +1585,7 @@ async function start(){
     p.root.position.set(-25,0,17.6);p.root.rotation.y=narrow?.76:.88;
     cam.yaw=(narrow?1.04:1.22)-Math.PI;cam.pitch=.055;cam.dist=narrow?4.7:4.05;
   }
-  else{p.root.position.set(SP.landing.x-.2,0,SP.landing.z-2);p.root.rotation.y=Math.PI;cam.yaw=0}
+  else{p.root.position.set(SP.landing.x-.2,0,SP.landing.z-2);p.root.rotation.y=Math.PI;cam.yaw=K.steg===2?.54:0}
   if(K.steg!==8){cam.target.copy(p.root.position);cam.target.y=world.groundAt(cam.target.x,cam.target.z)+1.45}
   if(K.steg>=2)moor();
   placeCast();ui();
