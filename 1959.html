@@ -440,6 +440,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
+<script src="assets/runrad.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
@@ -480,8 +481,6 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
 }};
 
 // ---------- runor ----------
-const FUTH=[["ᚠ","f"],["ᚢ","u"],["ᚦ","þ"],["ᚬ","o"],["ᚱ","r"],["ᚴ","k"],["ᚼ","h"],["ᚾ","n"],["ᛁ","i"],["ᛅ","a"],["ᛋ","s"],["ᛏ","t"],["ᛒ","b"],["ᛘ","m"],["ᛚ","l"],["ᛦ","R"]];
-const R2L=Object.fromEntries(FUTH);
 const WORDS=[
  {r:"ᛏᚢᚴᛁ",q:"Vad hette han som reste stenen?",opts:["Tuki","Tyke","Tage"],ok:1,
   why:"Den yngre runraden hade ingen egen runa för y. Runan ᚢ fick stå för u, o och y. I slutet av inskriften står namnet en gång till, och där visar en prick i runan att det är ett y. Alltså är <b>tuki</b> namnet <b>Tyke</b>."},

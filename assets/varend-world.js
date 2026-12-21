@@ -386,11 +386,25 @@ const Varend=(()=>{
       for(const sgn of [-1,1]){
         const stem=new THREE.Mesh(new THREE.BoxGeometry(.09,1,.14),beam);stem.position.set(0,depth+.15,sgn*len/2);stem.rotation.x=sgn*.32;g.add(stem);
       }
-      const mark=new THREE.Mesh(new THREE.PlaneGeometry(.3,.18),new THREE.MeshBasicMaterial({map:canvasTexture(64,40,(gg)=>{
-        gg.fillStyle='#4a3424';gg.fillRect(0,0,64,40);gg.strokeStyle='#e8cf98';gg.lineWidth=3;
-        gg.beginPath();gg.moveTo(8,22);gg.quadraticCurveTo(32,40,56,22);gg.lineTo(8,22);gg.moveTo(32,22);gg.lineTo(32,4);gg.lineTo(46,18);gg.stroke();
-      }),transparent:false}));
-      mark.position.set(.09,depth+.2,len/2-.05);mark.rotation.y=Math.PI/2;g.add(mark);
+      const sign=canvasTexture(384,256,(g,w,h)=>{
+        const grain=random(34);
+        g.fillStyle='#885330';g.fillRect(0,0,w,h);
+        for(let i=0;i<500;i++){
+          const y=grain()*h;
+          g.strokeStyle=i%2?'#3b1a0c42':'#efc08433';
+          g.beginPath();g.moveTo(0,y);g.quadraticCurveTo(170,y+grain()*32,w,y-8);g.stroke();
+        }
+        for(const [dy,col] of [[4,'#fac17d'],[0,'#321604']]){
+          g.save();g.translate(0,dy);g.lineWidth=12;g.strokeStyle=col;
+          g.beginPath();g.moveTo(62,142);g.quadraticCurveTo(192,257,322,142);
+          g.lineTo(62,142);g.moveTo(192,142);g.lineTo(192,37);g.lineTo(271,112);g.lineTo(192,112);g.stroke();g.restore();
+        }
+      });
+      const mark=add(new THREE.Mesh(new THREE.BoxGeometry(.035,.2,.3),beam),-.062,depth+.46,len/2+.102,g);
+      mark.name='Båtmärket';mark.rotation.x=.32;
+      const carving=add(new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),lam(0xffffff,{map:sign})),-.018,0,0,mark);
+      carving.rotation.y=-Math.PI/2;
+      for(const z of [-.128,.128])add(new THREE.Mesh(new THREE.SphereGeometry(.008,6,5),bronze),-.018,0,z,mark);
       // Mast och randigt segel
       const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,4.4,6),beam);mast.position.set(0,depth+2.1,.6);g.add(mast);
       const yard=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,6),beam);yard.rotation.z=Math.PI/2;yard.position.set(0,depth+3.9,.62);g.add(yard);
@@ -427,6 +441,76 @@ const Varend=(()=>{
     spots.seat=new V(3,height(3,15.2),15.2);
     const seat=add(new THREE.Mesh(rockGeo,lam(0x7a756c)),3,spots.seat.y+.1,15.2);seat.scale.set(.7,.45,.55);
     circles.push([3,15.2,.6]);
+    // Akt 2. Föremålen byggs först vid gryningen.
+    function morningProps(canvas){
+      const texture=new THREE.CanvasTexture(canvas);texture.encoding=THREE.sRGBEncoding;
+      document.fonts.ready.then(()=>{texture.needsUpdate=true});
+      const staff=add(new THREE.Group(),-L/2-.035,1.31,-.78,church);
+      staff.name='Budkaveln';
+      staff.rotation.set(0,-Math.PI/2,.27,'YXZ');
+      add(new THREE.Mesh(new THREE.BoxGeometry(.78,.15,.062),beam),0,0,0,staff);
+      add(new THREE.Mesh(new THREE.PlaneGeometry(.78,.15),lam(0xffffff,{map:texture})),0,0,.033,staff);
+
+      const sheen=canvasTexture(512,128,(g,w,h)=>{
+        const light=g.createLinearGradient(0,0,w,0);
+        ['#72747c','#fff0c8','#6b6365','#313645','#b9beca','#ffffea','#8d909e',
+          '#383442','#c1cbd4','#fffff7','#49404a','#938475','#ffffff','#72747c']
+          .forEach((col,i,a)=>light.addColorStop(i/(a.length-1),col));
+        g.fillStyle=light;g.fillRect(0,0,w,h);
+        speckle(g,w,h,['#f5f2d52a','#13162420'],5000,2,R);
+      });
+      const silver=new THREE.MeshPhongMaterial({map:sheen,shininess:38,specular:0xfff0cf,side:THREE.DoubleSide});
+      altar.material=wood;
+      const profile=[[0,0],[.083,0],[.081,.013],[.031,.037],[.02,.08],[.032,.094],[.019,.11],
+        [.018,.14],[.067,.16],[.09,.205],[.102,.267],[.097,.267],[.083,.208],[.063,.17],[0,.148]];
+      const cup=add(new THREE.Mesh(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),28),silver),0,.5,0,altar);
+      cup.name='Silverkalken';
+      for(const y of [.021,.249])add(new THREE.Mesh(new THREE.TorusGeometry(y>.2?.099:.061,.004,6,28),bronze),
+        0,y,0,cup).rotation.x=Math.PI/2;
+
+      // Rensbrädan ligger på en kort stock bredvid Tyke.
+      circles.push([11.2,14.6,.31]);
+      const board=canvasTexture(512,256,(g,w,h)=>{
+        g.fillStyle='#976038';g.fillRect(0,0,w,h);
+        for(let i=0;i<850;i++){
+          const y=R()*h;
+          g.strokeStyle=i%2?'#35190a2b':'#f3bf7b40';
+          g.beginPath();g.moveTo(0,y);g.bezierCurveTo(125,y+R()*14,300,y-12*R(),w,y+5);g.stroke();
+        }
+        for(let i=0;i<110;i++){
+          const x=R()*w,y=R()*h;
+          g.strokeStyle='#33170c60';g.beginPath();g.moveTo(x,y);g.lineTo(x+R()*100,y+R()*150);g.stroke();
+        }
+      });
+      const block=add(new THREE.Group(),11.2,height(11.2,14.6),14.6);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.43,12),beam),0,.21,0,block);
+      add(new THREE.Mesh(new THREE.BoxGeometry(.74,.04,.39),lam(0xffffff,{map:board})),0,.45,0,block);
+      const knife=add(new THREE.Group(),0,.49,0,block);knife.name='Tykes kniv';knife.rotation.y=.27;
+      add(new THREE.Mesh(new THREE.CylinderGeometry(.023,.018,.155,9),lam(0x75381c)),-.112,0,0,knife).rotation.z=Math.PI/2;
+      for(const x of [-.18,-.045])add(new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.012,10),bronze),x,0,0,knife).rotation.z=Math.PI/2;
+      const shape=new THREE.Shape();
+      shape.moveTo(-.04,-.026);shape.lineTo(.215,-.026);
+      shape.quadraticCurveTo(.17,.025,.089,.025);shape.lineTo(-.04,.025);
+      const steel=canvasTexture(256,64,(g,w,h)=>{
+        const grad=g.createLinearGradient(0,0,0,h);
+        ['#ccd0c4','#69696b','#636978','#cccbbc','#e3e6ee'].forEach((col,i)=>grad.addColorStop(i/4,col));
+        g.fillStyle=grad;g.fillRect(0,0,w,h);
+        for(let i=0;i<160;i++){
+          g.fillStyle=i%3?'#671f1485':'#4813116f';
+          g.fillRect(R()*175,9+R()*20,4+R()*65,1+R()*4);
+        }
+      });
+      const blade=add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:false}),lam(0xffffff,{map:steel})),0,0,0,knife);
+      const uv=blade.geometry.attributes.uv;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+.04)/.255,(uv.getY(i)+.026)/.051);
+      blade.rotation.x=-Math.PI/2;
+      for(let i=0;i<8;i++){
+        const flake=add(new THREE.Mesh(new THREE.CircleGeometry(.004+R()*.004,7),silver),-.03+R()*.04,.008,.017-R()*.024,knife);
+        flake.rotation.x=-Math.PI/2;
+      }
+      const mark=boat.getObjectByName('Båtmärket');
+      return {staff,cup,knife,mark};
+    }
 
     // ---------- dimma över vattnet ----------
     const fogTex=canvasTexture(128,64,(g,w,h)=>{
@@ -460,7 +544,7 @@ const Varend=(()=>{
       const sail=boat.userData.sail;
       sail.scale.z=1+.12*Math.sin(t*.9);
     }
-    return {group,height,groundAt,walkable,colliders,circles,spots,church,bell:bellPivot,boat,water,waterMat,
+    return {group,height,groundAt,walkable,colliders,circles,spots,morningProps,church,bell:bellPivot,boat,water,waterMat,
       reeds,candles,update,uniforms,hull,SHORE};
   }
   return {build,height,random,canvasTexture};

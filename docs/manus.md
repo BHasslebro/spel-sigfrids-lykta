@@ -39,7 +39,7 @@ Lyktan har ingen början. Spelaren ger den till Sigfrid år 1008. Den hänger i 
 | Nr | Titel | Tid | Läge |
 |---:|---|---|---|
 | 1 | Runorna vid koret | Juni 1959 | Spelbart |
-| 2 | Ljuset över sjön | Midsommar omkring 1008 | Akt 1 spelbar |
+| 2 | Ljuset över sjön | Midsommar omkring 1008 | Akt 1 och början av akt 2 spelbara till hornsignalen från Hov |
 | 3 | Legenden | Slutet av 1100-talet | Idé |
 | 4 | Stenen i muren | 1813 | Idé |
 | 5 | Varför lyser den än? | Nutid, 2026 | Idé |

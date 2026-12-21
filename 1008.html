@@ -7,7 +7,7 @@
 <meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Två män heter Gunnar. Sägnen minns den ena. Stenen minns den andra.">
 <link rel="icon" href="assets/lykta.svg">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/varend.css">
+<link rel="stylesheet" href="assets/varend.css?v=2">
 </head>
 <body class="varend opening">
 <header>
@@ -22,7 +22,11 @@
   <canvas id="cv" tabindex="0" aria-label="Östrabo vid Växjösjön omkring år 1008 i 3D. Gå med piltangenterna eller tryck på marken."></canvas>
   <div class="era"><b id="eraYear">1008</b><span id="eraText">Värend · Midsommarafton</span></div>
   <div id="labels"></div>
-  <aside id="tracker" aria-live="polite"><small id="act">Akt 1 · Främlingen med lyktan</small><b id="goal"></b></aside>
+  <aside id="tracker" aria-live="polite"><small id="act">Akt 1 · Främlingen med lyktan</small><b id="goal"></b>
+    <button class="action primary" id="daybreak" hidden>Vila till gryningen</button>
+    <button class="action" id="compare" hidden>Jämför spår</button>
+  </aside>
+  <div id="bearing" hidden aria-hidden="true">➤</div>
   <button id="center" class="round" aria-label="Centrera kameran bakom figuren" title="Centrera kameran (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/><path d="M12 7l4 10-4-2-4 2z" fill="currentColor" stroke="none"/></svg></button>
   <button id="raise" class="round" aria-label="Lyft lyktan" title="Lyft lyktan (L)" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v3M8 6h8l1 3v8l-2 3H9l-2-3V9z"/><path d="M12 11c-1.5 1.6-1.6 3.4 0 4.6 1.6-1.2 1.5-3 0-4.6Z" fill="currentColor"/></svg></button>
   <div id="stick" hidden aria-label="Styrspak"><i></i></div>
@@ -67,6 +71,13 @@
   <h2>Lyktbärarens dagbok</h2>
   <p id="entry"></p>
   <p id="journalGoal"></p>
+  <section id="inquiry" hidden aria-labelledby="caseTitle">
+    <h3 id="caseTitle">Vilken Gunnar?</h3>
+    <p id="caseTip">Välj två spår som hör ihop.</p>
+    <div id="traces"></div>
+    <p id="deduction" role="status"></p>
+    <button class="action primary" id="keepPair" hidden>Spara slutsatsen</button>
+  </section>
   <section id="people"><h3>Människorna vid sjön</h3><ul id="cast"></ul></section>
   <section id="tones" hidden><h3>Kvällens toner</h3><p id="toneList"></p></section>
   <section class="facts">
@@ -84,10 +95,30 @@
 
 <dialog id="actEnd" aria-labelledby="endTitle">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
-  <h2 id="endTitle">Slut på akt 1</h2>
-  <p>Unaman har sett karet och de tre ljusen. Han har bestämt sig för att stanna.</p>
-  <p><b>Akt 2 · Vilken Gunnar?</b> är ännu inte byggd. På morgonen sitter en budkavle fastkilad i kyrkdörren …</p>
-  <div class="row"><button class="action primary" id="stayNight">Stanna kvar i natten</button><a class="action" href="index.html">Till menyn</a></div>
+  <h2 id="endTitle">Den korta natten</h2>
+  <p id="endText"></p>
+  <p>Från andra sidan sjön hörs en åra slå i en båtreling. Sedan blir allt tyst.</p>
+  <div class="row"><button class="action primary" id="nextDay">Vila till gryningen</button><button class="action" id="stayNight">Stanna kvar i natten</button></div>
+</dialog>
+
+<dialog id="staff" aria-labelledby="staffTitle">
+  <button class="close" data-icon="close" aria-label="Stäng"></button>
+  <small>Östrabo &nbsp; / &nbsp; Kyrkdörren</small>
+  <h2 id="staffTitle">Budkaveln</h2>
+  <div class="stickWrap">
+    <canvas id="carving" width="1280" height="264" role="img" aria-label="Två ord, ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ, följda av en ristad krok"></canvas>
+    <div id="letters" aria-live="polite"></div>
+  </div>
+  <p id="runeHelp" role="status"></p>
+  <div id="runeCard">
+    <small>Runradskortet &nbsp; · &nbsp; 1959</small>
+    <div id="runes"></div>
+  </div>
+  <div id="meaning" hidden>
+    <button class="action">Gunnar väntar</button>
+    <button class="action" value="kalar">Gunnar kallar</button>
+    <button class="action">Gunnar ristar</button>
+  </div>
 </dialog>
 
 <script src="vendor/three.min.js"></script>
@@ -102,8 +133,10 @@
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/repliker.js?v=6"></script>
-<script src="assets/varend-world.js"></script>
+<script src="assets/varend-world.js?v=2"></script>
 <script src="assets/varend-rig.js?v=2"></script>
-<script src="assets/varend.js?v=3"></script>
+<script src="assets/runrad.js"></script>
+<script src="assets/budkavel.js"></script>
+<script src="assets/varend.js?v=4"></script>
 </body>
 </html>
