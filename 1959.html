@@ -466,9 +466,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
 <script src="assets/repliker.js?v=6"></script>
-<script src="assets/inquiry.js?v=8"></script>
+<script src="assets/inquiry.js?v=9"></script>
 <script src="assets/quests.js?v=3"></script>
-<script src="assets/mystery.js"></script>
+<script src="assets/mystery.js?v=2"></script>
 <script>
 "use strict";
 if(Lykta.webgl()){
@@ -1600,11 +1600,20 @@ function stageBell(shot,t,cam,speech=null){
     const x=pos.position.x+(first ? .14 : -.14);
     const close=shot==="question"||shot==="wonder";
     const eye=first?1.69:1.5;
-    if(shot==="accuse"&&cam.aspect>=1.15){
+    // Låt svaret höras över Unos reaktion. I tystnaden ryms båda igen.
+    const realization=shot==="deny"&&t>=3.9;
+    const silence=shot==="wonder"&&t>=2.6;
+    if((shot==="accuse"||silence)&&cam.aspect>=1.15){
       // Visa båda innan vi klipper in på den som svarar.
       const distance=Math.max(2.15,3.2/cam.aspect);
-      cam.position.set(-6.14,1.58,16.5+distance);
-      cam.lookAt(-6.37,1.4,16.5);
+      const lean=shot==="accuse"?smooth(t,0,5.9):1;
+      cam.position.set(-6.14-.2*lean,silence?1.08:1.55,16.5+distance+.26*(1-lean));
+      cam.lookAt(-6.37,silence?1.52:1.4,16.5);
+    }else if(realization||shot==="question"){
+      const pause=realization?t-3.9:t+1;
+      const push=smooth(pause,0,3.9);
+      cam.position.set(-6.07-.19*push,1.56-.17*push,18.05-.44*push);
+      cam.lookAt(-6.92,1.54+.1*push,16.5);
     }else{
       const tight=close||cam.aspect>=1.15;
       cam.position.set(x+(first?.7:-.7),first?1.61:1.56,tight?17.85:18.3);
@@ -1624,6 +1633,23 @@ function stageBell(shot,t,cam,speech=null){
         r.eyebrow.position.y+=.008*reaction;
       }
       r.head.rotation.y=direction*(.19+.45*Math.abs(r.head.rotation.y));
+    }
+    // Ritningen stannar i luften vid ”kläppen”. Frågan riktas till sist mot tornet.
+    const uno=arch.userData,keeper=vakt.userData;
+    if(uno.rig&&keeper.rig){
+      if(shot==="deny"||shot==="question"){
+        const pause=shot==="deny"?t-3.9:t+1;
+        const caught=smooth(pause,-.4,.15)*(1-smooth(pause,.25,1.25));
+        uno.arms[1].rotation.x-=.48*caught;
+        uno.rig.eyebrow.position.y+=.011*caught;
+        uno.rig.head.rotation.x+=.12*caught;
+      }
+      const up=shot==="question"?smooth(t,1.36,2.7):shot==="wonder"?1:0;
+      const follow=shot==="wonder"?smooth(t,1.94,3.02):0;
+      uno.rig.head.rotation.x-=.65*up;
+      uno.rig.head.rotation.y-=1.1*up;
+      keeper.rig.head.rotation.x-=.39*follow;
+      keeper.rig.head.rotation.y-=.26*follow;
     }
     const rig=pos.userData.rig;
     if(rig&&!Summer.reduced.matches){
@@ -1649,8 +1675,9 @@ function stageBell(shot,t,cam,speech=null){
     const pull=THREE.MathUtils.smoothstep(t,1.48,3);
     const x=inquiry.elsa.position.x;
     const portrait=cam.aspect<.82;
-    cam.position.set(24.1+5.7*pull,1.54+.38*pull+.95*Math.sin(Math.PI*pull),14.55-(portrait?.9:.35)*(1-pull));
-    cam.lookAt(x+(23-x)*pull,1.34+.1*pull,16.6-1.4*pull);
+    const stop=portrait?0:smooth(t,0,1.4)*(1-pull);
+    cam.position.set(24.1+5.7*pull-.21*stop,1.54+.38*pull+.55*Math.sin(Math.PI*pull),14.55-(portrait?.9:.35)*(1-pull)+.7*stop);
+    cam.lookAt(x+(23-x)*pull,1.34+.1*pull+.13*stop,16.6-1.4*pull);
   }
 }
 let returnPose=null;
@@ -1662,6 +1689,7 @@ const movie=Summer.opening($("film"),visible=>{
   halo.material.opacity=visible?.23:.75;
 },completed=>{
   afterBell();
+  mystery.opening(false);
   if(returnPose){
     player.position.copy(returnPose.position);player.rotation.y=returnPose.angle;
     inquiry.elsa.position.copy(returnPose.teacher);inquiry.elsa.rotation.y=returnPose.facing;
@@ -1672,7 +1700,7 @@ const movie=Summer.opening($("film"),visible=>{
   }else{
     if(completed)inquiry.leave();
     else inquiry.reset();
-    firstMorning();
+    firstMorning(completed);
   }
   camT.copy(player.position);ui();
 },stageBell,stone.position,lantern.position);
@@ -1686,13 +1714,15 @@ $("reviewBell").onclick=()=>{
   inquiry.elsa.position.set(20.6,0,16.6);inquiry.elsa.rotation.y=Math.PI/2;
   intro();
 };
-function firstMorning(){
-  mystery.notice("Min första dag som sommarhjälp","Tre klockslag. Sedan börjar de gräla om en skylt. Vad var det jag missade?",5);
+function firstMorning(completed=false){
+  mystery.notice("Min första dag som sommarhjälp",completed?
+    "Hon hörde mig ju. Varför skyndar hon sig då?":
+    "Två korta slag och ett långt. Men kläppen ligger ju på verkstan…",5);
 }
 function intro(){
   camT.copy(player.position);
   if(Summer.reduced.matches)firstMorning();
-  else {IT.bell.obj.visible=false;movie.begin()}
+  else {IT.bell.obj.visible=false;mystery.opening(true);beacon.visible=false;movie.begin()}
 }
 
 // ---------- väder ----------

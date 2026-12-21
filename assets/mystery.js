@@ -20,9 +20,10 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
   });
   const lamp=new THREE.Sprite(new THREE.SpriteMaterial({map:shine,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   lamp.scale.setScalar(2.4);group.add(lamp);
+  const hoops=[];
   for(let i=0;i<2;i++){
     const hoop=new THREE.Mesh(new THREE.TorusGeometry(.35+i*.09,.009,5,45),new THREE.MeshBasicMaterial({color:i?0xffde96:color,toneMapped:false}));
-    hoop.rotation.x=i?.45:1.04;hoop.rotation.y=i?1.1:-.43;group.add(hoop);
+    hoop.rotation.x=i?.45:1.04;hoop.rotation.y=i?1.1:-.43;group.add(hoop);hoops.push(hoop);
   }
   const scatter=new THREE.BufferGeometry(),dots=[];
   for(let i=0;i<53;i++)dots.push(Math.cos(i*13.8)*.49,i/32-.7,Math.sin(i*18)*.48);
@@ -109,6 +110,22 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     jobs.reset();previous=-1;moment=0;lastTarget='';route=[];
     $('whisper').classList.remove('show');beads.visible=false;
   }
+  // Låt blicken stanna hos Elsa. Behåll träffytan när ljuset växer tillbaka.
+  let flameProgress=1;
+  function revealFlame(progress){
+    flameProgress=progress;
+    const glow=THREE.MathUtils.smoothstep(flameProgress,0,1);
+    core.scale.setScalar(glow);
+    lamp.material.opacity=glow;
+    ring.material.opacity=.88*glow;
+    flecks.material.opacity=.9*glow;
+    for(const hoop of hoops)hoop.scale.setScalar(glow);
+  }
+  function opening(active){
+    group.visible=!active&&count()<3;
+    beads.visible=false;
+    revealFlame(Summer.reduced.matches?1:0);
+  }
   function tick(dt,time,free){
     const t=Summer.reduced.matches?0:time;
     if(moment>0&&free&&!seal.open){
@@ -116,9 +133,10 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
       if(moment<=0)$('whisper').classList.remove('show');
     }
     if(group.visible){
+      if(flameProgress<1)revealFlame(Summer.reduced.matches?1:Math.min(1,flameProgress+dt/1.6));
       group.position.y=1.19+Math.sin(t*2.7)*.115;
       group.rotation.y=t*1.14;
-      core.scale.y=1.55+.24*Math.cos(t*6);
+      core.scale.y=core.scale.x*(1.55+.24*Math.cos(t*6));
       lamp.scale.setScalar(2.32+.25*Math.sin(t*4));
       flecks.rotation.y=-t*2.3;ring.position.y=.045-group.position.y;
     }
@@ -153,7 +171,7 @@ function createMystery({scene,player,items,verbs,state,save,ui,release,stop,text
     cam.position.set(boatX+4-u*3,3.8-u*1.4,Math.max(47,Twilight.boatZ-distance-3+u*3));
     cam.lookAt(boatX,cam.aspect<.8?1.45:1.7,Twilight.boatZ);
   }
-  return {sync,reset,target,photograph:jobs.photograph,touch,tick,frame,showMap,notice,count,
+  return {sync,reset,opening,target,photograph:jobs.photograph,touch,tick,frame,showMap,notice,count,
     get modal(){return seal.open||map.open},
     get crossing(){return !voyage.hidden}
   };

@@ -48,7 +48,53 @@ Lyktan har ingen början. Spelaren ger den till Sigfrid år 1008. Den hänger i 
 
 ## Kapitel 1 – Runorna vid koret
 
-Sommaren 1959 ska arkitekten **Uno Lind** sätta upp en minnesskylt vid runstenen Sm 10. Det ringer i tornet, två korta och ett långt, fast kläppen ligger på verkstan. En röst från ställningen säger ”Fel namn”. Sommarhjälpen tar reda på vem som ringde (Elsa Lind, arkitektens syster och lärarinna), tyder runorna i sakristian och målar fram hela raden: *Tyke reste denna sten efter Gunnar, Grims son.* Uppe vid lyktan på nocken möter spelaren Tyke vid sjön för nästan tusen år sedan. Skylten rättas så att båda namnen står kvar.
+Sommaren 1959 ska arkitekten **Uno Lind** sätta upp en minnesskylt vid runstenen Sm 10. Två korta slag och ett långt. Uno tror att det ringer i tornet, fast kläppen ligger på verkstan. En röst från ställningen säger ”Fel namn”. Sommarhjälpen tar reda på vem som ringde (Elsa Lind, arkitektens syster och lärarinna), tyder runorna i sakristian och målar fram hela raden: *Tyke reste denna sten efter Gunnar, Grims son.* Uppe vid lyktan på nocken möter spelaren Tyke vid sjön för nästan tusen år sedan. Skylten rättas så att båda namnen står kvar.
+
+### Kyrkbacken 1959 – när grälet tar slut
+
+*En slev i gruset. På gången står två män. Uno pekar med en hoprullad ritning. Han har redan bestämt sig för vems fel det är.*
+
+**UNO**  Men vad i all världen håller du på med? Varför ringde du precis när jag skulle sätta upp skylten?
+
+**VAKTMÄSTAREN**  Jag? Käre nån… Kläppen ligger ju på verkstan!
+
+*På sista orden ser vi Uno. Ritningen blir hängande i luften. Han sänker den.*
+
+**UNO**  Hur kan det då ha ringt?
+
+*Han tittar upp mot ställningen.*
+
+**VAKTMÄSTAREN**  Ja… Det undrar jag också.
+
+*Nu tittar båda upp. Sommarhjälpen har sett något annat.*
+
+**SOMMARHJÄLPEN**  Hallå! Du i rött! Vänta!
+
+*På gången hejdar sig en kvinna. Ett ögonblick ser det ut som om hon tänker svara. Hon går vidare. Vi är strax bakom henne. Spelaren tar över.*
+
+#### Om spelaren hinner upp henne
+
+**KVINNAN**  Du ser ut som en av mina elever när de har en fråga, men inte riktigt vågar ställa den.
+
+**SOMMARHJÄLPEN**  Jag vågar visst. Var är arkitekten?
+
+**KVINNAN**  Min bror? Vid ställningen. Han har jobbat hela natten med sin skylt.
+
+Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter hälsningen. Om muraren redan berättat om sleven får spelaren i stället pröva hans rytm.
+
+**SOMMARHJÄLPEN**  Två korta och ett långt… Är det en skolsignal?
+
+**ELSA**  Ja. Elsa Lind heter jag. När jag vill ha tyst ringer jag två korta slag och ett långt. Då lägger mina elever ner pennorna. Till och med mina gamla elever, om de råkar ha en i handen.
+
+*Ge spelaren tid att själv minnas handen som släppte sleven. Elsa berättar varför hon ringde först när spelaren lagt ihop två spår. Hennes handklocka förklarar de tre slagen. Vem som svarade lämnas öppet.*
+
+#### Om spelaren kommer tillbaka före bevisningen
+
+**ELSA**  Jaså, där är du igen. Får jag gissa? En fråga till.
+
+**SOMMARHJÄLPEN**  Hur gick signalen nu igen?
+
+**ELSA**  Två korta och ett långt. Då lägger alla ner pennorna. Fast en och annan hinner sätta punkt.
 
 ### Trådar som kapitel 1 lämnar öppna
 

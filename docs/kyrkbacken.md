@@ -49,7 +49,9 @@ De fyra inspelningarna hör till `assets/intro.mp3`. Undertexter och talpauser f
 
 ## Första samtalet med Elsa
 
-Kvinnan i rött är Elsa. Ropet i slutet av filmen riktas till henne. När spelaren pratar med henne innan bevisen är sammanställda spelas `assets/elsa-halsning.mp3` upp. Spelaren kan svara direkt.
+Kvinnan i rött är Elsa. Ropet i slutet av filmen riktas till henne. Innan spelaren har antecknat skolsignalen eller lagt ihop bevisen spelas `assets/elsa-halsning.mp3` upp. Spelaren kan svara direkt. Frågan om Uno leder till `elsa-bror` och kan följas av `elsa-signal` i samma samtal.
+
+Efter anteckningen och före bevisningen har Elsa två nya textrepliker i [manuset](manus.md). Återbesöket och påminnelsen om signalen saknar ännu inspelning.
 
 Karin (`2z4pujvcLHrr5ilDhLnD`), ElevenLabs eleven_v4, inspelning `761vpj623UglJ3vWZK1q`. Ljudnivån har höjts med 5 dB i spelet.
 
