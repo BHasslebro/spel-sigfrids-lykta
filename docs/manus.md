@@ -58,7 +58,7 @@ Sommaren 1959 ska arkitekten **Uno Lind** sätta upp en minnesskylt vid runstene
 | Vem sa ”Fel namn” och ”En gång till”? | Arkitekten, `tyke-igen` | Tyke, som lovade att Gunnars namn skulle höras (kapitel 2, 4.5) |
 | Varför hörde arkitekten ”Unaman” som barn? | Arkitektens samtal om lågorna | Unaman svarade honom genom tiden (kapitel 2, 1.6) |
 | Vad föreställer arkitektens teckning? | `S.sketch` | Gunnars båt med karet och tre ljus (kapitel 2, 4.4) |
-| Vad lovade Tyke Gunnar? | `tyke-lofte` | Kapitel 2, 4.5 och E.4 |
+| Vad lovade Tyke Gunnar? | `tyke-lofte` | Kapitel 2, 4.5 och E.3 |
 | Är stenens Gunnar samma som legendens Gunnar Gröpe? | Vaktmästaren efter rättningen och faktarutan | Nej, i spelets tolkning (kapitel 2) |
 | Vem skrev på avritningen 1813: *Jag svarade att vi hade hittat honom*? | Avritningens baksida | Kapitel 4 |
 | Vem tog fotografiet i skrivbordslådan, där tornen redan är färdiga, och skrev *Varför lyser den än?* | Skrivbordslådan i sakristian | Kapitel 5 |
