@@ -445,7 +445,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
-<script src="assets/summer.js?v=7"></script>
+<script src="assets/summer.js?v=8"></script>
 <script src="assets/kyrkbacken.js"></script>
 <script src="assets/characters.js?v=6"></script>
 <script src="assets/sm10-data.js"></script>
@@ -836,12 +836,12 @@ const keyRing=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:"#
 const portal=sacristyDoor(ctex,TX.granit),door=portal.door;
 scene.add(door);
 let entrance=null;
-const {lamp:lantern,carried,flicker}=sigfridLantern();
+const {lamp:lantern,carried,flicker,flame:lampFlame}=sigfridLantern();
 // Översta sydplankan i stallning.glb har ovansidan 28,08 och kanter vid 9,55 och 10,65.
 lantern.scale.setScalar(.60);
 lantern.position.set(-18.4,28.08+.45*lantern.scale.y,10.1);
 scene.add(lantern);
-const lLight=new THREE.PointLight(0xffc870,0,40,1.5);lLight.position.copy(lantern.position);scene.add(lLight);
+const lLight=new THREE.PointLight(0xffc870,0,40,1.5);lLight.name="Lyktans sken";lLight.position.copy(lantern.position);scene.add(lLight);
 const glowTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(255,246,210,1)");gr.addColorStop(.3,"rgba(255,206,110,.8)");gr.addColorStop(1,"rgba(255,170,60,0)");g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(7,7,1);halo.position.copy(lantern.position);scene.add(halo);
 const beacon=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));beacon.scale.set(1.6,1.6,1);scene.add(beacon);
@@ -1482,11 +1482,24 @@ function placeLabels(){
   marker.style.transform='translate('+Math.min(w-84,Math.max(84,(v3.x*.5+.5)*w))+'px,'+(-v3.y*.5+.5)*h+'px) translate(-50%,-100%)';
 }
 const flight=trowelFlight(murare.userData.slev,scene),dropped=flight.tool;
-let released=false;
+let released=false,ringGlow=0;
+// Mjuk kontaktskugga även när skuggkartan är avstängd.
+const bladeShadow=new THREE.Mesh(new THREE.PlaneGeometry(.53,.19),
+  new THREE.MeshBasicMaterial({map:glowTex,color:0x301909,transparent:true,depthWrite:false}));
+bladeShadow.rotation.order="YXZ";
+bladeShadow.rotation.set(-Math.PI/2,1.08-Math.PI/2,0);
+scene.add(bladeShadow);
+function groundSlev(){
+  bladeShadow.visible=dropped.visible&&dropped.position.y<.34;
+  if(!bladeShadow.visible)return;
+  bladeShadow.position.set(dropped.position.x+.12,.006,dropped.position.z+.064);
+  bladeShadow.material.opacity=.7*(1-THREE.MathUtils.smoothstep(dropped.position.y,.075,.34));
+}
 function afterBell(){
   dropped.visible=true;
   if(released)flight.place(3);
   else {dropped.position.set(-16.74,.075,12.28);dropped.rotation.set(0,1.08,0)}
+  groundSlev();
   murare.userData.slev.visible=false;
   vakt.position.set(14,0,-21);vakt.rotation.y=Math.PI;arch.rotation.y=.4;
 }
@@ -1500,31 +1513,61 @@ function spreadMortar(t){
 function stageBell(shot,t,cam,speech=null){
   const {rig,arms,elbows}=murare.userData;
   const conversation=["accuse","deny","question","wonder"].includes(shot);
+  // Första och andra slaget är en enda tagning. Huvudet leder vändningen.
+  const listening=shot==="bell"||shot==="listen";
+  const beat=shot==="listen"?1.5+t:t;
+  const smooth=THREE.MathUtils.smoothstep;
+  const turn=smooth(beat,.32,2.25);
+  const search=smooth(beat,.12,.67)*(1-smooth(beat,1.12,2.4));
+  if(listening){
+    murare.rotation.y=Math.PI*(1-turn);
+    const push=smooth(beat,0,5);
+    cam.position.set(-16.42-.44*push,13.43-.22*push,13.65-1.42*push);
+    cam.lookAt(-17,13.48+.18*push,10.4);
+  }else if(!conversation&&shot!=="intro"&&shot!=="light")murare.rotation.y=0;
+  if(shot==="ring"){
+    // Lågan böjer sig i takt med det långa slaget.
+    ringGlow=smooth(t,.06,.42)*(1-smooth(t,.48,1.76));
+    halo.scale.setScalar(1.15+.68*ringGlow);
+    halo.material.opacity+=.35*ringGlow;
+    lLight.intensity+=4*ringGlow;
+  }
   if(rig&&!conversation){
-    Characters.animate(murare,t*1000,.034,speech!==null,speech??0,false);
+    Characters.animate(murare,(listening?beat:t)*1000,.034,speech!==null,speech??0,false);
     const startled=shot==="startle";
     const dropping=shot==="drop"||shot==="fall";
     const lift=startled?Math.min(1,t*3):0;
     const recoil=startled?Math.sin(Math.min(1,t*2)*Math.PI):0;
-    if(shot==="listen")rig.head.rotation.x-=.33*Math.min(1,t/2);
+    if(listening||shot==="ring"){
+      const gaze=listening?smooth(beat,1.48,3.8):1;
+      rig.head.rotation.x-=.48*gaze;
+      rig.head.rotation.y=-.28*gaze-(listening?.72*search:0);
+      rig.head.rotation.z+=.12*(listening?search:0);
+      rig.eyebrow.position.y+=.009*gaze;
+    }
     if(startled){
       rig.head.rotation.x-=.48;
       rig.head.rotation.y=-.28;
       rig.eyebrow.position.y+=.012;
       murare.userData.body.position.y+=.035*recoil;
     }
-    if(dropping)rig.head.rotation.x+=.55*Math.min(1,shot==="drop"?t*2:1);
+    if(dropping){
+      const glance=shot==="drop"?smooth(t,0,.57):1;
+      rig.head.rotation.x+=-.48+1.03*glance;
+      rig.head.rotation.y=-.28*(1-glance);
+    }
     const reach=shot==="drop"?Math.min(1,t/.76):1;
     arms[0].rotation.x=dropping?-.88+.24*reach:-.45-.43*lift-.24*recoil;
     arms[0].rotation.z=0;
     elbows[0].rotation.x=-.51;
     if(shot==="intro")spreadMortar(t);
+    if(listening)arms[0].rotation.x-=.42*(1-smooth(beat,.25,1.48));
     arms[1].rotation.x=-.22-.45*recoil;
     arms[1].rotation.z=-.12-.33*recoil;
   }
   if(shot==="startle"){
-    murare.rotation.y=0;
-    cam.position.set(-16.5,13.43,13.28-.24*t);
+    const push=smooth(t,0,2.48);
+    cam.position.set(-16.5,13.43,12.92-.46*push);
     cam.lookAt(-17,13.59,10.4);
   }
   IT.bell.obj.visible=conversation||shot==="call";
@@ -1532,27 +1575,24 @@ function stageBell(shot,t,cam,speech=null){
   murare.userData.slev.visible=!dropped.visible;
   if(shot==="intro"){murare.rotation.y=Math.PI;released=false}
   murare.userData.poseModel?.(shot==="intro");
-  if(shot==="listen"){
-    const u=Math.min(1,t/1.6);
-    murare.rotation.y=Math.PI*(1-u*u*(3-2*u));
-    cam.position.set(-16.1,13.89,14.4-t*.25);
-    cam.lookAt(-17,13.58,10.4);
-  }
   if(shot==="drop"||shot==="fall"){
-    murare.rotation.y=0;
     const fall=shot==="drop"?0:t;
     if(shot==="fall"){
       if(!released){flight.launch();released=true}
       flight.place(fall);
     }
-    const follow=THREE.MathUtils.smoothstep(fall,0,.38);
-    const settle=THREE.MathUtils.smoothstep(fall,1.16,2.24);
-    const y=THREE.MathUtils.lerp(13.55,dropped.position.y,follow);
+    const follow=smooth(fall,0,.38);
+    const settle=smooth(fall,1.4,2.65);
+    const lower=shot==="drop"?smooth(t,0,.76):1;
+    const y=THREE.MathUtils.lerp(13.59-.47*lower,dropped.position.y,follow);
     // Kameran bromsar ovanför marken medan sleven fortsätter ner.
-    cam.position.set(-16.22-.39*follow,Math.hypot(y,1.03)+.18,13.4+.88*follow-1.09*settle);
-    cam.lookAt(-16.94,y,10.8+(dropped.position.z-10.8)*follow);
+    cam.position.set(-16.5+.28*lower-.39*follow,
+      Math.hypot(y,1.03-.75*settle)-.20+.38*lower,
+      12.46+.34*lower+1.32*follow-1.3*settle);
+    cam.lookAt(-17+.06*lower,y,10.4+.4*lower+(dropped.position.z-10.8)*follow);
   }
   if(shot==="accuse"&&released)flight.place(3);
+  groundSlev();
   if(conversation){
     const first=shot==="accuse"||shot==="question";
     vakt.position.set(-5.65,0,16.5);vakt.rotation.y=-1.24;arch.rotation.y=1.24;
@@ -1615,6 +1655,7 @@ function stageBell(shot,t,cam,speech=null){
 }
 let returnPose=null;
 const movie=Summer.opening($("film"),visible=>{
+  ringGlow=0;
   lantern.visible=halo.visible=visible;
   lLight.intensity=visible?1.8:0;
   halo.scale.setScalar(visible?1.15:7);
@@ -1704,7 +1745,15 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
   rain.material.uniforms.uRain.value=rr;rain.material.uniforms.uWindR.value=c.w;rain.material.uniforms.uCam.value.copy(camera.position);rain.visible=rr>.01;
   for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
   twilight(dt,t,!!S.dusk,mystery.count()===3);
-  if(lantern.visible)flicker(Summer.reduced.matches?0:t);
+  if(lantern.visible){
+    flicker(Summer.reduced.matches?0:t);
+    // Lågans fot ligger 61 pixlar från texturens nederkant (512 px).
+    // Rotera runt veken även när lågan växer.
+    lampFlame.center.y=61/512;
+    lampFlame.position.y-=(.5-lampFlame.center.y)*lampFlame.scale.y;
+    lampFlame.scale.y*=1+.52*ringGlow;
+    lampFlame.material.rotation+=.3*ringGlow;
+  }
   choir.update(Summer.reduced.matches?0:t,sun.intensity);
   if(AUD){if(!movie.active)AUD.score(S.st,false,mystery.crossing);const on=!movie.active&&WX.sound&&Lykta.sound?1:0;AUD.rain.gain.value+=(rr*.22*on-AUD.rain.gain.value)*Math.min(1,dt*2);AUD.wind.gain.value+=((c.w*c.w*.25+rr*.05)*on-AUD.wind.gain.value)*Math.min(1,dt*2)}}
 for(const b of document.querySelectorAll("#wxBtns button"))b.onclick=()=>setWeather(b.dataset.w);
