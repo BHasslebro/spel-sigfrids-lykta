@@ -1,5 +1,5 @@
 // Sex blyinfattade rutor kring en oljebrännare. Samma stomme används i handen.
-function sigfridLantern(){
+function sigfridLantern({bail=false}={}){
   const lamp=new THREE.Group();
   lamp.name="Sigfrids lykta";
   const brass=new THREE.MeshPhongMaterial({color:0xb67430,specular:0xffdc91,shininess:25,emissive:0x301505});
@@ -44,8 +44,22 @@ function sigfridLantern(){
   turn([[.143,.63],[.165,.644],[.164,.658],[.125,.668],[.125,.74],[.168,.744],[.165,.766],[.07,.805],[0,.805]],black);
   turn([[.166,.741],[.176,.751],[.169,.764]],brass);
   turn([[.06,.795],[.068,.829],[.039,.86],[0,.86]],brass);
-  add(new THREE.TorusGeometry(.136,.022,10,40),brass,.983);
-  add(new THREE.TorusGeometry(.136,.023,8,24,Math.PI),black,.983);
+  if(bail){
+    // Bygel med plats för hela handen. Origo för pendlingen ligger mitt i lädergreppet.
+    const path=new THREE.CatmullRomCurve3([
+      [-.23,1.31,0],[-.30,1.24,0],[-.25,1.06,0],[0,.85,0],[.25,1.06,0],[.30,1.24,0],[.23,1.31,0]
+    ].map(a=>new THREE.Vector3(...a)));
+    add(new THREE.TubeGeometry(path,32,.023,8),brass);
+    lamp.userData.gripY=1.31;
+    add(new THREE.CylinderGeometry(.047,.047,.47,12),black,1.31).rotation.z=Math.PI/2;
+    for(const sign of [-1,1]){
+      const end=add(new THREE.CylinderGeometry(.052,.052,.036,12),brass,1.31);
+      end.position.x=sign*.222;end.rotation.z=Math.PI/2;
+    }
+  }else{
+    add(new THREE.TorusGeometry(.136,.022,10,40),brass,.983);
+    add(new THREE.TorusGeometry(.136,.023,8,24,Math.PI),black,.983);
+  }
 
   const panels=texture(256,512,g=>{
     const glow=g.createRadialGradient(128,315,14,128,280,275);

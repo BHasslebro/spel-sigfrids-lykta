@@ -1138,6 +1138,53 @@ def chapter_two(page, url):
     assert page.get_attribute("#start", "href") == "1008.html"
 
 
+def rowing(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
+    page.goto(url + "1008.html")
+    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    # Mät mot den rörliga bygeln och båda årskaften under ett helt årtag.
+    page.evaluate("""() => {
+      const g=window.g=sigfrid1008, p=g.people.player, a=g.people.gunnar, b=g.world.boat;
+      let t=performance.now();
+      const frame=nextFrame;window.step=()=>frame(t+=50);
+      const V=THREE.Vector3,lamp=g.scene.getObjectByName('Sigfrids lykta');
+      step();
+      const start=lamp.position.y;
+      for(let i=0;i<60;i++){
+        if(i===40)g.raise();
+        step();
+        const grip=lamp.localToWorld(new V(0,lamp.userData.gripY,0));
+        if(!(grip.distanceTo(p.handPoint())<.001 && grip.distanceTo(p.hand.getWorldPosition(new V()))>.06))
+          throw Error('Bygeln följer inte greppet');
+        for(const [j,side] of [[0,'Left'],[1,'Right']]){
+          const knuckle=f=>a.find(side+'Hand'+f+'1').getWorldPosition(new V());
+          const hand=knuckle('Middle').lerp(knuckle('Ring'),.5);
+          hand.add(new V(0,-.023,.009).applyQuaternion(b.quaternion));
+          const handle=b.userData.oars[j].localToWorld(new V(j?-.537:.537,0,0));
+          if(!(hand.distanceTo(handle)<.015))throw Error(side+' årgrepp '+hand.distanceTo(handle));
+        }
+      }
+      if(!(lamp.position.y>start+.3))throw Error('Lyktan lyftes inte');
+      g.arrive();step();
+      if(g.near?.id!=='gunnar')throw Error('Båten går inte att nå');
+      const screen=a.head.getWorldPosition(new V()).project(g.camera);
+      if(Math.abs(screen.x)>.85||Math.abs(screen.y)>.85)throw Error('Gunnar är utanför bild');
+      g.near.act();
+    }""")
+    assert page.is_hidden(".era")
+    page.evaluate("""() => {
+      for(let i=0;i<16&&!document.getElementById('dlg').hidden;i++)
+        document.querySelector('#opts button').click();
+    }""")
+    page.wait_for_function("g.K.steg===2", polling=100)
+    page.evaluate("for(let i=0;i<25;i++)step()")
+    assert page.evaluate("""!g.people.gunnar.boat && g.people.gunnar.state.pose==='stand'
+        && g.world.boat.position.distanceTo(g.world.spots.mooring)<.001
+        && g.world.boat.userData.oars.every(o=>Math.abs(o.position.x)<.4)""")
+
+
 def budkavel(page, url):
     fixed_clock(page)
     page.emulate_media(reduced_motion="reduce")
@@ -1229,8 +1276,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, budkavel, mobile, time_travel, courier):
-            touch = test in (budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, budkavel, mobile, time_travel, courier):
+            touch = test in (rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []
