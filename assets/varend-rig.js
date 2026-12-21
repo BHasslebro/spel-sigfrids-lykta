@@ -52,8 +52,30 @@ const Rig=(()=>{
     m.castShadow=true;return m;
   }
 
-  // Årorna vrids kring årtullarna. Lös två leder från axel till handled,
-  // med armbågen utåt och nedåt, och låt fingrarna ligga kvar runt skaftet.
+  // Lös axel och armbåge mot en handledspunkt, med armbågen utåt och nedåt.
+  function armReach(arm,elbow,hand,side){
+    const Q=THREE.Quaternion;
+    const shoulder=new V(),mid=new V(),end=new V(),pole=new V(),axis=new V();
+    const from=new V(),to=new V(),delta=new Q(),parent=new Q();
+    const a=arm.getWorldPosition(shoulder).distanceTo(elbow.getWorldPosition(mid));
+    const b=mid.distanceTo(hand.getWorldPosition(end));
+    function aim(bone,at,child,want){
+      delta.setFromUnitVectors(from.subVectors(child,at).normalize(),to.subVectors(want,at).normalize());
+      bone.parent.getWorldQuaternion(parent);
+      bone.quaternion.premultiply(parent).premultiply(delta).premultiply(parent.invert());
+    }
+    return (target,rotation)=>{
+      arm.getWorldPosition(shoulder);
+      const d=THREE.MathUtils.clamp(axis.subVectors(target,shoulder).length(),.01,a+b-.0001);
+      const along=(a*a+d*d-b*b)/(2*d);
+      axis.normalize();
+      pole.set(side*.68,-1,.3).applyQuaternion(rotation).addScaledVector(axis,-pole.dot(axis)).normalize();
+      mid.copy(shoulder).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+      aim(arm,shoulder,elbow.getWorldPosition(end),mid);
+      aim(elbow,mid,hand.getWorldPosition(end),target);
+    };
+  }
+  // Årorna vrids kring årtullarna. Fingrarna ligger kvar runt skaftet.
   function rowingArm(find,joint,side){
     const name=side>0?'Right':'Left',arm=find(name+'Arm'),elbow=find(name+'ForeArm'),hand=find(name+'Hand');
     const Q=THREE.Quaternion,rest=hand.getWorldQuaternion(new Q()),relaxed=hand.quaternion.clone();
@@ -62,15 +84,8 @@ const Rig=(()=>{
     const grip=find(name+'HandMiddle1').getWorldPosition(new V())
       .lerp(find(name+'HandRing1').getWorldPosition(new V()),.5).add(new V(side*.009,-.023,0));
     hand.worldToLocal(grip);
-    const shoulder=new V(),mid=new V(),end=new V(),target=new V(),pole=new V(),axis=new V();
-    const from=new V(),to=new V(),delta=new Q(),parent=new Q(),orientation=new Q();
-    const a=arm.getWorldPosition(shoulder).distanceTo(elbow.getWorldPosition(mid));
-    const b=mid.distanceTo(hand.getWorldPosition(end));
-    function aim(bone,at,child,want){
-      delta.setFromUnitVectors(from.subVectors(child,at).normalize(),to.subVectors(want,at).normalize());
-      bone.parent.getWorldQuaternion(parent);
-      bone.quaternion.premultiply(parent).premultiply(delta).premultiply(parent.invert());
-    }
+    const target=new V(),mid=new V(),axis=new V(),parent=new Q(),orientation=new Q();
+    const reach=armReach(arm,elbow,hand,side);
     return (oar,boat)=>{
       if(!boat){
         hand.quaternion.copy(relaxed);
@@ -78,16 +93,9 @@ const Rig=(()=>{
         return;
       }
       orientation.setFromAxisAngle(axis.set(0,1,0),Math.PI+side*Math.PI/2).premultiply(boat.quaternion).multiply(rest);
-      mid.copy(grip).multiply(hand.getWorldScale(from)).applyQuaternion(orientation);
+      mid.copy(grip).multiply(hand.getWorldScale(axis)).applyQuaternion(orientation);
       oar.localToWorld(target.set(-side*.537,0,0)).sub(mid);
-      arm.getWorldPosition(shoulder);
-      const d=THREE.MathUtils.clamp(axis.subVectors(target,shoulder).length(),.01,a+b-.0001);
-      const along=(a*a+d*d-b*b)/(2*d);
-      axis.normalize();
-      pole.set(side*.68,-1,.3).applyQuaternion(boat.quaternion).addScaledVector(axis,-pole.dot(axis)).normalize();
-      mid.copy(shoulder).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
-      aim(arm,shoulder,elbow.getWorldPosition(end),mid);
-      aim(elbow,mid,hand.getWorldPosition(end),target);
+      reach(target,boat.quaternion);
       hand.quaternion.copy(elbow.getWorldQuaternion(parent).invert()).multiply(orientation);
       fingers.forEach((curl,i)=>curl(0,0,side*(i%3===0?1.18:.91)));
     };
@@ -145,9 +153,13 @@ const Rig=(()=>{
     }
     if(opts.extra)opts.extra({root,model,find,scale,attach});
 
-    const state={speed:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,pose:'stand',gesture:0,row:0};
-    let lift=0,phase=0,blend=0,sit=opts.rower?1:0,row=sit,kneel=0,t0=Math.random()*10,lastVoice=0;
+    const state={speed:0,stepOver:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,pose:'stand',gesture:0,row:0};
+    let lift=0,phase=0,blend=0,sit=opts.startsRowing?1:0,row=sit,kneel=0,t0=Math.random()*10,lastVoice=0;
     const arms=opts.rower?[-1,1].map(side=>rowingArm(find,joint,side)):null;
+    // Vid omspelning och överhopp finns ingen tid för övergången mellan två poser.
+    function snapPose(pose){
+      state.pose=pose;row=pose==='row'?1:0;sit=pose==='sit'?1:row;blend=0;
+    }
     function holdOars(boat){
       arms.forEach((pose,i)=>pose(boat?.userData.oars[i],boat));
     }
@@ -176,10 +188,10 @@ const Rig=(()=>{
       const voice=state.talk;
       lastVoice+=(voice-lastVoice)*Math.min(1,dt*14);
       // Ben
-      const legL=-amp*s,legR=amp*s;
+      const legL=-amp*s-.96*state.stepOver,legR=amp*s+.36*state.stepOver;
       const kneeL=blend*(1-sit)*(.15+.75*Math.max(0,c2)*(.6+.5*run)),kneeR=blend*(1-sit)*(.15+.75*Math.max(0,-c2)*(.6+.5*run));
       J.LeftUpLeg?.(legL-1.5*sit-.24*row-.9*kneel,0,.04*sit);J.RightUpLeg?.(legR-1.5*sit-.24*row-.2*kneel,0,-.04*sit);
-      J.LeftLeg?.(kneeL+1.5*sit+.24*row+1.9*kneel);J.RightLeg?.(kneeR+1.5*sit+.24*row+1.4*kneel);
+      J.LeftLeg?.(kneeL+.95*state.stepOver+1.5*sit+.24*row+1.9*kneel);J.RightLeg?.(kneeR+.63*state.stepOver+1.5*sit+.24*row+1.4*kneel);
       J.LeftFoot?.(-.3*sit+.4*kneel);J.RightFoot?.(-.3*sit);
       // Höften sjunker när man sätter sig och gungar i takt med stegen.
       hips.position.copy(hipsRest);
@@ -187,7 +199,7 @@ const Rig=(()=>{
       hips.position.y=hipsRest.y-(sit*.36+kneel*.42-bob)*unit;
       hips.position.z=hipsRest.z-sit*.05*unit;
       // Rygg, huvud och blick
-      const lean=.06*run*blend+.05*sit+row*(.25-.46*state.row)+kneel*.12;
+      const lean=.06*run*blend+(state.sharpening?.31:.05)*sit+row*(.25-.46*state.row)+kneel*.12;
       J.Spine?.(lean*.5+breath,0,0);J.Spine1?.(lean*.4+state.gesture*.05,amp*.12*s,0);
       J.Neck?.(-lean*.3+.04*lastVoice,state.look*.4,0);
       J.Head?.(.05*Math.sin(t*1.3+t0)*.3+.06*lastVoice*Math.sin(t*9)-state.lookUp-lean*.2,state.look*.6,.02*Math.sin(t*.7+t0));
@@ -195,12 +207,13 @@ const Rig=(()=>{
       const swing=amp*.9;
       const rowArm=-.32*row;
       const leftX=swing*s*(1-row)+rowArm,rightX=-swing*s*(1-row)+rowArm;
-      J.LeftArm?.(leftX-.04*state.gesture,0,-1.36+.06*Math.abs(s)*blend+.25*row+.5*state.gesture);
-      J.LeftForeArm?.(0,-.25-.4*run*blend-.92*row-.9*state.gesture,0);
+      const restHand=state.lantern?sit:0;
+      J.LeftArm?.(leftX-.04*state.gesture-.36*restHand,0,-1.36+.06*Math.abs(s)*blend+.25*row+.5*state.gesture);
+      J.LeftForeArm?.(0,-.25-.4*run*blend-.92*row-.9*state.gesture-.79*restHand,0);
       if(state.lantern){
         lift=THREE.MathUtils.clamp(lift+(state.lift?1:-1)*dt*1.65,0,1);
         const up=S(lift,0,1),step=blend*s*(1-.65*up);
-        J.RightArm(-.32-.97*up-.13*step,0,1.06+.02*up);
+        J.RightArm(-.32-.97*up-.13*step-.39*sit,0,1.06+.02*up-.49*sit);
         J.RightForeArm(0,1.13-.08*up+.035*Math.sin(t*1.7),0);
         wrist(1.37,-.13,-.07-.52*up);
         fingers.forEach((curl,i)=>curl(0,0,i%3===0?1.26:1.04));
@@ -211,8 +224,24 @@ const Rig=(()=>{
       }
       if(skin.morphTargetInfluences)skin.morphTargetInfluences[0]=lastVoice;
     }
+    // Tykes äldre modell saknar fingerleder. Styr handlederna mot skaftet och brynet.
+    const wrists=opts.sharpener&&[-1,1].map(side=>{
+      const name=side<0?'Right':'Left',wrist=find(name+'Hand'),elbow=find(name+'ForeArm');
+      const reach=armReach(find(name+'Arm'),elbow,wrist,side);
+      const relaxed=wrist.quaternion.clone();
+      const rest=wrist.getWorldQuaternion(new THREE.Quaternion()),target=new V(),rot=new THREE.Quaternion();
+      const direction=new THREE.Quaternion().setFromAxisAngle(new V(0,1,0),-side*1.86).multiply(rest);
+      return u=>{
+        if(u===null){wrist.quaternion.copy(relaxed);return}
+        if(side<0)target.set(-.19,.624,.153);
+        else target.set(.154-.086*u,.67,.155+.045*u);
+        reach(root.localToWorld(target),root.quaternion);
+        wrist.quaternion.copy(elbow.getWorldQuaternion(rot).invert()).multiply(root.quaternion).multiply(direction);
+      };
+    });
+    function sharpen(u){wrists.forEach(move=>move(u))}
     function handPoint(target=new V()){return target.copy(grip).applyMatrix4(hand.matrixWorld)}
-    return {root,model,skin,state,update,holdOars,handPoint,head,hand,leftHand,find};
+    return {root,model,skin,state,update,snapPose,sharpen,holdOars,handPoint,head,hand,leftHand,find};
   }
 
   // Dämpad pendel kring bygeln. Filtrera handens fart så att små steg och

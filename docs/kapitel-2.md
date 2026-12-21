@@ -38,7 +38,7 @@ Båda lyktorna i kapitel 2 har samma bygel. I `assets/varend-rig.js` följer han
 
 Gunnar ror med seglet beslått. I `assets/varend.js` följer kroppen båtens rörelse och armarna söker sig till årskaften. Vid bryggan läggs årorna i båten. Märket på förstäven används även i akt 2. Båtens fasta detaljer byggs som en gemensam geometri i `assets/varend-world.js`. Speglingen i sjön använder ett eget lager med lägre upplösning.
 
-Mobiltestet `rowing` i `tests/smoke.py` kontrollerar grepp och lyft, båda händerna under rodd, kamerans utsnitt, samtalet med Gunnar och ankomsten till bryggan.
+Mobiltestet `rowing` i `tests/smoke.py` kontrollerar grepp och lyft, båda händerna under rodd, kamerans utsnitt, samtalet med Gunnar och ankomsten till bryggan. Testet `passage` följer hela färden med kamerastyrning, kontrollerar att sparningen ligger kvar på steg 1 ute på sjön och testar skymningen både med och utan överhopp.
 
 ### Figurernas modeller
 
@@ -95,7 +95,7 @@ Berättarrösten är densamma som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`). Musiken 
 | 5 | Närbild på lågan. Den lutar mot sjön, fast det är vindstilla. | Men lyktan visste något som ingen på kyrkbacken visste. |
 | 10 | Kameran sjunker genom sjöns spegelyta. Spirorna 1959 löses upp. | För nästan tusen år sedan levde två män vid Växjösjön som hette Gunnar. |
 | 17 | Domkyrkan byter skepnad bakåt: trappgavlarna, det vita tornet från 1821, sedan bara skog. | Den ena ville att alla ljus skulle släckas. |
-| 23 | Mörker. Ett enda årtag i vatten. Fyra visslade toner. | Den andra rodde ut i mörkret för att tända dem. |
+| 23 | Kameran följer Gunnar över den mörka sjön. Ett årtag hörs, följt av fyra visslade toner. | Den andra rodde ut i mörkret för att tända dem. |
 | 30 | Titelkort över dimma. | *Värend. Midsommar, omkring år 1008.* |
 | 34 | Långt norrut. En källa i gryningsljus. En gammal man i biskopskåpa öser vatten över en kung. | I Västergötland döper en engelsk biskop en kung. |
 | 42 | Biskopen ser upp, som om han hört något. | Han heter Sigfrid. Hemma i Värend har han lämnat sina tre systersöner. |
@@ -166,6 +166,12 @@ Gunnar får syn på lyktan och blir allvarlig.
 
 > **LYKTBÄRAREN** *(tanke)* *[stunned, whispering]* Gunnar, Grims son… Det är han. Han som stenen restes efter.
 
+Lyktbäraren vadar fram till aktern och kliver över relingen. Gunnar tar i med årorna. Vassen glider förbi och han visslar Sunamans fyra toner. Spelaren kan se sig omkring från båten.
+
+Mitt ute på sjön syns tre ljus i vattnet. Lyktbäraren vänder blicken mot dem. En lom ropar. Ljusen försvinner i vågorna innan Gunnar börjar vissla igen.
+
+Gunnar fäller in årorna vid bryggan. Han går i land först. Spelaren tar över när lyktbäraren står på plankorna.
+
 ### 1.2 Två lyktor
 
 Vid träkyrkan står bröderna i dörren. I takbjälken hänger en lykta som är exakt likadan som spelarens. När spelaren kliver in fladdrar båda lågorna samtidigt.
@@ -227,7 +233,7 @@ Barnen från gårdarna har samlats till midsommarvaka i träkyrkan. Kyrkan firar
 
 ### 1.5 Tyke
 
-Vid båtlänningen slipar Tyke en kniv. Han har ett ärr över ena handen.
+Tyke sitter på en stock vid båtlänningen. Kniven vilar över knäna. När spelaren kommer närmare hörs brynet mot stålet. Tyke stannar upp och lyfter blicken när spelaren talar till honom. Ett ärr går tvärs över handen som håller kniven.
 
 > **TYKE** *[gruff, low]* Gunnar har fått för sig att deras gud lyssnar bättre än våra. Jag har varit i England. Där brann deras kyrkor lika bra som våra hov.
 
@@ -238,6 +244,8 @@ Om spelaren mötte Tyke vid stenen i kapitel 1:
 > Svarsval: **Jag har mött dig förut.**
 >
 > **TYKE** Det har du inte. Jag glömmer aldrig ett ansikte. *[pause]* Men jag glömmer ibland vad jag har lovat.
+
+Efter Tykes sista ord glider kameran ut över sjön. Molnen mörknar och månen speglas i vattnet. När kameran återvänder ser lyktbäraren en ensam man vid strandkanten.
 
 ### 1.6 Natt – Lyktans syn
 
