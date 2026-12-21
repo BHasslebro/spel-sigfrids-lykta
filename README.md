@@ -63,11 +63,14 @@ Gå med WASD, piltangenterna eller styrspaken. Dra för att vrida kameran och ny
 
 Välj **Kliv i båten** efter samtalet med Gunnar. Under rodden kan du dra i bilden eller använda piltangenterna för att se dig omkring. **Hoppa över**, Escape, Enter och mellanslag avslutar färden eller skymningen efter mötet med Tyke. Om du har valt minskad rörelse i systemet går spelet direkt vidare. Nästa steg sparas när scenen är slut.
 
+Vid träkyrkans port kan du lyfta lyktan med **L** eller **E**. Du kan också klicka på porten. Titta på brödernas blickar och lågorna. När du vill prata väljer du **Tala med bröderna**. Ditt svar syns i dagboken efter samtalet. Följ Unaman och Vinaman till klockan.
+
 När Unaman har bestämt sig för att stanna, välj **Vila till gryningen**. Knappen finns också under målet om du sparat efter akt 1. Läs käppen vid kyrkdörren och undersök spår vid kyrkan och båtlänningen. Öppna dagboken, jämför två spår, spara din slutsats och tala med Gunnar. Den spelbara delen slutar vid hornsignalen från Hov. Det går att leta vidare efter fynd.
 
 - `assets/runrad.js` innehåller runorna på kortet för båda kapitlen. `assets/budkavel.js` hanterar närbilden, runläsningen och jämförelser i dagboken.
 - `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
 - `assets/vassen.js` styr öppningen i vassen, dimman och roddarens svar på lyktans signal.
+- `assets/tva-lyktor.js` styr mötet i porten, brödernas reaktioner och hur de går vidare till klockan och elden.
 - `assets/varend-scenes.js` samordnar kameran, båten och figurerna under färden och skymningen.
 - `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
 - `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet. Den nya delen av akt 2 har textdialog och miljöljud. För inspelningarna i akt 1, se [kapitel 2](docs/kapitel-2.md#inspelat-för-akt-1).

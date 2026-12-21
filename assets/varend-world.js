@@ -472,10 +472,34 @@ const Varend=(()=>{
       r.rotation.x=-side*(Math.PI/2-Math.atan2(1.38,1.8));
     }
     add(new THREE.Mesh(new THREE.BoxGeometry(3.1,.14,.14),beam),0,3.98,0,choir);
-    // Golv, bänkar och altarljus inne i kyrkan
-    add(new THREE.Mesh(new THREE.BoxGeometry(L-.3,.08,W-.3),lam(0x3d2c1f)),0,.04,0,church);
-    for(let i=0;i<3;i++)for(const side of [-1,1])add(new THREE.Mesh(new THREE.BoxGeometry(1.8,.45,.35),beam),-1.6+i*1.6,.25,side*1.4,church);
-    const altar=add(new THREE.Mesh(new THREE.BoxGeometry(.8,1,1.4),lam(0x6b5848)),L/2-.7,.5,0,church);
+    // Grövre ek i porten. Mörkare virke i långhuset som ligger i takets skugga.
+    const grain=canvasTexture(128,512,(g,w,h)=>{
+      const rand=random(759);
+      g.fillStyle='#775237';g.fillRect(0,0,w,h);
+      for(let i=0;i<460;i++){
+        const x=rand()*w,y=rand()*h;
+        g.strokeStyle=i%3?'#1e0f0926':'#ffce8b26';g.beginPath();g.moveTo(x,y);
+        g.bezierCurveTo(x+2,y-50,x-6,y-100,x+rand()*5,y-200*rand());g.stroke();
+      }
+      g.fillStyle='#361a0e';g.fillRect(0,0,3,h);g.fillRect(w-3,0,3,h);
+    });
+    const oak=lam(0xffffff,{map:grain});
+    const darkOak=lam(0x584638,{map:planks});
+    const iron=lam(0x0b0908);
+    add(new THREE.Mesh(new THREE.BoxGeometry(L-.3,.08,W-.3),darkOak),0,.04,0,church);
+    for(const side of [-1,1]){
+      add(new THREE.Mesh(new THREE.BoxGeometry(5,.12,.43),darkOak),0,.45,side*1.4,church);
+      for(const x of [-2,0,2])add(new THREE.Mesh(new THREE.BoxGeometry(.14,.36,.34),darkOak),x,.22,side*1.4,church);
+    }
+    const altar=add(new THREE.Mesh(new THREE.BoxGeometry(.8,1,1.4),darkOak),L/2-.7,.5,0,church);
+    const cloth=canvasTexture(128,192,(g,w,h)=>{
+      g.fillStyle='#69221a';g.fillRect(0,0,w,h);
+      g.fillStyle='#cea055';g.fillRect(58,36,12,100);g.fillRect(29,63,70,12);
+      for(const y of [10,159,165])g.fillRect(0,y,w,3);
+      for(let x=6;x<w;x+=12)g.fillRect(x,175,4,12);
+    });
+    const runner=add(new THREE.Mesh(new THREE.PlaneGeometry(.54,.84),lam(0xffffff,{map:cloth})),-.404,.08,0,altar);
+    runner.rotation.y=-Math.PI/2;
     const candleMat=new THREE.MeshBasicMaterial({color:0xfff1c4});
     const candles=[];
     for(const z of [-.45,.45]){add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.3,8),candleMat),0,.65,z,altar);candles.push(new V(L/2-.7,base+1.25,-6+z))}
@@ -486,7 +510,15 @@ const Varend=(()=>{
     const cross2=cross.clone();cross2.position.set(L/2+1.35,4.4,0);church.add(cross2);
     // Takbjälken där Sigfrids lykta hänger
     add(new THREE.Mesh(new THREE.BoxGeometry(.2,.2,W-.3),beam),-L/2+1.3,H-.25,0,church);
-    spots.beam=new V(-L/2+1.3,base+H-.4,-6);
+    spots.beam=new V(-L/2+1.3,base+2.03,-6);
+    // Sliten ektröskel och dörrposter med mörka järnband.
+    for(let i=0;i<5;i++)add(new THREE.Mesh(new THREE.BoxGeometry(.267,.07,1.73),oak),-L/2-.14-i*.274,.04,0,church);
+    for(const side of [-1,1]){
+      add(new THREE.Mesh(new THREE.BoxGeometry(.16,2.38,.165),oak),-L/2-.07,1.19,side*.84,church);
+      for(const y of [.23,2.17])add(new THREE.Mesh(new THREE.BoxGeometry(.175,.085,.178),iron),-L/2-.07,y,side*.84,church);
+    }
+    const arch=new THREE.QuadraticBezierCurve3(new V(0,2.29,-.84),new V(0,2.9,0),new V(0,2.29,.84));
+    add(new THREE.Mesh(new THREE.TubeGeometry(arch,16,.094,8),oak),-L/2-.07,0,0,church);
     spots.door=new V(-L/2-1.6,height(-L/2-1.6,-6),-6);
     spots.altar=new V(L/2-.7,base+1.2,-6);
     colliders.push([-L/2-.1,L/2+2.6,-6-W/2-.1,-6+W/2+.1]);
@@ -736,7 +768,7 @@ const Varend=(()=>{
     function morningProps(canvas){
       const texture=new THREE.CanvasTexture(canvas);texture.encoding=THREE.sRGBEncoding;
       document.fonts.ready.then(()=>{texture.needsUpdate=true});
-      const staff=add(new THREE.Group(),-L/2-.035,1.31,-.78,church);
+      const staff=add(new THREE.Group(),-L/2-.167,1.31,-.86,church);
       staff.name='Budkaveln';
       staff.rotation.set(0,-Math.PI/2,.27,'YXZ');
       add(new THREE.Mesh(new THREE.BoxGeometry(.78,.15,.062),beam),0,0,0,staff);

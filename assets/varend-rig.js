@@ -153,7 +153,7 @@ const Rig=(()=>{
     }
     if(opts.extra)opts.extra({root,model,find,scale,attach});
 
-    const state={speed:0,stepOver:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,pose:'stand',gesture:0,row:0};
+    const state={speed:0,stepOver:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,reach:0,pose:'stand',gesture:0,row:0};
     let lift=0,phase=0,blend=0,sit=opts.startsRowing?1:0,row=sit,kneel=0,t0=Math.random()*10,lastVoice=0;
     const arms=opts.rower?[-1,1].map(side=>rowingArm(find,joint,side)):null;
     // Vid omspelning och överhopp finns ingen tid för övergången mellan två poser.
@@ -208,8 +208,9 @@ const Rig=(()=>{
       const rowArm=-.32*row;
       const leftX=swing*s*(1-row)+rowArm,rightX=-swing*s*(1-row)+rowArm;
       const restHand=state.lantern?sit:0;
-      J.LeftArm?.(leftX-.04*state.gesture-.36*restHand,0,-1.36+.06*Math.abs(s)*blend+.25*row+.5*state.gesture);
-      J.LeftForeArm?.(0,-.25-.4*run*blend-.92*row-.9*state.gesture-.79*restHand,0);
+      const left=state.gesture,right=state.reach||0;
+      J.LeftArm?.(leftX-(state.sharpening?.04:.96)*left-.36*restHand,0,-1.36+.06*Math.abs(s)*blend+.25*row+.5*left);
+      J.LeftForeArm?.(0,-.25-.4*run*blend-.92*row-(state.sharpening?.9:.46)*left-.79*restHand,0);
       if(state.lantern){
         lift=THREE.MathUtils.clamp(lift+(state.lift?1:-1)*dt*1.65,0,1);
         const up=S(lift,0,1),step=blend*s*(1-.65*up);
@@ -219,8 +220,8 @@ const Rig=(()=>{
         fingers.forEach((curl,i)=>curl(0,0,i%3===0?1.26:1.04));
         thumb(0,-.45,.16);
       }else{
-        J.RightArm?.(rightX,0,1.36-.06*Math.abs(s)*blend-.25*row);
-        J.RightForeArm?.(0,.25+.4*run*blend+.92*row,0);
+        J.RightArm?.(rightX-.98*right,0,1.36-.06*Math.abs(s)*blend-.25*row-.42*right);
+        J.RightForeArm?.(0,.25+.4*run*blend+.92*row+.5*right,0);
       }
       if(skin.morphTargetInfluences)skin.morphTargetInfluences[0]=lastVoice;
     }
