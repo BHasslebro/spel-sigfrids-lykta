@@ -219,3 +219,12 @@
 @keyframes revealTitle{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 #film p:empty{display:none}
+
+/* Unos första skylt, innan spelaren har läst resten av stenen. */
+#dlg .dedication{
+  display:block;margin:1em auto .3em;padding:.6em 1.4em;width:fit-content;
+  font:600 1.12em/1.2 var(--serif);text-align:center;letter-spacing:.04em;
+  color:#342011;background:linear-gradient(112deg,#bb8b4e,#efd3a0 42%,#c2995e);
+  border:3px double #69441f;box-shadow:0 2px 0 #835830,0 6px 12px #0005;
+}
+#dlg .dedication strong{display:block;text-transform:uppercase;letter-spacing:.2em;font-size:1.45em}

@@ -401,8 +401,11 @@ const Summer = (() => {
   function score(ac,noise){
     const bus=ac.createGain();
     bus.connect(ac.destination);
+    let hushed=false;
     function sync(){
-      bus.gain.setTargetAtTime(Lykta.sound&&!document.hidden?1:0,ac.currentTime,.015);
+      const enabled=Lykta.sound&&!document.hidden;
+      const fade=!enabled ? .015 : hushed ? .15 : .45;
+      bus.gain.setTargetAtTime(enabled&&!hushed?1:0,ac.currentTime,fade);
     }
     sync();
     addEventListener('ljud',sync);
@@ -454,7 +457,9 @@ const Summer = (() => {
       [220,293.66,349.23,440,392],
       [196,293.66,329.63,293.66]
     ];
-    return (stage,vision,crossing=false)=>{
+    return (stage,vision,crossing=false,quiet=false)=>{
+      if(quiet!==hushed){hushed=quiet;sync()}
+      if(hushed)return;
       if(!Lykta.sound||ac.state!=='running')return;
       if(crossing){
         if(ac.currentTime>=nextOar){oar();nextOar=ac.currentTime+2.55}
