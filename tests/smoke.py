@@ -97,9 +97,10 @@ def courier(page, url):
     assert page.locator("#title").inner_text().endswith("1844")
 
 
-def fixed_clock(page):
+def fixed_clock(page, *, live_time=False):
     # Step the simulation deterministically without redrawing thousands of frames.
-    page.add_init_script("window.requestAnimationFrame = fn => {window.nextFrame=fn}")
+    if not live_time:
+        page.add_init_script("window.requestAnimationFrame = fn => {window.nextFrame=fn}")
     three = (ROOT / "vendor/three.min.js").read_text()
     page.route("**/vendor/three.min.js", lambda route: route.fulfill(
         content_type="application/javascript",
@@ -727,6 +728,7 @@ def chapter(page, url):
             if (m.map?.name && o.geometry.attributes.uv?.array.every(Number.isFinite))
                 surfaces.add(m.name);
         });
+        if (!sigfrid1959.player.userData.poseModel) return false; // Vänta in alla GLB-filer innan klockan snabbspolas.
         return ['tegel','puts','bruk','virke','plank'].every(name => surfaces.has(name))
             && sigfrid1959.IT.stone.obj.children[1].material.map?.image?.width===600;
     }""", polling=100, timeout=10000)
@@ -1099,6 +1101,7 @@ def sacristy(page, url):
 
 
 def chapter_two(page, url):
+    fixed_clock(page, live_time=True)  # Behåll timers och rörelser när lyktan öppnar nästa sida.
     # Namnet är räddat: lyktan tänds vid stenen och leder till Värend år 1008.
     page.emulate_media(reduced_motion="reduce")
     page.add_init_script("""
@@ -1135,14 +1138,99 @@ def chapter_two(page, url):
     assert page.get_attribute("#start", "href") == "1008.html"
 
 
+def budkavel(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""
+        for(const [id,sag] of [[2,'ja'],[3,'nej']]){
+            const key='sigfrid-1959-v1-'+id;
+            if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({
+              st:8,inv:['draw','card'],reply:'school',k2:{steg:7,sag,slut:id===2,klocka:true}
+            }));
+        }
+    """)
+
+    def ready():
+        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.time=performance.now();
+            window.tick=()=>nextFrame(time+=50);tick();
+            window.visit=id=>{
+                const item=g.interactables().find(i=>i.id===id);
+                const p=item.pos();
+                if(!g.world.walkable(p.x,p.z))throw Error('Unreachable '+id);
+                g.people.player.root.position.copy(p);tick();
+                if(g.near?.id!==id)throw Error('Wrong prompt '+id);
+            };void 0;""")
+
+    def visit(name):
+        page.evaluate("id=>visit(id)", name)
+        page.tap("#prompt")
+
+    def advance():
+        for _ in range(12):
+            if page.is_hidden("#dlg"):
+                return
+            page.tap("#opts .main")
+        raise AssertionError("Dialog still open")
+
+    def runes(letters):
+        for letter in letters:
+            page.tap(f'#runes [aria-label="Runan {letter}"]')
+
+    for slot, proof in [(2, "bat"), (3, "asa")]:
+        page.goto(url + "1008.html?spel=" + str(slot))
+        ready()
+        page.tap("#daybreak")
+        assert page.evaluate("g.K.steg===8 && g.people.asa.root.visible")
+        visit("asa")
+        advance()
+        runes("fkunar")
+        assert page.evaluate("g.K.runor===5")
+        page.reload()
+        ready()
+        visit("kavel")
+        assert page.inner_text("#letters").replace("\n", "") == "kunar"
+        runes("kalar")
+        page.tap("#meaning button:first-child")
+        assert page.is_visible("#staff") and page.evaluate("g.K.steg===8")
+        page.tap("#meaning button:nth-child(2)")
+        advance()
+        assert page.evaluate("g.K.steg===9 && g.K.spar.kavel")
+        for item in ["kalk", "tyke", proof]:
+            visit(item)
+            advance()
+        page.tap("#compare")
+        page.tap("#traces [value=kniv]")
+        page.tap("#traces [value=kavel]")
+        assert page.is_hidden("#keepPair") and "Kniven" in page.inner_text("#deduction")
+        page.tap(f"#traces [value={proof}]")
+        page.tap("#keepPair")
+        page.keyboard.press("Escape")
+        page.reload()
+        ready()
+        assert page.evaluate("id=>g.K.bevis===id && g.K.spar.kalk && g.K.spar.kniv", proof)
+        visit("gunnar")
+        assert ("båt" if proof == "bat" else "metspö") in page.inner_text("#txt")
+        advance()
+        assert page.evaluate("g.K.steg===10 && g.S.reply==='school' && g.S.inv.includes('card')")
+        assert page.evaluate("g.K.sag") == ("ja" if slot == 2 else "nej")
+        assert "Hov" in page.inner_text("#goal")
+    page.tap("#journalBtn")
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_navigation():
+        page.tap("#restart")
+    assert page.evaluate("""()=>{const read=id=>JSON.parse(localStorage.getItem('sigfrid-1959-v1-'+id));
+        return read(2).k2.steg===10 && read(3).k2.steg<2 && !read(3).k2.spar && read(3).st===8}""")
+
+
 if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, mobile, time_travel, courier):
-            touch = test in (investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, budkavel, mobile, time_travel, courier):
+            touch = test in (budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

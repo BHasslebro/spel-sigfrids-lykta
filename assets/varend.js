@@ -1,4 +1,4 @@
-/* Kapitel 2 · Ljuset över sjön. Akt 1: Främlingen med lyktan.
+/* Kapitel 2 · Ljuset över sjön. Främlingen med lyktan och Vilken Gunnar?
    Berättelsen följer docs/kapitel-2.md. Sparas i S.k2 i samma omgång som kapitel 1. */
 "use strict";
 (()=>{
@@ -35,14 +35,16 @@ sun.position.set(-70,22,-55);sun.castShadow=true;sun.shadow.mapSize.setScalar(co
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:220});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;
 scene.add(sun,sun.target);
 // Himlen: midsommarskymning i nordväst som kan glida över i blå natt.
-const skyU={night:{value:0},sunDir:{value:new V(-.75,.12,-.6).normalize()},time:{value:0}};
+const skyU={morning:{value:0},night:{value:0},sunDir:{value:new V(-.75,.12,-.6).normalize()},time:{value:0}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,
   vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float night,time;uniform vec3 sunDir;varying vec3 p;
+  fragmentShader:`uniform float night,time,morning;uniform vec3 sunDir;varying vec3 p;
   float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
   void main(){
     float y=max(p.y,0.);
     vec3 dayTop=vec3(.28,.42,.66),dayHor=vec3(1.,.72,.46);
+    dayTop=mix(dayTop,vec3(.21,.48,.74),morning);
+    dayHor=mix(dayHor,vec3(1.,.91,.73),morning);
     vec3 nightTop=vec3(.04,.08,.2),nightHor=vec3(.33,.38,.55);
     vec3 top=mix(dayTop,nightTop,night),hor=mix(dayHor,nightHor,night);
     vec3 c=mix(hor,top,pow(y,.55));
@@ -158,7 +160,8 @@ let tapTarget=null,pending=null;
 const stick=Summer.joystick($('stick'),()=>{tapTarget=null;pending=null},{floating:true});
 $('stick').hidden=!touch;
 addEventListener('keydown',e=>{
-  if(e.target.closest?.('dialog'))return;
+  if(e.target.closest?.('dialog')||!$('fade').hidden)return;
+  if(e.target.closest?.('#tracker button')&&[' ','Enter'].includes(e.key))return;
   const k=e.key.toLowerCase();
   if(film.active){if(k==='escape'||k===' '||k==='enter'){e.preventDefault();film.end()}return}
   if(!$('dlg').hidden){
@@ -204,7 +207,7 @@ cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=MU.clamp(cam.dist*(1+Math.sign(e.deltaY)*.1),2.6,11)},{passive:false});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function click(e){
-  if(!$('dlg').hidden||!loaded)return;
+  if(!$('dlg').hidden||!$('fade').hidden||!loaded)return;
   const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(ndc,camera);
   // Personer och föremål först, sedan marken.
@@ -358,7 +361,23 @@ const Audio=(()=>{
     const s=a.createBufferSource();s.buffer=n;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.8;
     const v=a.createGain();v.gain.value=.25;s.connect(bp).connect(v).connect(master);s.start(t);
   }
-  return {ctx,bell,sing,tone,ambience,loon,oar};
+  // Två toner från Hov, med ett fördröjt svar från skogsbrynet.
+  function horn(){
+    const a=ctx();if(!a)return;
+    for(const [delay,freq,volume] of [[0,146.83,.07],[.7,220,.065],[1.16,220,.013]]){
+      const start=a.currentTime+delay;
+      const osc=a.createOscillator(),filter=a.createBiquadFilter(),gain=a.createGain();
+      osc.type='sawtooth';filter.frequency.value=670;
+      osc.frequency.setValueAtTime(freq*.96,start);
+      osc.frequency.linearRampToValueAtTime(freq,start+.14);
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(volume,start+.15);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+1.6);
+      osc.connect(filter).connect(gain).connect(master);
+      osc.start(start);osc.stop(start+1.65);
+    }
+  }
+  return {ctx,bell,sing,tone,ambience,loon,oar,horn};
 })();
 const whistle=new window.Audio('assets/gunnars-vissling.mp3');whistle.preload='auto';
 function playWhistle(){if(Lykta.sound){whistle.currentTime=0;whistle.play().catch(()=>{})}}
@@ -372,7 +391,159 @@ const SOURCES={
 };
 
 // ---------- berättelsen ----------
-const ACTS=['Akt 1 · Främlingen med lyktan'];
+// ---------- Akt 2 · Vilken Gunnar? ----------
+let props;
+const morning=()=>K.steg>=8;
+const canCompare=()=>K.spar?.asa||K.spar?.bat;
+const caseBook=Budkavel.create({K,save,ui,release:releaseKeys,tone:Audio.tone,read:readStaff});
+
+function atChurch(){
+  const p=player().root;
+  p.position.copy(SP.door).add(new V(-3.6,0,1.1));
+  p.rotation.y=1.86;cam.yaw=-1.28;cam.pitch=.17;
+  cam.target.copy(p.position).y+=1.4;
+}
+
+function dawn(){
+  if(K.steg!==7||!$('fade').hidden)return;
+  $('actEnd').close();releaseKeys();
+  const wake=()=>{
+    nightTarget=nightLevel=0;
+    atChurch();startStep(8);
+    Audio.sing(HYMN,{dur:.48,gap:.18,vol:.045});
+  };
+  if(reduced.matches)wake();
+  else fade('Midsommardagen. Från kyrkan hörs Åsas rop.',wake,1350);
+}
+$('nextDay').onclick=$('daybreak').onclick=dawn;
+$('compare').onclick=openJournal;
+
+function morningGoal(){
+  if(K.steg===8)return K.runor?'Fortsätt tyda budkaveln':'Åsa ropar vid kyrkdörren';
+  if(K.steg===10)return 'Nästa del: Tinget på Hov · Utforska stranden';
+  if(K.bevis)return 'Visa Gunnar vad du kommit fram till';
+  if(canCompare())return 'Jämför två spår i dagboken';
+  return 'Följ Åsa till båtlänningen';
+}
+function morningEntry(){
+  if(K.steg===8)return 'Någon har kilat fast en käpp i dörren under natten. Åsa vill att jag läser runorna.';
+  if(K.steg===10)return 'Gunnar tänker gå till tinget. Någon vill att alla på Hov ska känna igen hans namn. Men vems är kroken?';
+  if(K.bevis)return 'Jag vet vad jag ska säga om någon pekar ut Gunnar på tinget.';
+  return '”Gunnar kallar.” Åsa sprang ner till sjön. Vem har ristat kroken under orden?';
+}
+function morningCast(P){
+  if(!props)props=world.morningProps($('carving'));
+  props.staff.visible=K.steg===8;
+  P('asa',K.steg===8?new V(-5.5,0,-4.15):new V(12.7,0,12.1),K.steg===8?-1.66:-2.28);
+  P('tyke',new V(11.2,0,13.6),.2,'sit');
+  P('gunnar',new V(16.1,0,14.4),-1.6);
+  P('unaman',new V(-5.35,0,-7.55),-1);
+  P('sunaman',new V(-11.25,0,-.8),1.2);
+  P('vinaman',new V(-6.9,0,-8.7),-.5);
+}
+
+function askAsa(){
+  if(K.runor){caseBook.inspect();return}
+  talk([
+    ['asa','Här! Någon har kilat in en käpp mellan brädorna.'],
+    ['scen','En käpp av ljust trä. I skårorna sitter ännu små flisor kvar.'],
+    ['asa',S.inquiry?.choice==='class'?'Kan du lära mig läsa, som din fröken gör? Vad står det?':'Kan du läsa det? Vad är det för konstig krok på slutet?']
+  ],[['Ta fram runradskortet',caseBook.inspect]]);
+}
+function readStaff(){
+  talk([
+    ['du','Gunnar kallar.'],
+    ['asa','Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …'],
+    ['scen','Du ritar av orden och kroken på baksidan av runradskortet. Unaman tar loss käppen.'],
+    ['unaman','Grim måste få se den här. Jag tar med den till tinget.'],
+    ['asa','Kom ner till båten. Det är något jag vill visa dig.']
+  ],[['Följ efter Åsa',()=>{
+    const leave=()=>{K.spar={kavel:true};startStep(9);cam.yaw=-2.38};
+    if(reduced.matches)leave();
+    else fade('Åsa springer före, ner mot bryggan.',leave,1100);
+  }]]);
+}
+function note(id,title){
+  if(K.spar[id])return;
+  K.spar[id]=true;save();ui();
+  Audio.tone(493,.42,.045);
+  toast('Nytt spår · '+title);
+}
+
+// Visa det riktiga föremålet på sin plats. Sikta strax under det så texten får rum.
+function inspectTrace(id,title,object,offset,lines){
+  const center=object.getWorldPosition(new V());
+  if(id==='kalk')center.y+=.13;
+  clearTimeout(toast.t);$('toast').classList.remove('show');
+  if(camera.aspect<1)offset.multiplyScalar(1/camera.aspect);
+  const pos=center.clone().add(offset);
+  const look=center.clone();
+  look.y-=.105*offset.length();
+  const previous=camera.position.clone();
+  cam.shot={pos,look};
+  camera.position.copy(pos);cam.look.copy(look);
+  player().root.visible=lamp.visible=lampHalo.visible=false;
+  talk(lines,[[K.spar[id]?'Tillbaka':'Anteckna',()=>{
+    player().root.visible=lamp.visible=lampHalo.visible=true;
+    cam.shot=null;camera.position.copy(previous);note(id,title);
+  }]]);
+}
+
+function shoreAsa(){
+  talk([
+    ['asa','Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger.'],
+    ['asa','Till slut ritade han en liten fisk. Han kan ju inte rista en enda runa.'],
+    ['asa','Titta på hans eget märke. Det sitter längst fram på båten.']
+  ],[[K.spar.asa?'Tillbaka':'Anteckna',()=>note('asa','Åsas ord')]]);
+}
+function showGunnar(){
+  if(K.steg===10){talk([['gunnar','Vi ses på Hov. Ta med dig det du ritat av.']]);return}
+  if(!K.bevis){talk([['gunnar','En budkavle? I mitt namn? Åsa såg mig ge mig ut med näten före gryningen.']]);return}
+  talk([
+    ['du',K.bevis==='bat'?'Du ristar en båt på dina saker. På budkaveln var det en krok.':'Åsa berättade om metspöet. Du kan inte rista runor.'],
+    ['gunnar',K.bevis==='bat'?'Den där båten lärde far mig att rista innan jag fick gå ut själv.':'Hon lovade att aldrig berätta det för någon.'],
+    ['du','Om någon säger att du ristade budkaveln ska jag berätta vad jag vet.'],
+    ['gunnar','Visa mig kroken.'],
+    ['scen','Han vänder din avritning ett halvt varv. Leendet försvinner.'],
+    ['gunnar','Den har jag sett förut. Ovanför en dörr.'],
+    ['scen','Ett horn ljuder från skogen.'],
+    ['gunnar','Far kallar till ting på Hov. Skynda dig.']
+  ],[['Tillbaka till stranden',()=>{
+    startStep(10);
+    toast('Fortsättning på Hov i nästa del. Du kan leta vidare vid sjön.',6000);
+  }]],{onLine:i=>{if(i===6)Audio.horn()}});
+}
+function dayItems(near,list){
+  if(K.steg===8){
+    near('asa','Fråga Åsa om käppen',askAsa,{goal:true});
+    list.push({id:'kavel',name:'Budkaveln',pos:()=>SP.door,h:1.5,verb:'Undersök budkaveln',act:askAsa});
+    return;
+  }
+  near('asa','Fråga Åsa om Gunnar',shoreAsa,{goal:!canCompare()});
+  near('gunnar',K.bevis&&K.steg===9?'Visa Gunnar dina spår':'Prata med Gunnar',showGunnar,{goal:!!K.bevis&&K.steg===9});
+  near('tyke','Undersök Tykes kniv',()=>inspectTrace('kniv','Tykes kniv',props.knife,new V(.04,.65,.46),[
+    ['scen','Det mörkröda på kniven glänser ännu.'],
+    ['tyke','Vad stirrar du på? Har du aldrig sett någon rensa en gädda?'],
+    ['scen','Mellan skaftet och bladet sitter ett silverblankt fiskfjäll.'],
+    ['tyke','Jag tycker inte om prästerna. Men Gunnar tycker om dem. Det räcker för mig.']
+  ]),{name:'Tyke · Kniven'});
+  list.push({id:'bat',name:'Båtens märke',pos:()=>SP.jettyEnd,h:.65,r:3.3,
+    verb:'Granska märket på stäven',act:()=>inspectTrace('bat','Båtens märke',props.mark,new V(-.82,.22,.07),[
+      ['scen','En båt med ett litet segel, ristad djupt i stäven.'],
+      ['tanke','Samma båt är skuren i årorna och på flötena till Gunnars nät. På käppen satt en krok.']
+    ])});
+  list.push({id:'kalk',name:'Silverkalken',pos:()=>SP.door,h:1.3,verb:'Titta in i kyrkan',
+    act:()=>inspectTrace('kalk','Silverkalken',props.cup,new V(-1,.35,.08),[
+      ['scen','Mellan altarljusen står en kalk av silver.'],
+      ['unaman','Gröpe kom hit i går. Han frågade vad kalken vägde.'],
+      ['du','Gröpe … Gunnar Gröpe? Vad svarade du?'],
+      ['unaman','Att man kan köpa en gård för silvret. Så skulle jag aldrig ha svarat.']
+    ])});
+  near('unaman','Prata med Unaman',()=>talk([['unaman',K.sag==='ja'?'Jag har inte glömt vad du visade mig. Inte ett ord till mina bröder än.':'Jag ska inte fråga igen vad du såg. Men du vet var jag finns.'],
+    ['unaman','Gröpe stod i dörren i går. Han hade bara ögon för kalken på altaret.']]));
+}
+
+const ACTS=['Akt 1 · Främlingen med lyktan','Akt 2 · Vilken Gunnar?'];
 function goal(){
   switch(K.steg){
     case 0:case 1:return 'Gå mot visslingen ute på sjön';
@@ -381,10 +552,13 @@ function goal(){
     case 4:{const n=K.toner.length;return n===0&&!K.sunamanTalat?'Sunaman behöver hjälp vid brasan':n<4?'Lyssna efter psalmens toner ('+n+' av 4)':'Sjung psalmen med Sunaman'}
     case 5:return 'Någon slipar en kniv vid båtlänningen';
     case 6:return K.syn?'Lyft lyktan mot kyrkan':'Gå ner till stranden. Någon sitter vid vattnet.';
-    default:return 'Utforska stranden i midsommarnatten';
+    case 7:return 'Unaman vakar vid sjön';
+    default:return morningGoal();
   }
 }
 function entry(){
+  if(morning())return morningEntry();
+  if(K.steg===7&&K.sag==='nej')return 'Jag teg om synen. Unaman förstod ändå. Han stannar.';
   return ['',
     'Jag vaknade i vassen med lyktan i handen. Någon visslade fyra toner ute på sjön.',
     'Mannen i båten heter Gunnar, Grims son. Han som stenen restes efter.',
@@ -395,13 +569,14 @@ function entry(){
     'Unaman har sett karet och de tre ljusen. Han stannar.'][Math.min(K.steg,7)];
 }
 function placeCast(){
-  const night=K.steg>=6;
+  const night=K.steg===6||K.steg===7;
   const P=(id,v,ry,pose='stand',visible=true)=>{
     const a=people[id];if(!a)return;
     a.root.visible=visible;a.boat=false;
     if(!visible)return;
     a.root.position.set(v.x,world.groundAt(v.x,v.z),v.z);a.root.rotation.y=ry;a.state.pose=pose;a.home={pos:a.root.position.clone(),ry};a.target=null;
   };
+  if(morning()){morningCast(P);return}
   const door=SP.door;
   // Gunnar
   if(K.steg<=1){people.gunnar&&(people.gunnar.boat=true,people.gunnar.root.visible=true,people.gunnar.state.pose='row')}
@@ -432,6 +607,7 @@ function startStep(n){K.steg=n;save();placeCast();ui()}
 function interactables(){
   const list=[],a=people,st=K.steg;
   const near=(id,verb,fn,extra={})=>{if(a[id]?.root.visible)list.push({id,name:NAMES[id],verb,pos:()=>a[id].root.position,h:1.9,act:fn,...extra})};
+  if(morning()){dayItems(near,list);return list}
   if(st<=1&&gunnarArrived)list.push({id:'gunnar',name:'Gunnar',verb:'Prata med mannen i båten',pos:()=>boatShore,h:1.2,r:7.5,act:meetGunnar});
   if(st===2)near('unaman','Gå fram till bröderna',twoLanterns,{r:6});
   if(st===3){near('unaman','Prata med Unaman',signal);list.push({id:'bell',name:'Klockan',verb:'Ring i klockan',pos:()=>SP.bell,h:2.6,act:()=>K.klocka?bellLater():signal()})}
@@ -677,7 +853,7 @@ function nightFalls(){
 }
 
 // 1.6 Natten och lyktans syn
-let nightLevel=K.steg>=6?1:0,nightTarget=nightLevel;
+let nightLevel=K.steg>=6&&!morning()?1:0,nightTarget=nightLevel;
 function night(){
   talk([
     ['unaman','Du kan inte heller sova.'],
@@ -718,7 +894,11 @@ function vision(answer){
   talk(lines.concat([
     ['tanke',L('hjalp-uno','Det var Unamans röst arkitekten hörde. Uno Lind, sju år gammal.')],
     ['tanke','Unaman tänker stanna. Det här är natten sägnen talar om, eller natten därpå.']
-  ]),[['Fortsätt',()=>{ghostWant=0;$('shimmer').hidden=true;tubFade=true;cam.shot=null;startStep(7);setTimeout(()=>$('actEnd').showModal(),900)}]]);
+  ]),[['Fortsätt',()=>{ghostWant=0;$('shimmer').hidden=true;tubFade=true;cam.shot=null;startStep(7);
+    $('endText').textContent=entry();
+    setTimeout(()=>{
+      if(K.steg===7&&!document.querySelector('dialog[open]')&&!speech.open&&!film.active)$('actEnd').showModal();
+    },900)}]]);
 }
 let tubT=-1,tubFade=false;
 function slab(){
@@ -729,12 +909,15 @@ function slab(){
 // ---------- uppdrag, etiketter och dagbok ----------
 function ui(){
   $('goal').textContent=K.steg>=1?goal():'';
-  $('act').textContent=ACTS[0];
-  $('eraText').textContent=K.steg>=6?'Värend · Midsommarnatt':'Värend · Midsommarafton';
+  $('act').textContent=ACTS[morning()?1:0];
+  $('daybreak').hidden=K.steg!==7;
+  $('compare').hidden=K.steg!==9||!canCompare()||!!K.bevis;
+  $('eraText').textContent=morning()?'Värend · Midsommardagen':K.steg>=6?'Värend · Midsommarnatt':'Värend · Midsommarafton';
   $('raise').hidden=!(K.steg===6&&K.syn)&&!(K.steg>=7);
   $('raise').classList.toggle('pulse',K.steg===6&&K.syn);
 }
 function openJournal(){
+  if(speech.open||film.active||!$('fade').hidden)return;
   $('entry').textContent=entry()||'Lyktan är varm i handen.';
   $('journalGoal').textContent='Nu: '+goal();
   const cast=[['Gunnar, Grims son','Fiskare från Hov med randigt segel. Visslar Sunamans psalm när han ror.',K.steg>=2],
@@ -744,7 +927,8 @@ function openJournal(){
   $('cast').innerHTML=cast.filter(c=>c[2]).map(c=>'<li><b>'+c[0]+'</b> · '+c[1]+'</li>').join('')||'<li>Ingen ännu.</li>';
   $('tones').hidden=!K.toner.length;
   $('toneList').textContent=K.toner.map(k=>SOURCES[k].name).join(' · ');
-  $('journal').showModal();
+  releaseKeys();caseBook.journal();
+  $('journal').showModal();$('journal').scrollTop=0;
 }
 $('journalBtn').onclick=openJournal;
 $('restart').onclick=()=>{if(confirm('Börja om kapitel 2? Kapitel 1 påverkas inte.')){S.k2=fresh();save();location.reload()}};
@@ -765,7 +949,7 @@ function label(key,text,pos,cls){
 }
 let nearIt=null;
 function use(){
-  if(!$('dlg').hidden||!loaded||film.active)return;
+  if(!$('dlg').hidden||!$('fade').hidden||!loaded||film.active)return;
   if(nearIt){releaseKeys();nearIt.act();}
 }
 $('prompt').onclick=use;
@@ -853,20 +1037,28 @@ const swingLamp=Rig.lanternSwing(lamp);
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
-  world.update(clock,{fog:1});
+  const day=morning()&&!film.active;
+  world.update(clock,{fog:day?.58:1});
   skyU.time.value=clock;
   // Natten glider fram långsamt.
   if(!film.active)nightLevel+=(nightTarget-nightLevel)*Math.min(1,dt*.35);
   const n=nightLevel;
   skyU.night.value=n;
+  skyU.morning.value=day?1:0;
+  sun.position.set(day?65:-70,day?37:22,-55);
+  skyU.sunDir.value.set(day?.75:-.75,day?.33:.12,-.6).normalize();
   scene.fog.color.setRGB(MU.lerp(.91,.32,n),MU.lerp(.73,.38,n),MU.lerp(.56,.55,n));
   sun.intensity=MU.lerp(1.7,.18,n);sun.color.setRGB(1,MU.lerp(.77,.82,n),MU.lerp(.54,1,n));
   hemi.intensity=MU.lerp(.65,.38,n);hemi.color.setRGB(MU.lerp(1,.55,n),MU.lerp(.85,.65,n),MU.lerp(.71,1,n));
   world.waterMat.color.setRGB(MU.lerp(.3,.12,n),MU.lerp(.43,.2,n),MU.lerp(.49,.33,n));
   world.waterMat.specular.setRGB(MU.lerp(1,.45,n),MU.lerp(.84,.5,n),MU.lerp(.63,.7,n));
   renderer.toneMappingExposure=MU.lerp(.9,1.05,n);
-  fireLight.intensity=(K.steg>=3||film.active?1.6:0)*(1+.15*Math.sin(clock*13)+.1*Math.sin(clock*7.3));
-  fire.visible=K.steg>=3||film.active;
+  if(day){
+    scene.fog.color.setHex(0xf6e6c6);sun.color.setHex(0xffecc8);hemi.color.setHex(0xd7eaff);
+    world.waterMat.color.setHex(0x456b7d);
+  }
+  fireLight.intensity=(!day&&(K.steg>=3||film.active)?1.6:0)*(1+.15*Math.sin(clock*13)+.1*Math.sin(clock*7.3));
+  fire.visible=!day&&(K.steg>=3||film.active);
   flames.forEach((f,i)=>{f.position.y=.35+i*.12+.06*Math.sin(clock*6+i*2);f.material.opacity=.7+.3*Math.sin(clock*9+i)});
   // Lyktorna fladdrar i takt; när en ny låga tänds flammar båda upp.
   const flare=Math.max(0,1-(now-flareT)/1600);
@@ -914,7 +1106,7 @@ function updatePlayer(dt){
   const p=player();if(!p)return;
   const pos=p.root.position;
   let mx=0,mz=0;
-  const canMove=$('dlg').hidden&&!film.active&&!document.querySelector('dialog[open]');
+  const canMove=$('dlg').hidden&&$('fade').hidden&&!film.active&&!document.querySelector('dialog[open]');
   if(canMove){
     const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     const sx=stick.x,sy=stick.y;
@@ -1026,6 +1218,7 @@ function updateCamera(dt){
   }
 }
 function updateHud(){
+  camera.updateMatrixWorld();
   for(const el of labelEls.values())el.dataset.seen='';
   const p=player().root.position;
   const list=interactables();
@@ -1043,7 +1236,18 @@ function updateHud(){
   }
   // Målet: närmaste plats som hör till uppdraget.
   const g=goalPoint();
-  if(g&&$('dlg').hidden&&(!nearIt||nearIt.id!==g.id))label('goal','Mål',g.pos.clone().add(new V(0,g.h,0)),'goal');
+  const arrow=$('bearing');
+  arrow.hidden=true;
+  if(morning()&&g&&$('dlg').hidden&&!film.active&&g.pos.distanceTo(p)>6){
+    // Visa vägen runt långhusets hörn på väg från porten till stranden.
+    const dest=K.steg===9&&p.z< -2.6&&p.x< -4?new V(-5.6,0,-1.7):g.pos;
+    const angle=Math.atan2(dest.x-p.x,dest.z-p.z)-cam.yaw;
+    const dx=Math.sin(angle),dy=Math.cos(angle);
+    arrow.style.left=(50+dx*40)+'%';arrow.style.top=(50+dy*28)+'%';
+    arrow.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
+    arrow.hidden=false;
+  }
+  if(!morning()&&g&&$('dlg').hidden&&(!nearIt||nearIt.id!==g.id))label('goal','Mål',g.pos.clone().add(new V(0,g.h,0)),'goal');
   for(const [k,el] of labelEls){if(!el.dataset.seen)el.style.opacity=0}
   const prompt=$('prompt');
   prompt.hidden=!nearIt||!$('dlg').hidden||film.active||!!document.querySelector('dialog[open]');
@@ -1051,6 +1255,10 @@ function updateHud(){
 }
 function goalPoint(){
   const st=K.steg;
+  if(morning()){
+    const target=st===8?'asa':st!==9?null:K.bevis?'gunnar':!canCompare()?'asa':null;
+    return target&&people[target]?{id:target,pos:people[target].root.position}:null;
+  }
   if(st<=1)return gunnarArrived?{id:'gunnar',pos:boatShore,h:1.6}:{id:'sjon',pos:new V(-20,0,24),h:1.6};
   if(st===2)return {id:'unaman',pos:SP.door,h:2.6};
   if(st===3)return {id:'unaman',pos:people.unaman.root.position,h:2.3};
@@ -1068,7 +1276,8 @@ async function start(){
   loaded=true;
   const p=player();
   // Nyvaken i vassen, eller där berättelsen slutade.
-  if(K.steg<=1){p.root.position.set(-25,0,17.6);p.root.rotation.y=2.6;cam.yaw=2.6+Math.PI-.4}
+  if(K.steg===8)atChurch();
+  else if(K.steg<=1){p.root.position.set(-25,0,17.6);p.root.rotation.y=2.6;cam.yaw=2.6+Math.PI-.4}
   else{p.root.position.set(SP.landing.x-.2,0,SP.landing.z-2);p.root.rotation.y=Math.PI;cam.yaw=0}
   if(K.steg>=2){world.boat.position.copy(SP.mooring);world.boat.rotation.y=.05}
   placeCast();ui();

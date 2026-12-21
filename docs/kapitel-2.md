@@ -24,12 +24,13 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 
 ## Byggstatus
 
-Akt 1 är spelbar i [1008.html](../1008.html), från vassen till Unamans syn. Akt 2–4 och epilogen är ännu inte byggda. Efter akt 1 berättar en ruta vad som väntar i akt 2.
+[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Akt 1 är klar. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
 
 - **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
 - **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
 - **Röster.** Alla repliker i akt 1 är röstsatta: berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Åsa, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
-- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Akt 2–4 kan lägga till fälten som föreslås under *Nya spelmoment*.
+- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
+- **Akt 2.** Steg 8 är gryningen. `runor` räknar rätt avlästa runor (0–10). Steg 9 börjar när orden är tolkade och Unaman tagit hand om käppen. I `spar` markeras fynd med `kavel`, `asa`, `bat`, `kniv` och `kalk`. `bevis` är det spår (`asa` eller `bat`) spelaren har valt att jämföra med budkaveln. Vid steg 10 har Gunnar sett avritningen. Hornet har ljudit och det går att samla återstående spår. Nästa scen bör erbjuda färden till Hov även vid omladdning på steg 10.
 
 ### Figurernas modeller
 
@@ -259,7 +260,9 @@ Båda vägarna leder till samma insikt. Unaman väljer att stanna, och spelaren 
 
 På morgonen sitter en runkäpp fastkilad i kyrkdörren. Åsa hittar den. Spelaren läser runorna med runradskortet från kapitel 1: `ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ`, *kunar kalar*, Gunnar kallar. Under runorna är en krok ristad.
 
-> **ÅSA** *[worried]* Där står Gunnar. Min brors namn på en budkavle. Men Gunnar kan inte rista. Han kan knappt skriva sitt namn i sanden.
+> **ÅSA** *[worried]* Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …
+
+Spelaren ritar av orden och kroken på baksidan av runradskortet. Unaman tar med originalet till tinget. Åsa springer före till båtlänningen. Där berättar hon om metspöet som Gunnar försökte rista hennes namn på.
 
 **Spelmoment – Runpinnen.** Samma pussel som i kapitel 1: ᚴ står för både k och g, och dubbla bokstäver skrivs en gång. Den som spelat kapitel 1 känner igen ordet direkt.
 
@@ -278,7 +281,9 @@ Uppdraget *Vilken Gunnar?* fungerar som *Vem ringde?* i kapitel 1. Spelaren saml
 | **Tykes kniv** | Båtlänningen | Blod på bladet. Ett villospår: det är fiskblod. |
 | **Grims förbud** | Hov | Grim förbjuder Gunnar att döpas. Ett villospår: han vill inte ha blod. |
 
-Före tinget går det att bevisa att **Gunnar, Grims son, inte ristade budkaveln**: Budkaveln och Åsas ord, eller budkaveln och båtens märke. Att Gröpe står bakom kräver fler spår som först dyker upp under natten.
+Inför tinget kan spelaren försvara **Gunnar, Grims son** med budkaveln och Åsas ord eller budkaveln och båtens märke. Gunnar ser kroken på avritningen och känner igen den från en dörr. Ett horn ljuder från Hov. Här slutar den spelbara delen.
+
+Kroken över Gröpes dörr och skulden ger skäl till misstanke. Ett gårdsmärke kan kopieras och skulder är inget bevis för ett överfall. För att peka ut Gröpe vid kungens ting krävs även uppgifter från natten i akt 3, oavsett vald väg.
 
 **Samtal.**
 
@@ -318,7 +323,7 @@ Före tinget går det att bevisa att **Gunnar, Grims son, inte ristade budkaveln
 
 ### 2.3 Midsommartinget på Hov
 
-I kvällsljuset samlas Värend till blot och ting. Grim leder. Gröpe reser sig och håller upp budkaveln.
+I kvällsljuset samlas Värend till blot och ting. Grim leder. Unaman lämnar över budkaveln till Grim. Gröpe ber att få läsa den, reser sig och håller upp den.
 
 > **GRÖPE** Någon har kallat män till Hov i natt. Läs själva. Det står Gunnar. Och vi vet vilken Gunnar som springer till prästerna varje kväll.
 >
@@ -523,12 +528,12 @@ Kung Olof rider in i Värend med sina män.
 
 ### E.2 Vilken Gunnar?
 
-Tinget hålls på Hov. Spelaren lägger fram sina spår på samma tavla som i dagboken. Det krävs tre slutsatser, var och en med två spår som hör ihop:
+Tinget hålls på Hov. Spelaren lägger fram sina spår på samma tavla som i dagboken. Det krävs tre slutsatser. Båda vägarna ska ge tillräckligt med spår. På ridvägen måste spelaren kunna få uppgifterna om silvret även om de missades på dag 2. Grim kan vittna om skulden och lyktan kan visa Gröpes besök vid altaret.
 
 | Slutsats | Spår som räcker |
 |---|---|
 | Gunnar, Grims son, ristade inte budkaveln | Budkaveln och Åsas ord, eller budkaveln och båtens märke |
-| Gröpe ristade budkaveln | Kroken över dörren och budkaveln, eller Gröpes kniv och Kåres ord |
+| Gröpe ledde överfallet | Väg A ger Gröpes kniv och Kåres ord om vem som ristade käppen. Väg B ger Åsas vittnesmål om ropet och vem hon såg med silverkalken. |
 | Gröpe ville åt silvret | Skulden och silverkalken, eller Åsas vittnesmål |
 
 Fel par får kungen att rynka pannan och Gröpe att le. Spelaren kan försöka igen. Till sist ställer kungen frågan.
@@ -668,7 +673,7 @@ Samma format som i [kyrkbacken.md](kyrkbacken.md). Ljudtaggarna är skrivna för
 | tyke-england | Tyke | [gruff, low] Jag har varit i England. Där brann deras kyrkor lika bra som våra hov. |
 | uno-mor | Uno, 7 år | [small, uncertain, distant] Mor? Är det du som ropar på mig? |
 | unaman-uno | Unaman | [gently] Nej, lille vän. Men säg mitt namn, så finns det någon som minns det. Unaman. |
-| asa-budkavle | Åsa | [worried] Där står Gunnar. Min brors namn på en budkavle. Men Gunnar kan inte rista. |
+| asa-budkavle | Åsa | [worried] Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg … |
 | grim-sten | Grim | [stunned, then quietly] Mitt namn? … Så jag står där också. |
 | grope-namn | Gröpe | [smooth, cold] Gunnar heter jag också. Det är ett vanligt namn. Lite för vanligt, kanske. |
 | grope-hov | Gröpe | [whispering] Hov är inte överallt. |

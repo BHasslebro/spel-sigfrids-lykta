@@ -116,3 +116,42 @@ dialog .src a{color:var(--gold);text-decoration:underline}
   .varend header .action{padding:6px 12px}
 }
 @media (prefers-reduced-motion:reduce){#raise.pulse,.shimmer{animation:none}}
+
+/* Midsommardagen */
+#tracker button{pointer-events:auto;margin-top:8px}
+#bearing{position:absolute;z-index:2;pointer-events:none;color:var(--gold);font-size:27px;text-shadow:0 2px 6px #000;line-height:1}
+#staff{width:min(650px,95vw);padding:clamp(16px,4vw,30px);background:radial-gradient(ellipse at 32% 0,#294744,#0a232e 60%,#071924)}
+#staff small{text-transform:uppercase;letter-spacing:.16em;font:700 11px var(--sans)}
+#staff h2{margin:4px 0 14px}
+.stickWrap{filter:drop-shadow(0 6px 6px #0005)}
+#carving{display:block;width:100%;height:auto;clip-path:polygon(0 14%,4% 5%,26% 3%,55% 6%,86% 2%,98% 4%,100% 16%,99% 86%,96% 95%,70% 91%,28% 98%,1% 93%)}
+#letters{position:relative;height:clamp(34px,7vw,46px)}
+#letters span{position:absolute;bottom:0;transform:translateX(-50%);border-bottom:2px solid #d6bf8966;width:6%;text-align:center;color:#fff4d8;font:600 clamp(21px,5vw,32px) var(--serif)}
+#letters .current{border-color:var(--gold)}
+#letters .current::before{content:'';position:absolute;bottom:7px;left:-4%;width:108%;height:clamp(76px,22vw,144px);border:2px solid var(--gold);border-radius:8px;background:#ffe5a11f;box-shadow:0 0 12px #f4c06944}
+#runeHelp{min-height:3em;font-family:var(--sans),"Noto Sans Runic"}
+#runeCard{padding:14px;background:linear-gradient(115deg,#f5e9c9,#dbc692);box-shadow:0 4px 15px #0005;border-radius:4px;color:#332c1b}
+#runeCard small{color:#684029;margin-bottom:8px}
+#runes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#runes button{border:1px solid #84583369;border-radius:4px;background:#fff9e42e;font:700 13px var(--sans);padding:4px}
+#runes button span{display:block;font:29px/1.3 "Noto Sans Runic";color:#57291b}
+#runes button:is(:hover,:focus-visible){background:#fff4cf;outline:2px solid #78461b;outline-offset:-1px}
+#meaning{display:flex;flex-wrap:wrap;gap:8px}
+#meaning button{flex:auto}
+#inquiry{border-block:1px solid var(--border);padding:0 0 16px}
+#caseTip{margin:6px 0 12px;color:#d0e0df}
+#traces{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+#traces button{border-radius:8px;border:1px solid var(--border);background:#071822a8;text-align:left;padding:10px 12px;font-size:14px}
+#traces b{display:block;margin-bottom:3px;font-size:15px}
+#traces [aria-pressed=true]{background:#274747;border-color:var(--gold)}
+#traces [aria-pressed=true] b::after{content:' ✓'}
+#deduction{color:var(--gold);margin:10px 0 0}
+#keepPair{margin-top:12px}
+@media(max-width:500px){
+  #runes{grid-template-columns:repeat(4,1fr)}
+  #runes button span{display:inline-block;margin-right:6px;vertical-align:middle}
+  #traces{grid-template-columns:1fr}
+  #traces button{padding:7px 10px}
+}
+.varend:has(#fade:not([hidden])) header{visibility:hidden}
+#fade:not([hidden]){pointer-events:auto}
