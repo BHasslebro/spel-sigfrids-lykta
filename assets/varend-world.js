@@ -58,7 +58,7 @@ const Varend=(()=>{
       speckle(g,w,h,['#6c7a3c','#8f9a55','#76803f','#a3a462','#5e6a35','#8a7f4a'],9000,3,R);
       for(let i=0;i<900;i++){g.strokeStyle=R()<.5?'#9aa75c88':'#56632f88';g.lineWidth=1;const x=R()*w,y=R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+R()*3-1.5,y-4-R()*6);g.stroke()}
     },[22,18]);
-    const groundGeo=new THREE.PlaneGeometry(170,130,compact?85:136,compact?65:104).rotateX(-Math.PI/2);
+    const groundGeo=new THREE.PlaneGeometry(170,130,compact?136:204,compact?104:156).rotateX(-Math.PI/2);
     const pos=groundGeo.attributes.position,colors=[];
     const grass=new THREE.Color('#c9cfa0'),mud=new THREE.Color('#9b8463'),deep=new THREE.Color('#3f4a3d'),path=new THREE.Color('#b5a17a');
     const c=new THREE.Color();
@@ -76,6 +76,16 @@ const Varend=(()=>{
     groundGeo.computeVertexNormals();
     const ground=add(new THREE.Mesh(groundGeo,lam(0xffffff,{map:groundTex,vertexColors:true})));
     ground.castShadow=false;ground.name='Marken';
+    // Mörk fuktig strandkant, med grus som tonar ut i gräset.
+    ground.material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying float bank;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n bank=position.y;');
+      shader.fragmentShader='varying float bank;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        float beach=bank+diffuseColor.g*.36;
+        vec3 sand=vec3(.17,.106,.066)*(.36+diffuseColor.r*12.)*mix(.52,1.,smoothstep(.0,.13,beach));
+        diffuseColor.rgb=mix(sand,diffuseColor.rgb,smoothstep(.15,.32,beach));
+      `);
+    };
 
     // ---------- sjön ----------
     const ripple=canvasTexture(256,256,(g,w,h)=>{
@@ -86,32 +96,41 @@ const Varend=(()=>{
         gr.addColorStop(0,'#9a90ff');gr.addColorStop(.6,'#6f76ff');gr.addColorStop(1,'#8080ff00');
         g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r*1.6,r*.5,0,0,7);g.fill();
       }
-    },[34,22]);
+    },[145,232]);
     ripple.encoding=THREE.LinearEncoding;
     const waterMat=new THREE.MeshPhongMaterial({color:0x3d5d6b,specular:0x7a6a55,shininess:120,normalMap:ripple,
-      normalScale:new THREE.Vector2(.3,.3),transparent:true,opacity:.95});
+      normalScale:new THREE.Vector2(.47,.52),transparent:true,opacity:.95});
     const water=add(new THREE.Mesh(new THREE.PlaneGeometry(900,600).rotateX(-Math.PI/2),waterMat),0,-.02,250);
     water.castShadow=false;water.name='Växjösjön';
 
     // Motsatta stranden: låga skogsklädda åsar söderut.
     const farMat=lam(0x2e4434,{fog:true});
     const ridge=new THREE.Shape();ridge.moveTo(-460,0);
-    for(let x=-460;x<=460;x+=20)ridge.lineTo(x,9+7*Math.sin(x*.013)+4*Math.sin(x*.041+2)+2*R());
+    for(let x=-460;x<=460;x+=20)ridge.lineTo(x,(9+7*Math.sin(x*.013)+4*Math.sin(x*.041+2)+2*R())*THREE.MathUtils.smoothstep(460-Math.abs(x),0,100));
     ridge.lineTo(460,0);
     const far=add(new THREE.Mesh(new THREE.ShapeGeometry(ridge),farMat),0,-.5,300);
     far.rotation.y=Math.PI;far.castShadow=false;
     const ridgeN=far.clone();ridgeN.position.set(0,-.5,-190);ridgeN.rotation.y=0;ridgeN.scale.set(1,2.1,1);group.add(ridgeN);
 
     // ---------- vass ----------
-    const reedGeo=new THREE.PlaneGeometry(.028,1,1,4);reedGeo.translate(0,.5,0);
-    const reedMat=sway(new THREE.MeshLambertMaterial({color:0xb3a565,side:THREE.DoubleSide}),.09);
+    const reedGeo=new THREE.PlaneGeometry(.017,1,1,4);reedGeo.translate(0,.5,0);
+    const blade=reedGeo.attributes.position;
+    for(let i=0;i<blade.count;i++){
+      const h=blade.getY(i);
+      blade.setX(i,blade.getX(i)*(1.3-h)+.06*h*h);
+    }
+    const reedMat=sway(new THREE.MeshLambertMaterial({color:0x8e994a,side:THREE.DoubleSide}),.09);
     const reedSpots=[];
     function reedBed(cx,cz,rx,rz,n){
       for(let i=0;i<n;i++){
         const a=R()*Math.PI*2,r=Math.sqrt(R());
         const x=cx+Math.cos(a)*rx*r,z=cz+Math.sin(a)*rz*r;
         const y=height(x,z);if(y>.35)continue;
-        reedSpots.push([x,Math.max(y,-.6),z,1.1+R()*1.4,R()*Math.PI,(R()-.5)*.35]);
+        // En öppning mellan ruggarna där Gunnar lägger till.
+        const lane=Math.abs(z-17.6-(x+25)*.66);
+        const open=cx===-27?THREE.MathUtils.smoothstep(lane,1.3,3.8):1;
+        const h=.7+R()*.94,ry=R()*Math.PI,tilt=(R()-.5)*.42;
+        if(open>.06)reedSpots.push([x,Math.max(y,-.5),z,h*(.42+.58*open),ry,tilt]);
       }
     }
     reedBed(-27,19,10,3.2,compact?900:1700);
@@ -126,12 +145,12 @@ const Varend=(()=>{
     });
     reeds.castShadow=false;reeds.receiveShadow=true;reeds.name='Vassen';group.add(reeds);
     // Vippor i toppen av vassen.
-    const plumeGeo=new THREE.CylinderGeometry(.018,.03,.2,5);plumeGeo.translate(0,.1,0);
+    const plumeGeo=new THREE.CylinderGeometry(.009,.015,.15,5);plumeGeo.translate(0,.06,0);
     const plumes=new THREE.InstancedMesh(plumeGeo,lam(0x6b4b32),Math.ceil(reedSpots.length/3));
     for(let i=0;i<plumes.count;i++){
       const [x,y,z,h,ry,tilt]=reedSpots[i*3];
       q.setFromEuler(e.set(tilt,ry,tilt*.5));
-      const top=new V(0,h*.97,0).applyQuaternion(q).add(new V(x,y,z));
+      const top=new V(.06,h,0).applyQuaternion(q).add(new V(x,y,z));
       m4.compose(top,q,s.set(1,1,1));plumes.setMatrixAt(i,m4);
     }
     plumes.castShadow=false;group.add(plumes);
@@ -181,7 +200,7 @@ const Varend=(()=>{
       birchTrunks.push([x,y,z,h,.13*scale+R()*.05,(R()-.5)*.1]);
       for(let i=0;i<7;i++){
         const a=R()*Math.PI*2,r=(.4+R()*1.3)*scale,hy=h*(.55+R()*.45);
-        birchCrowns.push([x+Math.cos(a)*r,y+hy,z+Math.sin(a)*r,(1.2+R()*1.1)*scale]);
+        birchCrowns.push([x+Math.cos(a)*r,y+hy,z+Math.sin(a)*r,(1.15+R()*.9)*scale]);
       }
       circles.push([x,z,.4]);
     }
@@ -194,7 +213,14 @@ const Varend=(()=>{
       m4.compose(new V(x,y-.2,z),q.setFromEuler(e.set(lean,R()*6,lean*.6)),s.set(r,h,r));trunks.setMatrixAt(i,m4);
     });
     trunks.castShadow=true;group.add(trunks);
-    const crownGeo=new THREE.IcosahedronGeometry(1,1);
+    const crownGeo=new THREE.IcosahedronGeometry(1,2);
+    const canopy=crownGeo.attributes.position;
+    for(let i=0;i<canopy.count;i++){
+      const v=new V().fromBufferAttribute(canopy,i);
+      v.multiplyScalar(.94+.16*Math.sin(v.x*14+v.y*7+v.z*9));
+      canopy.setXYZ(i,v.x,v.y,v.z);
+    }
+    crownGeo.computeVertexNormals();
     const crowns=new THREE.InstancedMesh(crownGeo,leafMat,birchCrowns.length);
     birchCrowns.forEach(([x,y,z,r],i)=>{
       m4.compose(new V(x,y,z),q.setFromEuler(e.set(R(),R()*6,R())),s.set(r,r*1.25,r));crowns.setMatrixAt(i,m4);
@@ -203,20 +229,51 @@ const Varend=(()=>{
     crowns.castShadow=true;crowns.name='Björkarna';group.add(crowns);
     spots.birches=new V(-15,height(-15,-12),-12);
 
-    const spruceGeo=new THREE.ConeGeometry(1,1,7);spruceGeo.translate(0,.5,0);
+    // Oregelbundna grenvarv delar samma geometri även i den bortre skogsranden.
+    const treeRand=random(414),tips=[],tints=[];
+    function branch(v,light){
+      tips.push(...v);tints.push(light*.73,light,light*.88);
+    }
+    for(let i=0;i<6;i++){
+      const y=.033+i*.14,ring=[];
+      for(let j=0;j<16;j++){
+        const angle=j*Math.PI/8+i*.49;
+        const r=(1-.119*i)*(j%2?.54:.83+.2*treeRand());
+        ring.push([Math.cos(angle)*r,y+(j%2?.072:treeRand()*.04),Math.sin(angle)*r]);
+      }
+      for(let j=0;j<16;j++){
+        branch(ring[(j+1)%16],.48+.15*treeRand());branch(ring[j],.46);
+        branch([0,Math.min(1,y+.36),0],.82+i*.08);
+      }
+    }
+    for(let i=0;i<5;i++){
+      const trunk=j=>[.047*Math.sin(j*2*Math.PI/5),-.18,.047*Math.cos(j*2*Math.PI/5)];
+      branch(trunk(i),.18);branch(trunk(i+1),.18);branch([0,.42,0],.28);
+    }
+    const spruceGeo=new THREE.BufferGeometry();
+    spruceGeo.setAttribute('position',new THREE.Float32BufferAttribute(tips,3));
+    spruceGeo.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+    spruceGeo.computeVertexNormals();
     const spruces=[];
     for(let i=0;i<(compact?260:520);i++){
       const a=Math.PI*(1.05+R()*.9),r=48+R()*45;
-      const x=Math.cos(a)*r*1.25,z=Math.sin(a)*r*.75-12;
+      const x=THREE.MathUtils.clamp(Math.cos(a)*r*1.25,-83,83),z=Math.max(-68,Math.sin(a)*r*.75-12);
       if(z>8)continue;
       spruces.push([x,height(x,z),z,7+R()*9]);
     }
     for(let i=0;i<60;i++){const x=34+R()*18,z=-30+R()*30;spruces.push([x,height(x,z),z,6+R()*8])}
-    const spruceMesh=new THREE.InstancedMesh(spruceGeo,lam(0x2c4430),spruces.length);
+    // Längre ut på udden syns skogen även bakom den roende Gunnar.
+    const distant=spruces.length;
+    for(let i=0;i<120;i++){
+      const x=47+treeRand()*35,z=1+treeRand()*17;
+      spruces.push([x,height(x,z),z,4+treeRand()*7]);
+    }
+    const spruceMesh=new THREE.InstancedMesh(spruceGeo,lam(0x688877,{vertexColors:true,side:THREE.DoubleSide}),spruces.length);
     spruces.forEach(([x,y,z,h],i)=>{
-      m4.compose(new V(x,y-.3,z),q.identity(),s.set(h*.27,h,h*.27));spruceMesh.setMatrixAt(i,m4);
-      spruceMesh.setColorAt(i,c.setHSL(.36+R()*.05,.25+R()*.1,.2+R()*.1));
-      if(Math.hypot(x,z)<60)circles.push([x,z,h*.22]);
+      m4.compose(new V(x,y-.3,z),q.setFromEuler(e.set(0,i*1.72,0)),s.set(h*.24,h,h*.24));spruceMesh.setMatrixAt(i,m4);
+      const shade=i<distant?R:treeRand;
+      spruceMesh.setColorAt(i,c.setHSL(.31+shade()*.05,.18+shade()*.1,.26+shade()*.18));
+      if(i<distant&&Math.hypot(x,z)<60)circles.push([x,z,h*.22]);
     });
     spruceMesh.castShadow=!compact;group.add(spruceMesh);
 
@@ -358,33 +415,88 @@ const Varend=(()=>{
     spots.landing=new V(jx,.47,SHORE+1);
     spots.jettyEnd=new V(jx,.47,SHORE+7);
     function hull(){
-      const g=new THREE.Group();
-      const len=5.6,beamW=1.45,depth=.72,n=18,m=8;
-      const ptsTop=[],geo=new THREE.BufferGeometry(),verts=[],idx=[],uvs=[];
-      for(let i=0;i<=n;i++){
-        const u=i/n,zz=(u-.5)*len,shape=Math.pow(Math.sin(Math.PI*u),.72);
-        const rise=.22*Math.pow(Math.abs(u-.5)*2,2.6);
-        for(let j=0;j<=m;j++){
-          const v=j/m,ang=Math.PI*v;
-          const x=-Math.cos(ang)*beamW/2*shape;
-          const y=-Math.sin(ang)*depth*(.25+.75*shape)+rise;
-          verts.push(x,y+depth,zz);uvs.push(u*4,v*6);
+      const g=new THREE.Group(),len=5.6,depth=.72;
+      const grain=random(177);
+      const oak=canvasTexture(512,128,(ctx,w,h)=>{
+        ctx.fillStyle='#edc892';ctx.fillRect(0,0,w,h);
+        for(let i=0;i<1150;i++){
+          const x=grain()*w,y=grain()*h;
+          ctx.strokeStyle=i%3?'#3a160820':'#fff4cd43';ctx.lineWidth=.2+grain()*1.25;
+          ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+65,y+grain()*9-4,x+180,y);ctx.stroke();
         }
-        ptsTop.push(new V(beamW/2*shape,depth+rise,zz));
+        speckle(ctx,w,h,['#f9d09e44','#220e052e'],4500,1.3,grain);
+      },[1,1]);
+      // Samla de fasta delarna i samma mesh. Träets ådring följer bordens längd.
+      function batch(parent){
+        const xyz=[],uv=[],rgb=[],normals=[];
+        function part(geo,color){
+          if(!geo.attributes.normal)geo.computeVertexNormals();
+          const {position,normal,uv:tex}=geo.attributes,tint=new THREE.Color(color);
+          for(let i=0;i<(geo.index||position).count;i++){
+            const j=geo.index?geo.index.getX(i):i;
+            xyz.push(position.getX(j),position.getY(j),position.getZ(j));
+            normals.push(normal.getX(j),normal.getY(j),normal.getZ(j));
+            uv.push(tex.getX(j),tex.getY(j));rgb.push(tint.r,tint.g,tint.b);
+          }
+          geo.dispose();
+        }
+        const box=(x,y,z,w,h,d,col)=>part(new THREE.BoxGeometry(w,h,d).translate(x,y,z),col);
+        const line=(points,r,col,n=12)=>part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(a=>new V(...a))),n,r,6),col);
+        function finish(){
+          const geo=new THREE.BufferGeometry();
+          for(const [name,data,size] of [['position',xyz,3],['normal',normals,3],['uv',uv,2],['color',rgb,3]])
+            geo.setAttribute(name,new THREE.Float32BufferAttribute(data,size));
+          add(new THREE.Mesh(geo,lam(0xffffff,{vertexColors:true,map:oak,side:THREE.DoubleSide})),0,0,0,parent);
+        }
+        return {part,box,line,finish};
       }
-      for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+m+1;idx.push(a,b,a+1,b,b+1,a+1)}
-      geo.setIndex(idx);geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
-      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geo.computeVertexNormals();
-      const strakes=canvasTexture(256,256,(gg,w,h)=>{
-        for(let y=0;y<h;y+=32){gg.fillStyle=`hsl(28,${30+R()*10}%,${24+R()*8}%)`;gg.fillRect(0,y,w,32);gg.fillStyle='#1d140d';gg.fillRect(0,y+28,w,4);
-          for(let x=8;x<w;x+=36){gg.fillStyle='#b8a274';gg.fillRect(x,y+29,3,3)}}
-      });
-      const hullMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:strakes,side:THREE.DoubleSide}));
-      hullMesh.castShadow=true;g.add(hullMesh);
-      for(const z of [-1.1,0,1.2]){const thwart=new THREE.Mesh(new THREE.BoxGeometry(beamW*.86,.05,.24),beam);thwart.position.set(0,depth-.12,z);g.add(thwart)}
-      // Stävarna, med Gunnars märke ristat i förstäven: en liten båt.
-      for(const sgn of [-1,1]){
-        const stem=new THREE.Mesh(new THREE.BoxGeometry(.09,1,.14),beam);stem.position.set(0,depth+.15,sgn*len/2);stem.rotation.x=sgn*.32;g.add(stem);
+      const {part,box,line,finish}=batch(g);
+      // Klinkbyggda bord med överlappande underkant och mörk nåt.
+      const width=z=>.74*Math.max(0,1-(z/2.8)**2);
+      const rise=z=>.27*(z/2.8)**2+.08*(z/2.8)**4;
+      function section(side,z,v,lip=0){
+        const w=width(z);
+        const keel=.038+.12*(z/2.1)**2+.81*(z/2.8)**8;
+        return [side*(w*Math.sin(.94*v+.63*Math.sqrt(v))+lip),keel+(depth+rise(z)-keel)*v,z];
+      }
+      for(const side of [-1,1]){
+        for(let j=0;j<6;j++){
+          const verts=[],uv=[],index=[];
+          for(let i=0;i<=28;i++){
+            const z=(i-14)*.2;
+            for(const [k,v,lip] of [[0,j/6,0],[1,j/6,.017],[2,(j+1)/6,0]]){
+              verts.push(...section(side,z,v,lip));uv.push(i/7,k/2);
+              const a=i*3+k;
+              if(i&&k)index.push(a-4,a-3,a,a-4,a,a-1);
+            }
+          }
+          const plank=new THREE.BufferGeometry();
+          plank.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+          plank.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+          plank.setIndex(index);
+          part(plank,[0x412c25,0x56372c,0x74442c,0xac7448,0x995738,0x743420][j]);
+          if(j>=3)line(Array.from({length:15},(_,i)=>section(side,(i-7)*.4,j/6,.013)),.009,0x281610,24);
+        }
+        line(Array.from({length:15},(_,i)=>section(side,(i-7)*.4,1)),.039,0x5a3626,28);
+        line(Array.from({length:15},(_,i)=>section(side,(i-7)*.4,.953,.017)),.011,0xf6b957,28);
+        for(let i=-9;i<=9;i++){
+          for(const v of [.55,.88]){
+            part(new THREE.IcosahedronGeometry(.014,0).translate(...section(side,i*.28,v,.018)),0x39211b);
+          }
+        }
+        // Krökta stävar med lindning, järnband och knopp.
+        line([[0,.13,side*1.74],[0,.39,side*2.35],[0,1.05,side*2.8],[0,1.23,side*2.91],[0,1.39,side*2.93]],.077,0x563321);
+        for(let i=0;i<6;i++)part(new THREE.CylinderGeometry(.082,.082,.018,10).translate(0,1.29+i*.018,side*2.93),i===0||i===5?0x362925:0xe9b86b);
+        part(new THREE.SphereGeometry(.085,10,7).scale(1,1.35,1).translate(0,1.432,side*2.93),0x6d3926);
+      }
+      // Durk över vattenytan, spant och tofter som följer skrovets bredd.
+      for(let i=-3;i<=3;i++)box(.111*i,.351,0,.108,.042,3.71-.42*Math.abs(i),i%2?0x985e3c:0x875033);
+      for(const z of [-2,-1.43,-.82,-.26,.46,1.05,1.65,2.1]){
+        line([-.95,-.63,-.34,0,.34,.63,.95].map(v=>section(Math.sign(v),z,Math.abs(v),-.026)),.032,0x6b4028);
+      }
+      for(const z of [-1.4,.08,1.23]){
+        box(0,.556+rise(z),z,width(z)*1.62,.07,.29,0xc08656);
+        box(0,.468+rise(z)/2,z,.085,.24+rise(z),.086,0x70462c);
       }
       const sign=canvasTexture(384,256,(g,w,h)=>{
         const grain=random(34);
@@ -400,32 +512,46 @@ const Varend=(()=>{
           g.lineTo(62,142);g.moveTo(192,142);g.lineTo(192,37);g.lineTo(271,112);g.lineTo(192,112);g.stroke();g.restore();
         }
       });
-      const mark=add(new THREE.Mesh(new THREE.BoxGeometry(.035,.2,.3),beam),-.062,depth+.46,len/2+.102,g);
+      const mark=add(new THREE.Mesh(new THREE.BoxGeometry(.035,.2,.3),beam),-.09,depth+.46,len/2+.102,g);
       mark.name='Båtmärket';mark.rotation.x=.32;
       const carving=add(new THREE.Mesh(new THREE.PlaneGeometry(.3,.2),lam(0xffffff,{map:sign})),-.018,0,0,mark);
       carving.rotation.y=-Math.PI/2;
       for(const z of [-.128,.128])add(new THREE.Mesh(new THREE.SphereGeometry(.008,6,5),bronze),-.018,0,z,mark);
-      // Mast och randigt segel
-      const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,4.4,6),beam);mast.position.set(0,depth+2.1,.6);g.add(mast);
-      const yard=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.6,6),beam);yard.rotation.z=Math.PI/2;yard.position.set(0,depth+3.9,.62);g.add(yard);
-      const sailTex=canvasTexture(256,256,(gg,w,h)=>{
-        for(let x=0;x<w;x+=32){gg.fillStyle=(x/32)%2?'#e9dcc0':'#a8392c';gg.fillRect(x,0,32,h)}
-        speckle(gg,w,h,['#00000010','#ffffff10'],1500,4,R);
-      });
-      const sailGeo=new THREE.PlaneGeometry(2.4,2.6,8,8);
-      {const p=sailGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.32*Math.cos(x/2.4*Math.PI)*(1-((y/2.6)-.5)**2))}sailGeo.computeVertexNormals()}
-      const sail=new THREE.Mesh(sailGeo,new THREE.MeshLambertMaterial({map:sailTex,side:THREE.DoubleSide}));
-      sail.position.set(0,depth+2.6,.7);sail.castShadow=true;g.add(sail);
-      g.userData={sail,len};
-      // Årorna
-      const oars=[];
-      for(const sgn of [-1,1]){
-        const oar=new THREE.Group();oar.position.set(sgn*.68,depth+.05,0);
-        const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.6,5),beam);shaft.rotation.z=Math.PI/2;shaft.position.x=sgn*1.1;oar.add(shaft);
-        const blade=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.16),beam);blade.position.x=sgn*2.3;oar.add(blade);
-        g.add(oar);oars.push(oar);
+      // Seglet är beslått kring rån under rodden. Vant och stag löper till relingen.
+      const mastZ=1.23;
+      part(new THREE.CylinderGeometry(.037,.063,3.18,10).translate(0,1.96,mastZ),0x8c542d);
+      part(new THREE.CylinderGeometry(.031,.031,2.78,10).rotateZ(Math.PI/2).translate(0,3.15,mastZ+.06),0x59351e);
+      for(const side of [-1,1]){
+        line([[0,3.34,mastZ],[side*.64,.77,.71]],.012,0x453123,2);
+        line([[0,3.44,mastZ],[side*1.18,3.15,mastZ+.06]],.012,0x785238,2);
       }
-      g.userData.oars=oars;
+      line([[0,3.32,mastZ],[0,1.28,2.91]],.012,0x52382a,2);
+      for(let i=0;i<9;i++){
+        const x=(i-4)*.28;
+        for(let f=0;f<3;f++){
+          const y=3.12-f*.075,z=mastZ+.104+f*.025;
+          line([[x-.14,y,z],[x,y-.025-.018*f,z+.012],[x+.14,y,z]],.068,i%2?0xfff0cc:0xb83f32,6);
+        }
+        if(i%2===0)part(new THREE.TorusGeometry(.181,.014,5,14).rotateY(Math.PI/2).translate(x,3.03,mastZ+.124),0x533527);
+      }
+      // Tågvirke på förtoften och en laggad bytta i aktern.
+      for(let i=0;i<6;i++)part(new THREE.TorusGeometry(.121+i*.017,.012,5,22).rotateX(Math.PI/2).scale(1,.95,.62).translate(.302,.704+i*.008,1.23),0xeaca8c);
+      part(new THREE.CylinderGeometry(.144,.112,.29,14,1,true).translate(.04,.53,-1.78),0xad754c);
+      for(const h of [.436,.63])part(new THREE.CylinderGeometry(.123+(h-.43)*.1,.123+(h-.43)*.1,.029,14,1,true).translate(.04,h,-1.78),0x3e3330);
+      const oars=[];
+      for(const side of [-1,1]){
+        const oar=new THREE.Group(),tools=batch(oar);
+        for(const z of [-.265,-.105])box(side*.738,.822,z,.042,.27,.04,0x633822);
+        oar.position.set(side*.738,.8229,-.27);g.add(oar);
+        tools.part(new THREE.CylinderGeometry(.024,.031,2.18,9).rotateZ(Math.PI/2).translate(side*.435,0,0),0xca925b);
+        tools.part(new THREE.CylinderGeometry(.094,.032,.64,8).rotateZ(-side*Math.PI/2).scale(1,.23,1).translate(side*1.74,0,0),0x975330);
+        for(const x of [-.63,-.42,0,.04,1.56,1.61]){
+          tools.part(new THREE.CylinderGeometry(.033,.033,.026,8).rotateZ(Math.PI/2).translate(side*x,0,0),x>1?0x9d3021:0x483027);
+        }
+        tools.finish();oars.push(oar);
+      }
+      finish();
+      g.userData={oars,len};
       return g;
     }
     const boat=hull();boat.name='Gunnars båt';
@@ -541,8 +667,7 @@ const Varend=(()=>{
         sp.material.opacity=(.14+.1*Math.sin(t*.13+sp.userData.phase))*fog;
         sp.position.x+=Math.sin(t*.05+sp.userData.phase)*.004;
       }
-      const sail=boat.userData.sail;
-      sail.scale.z=1+.12*Math.sin(t*.9);
+
     }
     return {group,height,groundAt,walkable,colliders,circles,spots,morningProps,church,bell:bellPivot,boat,water,waterMat,
       reeds,candles,update,uniforms,hull,SHORE};

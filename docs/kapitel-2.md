@@ -32,6 +32,14 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 - **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
 - **Akt 2.** Steg 8 är gryningen. `runor` räknar rätt avlästa runor (0–10). Steg 9 börjar när orden är tolkade och Unaman tagit hand om käppen. I `spar` markeras fynd med `kavel`, `asa`, `bat`, `kniv` och `kalk`. `bevis` är det spår (`asa` eller `bat`) spelaren har valt att jämföra med budkaveln. Vid steg 10 har Gunnar sett avritningen. Hornet har ljudit och det går att samla återstående spår. Nästa scen bör erbjuda färden till Hov även vid omladdning på steg 10.
 
+### Lyktan och rodden i scen 1.1
+
+Båda lyktorna i kapitel 2 har samma bygel. I `assets/varend-rig.js` följer handtaget knogarna på högerhanden medan lyktan pendlar under handen. L lyfter armen. Kapitel 1 behåller sin ring.
+
+Gunnar ror med seglet beslått. I `assets/varend.js` följer kroppen båtens rörelse och armarna söker sig till årskaften. Vid bryggan läggs årorna i båten. Märket på förstäven används även i akt 2. Båtens fasta detaljer byggs som en gemensam geometri i `assets/varend-world.js`. Speglingen i sjön använder ett eget lager med lägre upplösning.
+
+Mobiltestet `rowing` i `tests/smoke.py` kontrollerar grepp och lyft, båda händerna under rodd, kamerans utsnitt, samtalet med Gunnar och ankomsten till bryggan.
+
 ### Figurernas modeller
 
 De fem figurerna togs fram som Tyke i kapitel 1, men med fingerben:

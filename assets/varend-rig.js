@@ -52,6 +52,47 @@ const Rig=(()=>{
     m.castShadow=true;return m;
   }
 
+  // Årorna vrids kring årtullarna. Lös två leder från axel till handled,
+  // med armbågen utåt och nedåt, och låt fingrarna ligga kvar runt skaftet.
+  function rowingArm(find,joint,side){
+    const name=side>0?'Right':'Left',arm=find(name+'Arm'),elbow=find(name+'ForeArm'),hand=find(name+'Hand');
+    const Q=THREE.Quaternion,rest=hand.getWorldQuaternion(new Q()),relaxed=hand.quaternion.clone();
+    const fingers=['Index','Middle','Ring','Pinky'].flatMap(f=>
+      [1,2,3].map(i=>name+'Hand'+f+i).filter(find).map(joint));
+    const grip=find(name+'HandMiddle1').getWorldPosition(new V())
+      .lerp(find(name+'HandRing1').getWorldPosition(new V()),.5).add(new V(side*.009,-.023,0));
+    hand.worldToLocal(grip);
+    const shoulder=new V(),mid=new V(),end=new V(),target=new V(),pole=new V(),axis=new V();
+    const from=new V(),to=new V(),delta=new Q(),parent=new Q(),orientation=new Q();
+    const a=arm.getWorldPosition(shoulder).distanceTo(elbow.getWorldPosition(mid));
+    const b=mid.distanceTo(hand.getWorldPosition(end));
+    function aim(bone,at,child,want){
+      delta.setFromUnitVectors(from.subVectors(child,at).normalize(),to.subVectors(want,at).normalize());
+      bone.parent.getWorldQuaternion(parent);
+      bone.quaternion.premultiply(parent).premultiply(delta).premultiply(parent.invert());
+    }
+    return (oar,boat)=>{
+      if(!boat){
+        hand.quaternion.copy(relaxed);
+        fingers.forEach(curl=>curl(0,0,side*.16));
+        return;
+      }
+      orientation.setFromAxisAngle(axis.set(0,1,0),Math.PI+side*Math.PI/2).premultiply(boat.quaternion).multiply(rest);
+      mid.copy(grip).multiply(hand.getWorldScale(from)).applyQuaternion(orientation);
+      oar.localToWorld(target.set(-side*.537,0,0)).sub(mid);
+      arm.getWorldPosition(shoulder);
+      const d=THREE.MathUtils.clamp(axis.subVectors(target,shoulder).length(),.01,a+b-.0001);
+      const along=(a*a+d*d-b*b)/(2*d);
+      axis.normalize();
+      pole.set(side*.68,-1,.3).applyQuaternion(boat.quaternion).addScaledVector(axis,-pole.dot(axis)).normalize();
+      mid.copy(shoulder).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+      aim(arm,shoulder,elbow.getWorldPosition(end),mid);
+      aim(elbow,mid,hand.getWorldPosition(end),target);
+      hand.quaternion.copy(elbow.getWorldQuaternion(parent).invert()).multiply(orientation);
+      fingers.forEach((curl,i)=>curl(0,0,side*(i%3===0?1.18:.91)));
+    };
+  }
+
   /* opts: height i meter, rest = modellens höjd i T-pose, mouth = munnens höjd i modellens enheter,
      face = käkens skala mot Tykes modell (1 för modeller som är ungefär en enhet höga),
      recolor = färgregler, robe = {color,...} fäst vid höften, scarf = färg på huvudduk. */
@@ -104,9 +145,24 @@ const Rig=(()=>{
     }
     if(opts.extra)opts.extra({root,model,find,scale,attach});
 
-    const state={speed:0,talk:0,look:0,lookUp:0,lantern:false,pose:'stand',gesture:0,row:0};
-    let phase=0,blend=0,sit=0,row=0,kneel=0,t0=Math.random()*10,lastVoice=0;
-    const tmp=new V();
+    const state={speed:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,pose:'stand',gesture:0,row:0};
+    let lift=0,phase=0,blend=0,sit=opts.rower?1:0,row=sit,kneel=0,t0=Math.random()*10,lastVoice=0;
+    const arms=opts.rower?[-1,1].map(side=>rowingArm(find,joint,side)):null;
+    function holdOars(boat){
+      arms.forEach((pose,i)=>pose(boat?.userData.oars[i],boat));
+    }
+    const wrist=opts.carrier&&joint('RightHand');
+    const fingers=opts.carrier&&['Index','Middle','Ring','Pinky'].flatMap(f=>
+      [1,2,3].map(i=>'RightHand'+f+i).filter(find).map(joint));
+    const thumb=opts.carrier&&joint('RightHandThumb2');
+    // Mät greppunkten från knogarna i viloposen. Den följer handleden, även när armen vrids.
+    const grip=new V();
+    if(opts.carrier){
+      find('RightHandMiddle1').getWorldPosition(grip);
+      grip.lerp(find('RightHandRing1').getWorldPosition(new V()),.5);
+      grip.add(new V(.009,-.022,0));
+      hand.worldToLocal(grip);
+    }
     function update(dt,t){
       const sp=state.speed;
       phase+=dt*(sp>.05?Math.min(sp,6)*2.15+1.2:0);
@@ -122,8 +178,8 @@ const Rig=(()=>{
       // Ben
       const legL=-amp*s,legR=amp*s;
       const kneeL=blend*(1-sit)*(.15+.75*Math.max(0,c2)*(.6+.5*run)),kneeR=blend*(1-sit)*(.15+.75*Math.max(0,-c2)*(.6+.5*run));
-      J.LeftUpLeg?.(legL-1.5*sit-.9*kneel,0,.04*sit);J.RightUpLeg?.(legR-1.5*sit-.2*kneel,0,-.04*sit);
-      J.LeftLeg?.(kneeL+1.5*sit+1.9*kneel);J.RightLeg?.(kneeR+1.5*sit+1.4*kneel);
+      J.LeftUpLeg?.(legL-1.5*sit-.24*row-.9*kneel,0,.04*sit);J.RightUpLeg?.(legR-1.5*sit-.24*row-.2*kneel,0,-.04*sit);
+      J.LeftLeg?.(kneeL+1.5*sit+.24*row+1.9*kneel);J.RightLeg?.(kneeR+1.5*sit+.24*row+1.4*kneel);
       J.LeftFoot?.(-.3*sit+.4*kneel);J.RightFoot?.(-.3*sit);
       // Höften sjunker när man sätter sig och gungar i takt med stegen.
       hips.position.copy(hipsRest);
@@ -131,40 +187,53 @@ const Rig=(()=>{
       hips.position.y=hipsRest.y-(sit*.36+kneel*.42-bob)*unit;
       hips.position.z=hipsRest.z-sit*.05*unit;
       // Rygg, huvud och blick
-      const lean=.06*run*blend+.05*sit+row*.25*Math.sin(state.row)+kneel*.12;
+      const lean=.06*run*blend+.05*sit+row*(.25-.46*state.row)+kneel*.12;
       J.Spine?.(lean*.5+breath,0,0);J.Spine1?.(lean*.4+state.gesture*.05,amp*.12*s,0);
       J.Neck?.(-lean*.3+.04*lastVoice,state.look*.4,0);
       J.Head?.(.05*Math.sin(t*1.3+t0)*.3+.06*lastVoice*Math.sin(t*9)-state.lookUp-lean*.2,state.look*.6,.02*Math.sin(t*.7+t0));
       // Armar
       const swing=amp*.9;
-      const rowArm=row?(-.9-.55*Math.cos(state.row))*row:0;
+      const rowArm=-.32*row;
       const leftX=swing*s*(1-row)+rowArm,rightX=-swing*s*(1-row)+rowArm;
       J.LeftArm?.(leftX-.04*state.gesture,0,-1.36+.06*Math.abs(s)*blend+.25*row+.5*state.gesture);
-      J.LeftForeArm?.(0,-.25-.4*run*blend-1.0*row*(.5+.5*Math.cos(state.row))-.9*state.gesture,0);
+      J.LeftForeArm?.(0,-.25-.4*run*blend-.92*row-.9*state.gesture,0);
       if(state.lantern){
-        J.RightArm?.(-.34-.08*s*blend,0,1.24);
-        J.RightForeArm?.(0,1.0+.06*Math.sin(t*1.7),0);
+        lift=THREE.MathUtils.clamp(lift+(state.lift?1:-1)*dt*1.65,0,1);
+        const up=S(lift,0,1),step=blend*s*(1-.65*up);
+        J.RightArm(-.32-.97*up-.13*step,0,1.06+.02*up);
+        J.RightForeArm(0,1.13-.08*up+.035*Math.sin(t*1.7),0);
+        wrist(1.37,-.13,-.07-.52*up);
+        fingers.forEach((curl,i)=>curl(0,0,i%3===0?1.26:1.04));
+        thumb(0,-.45,.16);
       }else{
         J.RightArm?.(rightX,0,1.36-.06*Math.abs(s)*blend-.25*row);
-        J.RightForeArm?.(0,.25+.4*run*blend+1.0*row*(.5+.5*Math.cos(state.row)),0);
+        J.RightForeArm?.(0,.25+.4*run*blend+.92*row,0);
       }
       if(skin.morphTargetInfluences)skin.morphTargetInfluences[0]=lastVoice;
     }
-    function handPoint(target=tmp){hand.getWorldPosition(target);return target}
-    return {root,model,skin,state,update,handPoint,head,hand,leftHand,find};
+    function handPoint(target=new V()){return target.copy(grip).applyMatrix4(hand.matrixWorld)}
+    return {root,model,skin,state,update,holdOars,handPoint,head,hand,leftHand,find};
   }
 
-  // Lyktan hänger fritt i handen och pendlar när man går.
+  // Dämpad pendel kring bygeln. Filtrera handens fart så att små steg och
+  // snabba vändningar inte rycker i lågan. Nollställ vid scenbyten.
   function lanternSwing(lamp){
-    const vel=new V(),prev=new V(),ang=new V();
+    const prev=new V(),velocity=new V(),delta=new V(),angle=new V(),spin=new V();
+    const length=lamp.scale.y*lamp.userData.gripY;
     let first=true;
-    return (hand,dt)=>{
-      if(first){prev.copy(hand);first=false}
-      vel.subVectors(hand,prev).divideScalar(Math.max(dt,1e-3));prev.copy(hand);
-      ang.x+=(-vel.z*.03-ang.x*9)*Math.min(dt*5,1);
-      ang.z+=(vel.x*.03-ang.z*9)*Math.min(dt*5,1);
-      lamp.position.copy(hand);lamp.position.y-=.02;
-      lamp.rotation.set(THREE.MathUtils.clamp(ang.x,-.5,.5),lamp.rotation.y,THREE.MathUtils.clamp(ang.z,-.5,.5));
+    return (hand,yaw,dt)=>{
+      delta.subVectors(hand,prev);prev.copy(hand);
+      if(first||delta.lengthSq()>1){
+        velocity.setScalar(0);angle.setScalar(0);spin.setScalar(0);first=false;
+      }else if(dt>0){
+        delta.divideScalar(dt).clampLength(0,3).sub(velocity).multiplyScalar(1-Math.exp(-9*dt));
+        velocity.add(delta);
+        spin.x-=delta.z*.85;spin.z+=delta.x*.85;
+        spin.addScaledVector(angle,-32*dt).multiplyScalar(Math.exp(-4.2*dt));
+        angle.addScaledVector(spin,dt).clampLength(0,.29);
+      }
+      lamp.rotation.set(angle.x,yaw,angle.z,'XZY');
+      lamp.position.set(0,-length,0).applyQuaternion(lamp.quaternion).add(hand);
     };
   }
   return {load,actor,recolor,robe,lanternSwing};
