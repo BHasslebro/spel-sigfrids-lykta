@@ -39,7 +39,7 @@ Lyktan har ingen början. Spelaren ger den till Sigfrid år 1008. Den hänger i 
 | Nr | Titel | Tid | Läge |
 |---:|---|---|---|
 | 1 | Runorna vid koret | Juni 1959 | Spelbart |
-| 2 | Ljuset över sjön | Midsommar omkring 1008 | Manus klart |
+| 2 | Ljuset över sjön | Midsommar omkring 1008 | Akt 1 spelbar |
 | 3 | Legenden | Slutet av 1100-talet | Idé |
 | 4 | Stenen i muren | 1813 | Idé |
 | 5 | Varför lyser den än? | Nutid, 2026 | Idé |
@@ -69,6 +69,7 @@ Sommaren 1959 ska arkitekten **Uno Lind** sätta upp en minnesskylt vid runstene
 - **Tyke** säger vid sjön att han lovade Gunnar att hans och faderns namn skulle höras, *så att ingen tar fel på honom*. `tyke-lofte` är omtagen.
 - **Arkitekten** säger att mor kallade honom Uno när han berättar om rösten som sa ”Unaman”.
 - **Nästa morgon** blir lyktans handtag varmt igen efter visslingen från sjön.
+- **Efter rättningen** dyker delmålet *Följ ljuset till stenen* upp. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, lyktan tänds och spelaren kan välja *Lyft lyktan*.
 - **Faktarutan** *Så var det på riktigt* nämner att legenden kallar mördarnas ledare Gunnar Gröpe, och att inget samband med stenen är känt.
 
 ## Kapitel 2 – Ljuset över sjön

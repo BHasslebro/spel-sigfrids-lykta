@@ -53,6 +53,16 @@ Stegen vid ställningen öppnar en separat actionbana med en egen startskärm. H
 
 Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en lugn bana med hela plankor eller gå ner till marken. Om du lämnar banan får du börja från marken nästa gång.
 
+## Kapitel 2 · Ljuset över sjön
+
+`1008.html` är kapitel 2, akt 1: *Främlingen med lyktan*. Kapitlet låses upp när namnet i stenen är räddat. Då leder delmålet *Följ ljuset till stenen* tillbaka till runstenen. Där slår tornklockan två korta och ett långt, lyktan tänds och spelaren kan lyfta den till stranden vid Östrabo, år 1008. Kapitlet finns också under *Fler äventyr* i menyn och använder samma spelomgång (`?spel=N`) som kapitel 1. Framstegen sparas i `S.k2`.
+
+Gå med WASD, piltangenterna eller styrspaken. Dra för att vrida kameran och nyp eller rulla för att zooma. E, mellanslag eller Enter pratar och väljer. L lyfter lyktan, R centrerar kameran och J öppnar dagboken. Akt 1 går från vassen till Unamans syn vid sjön. Den innehåller klockspelet med två korta slag och ett långt, och sökandet efter Sunamans fyra toner.
+
+- `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
+- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
+- `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet. Alla repliker i akt 1 har röst, se [kapitel 2](docs/kapitel-2.md#inspelat-för-akt-1).
+
 ## Fler äventyr
 
 - **Tidsresan** (`tidsresan.html`). Följ lyktan genom tio epoker från 1844 till 2000. Välj ett platsnamn eller tryck direkt i modellen. Dra för att vrida, skift-dra eller dra med två fingrar för att flytta, nyp eller rulla för att zooma. Byt år med tidslinjen eller vänster och höger pil. I spelguiden kan du börja om.
@@ -116,4 +126,4 @@ python -m playwright install chromium
 python tests/smoke.py
 ```
 
-Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Styrningen testas med samtidiga svep, sparade inställningar, spegelvända knappar, vändning under hopp och en simulerad handkontroll. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning. Fototestet kontrollerar tre motiv, sidouppdragets avslut, nedladdningslänken till tidningen och att bilder och position finns kvar när spelet laddas om. Testet av Vem ringde? följer båda vägarna till sakristian, provar felaktiga kombinationer, läser en äldre sparning och kontrollerar båda varianterna av slutscenen.
+Testerna täcker de tio gåtorna, sparning, omstart, kartan och årsbyten i Stadens bud samt styrspak, kamera, dagbok och uppdragskedjan fram till lyktans minne i 1959. Mobiltesterna löser även alla tre sigillen, byter spår, kontrollerar att framstegen finns kvar efter omladdning och spelar upp sjöscenen igen. Ett test löser sakristians gåta med svep och tryck, inklusive fel kod och nytt försök. Testerna för 1959 stegar fram tiden och hoppar över den tunga 3D-renderingen. Huvuduppdraget spelas igenom med alla hinder, inklusive ett fall och ett kort tryck mellan två bildrutor. Styrningen testas med samtidiga svep, sparade inställningar, spegelvända knappar, vändning under hopp och en simulerad handkontroll. Mobiltestet för Svalans märke prövar två samtidiga fingrar, paus, skärmrotation, lugn bana och sparad belöning. Fototestet kontrollerar tre motiv, sidouppdragets avslut, nedladdningslänken till tidningen och att bilder och position finns kvar när spelet laddas om. Testet av Vem ringde? följer båda vägarna till sakristian, provar felaktiga kombinationer, läser en äldre sparning och kontrollerar båda varianterna av slutscenen. Testet av kapitel 2 lyfter lyktan vid stenen, öppnar 1008, pratar med Gunnar i båten och kontrollerar att hans replik spelas från inspelningen.

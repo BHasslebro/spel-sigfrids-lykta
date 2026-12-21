@@ -1098,13 +1098,50 @@ def sacristy(page, url):
     assert page.locator("header a").is_visible()
 
 
+def chapter_two(page, url):
+    # Namnet är räddat: lyktan tänds vid stenen och leder till Värend år 1008.
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""
+        if(!sessionStorage.getItem('k2'))localStorage.setItem('sigfrid-1959-v1',JSON.stringify(
+            {st:8,inv:['draw','card'],painted:true,reply:'name',inquiry:{choice:'quiet'}}));
+        sessionStorage.setItem('k2','1');
+    """)
+    page.goto(url)
+    assert page.get_attribute("#chapter2", "aria-disabled") == "false"
+    assert page.get_attribute("#chapter2", "href") == "1008.html"
+    page.goto(url + "1959.html")
+    page.wait_for_function("!!window.sigfrid1959", polling=100)
+    assert page.evaluate("sigfrid1959.S.focused!=='none'")
+    page.evaluate("sigfrid1959.act('stone')")
+    for _ in range(5):
+        if page.locator("#opts button", has_text="Lyft lyktan").count():
+            break
+        page.click("#opts .main")
+    assert "Det där var inte jag" in page.evaluate("document.body.innerText") or page.evaluate(
+        "sigfrid1959.S.dusk")
+    with page.expect_navigation(url=lambda u: u.endswith("/1008.html")):
+        page.click("#opts button:has-text('Lyft lyktan')")
+    page.wait_for_function("!!window.sigfrid1008?.people.gunnar", polling=100, timeout=60000)
+    page.wait_for_function("sigfrid1008.K.steg===1", polling=100, timeout=20000)
+    assert page.evaluate("sigfrid1008.S.st===8 && sigfrid1008.S.inquiry.choice==='quiet'")
+    page.evaluate("sigfrid1008.arrive()")
+    page.wait_for_function("sigfrid1008.interactables().some(o=>o.id==='gunnar')", polling=100, timeout=20000)
+    page.evaluate("sigfrid1008.interactables().find(o=>o.id==='gunnar').act()")
+    assert page.locator("#who").inner_text() == "Gunnar"
+    # Repliken ska spelas från sin inspelning, inte bara visas som text.
+    assert page.evaluate("document.getElementById('lineVoice').src").endswith("/assets/repliker/gunnar-hager.mp3")
+    assert page.get_attribute("#back1959", "href") == "1959.html"
+    page.goto(url)
+    assert page.get_attribute("#start", "href") == "1008.html"
+
+
 if __name__ == "__main__":
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, mobile, time_travel, courier):
             touch = test in (investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)

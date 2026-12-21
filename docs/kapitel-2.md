@@ -22,6 +22,42 @@ Runstenen Sm 10 säger att Tyke reste stenen efter *Gunnar, Grims son*, och ber 
 
 Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfallet. Den andra rodde ut i mörkret för att systersönerna inte skulle bli liggande på sjöns botten. Tyke skrev faderns namn och en kristen bön på stenen för att ingen skulle förväxla dem, och kallade sig själv *viking* av samma skäl. Det är spelets fria tolkning. Se [Fakta och fri tolkning](#fakta-och-fri-tolkning).
 
+## Byggstatus
+
+Akt 1 är spelbar i [1008.html](../1008.html), från vassen till Unamans syn. Akt 2–4 och epilogen är ännu inte byggda. Efter akt 1 berättar en ruta vad som väntar i akt 2.
+
+- **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
+- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Åsa har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
+- **Röster.** Alla repliker i akt 1 är röstsatta: berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Åsa, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
+- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Akt 2–4 kan lägga till fälten som föreslås under *Nya spelmoment*.
+
+### Figurernas modeller
+
+De fem figurerna togs fram som Tyke i kapitel 1, men med fingerben:
+
+- en referensbild i T-pose med Nano Banana 2 Lite
+- en modell med T3 Preview, 15 000 trianglar som mål, och textur med N1
+- en riggkontroll
+- riggning med Mixamo-skelettet och fingerben
+
+Varje figur kostade 29 Meshy-krediter, totalt 145. Riggningen fick figurens längd i meter, så modellerna är i meter och står i T-pose.
+
+`models/*.glb` är Meshys riggade export med 13 600–14 600 trianglar. Texturen är krympt till 1024 × 1024 pixlar, JPEG med kvalitet 92. De inbäddade versionerna ligger i `models/varend.js`, som bara `1008.html` laddar.
+
+| Figur | Längd | Referens | Modell | Riggkontroll | Riggning |
+|---|---:|---|---|---|---|
+| Gunnar | 1,80 m | `01a28f8b-ba8f-7399-9196-43d4a0c7186d` | `01a28f8c-6d66-7018-9f00-6a844d347d10` | `01a28f8d-ca06-7518-bdb6-5e79bc284ab2` | `01a28f8e-bea5-71b2-acee-bd6d7c888c06` |
+| Unaman | 1,80 m | `01a28f8b-c167-7134-a277-1b2be92a3d4c` | `01a28f8c-996e-7110-b75e-e909fcd89428` | `01a28f8d-dddf-7393-8a4c-d07e6bb26de8` | `01a28f8e-d13b-7788-9e2e-aa4dd6660917` |
+| Sunaman | 1,76 m | `01a28f8b-c85f-7723-b586-cfe7f7180938` | `01a28f8c-a19e-762d-9629-36bdaca21a31` | `01a28f8d-e0ee-7279-b49d-e667044822cf` | `01a28f8e-e74a-709b-9be4-c0be33ecee4b` |
+| Vinaman | 1,60 m | `01a28f8b-ceb7-73c1-8eb2-c050004464c5` | `01a28f8c-a978-7304-839e-5cbd182b40ff` | `01a28f8d-e444-73d9-9d95-7d296edd32d0` | `01a28f8e-fa28-76eb-b6a6-acad9199c030` |
+| Åsa | 1,38 m | `01a28f8b-d647-741c-abaf-3e753b36d00e` | `01a28f8c-b1ec-7669-b671-da535206bf7d` | `01a28f8d-e793-7579-be94-a138d7ce0223` | `01a28f8f-0dd4-774b-b064-428b9d1d7af2` |
+
+Rollistan `CAST` i `assets/varend.js` anger modellens höjd (`rest`), munnens höjd (`mouth`) och hur långt fram i ansiktet käken börjar (`mouthZ`). Alla mått är i meter. `face` skalar käkrörelsen från Tykes modellenheter till meter. Unamans skelett har några extra ben för korset, som spelet inte använder. Byter du en modell måste munnens läge mätas om. Kör sedan:
+
+```bash
+python3 blender/packa.py varend.js gunnar.glb unaman.glb sunaman.glb vinaman.glb asa.glb
+```
+
 ## Lyktans regler
 
 Reglerna gäller i hela serien och förklaras aldrig rakt ut. Spelaren upptäcker dem.
@@ -69,20 +105,20 @@ Röst-ID anges för de roller som redan har en röst. Nya röster föreslås med
 | Roll | Ålder | Vem | Röst |
 |---|---|---|---|
 | **Lyktbäraren** (spelaren) | ung | Sommarhjälpen från 1959. Vet hur sägnen slutar och måste bära på det. | Filip `ISDDl0xPNLMD73L5PQj4` |
-| **Gunnar, Grims son** | ca 25 | Fiskare och roddare med randigt segel. Skrattar lätt, visslar Sunamans psalm när han ror, kan inte rista runor. Vill bli döpt men får inte för sin far. | Ny: varm, ung mansröst, lätt skrovlig, leende |
+| **Gunnar, Grims son** | ca 25 | Fiskare och roddare med randigt segel. Skrattar lätt, visslar Sunamans psalm när han ror, kan inte rista runor. Vill bli döpt men får inte för sin far. | Egenskapad `DbpHlPtCU9hqtpXeJhNf` |
 | **Tyke** | ca 30 | Gunnars fosterbror. Har varit i viking i England och kan några engelska ord. Misstror prästerna men älskar Gunnar. Samma Tyke som spelaren mötte vid stenen i kapitel 1, fast ung. | Bertil `1YQIr4lPAfxMwOCTwqAb`, yngre och hårdare i tonen |
-| **Åsa** | 11 | Gunnars syster. Sjunger i Sunamans barnkör och ser allt. Ärver Vinamans klocksignal. | Ny: pigg flickröst, allvarlig när det gäller |
+| **Åsa** | 11 | Gunnars syster. Sjunger i Sunamans barnkör och ser allt. Ärver Vinamans klocksignal. | Saga `tPrL2xYfkQnwJhHMMdRM` |
 | **Grim på Hov** | ca 60 | Gunnars far. Håller blot och ting på Hov som hans far gjorde. Värdig, sorgsen, inte ond. | Ny: djup, långsam, sliten bas |
 | **Gröpe** | ca 40 | Också döpt till Gunnar, men alla säger Gröpe. Skuldsatt, artig, farlig. Vill åt kyrkans silver. | Ny: mjuk, kall, nästan vänlig |
 | **Sigfrid** | ca 60 | Engelsk missionsbiskop. Talar svenska med engelsk brytning och ber om ursäkt för det. Bär en enkel stav av trä. | Ny: äldre engelsk man som talar svenska, varm, lugn |
-| **Unaman** | ca 30 | Präst, den äldste brodern. Byggde träkyrkan. Bär ansvaret och tar beslutet att stanna. | Ny: allvarlig, mörk baryton, engelsk brytning |
-| **Sunaman** | ca 25 | Diakon. Sångare och skämtare. Hans psalm är Gunnars fyra toner. | Ny: ljus tenor, glad, kan sjunga |
-| **Vinaman** | 15 | Subdiakon. Nyfiken, snabb, ringer klockan. Blir spelarens vän. | Ny: ung pojkröst i målbrottet, entusiastisk |
+| **Unaman** | ca 30 | Präst, den äldste brodern. Byggde träkyrkan. Bär ansvaret och tar beslutet att stanna. | Egenskapad `VIppjCwHUcgnevcD4srF` |
+| **Sunaman** | ca 25 | Diakon. Sångare och skämtare. Hans psalm är Gunnars fyra toner. | Egenskapad `OYZq6rHGmolgK3IqhDxt` |
+| **Vinaman** | 15 | Subdiakon. Nyfiken, snabb, ringer klockan. Blir spelarens vän. | Niklas `09QCNBNMGAQv9kxVeKaK` |
 | **Kåre** | 14 | Gröpes systerson, spejare som inte vill vara det. | Ny: rädd tonårspojke |
 | **Kung Olof** | ca 30 | Nydöpt kung. Kort, torr humor, van att bli åtlydd. | Ny: myndig, torr |
 | **Berättaren** | | Samma som i kapitel 1. | Egenskapad `fiBRSxpuB9VRZSuD2Mna` |
 
-Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer. Namnet är nytt. Det förklarar varför han trodde att mor ropade på honom när han hörde ”Unaman”.
+Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer. Namnet är nytt. Det förklarar varför han trodde att mor ropade på honom när han hörde ”Unaman”. Han spelas av Lisa `ycdKCM2Fj0Us7dTwCGoM`.
 
 ## Platser
 
@@ -668,6 +704,82 @@ Till ElevenLabs röstdesign, med svenska som språk.
 - **Gröpe:** Swedish man around forty, soft, cold and almost friendly, quiet menace without raising his voice.
 - **Kung Olof:** Swedish king around thirty, firm and dry, used to being obeyed, short sentences.
 - **Uno, 7 år:** Small Swedish boy, uncertain and curious, recorded as if from far away.
+
+### Inspelat för akt 1
+
+18 repliker med `eleven_v4` i flödet `SMsiVuuC3tlOvzPfUEGX`. Två tagningar per replik kostade totalt 1 172 krediter. Berättaren har samma röst som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`), Tyke spelas av Bertil (`1YQIr4lPAfxMwOCTwqAb`) och lyktbärarens tankar av Filip (`ISDDl0xPNLMD73L5PQj4`). Berättarens sista rad är delad i `k2-berattare-10a` och `k2-berattare-10b`, eftersom filmen visar dem i olika bilder.
+
+Tagningarna transkriberades automatiskt. Där de skilde sig åt valdes den som följde manus bäst. De valda tagningarna har jämnats till omkring −23 LUFS med ren förstärkning och kodats som mono-MP3 i 112 kbit/s, samma format som replikerna i kapitel 1. `tyke-ansikte` begränsades av toppnivån och ligger på −24,8 LUFS. Inledningsfilmen väntar in varje berättarklipp innan nästa rad börjar.
+
+| Fil | Vald tagning |
+|---|---|
+| k2-berattare-01 | `294ETWMwccbAzHktYLpG` |
+| k2-berattare-02 | `dyudBhOSh252udirHku0` |
+| k2-berattare-03 | `kEG0ER5SGMh8qPbV0iol` |
+| k2-berattare-04 | `esTOiIjEU1hRsKbHiUlh` |
+| k2-berattare-05 | `Rq25ok8Pz4bDTILl5mO1` |
+| k2-berattare-06 | `9lVbDPC31jPSrD1lPQEc` |
+| k2-berattare-07 | `pGXi0OWkQh2bjXdU64fd` |
+| k2-berattare-08 | `6gH4mv2fd991b2wYjyOf` |
+| k2-berattare-09 | `mS5bDeSvJ5twwNpBAgqE` |
+| k2-berattare-10a | `gIV80RoV7YhO8tnrkcXZ` |
+| k2-berattare-10b | `mfWffO1HLE3FlDtXPvo8` |
+| tyke-england | `CkRdNCTWHzOVHku7ygtf` |
+| tyke-kande | `Vdi6lYTIOnLM2cN03kDu` |
+| tyke-ansikte | `pQoxDwyEiP9Imzx4Q0k6` |
+| hjalp-gunnar | `mRIuNBhatvrVVaGfjr8R` |
+| hjalp-signal | `LKrxcPbJ4VA9lWymO4p3` |
+| hjalp-elsa | `0WXEMuAOYV1ZY0e1CWcY` |
+| hjalp-uno | `mKyx0SPo7GjhK2KB3cU1` |
+
+#### Gunnar, bröderna, Åsa och Uno
+
+27 repliker till, i samma flöde och med samma format. Två tagningar per replik kostade 2 300 krediter.
+
+Gunnar, Unaman och Sunaman har egna röster gjorda med röstdesign. Tre förslag togs fram per roll och mättes med Praat: grundton, hur mycket tonhöjden varierar och hur hes rösten är. Gunnar fick det hesaste och mest levande förslaget, Unaman det mörkaste och lugnaste och Sunaman det med mest melodi i rösten.
+
+Röstdesignen gör inga barnröster, så Vinaman (15), Åsa (11) och Uno (7) spelas av svenska röster ur ElevenLabs bibliotek. Vinaman är Niklas, Åsa är Saga, som lät mest levande, och Uno är Lisa, den ljusaste rösten.
+
+| Roll | Röst |
+|---|---|
+| Gunnar | Sigfrids lykta - Gunnar `DbpHlPtCU9hqtpXeJhNf` |
+| Unaman | Sigfrids lykta - Unaman `VIppjCwHUcgnevcD4srF` |
+| Sunaman | Sigfrids lykta - Sunaman `OYZq6rHGmolgK3IqhDxt` |
+| Vinaman | Niklas `09QCNBNMGAQv9kxVeKaK` |
+| Åsa | Saga `tPrL2xYfkQnwJhHMMdRM` |
+| Uno | Lisa `ycdKCM2Fj0Us7dTwCGoM` |
+
+Utöver manusets regianvisningar fick sex repliker en egen ton: viskande i `unaman-hordu`, torr och varm i `unaman-ljuger`, ivrig i `sunaman-toner` och `vinaman-framtid`, en suck i `vinaman-namn-forut` och livlig i `asa-visslar`. Tagningarna valdes på samma sätt som ovan.
+
+| Fil | Vald tagning |
+|---|---|
+| gunnar-hager | `Vj0G9vsrFACYT1lr418U` |
+| gunnar-var | `ibK56E4ZkWQPUsIPokGb` |
+| gunnar-melodi | `Nf9g9lfdBLwK6LOZxED6` |
+| gunnar-teckning | `Ydy6vKFiN4lCiCxBVYh3` |
+| gunnar-lykta | `u8UZ803DdHy5oy8AdeZx` |
+| gunnar-unaman | `IsfuiWknWQ5cqfmmllgH` |
+| gunnar-namn | `rYrtBuoelQeKqIuUManH` |
+| unaman-lykta | `L4QuiIRcuEsMV3NaBGBw` |
+| unaman-behall | `ETj16FYfApPrq1M9hIfP` |
+| unaman-trollkarl | `jX5le2EHvTPxnpbwAzjO` |
+| unaman-hjalpa | `yOW9azW4fZyG0MybWebE` |
+| unaman-tusen | `bwAN0SnhB81AnEqGiO7J` |
+| unaman-forgaves | `2QTLX4r7MHKB6gV5L14W` |
+| unaman-signal | `j48uTaaHrk6gFR2M0vic` |
+| unaman-uno | `gnV5fjANKIrEiyNdwVmE` |
+| unaman-hordu | `g9pg5v5piIdx1ea6yD5M` |
+| unaman-davetjag | `ACVamO5yBzVmpMP2IlyX` |
+| unaman-ljuger | `WXiljGsADAWPRn3BcV5d` |
+| sunaman-psalm | `yKiluE33BzD67YA79CkH` |
+| sunaman-toner | `ZqXdOvLz7nbsD9xiFwPf` |
+| sunaman-sjung | `TXXWhy11c1q2DZlvU2on` |
+| vinaman-lagor | `hWkvrdB4e9gpEHZmSbVn` |
+| vinaman-framtid | `VLvz74KcI6bTwIk7iGB5` |
+| vinaman-namn-forut | `Qhu5K201qoftA7K2Bya1` |
+| vinaman-oron | `O4aGpWk9NSFZ5mwdNiVW` |
+| asa-visslar | `XpN6HefoBNHEZrbbHVRu` |
+| uno-mor | `zCm8sf26U9mPirOLoDrI` |
 
 ## Ljud och musik
 
