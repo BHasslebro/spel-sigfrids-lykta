@@ -232,7 +232,11 @@ def investigation(page, url):
             }""")
             assert (arch > .2) == (seconds == 63.45)
             assert (keeper > .2) == (seconds == 69.4)
+        if seconds == 80.5:
+            assert page.evaluate("""['arch','vakt'].every(k=>
+                g.IT[k].obj.userData.rig.head.rotation.x < -.3)""")
         if shot == "call":
+            assert page.evaluate("!g.IT.flame.obj.visible")
             assert "Hallå! Du i rött! Vänta!" in page.inner_text("#film p")
             frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
             assert frame == 1 if seconds <= 82.5 else 0 < frame < 1
@@ -290,6 +294,8 @@ def investigation(page, url):
     page.evaluate("time+=84100;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")
+    assert page.evaluate("g.IT.flame.obj.visible")
+    assert "Hon hörde mig" in page.inner_text("#whisper")
     assert page.evaluate("g.IT.elsa.reach[0]===g.IT.elsa.obj.position.x")
     assert x-2 < page.evaluate("g.IT.elsa.obj.position.x") < x
     page.tap("#tracker")
@@ -501,6 +507,20 @@ def investigation(page, url):
         clip(name)
         advance()
     assert page.evaluate("g.S.beam===3")
+
+    # The mason's account changes the first question without giving away Elsa's name.
+    page.evaluate("g.S.inquiry={mason:true};g.act('elsa')")
+    page.get_by_text("Jag vågar visst. Var är arkitekten?", exact=True).tap()
+    clip("elsa-bror")
+    assert "Kvinnan i rött" in page.inner_text("#who")
+    page.get_by_text("Två korta och ett långt… Är det en skolsignal?", exact=True).tap()
+    clip("elsa-signal")
+    advance()
+    page.evaluate("g.act('elsa')")
+    assert "Elsa Lind" in page.inner_text("#who")
+    page.get_by_text("Hur gick signalen nu igen?", exact=True).tap()
+    assert "sätta punkt" in page.inner_text("#txt")
+    advance()
 
     # The bell can be solved after the unveiling. The children have not been here yet.
     page.evaluate("""g.S.st=8;g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};

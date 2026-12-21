@@ -21,9 +21,13 @@ const Inquiry=(()=>{
       id:'case',title:'Vem ringde?',key,done:!!c.choice,
       step:c.choice?6:c.proof?5:found.length,
       goal:c.choice?'Klockans gåta är löst':c.proof?'Fråga Elsa om signalen':ready?'Jämför dina spår i dagboken':key==='vakt'?'Be vaktmästaren visa lånekortet':'Undersök klockslagen',
-      text:c.choice?conclusion(c):'Tornets kläpp ligger på verkstaden. Ändå ringde det när skylten skulle upp. På gången skyndar en kvinna i rött bort från ställningen.',
+      text:c.choice?conclusion(c):c.proof?'Jag vill höra Elsa berätta det själv.':
+        ready?'Det är något jag känner igen. Jag ska lägga anteckningarna bredvid varandra.':
+        c.lesson?'Två korta och ett långt. Tänk om någon på ställningen har gått i hennes klass?':
+        c.mason?'Muraren släppte sleven på fläcken. Vem har lärt honom den signalen?':
+        'Precis när skylten skulle upp hördes tre slag. Men tornets kläpp ligger på verkstan. Vad var det som ringde?',
       tip:!key?'Välj två anteckningar med samma nummer eller samma rytm.':{
-        elsa:'Kvinnan i rött går mellan den södra gången och koret i öster.',
+        elsa:(c.lesson||c.proof?'Elsa':'Kvinnan i rött')+' går mellan den södra gången och koret i öster.',
         murare:'Muraren på ställningen hörde slagen. Ropa upp till honom och fråga.',
         bell:'Något blänker i gräskanten vid södra gången, mellan muraren och arkitekten.',
         vakt:'Vaktmästaren håller reda på alla lån. Fråga honom vid biblioteket på kyrkans norra sida.'
@@ -328,9 +332,18 @@ const Inquiry=(()=>{
       }else{
         // Namnet visas först när hon har presenterat sig, annars avslöjar talarraden spåret.
         const who=c.lesson?'Elsa Lind':'Kvinnan i rött';
+        const lesson=[c.mason?'Två korta och ett långt… Är det en skolsignal?':'Är du lärarinna?',
+          ()=>say('Elsa Lind',[spoken('elsa-signal')],[['Anteckna',()=>record('lesson')]])];
+        const brother=['Jag vågar visst. Var är arkitekten?',()=>say(who,[spoken('elsa-bror')],
+          [lesson,['Tack, jag ska leta där.']])];
+        if(c.lesson){
+          // Hon har redan presenterat sig. Låt spelaren fånga upp ledtråden igen.
+          return say(who,['Jaså, där är du igen. Får jag gissa? En fråga till.'],
+            [['Hur gick signalen nu igen?',()=>say(who,['Två korta och ett långt. Då lägger alla ner pennorna. Fast en och annan hinner sätta punkt.'])],
+             ['Var är arkitekten?',()=>say(who,[spoken('elsa-bror')])]]);
+        }
         say(who,['Du ser ut som en av mina elever när de har en fråga, men inte riktigt vågar ställa den.'],
-          [['Är du lärarinna?',()=>say('Elsa Lind',[spoken('elsa-signal')],[['Anteckna',()=>record('lesson')]])],
-           ['Har du sett arkitekten?',()=>say(who,[spoken('elsa-bror')])]],null,'elsaGreeting');
+          [lesson,brother],null,'elsaGreeting');
       }
     }
     const mason=['Vad hörde du när du tappade sleven?',()=>say('Muraren',
