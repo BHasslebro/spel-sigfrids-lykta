@@ -111,6 +111,7 @@ def fixed_clock(page, *, live_time=False):
                 this.render = (scene, camera) => {
                     scene.updateMatrixWorld();
                     window.renderedScene=scene;
+                    window.renderedCamera=camera;
                     camera.updateMatrixWorld();
                 };
             }
@@ -202,7 +203,8 @@ def investigation(page, url):
     resume()
     for seconds, shot in [(6, "water"), (9.28, "worker"), (10, "worker"), (10.54, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
-                          (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
+                          (50, "bell"), (51, "bell"), (52, "listen"), (54, "listen"),
+                          (55, "ring"), (55.5, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
                           (63, "accuse"), (63.45, "accuse"), (65.8, "accuse"), (67, "accuse"), (69.4, "deny"), (72, "deny"), (75, "question"),
                           (78.5, "wonder"), (80.5, "wonder"), (81.1, "call"), (82, "call"), (82.5, "call"), (83.4, "call")]:
@@ -249,7 +251,20 @@ def investigation(page, url):
                 assert x == stopped
             else:
                 assert x < stopped and turn > -1.6 and abs(head) < .1
+        if seconds == 51:
+            assert "Hm?" in page.inner_text("#film p")
+            assert page.evaluate("""g.IT.murare.obj.rotation.y>1.6 &&
+                g.IT.murare.obj.rotation.y<Math.PI && renderedCamera.position.y<14""")
+        if seconds == 54:
+            assert page.evaluate("""g.IT.murare.obj.rotation.y===0 &&
+                g.IT.murare.obj.userData.rig.head.rotation.x<-.3 && renderedCamera.position.z<12.5""")
+        if seconds == 55:
+            page.evaluate("window.bellLight=g.scene.getObjectByName('Lyktans sken')")
+            assert page.evaluate("bellLight.intensity===1.8")
+        if seconds == 55.5:
+            assert page.evaluate("bellLight.intensity>4")
         if seconds == 58:
+            assert page.evaluate("bellLight.intensity===1.8")
             assert "all sin dar" in page.inner_text("#film p")
         subtitles = {67: "Varför ringde du", 72: "Kläppen", 75: "Hur kan det", 78.5: "Det undrar jag också."}
         if seconds in subtitles:

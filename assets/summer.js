@@ -139,7 +139,7 @@ const Summer = (() => {
       [55,'ring','Ett långt slag klingar över kyrkbacken.'],
       [56.76,'startle',''],
       [59.24,'drop',''],
-      [60,'fall','Muraren tappar sin slev.'],
+      [60,'fall',''],
       [63,'accuse',''],
       [68.9,'deny',''],
       [73.8,'question',''],
@@ -254,18 +254,18 @@ const Summer = (() => {
         const [at,shot,text]=cues.findLast(([at])=>elapsed>=at);
         const voice=reactions.find(([from,to])=>elapsed>=from&&elapsed<to);
         const lineCue=dialogue.findLast(([from])=>from>=at&&from<=elapsed);
-        const line=lineCue&&elapsed<80?lineCue[2]+': '+lineCue[3]:voice?'Muraren: '+voice[2]:shot==='fall'&&elapsed>62?'':text;
+        const line=lineCue&&elapsed<80?lineCue[2]+': '+lineCue[3]:voice?'Muraren: '+voice[2]:text;
         if(panel.dataset.shot!==shot)panel.dataset.shot=shot;
         if(caption.textContent!==line)caption.textContent=line;
         glow(['light','bell','listen','ring','startle'].includes(shot));
         const speaking=lineCue&&elapsed<lineCue[1]?lineCue:voice;
         stage(shot,elapsed-at,cam,speaking?elapsed-speaking[0]:null);
-        if(shot==='light'||shot==='bell'){
-          const u=(elapsed-47.1)/4.4;
+        if(shot==='light'){
+          const u=(elapsed-47.1)/2.9;
           cam.position.set(-12-u*4,25+u*3,23-u*7);
           cam.lookAt(lamp.x,lamp.y+.2,lamp.z);
         }else if(shot==='ring'){
-          const u=(elapsed-at)/4;
+          const u=Math.sin((elapsed-at)*.88)*.85;
           cam.position.set(lamp.x+1.1-.6*u,lamp.y+.32,lamp.z+3.1-u);
           cam.lookAt(lamp.x,lamp.y+.16,lamp.z);
         }else if(shot==='call'){
