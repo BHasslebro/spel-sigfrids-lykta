@@ -1279,6 +1279,56 @@ def shore_resume(page, url):
     assert "häger" in page.inner_text("#txt")
 
 
+def two_lanterns(page, url):
+    """Äldre sparning, omtag vid porten och de två andra dialogvalen med mus."""
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""if(!localStorage.getItem('sigfrid-1959-v1'))
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:2,signal:true}}))""")
+
+    def ready():
+        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
+            window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};step(5)""")
+
+    page.goto(url + "1008.html")
+    ready()
+    page.evaluate("g.people.player.root.position.set(-6.48,2.75,-4.16);step(6)")
+    page.click("#prompt")
+    page.evaluate("step(43)")
+    assert page.evaluate("g.people.player.state.lift && !g.K.paired")
+    page.click("#journalBtn")
+    page.evaluate("step(60)")
+    assert page.evaluate("!g.K.paired")
+    page.keyboard.press("Escape")
+    page.evaluate("step(54)")
+    assert page.evaluate("g.K.paired")
+    for choice, answer, memory in [(2, "hjalp", "erbjöd"), (3, "namn", "två tornen")]:
+        page.reload()
+        ready()
+        assert "Tala med bröderna" in page.inner_text("#prompt")
+        page.click("#prompt")
+        assert page.inner_text("#who") == "Unaman"
+        for _ in range(2):
+            page.click("#opts .main")
+        page.click(f"#opts button:nth-child({choice})")
+        for _ in range(10):
+            if "Låt främlingen" in page.inner_text("#txt"):
+                break
+            page.click("#opts .main")
+        page.evaluate("step(22)")
+        assert page.evaluate("g.people.unaman.state.reach>.8 && g.people.vinaman.state.gesture>.8")
+        page.click("#opts .main")
+        page.click("#opts .main")
+        page.evaluate("step(95)")
+        assert page.evaluate("g.K.steg===3 && g.K.svarVidPorten") == answer
+        page.click("#journalBtn")
+        assert memory in page.inner_text("#entry")
+        if choice == 2:
+            page.evaluate("""const key='sigfrid-1959-v1',s=JSON.parse(localStorage.getItem(key));
+                s.k2={steg:2,signal:true,paired:true};localStorage.setItem(key,JSON.stringify(s))""")
+
+
 def vassen(page, url):
     """Från vassen till hornsignalen utan att hoppa över en scen eller byta sparning."""
     fixed_clock(page)
@@ -1326,7 +1376,25 @@ def vassen(page, url):
     assert page.inner_text("#who") == "Gunnar" and "Jag heter Gunnar" in page.inner_text("#txt")
     page.evaluate("finishTalk();step(650)")
     assert page.evaluate("g.K.steg===2")
-    page.evaluate("visit('unaman');visit('unaman')")
+    # Bröderna väntar tills spelaren har hunnit se lågorna svara varandra.
+    page.evaluate("g.people.player.root.position.set(-6.34,2.75,-5.75);step(6)")
+    assert page.evaluate("g.near?.id==='threshold'")
+    page.keyboard.press("l")
+    page.evaluate("step(29)")
+    assert page.is_hidden("#dlg") and page.evaluate("""() => {
+        const lamps=g.scene.children.filter(c=>c.name==='Sigfrids lykta');
+        const flame=l=>l.children.find(c=>c.isSprite);
+        return g.people.player.state.lift && lamps.length===2 &&
+            lamps.every(l=>flame(l).scale.y>.74 && Math.abs(l.position.clone().project(g.camera).x)<.95) &&
+            Math.abs(flame(lamps[0]).scale.y-flame(lamps[1]).scale.y)<.001;
+    }""")
+    page.evaluate("step(50)")
+    assert page.is_hidden("#dlg") and page.evaluate("g.K.paired && g.near?.id==='threshold'")
+    page.keyboard.press("e")
+    assert page.inner_text("#who") == "Unaman"
+    page.evaluate("finishTalk();step(12)")
+    assert page.evaluate("g.K.steg===3 && g.people.vinaman.state.speed>0")
+    page.evaluate("step(95);visit('unaman')")
     assert page.is_visible("#bellPanel")
     page.keyboard.press("Space")
     page.keyboard.press("Space")
@@ -1453,7 +1521,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, shore_resume, budkavel, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
             touch = test in (shore_resume, rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
