@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ljuset över sjön – Värend omkring år 1008</title>
-<meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Två män heter Gunnar. Sägnen minns den ena. Stenen minns den andra.">
+<meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Sägnen minns en Gunnar. Stenen minns en Gunnar. Var det samma man?">
 <link rel="icon" href="assets/lykta.svg">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/varend.css?v=4">
+<link rel="stylesheet" href="assets/varend.css?v=5">
 </head>
 <body class="varend opening">
 <header>
@@ -20,6 +20,7 @@
 </header>
 <main id="fig">
   <canvas id="cv" tabindex="0" aria-label="Östrabo vid Växjösjön omkring år 1008 i 3D. Gå med piltangenterna eller tryck på marken."></canvas>
+  <div id="shoreTitle" hidden><small>Värend · Midsommarafton</small>Ljuset över sjön</div>
   <div class="era"><b id="eraYear">1008</b><span id="eraText">Värend · Midsommarafton</span></div>
   <div id="labels"></div>
   <aside id="tracker" aria-live="polite"><small id="act">Akt 1 · Främlingen med lyktan</small><b id="goal"></b>
@@ -85,14 +86,14 @@
   <section class="facts">
     <h3>Så säger sägnen</h3>
     <p>Enligt legenden om Sigfrid lämnade den engelske biskopen sina tre systersöner i Värend när han reste till Västergötland för att döpa kung Olof Skötkonung. Unaman var präst, Sunaman diakon och Vinaman subdiakon. Bröderna dödades av en skara värendsbor under ledning av en Gunnar Gröpe.</p>
-    <p>Legenden skrevs ner först på 1200-talet och räknas som en opålitlig källa. Runstenen Sm 10 vid domkyrkan är rest efter en annan Gunnar, Grims son. Att de två var olika män är spelets tolkning.</p>
+    <p>Legenden skrevs ner först på 1200-talet och räknas som en opålitlig källa. Runstenen Sm 10 vid domkyrkan är rest efter Gunnar, Grims son. Ingen vet om stenens Gunnar har något med sägnen att göra.</p>
     <p class="src">Källor · <a href="https://sv.wikipedia.org/wiki/Sigfrid_(mission%C3%A4r)" target="_blank" rel="noopener">Sigfrid (missionär)</a> · <a href="https://sv.wikipedia.org/wiki/Unaman,_Sunaman_och_Vinaman" target="_blank" rel="noopener">Unaman, Sunaman och Vinaman</a> · <a href="https://sv.wikipedia.org/wiki/Sm%C3%A5lands_runinskrifter_10" target="_blank" rel="noopener">Sm 10</a></p>
   </section>
   <section><h3>Styrning</h3>
     <p>Gå med WASD eller piltangenterna och håll Skift för att springa. E eller mellanslag pratar och undersöker. L lyfter lyktan när den kan visa något. R centrerar kameran. På mobilen drar du nedtill till vänster för att gå och sveper för att se dig omkring. Du kan också trycka på marken eller på en person.</p>
   </section>
   <small>Gunnar, Grim, Åsa, Tyke som ung, lyktan och träkyrkans utseende är fritt gestaltade. Sigfrid och hans systersöner finns i legenden. Personerna från 1959 är påhittade.</small>
-  <div class="row"><button class="action" id="replayFilm" data-icon="play">Se inledningen igen</button><button class="action" id="restart">Börja om kapitlet</button><a class="action" id="back1959" href="1959.html" data-icon="church">Kyrkbacken 1959</a></div>
+  <div class="row"><button class="action" id="replayFilm" data-icon="play">Se prologen</button><button class="action" id="restart">Börja om kapitlet</button><a class="action" id="back1959" href="1959.html" data-icon="church">Kyrkbacken 1959</a></div>
 </dialog>
 
 <dialog id="actEnd" aria-labelledby="endTitle">
@@ -132,7 +133,7 @@
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/mixamo.js?v=5"></script>
-<script src="assets/lantern.js?v=2"></script>
+<script src="assets/lantern.js?v=3"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/repliker.js?v=6"></script>
 <script src="assets/varend-world.js?v=4"></script>
@@ -140,6 +141,7 @@
 <script src="assets/runrad.js"></script>
 <script src="assets/budkavel.js"></script>
 <script src="assets/varend-scenes.js"></script>
-<script src="assets/varend.js?v=6"></script>
+<script src="assets/vassen.js"></script>
+<script src="assets/varend.js?v=7"></script>
 </body>
 </html>
