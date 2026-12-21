@@ -1143,7 +1143,7 @@ def rowing(page, url):
     page.emulate_media(reduced_motion="reduce")
     page.add_init_script("""localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
     page.goto(url + "1008.html")
-    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
     # Mät mot den rörliga bygeln och båda årskaften under ett helt årtag.
     page.evaluate("""() => {
       const g=window.g=sigfrid1008, p=g.people.player, a=g.people.gunnar, b=g.world.boat;
@@ -1198,7 +1198,7 @@ def budkavel(page, url):
     """)
 
     def ready():
-        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
         page.evaluate("""window.g=sigfrid1008;window.time=performance.now();
             window.tick=()=>nextFrame(time+=50);tick();
             window.visit=id=>{
@@ -1224,12 +1224,12 @@ def budkavel(page, url):
         for letter in letters:
             page.tap(f'#runes [aria-label="Runan {letter}"]')
 
-    for slot, proof in [(2, "bat"), (3, "asa")]:
+    for slot, proof in [(2, "bat"), (3, "ylva")]:
         page.goto(url + "1008.html?spel=" + str(slot))
         ready()
         page.tap("#daybreak")
-        assert page.evaluate("g.K.steg===8 && g.people.asa.root.visible")
-        visit("asa")
+        assert page.evaluate("g.K.steg===8 && g.people.ylva.root.visible")
+        visit("ylva")
         advance()
         runes("fkunar")
         assert page.evaluate("g.K.runor===5")

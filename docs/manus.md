@@ -26,7 +26,7 @@ Lyktan har ingen början. Spelaren ger den till Sigfrid år 1008. Den hänger i 
 
 | Motiv | Kapitel 1 (1959) | Kapitel 2 (ca 1008) | Senare |
 |---|---|---|---|
-| **Två korta, ett långt** | Elsas skolsignal och huvudtemat. Elsa ringde bara tre slag, resten kom någon annanstans ifrån. | Vinamans klocksignal, *kom*. Han ringer efter hjälp natten då kyrkan anfalls. Åsa lovar att ringa den varje midsommar. | Signalen har gått i arv i Åsas släkt till Elsa. |
+| **Två korta, ett långt** | Elsas skolsignal och huvudtemat. Elsa ringde bara tre slag, resten kom någon annanstans ifrån. | Vinamans klocksignal, *kom*. Han ringer efter hjälp natten då kyrkan anfalls. Ylva lovar att ringa den varje midsommar. | Signalen har gått i arv i Ylvas släkt till Elsa. |
 | **Fyra toner** | Sjögåtan och visslingen från sjön på slutet | Sunamans psalm som Gunnar visslar när han ror | Nutid: någon nynnar dem utan att veta varifrån de kommer |
 | **Tre ljus** | De blå lågorna och båten i skymningen. Arkitektens barnteckning. | Ljusen över karet vid Gunnars båt | Tre huvuden i stiftets vapen |
 | **Sotringen** | Under lyktan på nocken och på avritningens baksida | Lyktan i träkyrkans takbjälke | 1813: spelaren ställer lyktan på avritningen |
@@ -83,7 +83,7 @@ Lyktan för spelaren till Värend omkring år 1008. Sigfrid är i Västergötlan
 *Växjö, slutet av 1100-talet.* Stiftet är nytt och en stenkyrka ska byggas där träkyrkan stod. En ung munk ska skriva ner berättelsen om Sigfrid. Alla vet att mördaren hette Gunnar. Runstenen vid stranden med Gunnars namn och en kristen bön håller på att bli ett mål för folks vrede.
 
 - Spelaren försöker rädda stenen utan att kunna stoppa legenden, som ska skrivas ner med Gunnar Gröpes namn.
-- En kvinna i Åsas släkt ringer två korta och ett långt varje midsommar. Ingen minns längre varför.
+- En kvinna i Ylvas släkt ringer två korta och ett långt varje midsommar. Ingen minns längre varför.
 - Lösningen blir att mura in stenen i kyrkans östra vägg, med runorna inåt, så att den ”väntar”. Det förklarar varför den hittades i muren 1813.
 - Arbetsfråga: kontrollera vad som är känt om när de äldsta delarna av domkyrkan byggdes innan detaljer skrivs.
 

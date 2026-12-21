@@ -14,6 +14,9 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='obje
 const fresh=()=>({steg:0,fragat:[],toner:[],sag:null,klocka:false,slut:false});
 S.k2=Object.assign(fresh(),S.k2||{});
 const K=S.k2;
+// Äldre sparningar har Ylvas spår under ett tidigare id.
+if(K.spar?.asa){K.spar.ylva=K.spar.asa;delete K.spar.asa}
+if(K.bevis==='asa')K.bevis='ylva';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 
 // ---------- 3D ----------
@@ -154,10 +157,10 @@ const CAST={
   unaman:{name:'Unaman',model:'unaman.glb',rest:1.8,height:1.8,mouth:1.584,mouthZ:.09,face:1.87},
   sunaman:{name:'Sunaman',model:'sunaman.glb',rest:1.76,height:1.76,mouth:1.558,mouthZ:.108,face:1.83},
   vinaman:{name:'Vinaman',model:'vinaman.glb',rest:1.6,height:1.6,mouth:1.391,mouthZ:.08,face:1.67},
-  asa:{name:'Åsa',model:'asa.glb',rest:1.38,height:1.38,mouth:1.185,mouthZ:.089,face:1.44}
+  ylva:{name:'Ylva',model:'ylva.glb',rest:1.38,height:1.38,mouth:1.185,mouthZ:.089,face:1.44}
 };
 const people={};
-const order=['player','gunnar','tyke','unaman','sunaman','vinaman','asa'];
+const order=['player','gunnar','tyke','unaman','sunaman','vinaman','ylva'];
 let loaded=false;
 async function loadCast(){
   for(const id of order){
@@ -313,7 +316,7 @@ function voiceLevel(){
 }
 function syncVoice(){if(speech.clip&&(!Lykta.sound||document.hidden))lineVoice.pause();else if(speech.clip&&lineVoice.paused&&!lineVoice.ended)lineVoice.play().catch(()=>{})}
 addEventListener('ljud',syncVoice);document.addEventListener('visibilitychange',syncVoice);
-const NAMES={gunnar:'Gunnar',tyke:'Tyke',unaman:'Unaman',sunaman:'Sunaman',vinaman:'Vinaman',asa:'Åsa',uno:'Uno, 7 år',du:'Du',tanke:'Du tänker',scen:''};
+const NAMES={gunnar:'Gunnar',tyke:'Tyke',unaman:'Unaman',sunaman:'Sunaman',vinaman:'Vinaman',ylva:'Ylva',uno:'Uno, 7 år',du:'Du',tanke:'Du tänker',scen:''};
 /* lines: [vem, text eller {clip,text}] där vem är en nyckel i NAMES.
    end: svarsval [text, funktion]. Sista valet är huvudvalet. */
 function talk(lines,end,{onLine}={}){
@@ -460,7 +463,7 @@ const SOURCES={
 // ---------- Akt 2 · Vilken Gunnar? ----------
 let props;
 const morning=()=>K.steg>=8;
-const canCompare=()=>K.spar?.asa||K.spar?.bat;
+const canCompare=()=>K.spar?.ylva||K.spar?.bat;
 const caseBook=Budkavel.create({K,save,ui,release:releaseKeys,tone:Audio.tone,read:readStaff});
 
 function atChurch(){
@@ -479,28 +482,28 @@ function dawn(){
     Audio.sing(HYMN,{dur:.48,gap:.18,vol:.045});
   };
   if(reduced.matches)wake();
-  else fade('Midsommardagen. Från kyrkan hörs Åsas rop.',wake,1350);
+  else fade('Midsommardagen. Från kyrkan hörs Ylvas rop.',wake,1350);
 }
 $('nextDay').onclick=$('daybreak').onclick=dawn;
 $('compare').onclick=openJournal;
 
 function morningGoal(){
-  if(K.steg===8)return K.runor?'Fortsätt tyda budkaveln':'Åsa ropar vid kyrkdörren';
+  if(K.steg===8)return K.runor?'Fortsätt tyda budkaveln':'Ylva ropar vid kyrkdörren';
   if(K.steg===10)return 'Nästa del: Tinget på Hov · Utforska stranden';
   if(K.bevis)return 'Visa Gunnar vad du kommit fram till';
   if(canCompare())return 'Jämför två spår i dagboken';
-  return 'Följ Åsa till båtlänningen';
+  return 'Följ Ylva till båtlänningen';
 }
 function morningEntry(){
-  if(K.steg===8)return 'Någon har kilat fast en käpp i dörren under natten. Åsa vill att jag läser runorna.';
+  if(K.steg===8)return 'Någon har kilat fast en käpp i dörren under natten. Ylva vill att jag läser runorna.';
   if(K.steg===10)return 'Gunnar tänker gå till tinget. Någon vill att alla på Hov ska känna igen hans namn. Men vems är kroken?';
   if(K.bevis)return 'Jag vet vad jag ska säga om någon pekar ut Gunnar på tinget.';
-  return '”Gunnar kallar.” Åsa sprang ner till sjön. Vem har ristat kroken under orden?';
+  return '”Gunnar kallar.” Ylva sprang ner till sjön. Vem har ristat kroken under orden?';
 }
 function morningCast(P){
   if(!props)props=world.morningProps($('carving'));
   props.staff.visible=K.steg===8;
-  P('asa',K.steg===8?new V(-5.5,0,-4.15):new V(12.7,0,12.1),K.steg===8?-1.66:-2.28);
+  P('ylva',K.steg===8?new V(-5.5,0,-4.15):new V(12.7,0,12.1),K.steg===8?-1.66:-2.28);
   P('tyke',new V(11.2,0,13.6),.2,'sit');
   P('gunnar',new V(16.1,0,14.4),-1.6);
   P('unaman',new V(-5.35,0,-7.55),-1);
@@ -508,25 +511,25 @@ function morningCast(P){
   P('vinaman',new V(-6.9,0,-8.7),-.5);
 }
 
-function askAsa(){
+function askYlva(){
   if(K.runor){caseBook.inspect();return}
   talk([
-    ['asa','Här! Någon har kilat in en käpp mellan brädorna.'],
+    ['ylva','Här! Någon har kilat in en käpp mellan brädorna.'],
     ['scen','En käpp av ljust trä. I skårorna sitter ännu små flisor kvar.'],
-    ['asa',S.inquiry?.choice==='class'?'Kan du lära mig läsa, som din fröken gör? Vad står det?':'Kan du läsa det? Vad är det för konstig krok på slutet?']
+    ['ylva',S.inquiry?.choice==='class'?'Kan du lära mig läsa, som din fröken gör? Vad står det?':'Kan du läsa det? Vad är det för konstig krok på slutet?']
   ],[['Ta fram runradskortet',caseBook.inspect]]);
 }
 function readStaff(){
   talk([
     ['du','Gunnar kallar.'],
-    ['asa','Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …'],
+    ['ylva','Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …'],
     ['scen','Du ritar av orden och kroken på baksidan av runradskortet. Unaman tar loss käppen.'],
     ['unaman','Grim måste få se den här. Jag tar med den till tinget.'],
-    ['asa','Kom ner till båten. Det är något jag vill visa dig.']
-  ],[['Följ efter Åsa',()=>{
+    ['ylva','Kom ner till båten. Det är något jag vill visa dig.']
+  ],[['Följ efter Ylva',()=>{
     const leave=()=>{K.spar={kavel:true};startStep(9);cam.yaw=-2.38};
     if(reduced.matches)leave();
-    else fade('Åsa springer före, ner mot bryggan.',leave,1100);
+    else fade('Ylva springer före, ner mot bryggan.',leave,1100);
   }]]);
 }
 function note(id,title){
@@ -555,18 +558,18 @@ function inspectTrace(id,title,object,offset,lines){
   }]]);
 }
 
-function shoreAsa(){
+function shoreYlva(){
   talk([
-    ['asa','Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger.'],
-    ['asa','Till slut ritade han en liten fisk. Han kan ju inte rista en enda runa.'],
-    ['asa','Titta på hans eget märke. Det sitter längst fram på båten.']
-  ],[[K.spar.asa?'Tillbaka':'Anteckna',()=>note('asa','Åsas ord')]]);
+    ['ylva','Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger.'],
+    ['ylva','Till slut ritade han en liten fisk. Han kan ju inte rista en enda runa.'],
+    ['ylva','Titta på hans eget märke. Det sitter längst fram på båten.']
+  ],[[K.spar.ylva?'Tillbaka':'Anteckna',()=>note('ylva','Ylvas ord')]]);
 }
 function showGunnar(){
   if(K.steg===10){talk([['gunnar','Vi ses på Hov. Ta med dig det du ritat av.']]);return}
-  if(!K.bevis){talk([['gunnar','En budkavle? I mitt namn? Åsa såg mig ge mig ut med näten före gryningen.']]);return}
+  if(!K.bevis){talk([['gunnar','En budkavle? I mitt namn? Ylva såg mig ge mig ut med näten före gryningen.']]);return}
   talk([
-    ['du',K.bevis==='bat'?'Du ristar en båt på dina saker. På budkaveln var det en krok.':'Åsa berättade om metspöet. Du kan inte rista runor.'],
+    ['du',K.bevis==='bat'?'Du ristar en båt på dina saker. På budkaveln var det en krok.':'Ylva berättade om metspöet. Du kan inte rista runor.'],
     ['gunnar',K.bevis==='bat'?'Den där båten lärde far mig att rista innan jag fick gå ut själv.':'Hon lovade att aldrig berätta det för någon.'],
     ['du','Om någon säger att du ristade budkaveln ska jag berätta vad jag vet.'],
     ['gunnar','Visa mig kroken.'],
@@ -581,11 +584,11 @@ function showGunnar(){
 }
 function dayItems(near,list){
   if(K.steg===8){
-    near('asa','Fråga Åsa om käppen',askAsa,{goal:true});
-    list.push({id:'kavel',name:'Budkaveln',pos:()=>SP.door,h:1.5,verb:'Undersök budkaveln',act:askAsa});
+    near('ylva','Fråga Ylva om käppen',askYlva,{goal:true});
+    list.push({id:'kavel',name:'Budkaveln',pos:()=>SP.door,h:1.5,verb:'Undersök budkaveln',act:askYlva});
     return;
   }
-  near('asa','Fråga Åsa om Gunnar',shoreAsa,{goal:!canCompare()});
+  near('ylva','Fråga Ylva om Gunnar',shoreYlva,{goal:!canCompare()});
   near('gunnar',K.bevis&&K.steg===9?'Visa Gunnar dina spår':'Prata med Gunnar',showGunnar,{goal:!!K.bevis&&K.steg===9});
   near('tyke','Undersök Tykes kniv',()=>inspectTrace('kniv','Tykes kniv',props.knife,new V(.04,.65,.46),[
     ['scen','Det mörkröda på kniven glänser ännu.'],
@@ -664,7 +667,7 @@ function placeCast(){
     P('unaman',SP.seat.clone().add(new V(0,.05,-.25)),Math.PI*.95,'sit');
     P('sunaman',null,0,'stand',false);P('vinaman',null,0,'stand',false);
   }
-  P('asa',SP.fire.clone().add(new V(-1.3,0,1.2)),.9,'stand',K.steg>=3&&!night);
+  P('ylva',SP.fire.clone().add(new V(-1.3,0,1.2)),.9,'stand',K.steg>=3&&!night);
 }
 const SHORE=()=>world.SHORE;
 function startStep(n){K.steg=n;save();placeCast();ui()}
@@ -679,7 +682,7 @@ function interactables(){
   if(st===3){near('unaman','Prata med Unaman',signal);list.push({id:'bell',name:'Klockan',verb:'Ring i klockan',pos:()=>SP.bell,h:2.6,act:()=>K.klocka?bellLater():signal()})}
   if(st===4){
     near('sunaman',K.toner.length<4?'Prata med Sunaman':'Sjung psalmen med Sunaman',sunaman,{goal:!K.sunamanTalat||K.toner.length===4});
-    near('asa','Prata med Åsa',asa);
+    near('ylva','Prata med Ylva',ylva);
     if(K.sunamanTalat){
       const spot=(id,pos,verb,h=1.2)=>{if(!K.toner.includes(id))list.push({id:'ton-'+id,name:SOURCES[id].name,verb,pos:()=>pos,h,act:()=>listen(id),goal:true,r:3.2})};
       spot('artag',SP.landing.clone().add(new V(0,0,1.2)),'Lyssna på årtaget');
@@ -688,7 +691,7 @@ function interactables(){
       spot('vind',SP.birches,'Lyssna på vinden i björkarna',2.4);
     }
   }
-  if(st>=2&&st!==4)near('asa','Prata med Åsa',asa);
+  if(st>=2&&st!==4)near('ylva','Prata med Ylva',ylva);
   if(st===5)near('tyke','Prata med mannen som slipar',meetTyke,{goal:true});
   else if(st>=2&&st<5)near('tyke','Prata med Tyke',tykeLater);
   if(st>=2&&st<6&&st!==2)near('gunnar','Prata med Gunnar',gunnarLater);
@@ -836,7 +839,7 @@ function sunaman(){
     talk([
       ['sunaman','Barnen ska sjunga i natt, och de har glömt psalmen. Jag har också glömt den. Nästan.'],
       ['sunaman',L('sunaman-toner','Den har fyra toner. Jag hörde dem alla i kväll: ett årtag, en svala, klockan och vinden i björkarna. Hjälp mig att hitta dem igen.')],
-      ['asa',L('asa-visslar','Gunnar visslar den när han ror. Han säger att det är det enda som fisken lyssnar på.')]
+      ['ylva',L('ylva-visslar','Gunnar visslar den när han ror. Han säger att det är det enda som fisken lyssnar på.')]
     ],[['Jag letar',()=>{K.sunamanTalat=true;save();ui();toast('Lyssna efter fyra toner i kvällen')}]]);
     return;
   }
@@ -847,9 +850,9 @@ function sunaman(){
   toneGame(()=>{
     Audio.sing(HYMN,{voices:5,vol:.1,dur:.7});
     talk([
-      ['scen','Barnen sjunger. Åsa sjunger falskt och högst.'],
-      ['sunaman',L('sunaman-sjung','Sjung inte vackert, Åsa. Sjung så att Gud hör dig. Han sitter långt bak.')],
-      ['asa','Fiskarna hör oss också. Gunnar säger det.'],
+      ['scen','Barnen sjunger. Ylva sjunger falskt och högst.'],
+      ['sunaman',L('sunaman-sjung','Sjung inte vackert, Ylva. Sjung så att Gud hör dig. Han sitter långt bak.')],
+      ['ylva','Fiskarna hör oss också. Gunnar säger det.'],
       ['tanke','Fyra toner. Samma som Gunnar visslade från sjön 1959.']
     ],[['Fortsätt',()=>startStep(5)]]);
   });
@@ -894,11 +897,11 @@ function toneGame(done){
   panel.onclose=clear;
   panel.showModal();timers.push(setTimeout(play,400));
 }
-function asa(){
-  const lines=K.steg<4?[['asa','Är du en sådan som Sigfrid? Från andra sidan havet? Du talar konstigt.']]:
-    K.steg===4?[['asa','Sunaman säger att Gud sitter långt bak. Därför sjunger jag högst.']]:
-    [['asa','Gunnar har lovat att ta med mig ut på sjön i morgon. Han har lovat det förut också.']];
-  if(S.inquiry?.choice==='class'&&K.steg>=5)lines.push(['asa','Kan du läsa runor? Lär mig! Jag vill kunna läsa vad som står på stenarna.']);
+function ylva(){
+  const lines=K.steg<4?[['ylva','Är du en sådan som Sigfrid? Från andra sidan havet? Du talar konstigt.']]:
+    K.steg===4?[['ylva','Sunaman säger att Gud sitter långt bak. Därför sjunger jag högst.']]:
+    [['ylva','Gunnar har lovat att ta med mig ut på sjön i morgon. Han har lovat det förut också.']];
+  if(S.inquiry?.choice==='class'&&K.steg>=5)lines.push(['ylva','Kan du läsa runor? Lär mig! Jag vill kunna läsa vad som står på stenarna.']);
   talk(lines);
 }
 function vinaman(){
@@ -995,7 +998,7 @@ function openJournal(){
   $('journalGoal').textContent='Nu: '+goal();
   const cast=[['Gunnar, Grims son','Fiskare från Hov med randigt segel. Visslar Sunamans psalm när han ror.',K.steg>=2],
     ['Unaman','Präst och den äldste av Sigfrids systersöner.',K.steg>=3],['Sunaman','Diakon. Sjunger och skämtar.',K.steg>=3],
-    ['Vinaman','Subdiakon, femton år. Ringer klockan.',K.steg>=3],['Åsa','Gunnars syster, elva år. Sjunger högst.',K.steg>=4],
+    ['Vinaman','Subdiakon, femton år. Ringer klockan.',K.steg>=3],['Ylva','Gunnars syster, elva år. Sjunger högst.',K.steg>=4],
     ['Tyke','Gunnars fosterbror. Har varit i viking i England.',K.steg>=6]];
   $('cast').innerHTML=cast.filter(c=>c[2]).map(c=>'<li><b>'+c[0]+'</b> · '+c[1]+'</li>').join('')||'<li>Ingen ännu.</li>';
   $('tones').hidden=!K.toner.length;
@@ -1323,7 +1326,7 @@ function updateHud(){
     if(d<(it.goal?18:8)&&$('dlg').hidden)label(it.id,it.name,pos.clone().add(new V(0,(it.h??1.8)+.35,0)),it.goal?'goal':'');
   }
   // Namnskyltar för personer i närheten.
-  for(const id of ['gunnar','tyke','unaman','sunaman','vinaman','asa']){
+  for(const id of ['gunnar','tyke','unaman','sunaman','vinaman','ylva']){
     const a=people[id];if(!a?.root.visible||list.some(it=>it.id===id)||!$('dlg').hidden)continue;
     const pos=a.root.position;if(pos.distanceTo(p)<12&&(K.steg>2||id!=='gunnar'||K.steg>=2))label('n-'+id,NAMES[id],pos.clone().add(new V(0,2.1,0)));
   }
@@ -1349,7 +1352,7 @@ function updateHud(){
 function goalPoint(){
   const st=K.steg;
   if(morning()){
-    const target=st===8?'asa':st!==9?null:K.bevis?'gunnar':!canCompare()?'asa':null;
+    const target=st===8?'ylva':st!==9?null:K.bevis?'gunnar':!canCompare()?'ylva':null;
     return target&&people[target]?{id:target,pos:people[target].root.position}:null;
   }
   if(st<=1)return gunnarArrived?{id:'gunnar',pos:people.gunnar.root.position,h:1.6}:null;

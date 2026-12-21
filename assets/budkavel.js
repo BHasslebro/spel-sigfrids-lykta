@@ -3,13 +3,13 @@ const Budkavel=(()=>{
   const inscription='ᚴᚢᚾᛅᚱᚴᛅᛚᛅᚱ';
   const traces={
     kavel:['Budkaveln','”Gunnar kallar.” Under orden finns en krok.'],
-    asa:['Åsas ord','Gunnar kan inte rista runor. Åsa har sett honom försöka.'],
+    ylva:['Ylvas ord','Gunnar kan inte rista runor. Ylva har sett honom försöka.'],
     bat:['Båtens märke','Gunnar märker det han äger med en båt med segel.'],
     kniv:['Tykes kniv','Det röda på eggen är fiskblod. Fjäll sitter kvar vid skaftet.'],
     kalk:['Silverkalken','Gröpe frågade Unaman hur mycket silvret väger.']
   };
   const reasons={
-    asa:'Åsas bror kan inte rista runor. Vem har då skrivit hans namn?',
+    ylva:'Ylvas bror kan inte rista runor. Vem har då skrivit hans namn?',
     bat:'På budkaveln finns en krok. Gunnar skulle ha ristat en båt.'
   };
   const $=id=>document.getElementById(id);

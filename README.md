@@ -63,7 +63,7 @@ När Unaman har bestämt sig för att stanna, välj **Vila till gryningen**. Kna
 
 - `assets/runrad.js` innehåller runorna på kortet för båda kapitlen. `assets/budkavel.js` hanterar närbilden, runläsningen och jämförelser i dagboken.
 - `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
-- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
+- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Ylva är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
 - `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet. Den nya delen av akt 2 har textdialog och miljöljud. För inspelningarna i akt 1, se [kapitel 2](docs/kapitel-2.md#inspelat-för-akt-1).
 
 ## Fler äventyr
