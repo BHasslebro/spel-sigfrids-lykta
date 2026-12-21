@@ -63,7 +63,7 @@ Gå med WASD, piltangenterna eller styrspaken. Dra för att vrida kameran och ny
 
 Välj **Kliv i båten** efter samtalet med Gunnar. Under rodden kan du dra i bilden eller använda piltangenterna för att se dig omkring. **Hoppa över**, Escape, Enter och mellanslag avslutar färden eller skymningen efter mötet med Tyke. Om du har valt minskad rörelse i systemet går spelet direkt vidare. Nästa steg sparas när scenen är slut.
 
-Vid träkyrkans port kan du lyfta lyktan med **L** eller **E**. Du kan också klicka på porten. Titta på brödernas blickar och lågorna. När du vill prata väljer du **Tala med bröderna**. Ditt svar syns i dagboken efter samtalet. Följ Unaman och Vinaman till klockan.
+Från bryggan kan du klicka på **Kyrkporten** för att följa stigen. Du kan avbryta promenaden genom att styra själv. Vid träkyrkans port kan du lyfta lyktan med **L** eller **E**. Du kan också klicka på porten. Titta på brödernas blickar och lågorna. När du vill prata väljer du **Tala med bröderna**. Ditt svar syns i dagboken efter samtalet. Följ Unaman och Vinaman till klockan.
 
 När Unaman har bestämt sig för att stanna, välj **Vila till gryningen**. Knappen finns också under målet om du sparat efter akt 1. Läs käppen vid kyrkdörren och undersök spår vid kyrkan och båtlänningen. Öppna dagboken, jämför två spår, spara din slutsats och tala med Gunnar. Den spelbara delen slutar vid hornsignalen från Hov. Det går att leta vidare efter fynd.
 

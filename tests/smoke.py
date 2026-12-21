@@ -1377,7 +1377,11 @@ def vassen(page, url):
     page.evaluate("finishTalk();step(650)")
     assert page.evaluate("g.K.steg===2")
     # Bröderna väntar tills spelaren har hunnit se lågorna svara varandra.
-    page.evaluate("g.people.player.root.position.set(-6.34,2.75,-5.75);step(6)")
+    page.evaluate("step(35)")
+    marker = page.get_by_text("Kyrkporten", exact=True).bounding_box()
+    page.mouse.click(marker["x"] + marker["width"]/2, marker["y"] + marker["height"]/2)
+    page.evaluate("step(480)")
+    assert page.evaluate("!g.K.paired")
     assert page.evaluate("g.near?.id==='threshold'")
     page.keyboard.press("l")
     page.evaluate("step(29)")
@@ -1388,7 +1392,12 @@ def vassen(page, url):
             lamps.every(l=>flame(l).scale.y>.74 && Math.abs(l.position.clone().project(g.camera).x)<.95) &&
             Math.abs(flame(lamps[0]).scale.y-flame(lamps[1]).scale.y)<.001;
     }""")
-    page.evaluate("step(50)")
+    page.evaluate("step(100)")
+    assert page.evaluate("g.camera.position.distanceTo(g.people.player.root.position)<3.35")
+    page.keyboard.down("x")
+    page.evaluate("step(8)")
+    page.keyboard.up("x")
+    assert page.evaluate("g.camera.position.distanceTo(g.people.player.root.position)>4")
     assert page.is_hidden("#dlg") and page.evaluate("g.K.paired && g.near?.id==='threshold'")
     page.keyboard.press("e")
     assert page.inner_text("#who") == "Unaman"
