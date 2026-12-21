@@ -116,5 +116,5 @@ function sigfridLantern({bail=false}={}){
     flame.material.rotation=.04*Math.sin(t*3);
   }
   flicker(0);
-  return {lamp,carried,flicker};
+  return {lamp,carried,flicker,flame,glass};
 }

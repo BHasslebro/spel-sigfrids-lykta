@@ -123,7 +123,7 @@ function resumeLabel(){
   chapter2.setAttribute('aria-disabled',String(!ready));
   if(ready)chapter2.href=ready.next;else chapter2.removeAttribute('href');
   document.getElementById('chapter2Text').textContent=ready?
-    'Lyktan för dig tusen år bakåt, till stranden vid Östrabo. Där väntar Gunnar, Grims son, och Sigfrids tre systersöner.':
+    'Lyktan för dig tusen år bakåt, till stranden vid Östrabo. Någon visslar ute på sjön. Fyra toner du känner igen.':
     'Låses upp när namnet i stenen är räddat. Lyktan för dig tusen år bakåt, till Sigfrids systersöner vid sjön.';
   start.onclick=saves.length>1?event=>{event.preventDefault();games.showModal()}:null;
   list.replaceChildren();
