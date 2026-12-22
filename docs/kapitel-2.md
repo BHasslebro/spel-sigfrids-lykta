@@ -86,7 +86,7 @@ Kapitlet låses upp när kapitel 1 är slutfört (`S.st===8`).
 1. Morgonen efter rättningen hörs Gunnars vissling från sjön och lyktans handtag blir varmt i spelarens hand.
 2. Vaktmästaren nämner att mördarnas ledare i Sigfridslegenden också hette Gunnar, Gunnar Gröpe. Har spelaren inte pratat med honom står det i uppdraget att han grubblar på något.
 3. Ett nytt delmål dyker upp: *Bär lyktan till runstenen*. Handtaget blir varmare ju närmare stenen spelaren kommer. Vid Sm 10 faller skymningen. Där ringer det i tornet, två korta slag och ett långt, fast kläppen fortfarande ligger på verkstan. Har spelaren lovat Elsa tystnad eller låtit klassen läsa hörs hon på avstånd: ”Det där var inte jag.”
-4. Lyktan tänds av sig själv. Spelaren väljer *Lyft lyktan*. Inledningsfilmen börjar.
+4. Lyktan tänds av sig själv. Spelaren väljer *Lyft lyktan* och vaknar i vassen. Inledningsfilmen finns i dagboken under *Se prologen*.
 
 ## Inledningsfilm (ca 95 sekunder)
 
