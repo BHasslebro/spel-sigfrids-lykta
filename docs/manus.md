@@ -122,6 +122,18 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 
 *Spelaren kan ta på sig uppdraget eller fråga vidare. Det är fortfarande Uno som återger rösten. Tyke ska inte höras här.*
 
+### När Elsa har berättat
+
+*Spelaren har lagt ihop två spår. Elsa förklarar varför hon ringde. Spelaren väljer om hennes namn ska nämnas eller om klassen ska få visa vad den hittade.*
+
+**ELSA**  Men ljuset i tornet… det tände inte jag. Vad ska vi säga till tidningen?
+
+*Hon tar emot spelarens svar. Hon står med handklockan i handen. Då hörs två korta slag och ett långt, långt bortifrån. Klockan i Elsas hand hänger alldeles stilla. Låt spelaren se det innan hon säger något.*
+
+**ELSA**  Jag ringde bara tre slag. Det du hörde efteråt kom någon annanstans ifrån.
+
+*Slagen hörs på riktigt först här. I kapitel 2 får spelaren veta vem som ringde. Har Elsa i stället lånat ut körens nyckel hoppas ögonblicket över.*
+
 ### Trådar som kapitel 1 lämnar öppna
 
 | Tråd | Var i kapitel 1 | Svar |
@@ -141,7 +153,7 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 - **Tyke** säger vid sjön att han lovade Gunnar att hans och faderns namn skulle höras, *så att ingen tar fel på honom*. `tyke-lofte` är omtagen.
 - **Arkitekten** säger att mor kallade honom Uno när han berättar om rösten som sa ”Unaman”.
 - **Nästa morgon** blir lyktans handtag varmt igen efter visslingen från sjön.
-- **Efter rättningen** dyker delmålet *Följ ljuset till stenen* upp. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, lyktan tänds och spelaren kan välja *Lyft lyktan*.
+- **Efter rättningen** dyker delmålet *Bär lyktan till runstenen* upp. Handtaget blir varmare ju närmare stenen man kommer. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, lyktan tänds och spelaren kan välja *Lyft lyktan*.
 - **Faktarutan** *Så var det på riktigt* nämner att legenden kallar mördarnas ledare Gunnar Gröpe, och att inget samband med stenen är känt.
 
 ## Kapitel 2 – Ljuset över sjön

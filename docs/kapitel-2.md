@@ -24,15 +24,14 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 
 ## Byggstatus
 
-[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Akt 1 är byggd efter förra versionen av manuset, se *Ändringar som inte är byggda* nedan. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
+[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Akt 1 följer manuset utom Gröpes besök på vakan, se *Ändringar som inte är byggda* nedan. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
 
-- **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Följ ljuset till stenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
+- **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Bär lyktan till runstenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
 - **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Ylva har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
-- **Röster.** Alla repliker i akt 1 är röstsatta: berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
+- **Röster.** Filmen och huvudreplikerna i akt 1 är röstsatta. Några korta mellanrepliker visas bara som text. Inspelade är berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
 - **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
 - **Akt 2.** Steg 8 är gryningen. `runor` räknar rätt avlästa runor (0–10). Steg 9 börjar när orden är tolkade och Unaman tagit hand om käppen. I `spar` markeras fynd med `kavel`, `ylva`, `bat`, `kniv` och `kalk`. `bevis` är det spår (`ylva` eller `bat`) spelaren har valt att jämföra med budkaveln. Vid steg 10 har Gunnar sett avritningen. Hornet har ljudit och det går att samla återstående spår. Nästa scen bör erbjuda färden till Hov även vid omladdning på steg 10.
 - **Ändringar som inte är byggda.** Manuset har skrivits om efter att akt 1 byggdes:
-  - Inledningsfilmen säger inte längre vilken Gunnar som är god. `k2-berattare-04` och `-05` ska bort, och `-10a` och `-10b` spelas in igen med den nya texten.
   - Gröpe kommer till vakan i 1.4. Han behöver en egen modell, valet sparas i ett nytt fält `vaka` och sex nya repliker ska spelas in.
   - I spåret Silverkalken i 2.2 berättar Unaman om Gröpes besök. Nu har spelaren sett besöket själv, så samtalet vid kyrkan ska ändras.
 
@@ -85,8 +84,8 @@ Reglerna gäller i hela serien och förklaras aldrig rakt ut. Spelaren upptäcke
 Kapitlet låses upp när kapitel 1 är slutfört (`S.st===8`).
 
 1. Morgonen efter rättningen hörs Gunnars vissling från sjön och lyktans handtag blir varmt i spelarens hand.
-2. Vaktmästaren nämner att mördarnas ledare i Sigfridslegenden också hette Gunnar, Gunnar Gröpe.
-3. I skymningen dyker ett nytt delmål upp: *Följ ljuset till stenen*. Vid Sm 10 ringer det i tornet, två korta slag och ett långt, fast kläppen fortfarande ligger på verkstan. Har spelaren lovat Elsa tystnad eller låtit klassen läsa hörs hon på avstånd: ”Det där var inte jag.”
+2. Vaktmästaren nämner att mördarnas ledare i Sigfridslegenden också hette Gunnar, Gunnar Gröpe. Har spelaren inte pratat med honom står det i uppdraget att han grubblar på något.
+3. Ett nytt delmål dyker upp: *Bär lyktan till runstenen*. Handtaget blir varmare ju närmare stenen spelaren kommer. Vid Sm 10 faller skymningen. Där ringer det i tornet, två korta slag och ett långt, fast kläppen fortfarande ligger på verkstan. Har spelaren lovat Elsa tystnad eller låtit klassen läsa hörs hon på avstånd: ”Det där var inte jag.”
 4. Lyktan tänds av sig själv. Spelaren väljer *Lyft lyktan*. Inledningsfilmen börjar.
 
 ## Inledningsfilm (ca 95 sekunder)
@@ -149,7 +148,7 @@ Arkitekten från 1959, **Uno Lind**, hörs bara som sjuåring i ett tidsskimmer.
 
 ### 1.1 Vassen
 
-Spelaren vaknar i vassen. Solen har just gått ner. Lyktan brinner. Ute i dimman visslar någon fyra toner, samma toner som från sjön morgonen innan. En båt med randigt segel glider fram.
+Spelaren vaknar i vassen. Solen har just gått ner. Lyktan brinner. Ute i dimman visslar någon fyra toner, samma toner som från sjön morgonen innan. En båt med randigt segel skymtar i dimkanten och stannar där. Spelaren lyfter lyktan. Visslingen svarar, och båten glider fram.
 
 > **GUNNAR** *[amused]* Du står i vassen som en häger. Ska du över, eller ska du bara bli blöt?
 
@@ -178,7 +177,7 @@ Gunnar fäller in årorna vid bryggan. Han går i land först. Spelaren tar öve
 
 ### 1.2 Två lyktor
 
-Vid träkyrkan står bröderna i dörren. I takbjälken hänger en lykta som är exakt likadan som spelarens. När spelaren kliver in fladdrar båda lågorna samtidigt.
+Bröderna står vid träkyrkans port. I takbjälken där inne hänger en lykta som är exakt likadan som spelarens. Spelaren lyfter sin. Båda lågorna flammar upp samtidigt, och fyra toner hörs från taket. Vinaman ser det först. Ingen säger något förrän spelaren går fram till dem.
 
 > **UNAMAN** *[stern]* Sigfrid gav oss den där lyktan att vårda när han red till kungen. Den hänger där inne. Ändå står du här med den i handen.
 >
@@ -218,8 +217,12 @@ Vid dörren hänger en liten bronsklocka som Sigfrid tog med från England.
 > **UNAMAN** Två korta och ett långt. Det betyder *kom*. Till mässan, till maten eller när det brinner. Vinaman ringer. Han har de snabbaste händerna.
 >
 > **VINAMAN** *[proudly]* Och de bästa öronen.
+>
+> **VINAMAN** Försök du! Dra kort två gånger. Sedan länge.
 
-> **LYKTBÄRAREN** *(tanke)* *[thoughtfully]* Två korta och ett långt. Samma signal som Elsa använder i skolan.
+**Spelmoment – Klockan.** Spelaren ringer signalen själv. Den sista tonen får klinga ut över sjön innan någon säger något.
+
+> **LYKTBÄRAREN** *(tanke)* *[thoughtfully]* Samma slag som i tornet. Innan allt började.
 
 Har spelaren hört Elsa säga att hon bara ringde tre slag kommer en tanke till:
 
@@ -267,10 +270,19 @@ Tyke sitter på en stock vid båtlänningen. Kniven vilar över knäna. När spe
 Om spelaren mötte Tyke vid stenen i kapitel 1:
 
 > **TYKE** Varför ser du på mig så? Som om du kände mig.
->
-> Svarsval: **Jag har mött dig förut.**
->
-> **TYKE** Det har du inte. Jag glömmer aldrig ett ansikte. *[pause]* Men jag glömmer ibland vad jag har lovat.
+
+Svarsval:
+
+- **Vad ska du med kniven till?**
+  > **TYKE** *[gruff, dry]* Fisk. *[pause]* Den andra la jag i sjön när jag kom hem.
+- **Jag har mött dig förut.** *(om de har mötts)*
+  > **TYKE** Det har du inte. Jag glömmer aldrig ett ansikte. *[pause]* Men jag glömmer ibland vad jag har lovat.
+  >
+  > **LYKTBÄRAREN** *(tanke)* *[softly]* Vid stenen var han gammal. Och han hade inte glömt.
+- **Vem är du?** *(annars)*
+  > **TYKE** Tyke. Gunnars fosterbror. Det räcker att du vet det.
+
+Frågan om kniven avslutar inte samtalet. Det är samma kniv som spelaren får låna i 4.4.
 
 Efter Tykes sista ord glider kameran ut över sjön. Molnen mörknar och månen speglas i vattnet. När kameran återvänder ser lyktbäraren en ensam man vid strandkanten.
 
@@ -293,7 +305,13 @@ Svarsval:
 - **Det är ingenting.**
   > **UNAMAN** Du ljuger dåligt. Det är en god egenskap hos en vän.
 
-Båda vägarna leder till samma insikt. Unaman väljer att stanna, och spelaren förstår att det är just den natt sägnen talar om, eller natten därpå.
+> **LYKTBÄRAREN** *(tanke)* *[whispering, astonished]* Den rösten… Det är arkitekten. Sju år gammal.
+
+Unaman ser mot skogen bakom kyrkan. Där går stigen norrut.
+
+> **UNAMAN** *[calm, thoughtful]* Vi skulle kunna vara långt inne i skogen före gryningen. *[pause]* *[quietly]* Men vem tänder ljuset då?
+
+> **LYKTBÄRAREN** *(tanke)* *[uneasy, quietly]* I sägnen kommer Sigfrid hem för sent.
 
 ## Akt 2 – Vilken Gunnar?
 
@@ -305,13 +323,19 @@ På morgonen sitter en runkäpp fastkilad i kyrkdörren. Ylva hittar den. Spelar
 
 > **YLVA** *[worried]* Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …
 
-Spelaren ritar av orden och kroken på baksidan av runradskortet. Unaman tar med originalet till tinget. Ylva springer före till båtlänningen. Där berättar hon om metspöet som Gunnar försökte rista hennes namn på.
+Spelaren ritar av orden och kroken på baksidan av runradskortet. Unaman tar med originalet till tinget. Ylva springer före till båtlänningen. Där visar hon sitt metspö.
+
+> **YLVA** Jag bad Gunnar rista mitt namn på det en gång. Han fick börja om tre gånger.
+>
+> **YLVA** Till slut ritade han en liten fisk. ”Där står det Ylva”, sa han.
 
 **Spelmoment – Runpinnen.** Samma pussel som i kapitel 1: ᚴ står för både k och g, och dubbla bokstäver skrivs en gång. Den som spelat kapitel 1 känner igen ordet direkt.
 
 ### 2.2 Utredningen
 
 Uppdraget *Vilken Gunnar?* fungerar som *Vem ringde?* i kapitel 1. Spelaren samlar spår i dagboken och jämför två som hör ihop.
+
+**Hornet.** Dagen mäts i tre hornstötar från Hov. Den första kommer när spelaren har visat Gunnar sina spår. Den andra kommer efter Gröpes gård. Då går folk redan förbi på stigen med sina gåvor. Vid den tredje börjar tinget. Spår som spelaren inte har hunnit granska kan inte läggas fram där. Budkaveln och ett spår som friar Gunnar finns alltid innan det första hornet, så ingen kan fastna.
 
 | Spår | Var | Vad det visar |
 |---|---|---|
@@ -324,7 +348,7 @@ Uppdraget *Vilken Gunnar?* fungerar som *Vem ringde?* i kapitel 1. Spelaren saml
 | **Tykes kniv** | Båtlänningen | Blod på bladet. Ett villospår: det är fiskblod. |
 | **Grims förbud** | Hov | Grim förbjuder Gunnar att döpas. Ett villospår: han vill inte ha blod. |
 
-Inför tinget kan spelaren försvara **Gunnar, Grims son** med budkaveln och Ylvas ord eller budkaveln och båtens märke. Gunnar ser kroken på avritningen och känner igen den från en dörr. Ett horn ljuder från Hov. Här slutar den spelbara delen.
+Inför tinget kan spelaren försvara **Gunnar, Grims son** med budkaveln och Ylvas ord eller budkaveln och båtens märke. Gunnar ser kroken på avritningen och känner igen den från en dörr. Det första hornet ljuder från Hov. Här slutar den spelbara delen.
 
 Kroken över Gröpes dörr och skulden ger skäl till misstanke. Ett gårdsmärke kan kopieras och skulder är inget bevis för ett överfall. För att peka ut Gröpe vid kungens ting krävs även uppgifter från natten i akt 3, oavsett vald väg.
 
@@ -350,10 +374,18 @@ Kroken över Gröpes dörr och skulden ger skäl till misstanke. Ett gårdsmärk
 >
 > **GRÖPE** Prästerna har ett kärl av silver som är värt en gård. Och de dricker vin ur det. Säg mig, vem är tjuven här?
 
-**Sidouppdrag – Vinamans frågor.** Vinaman vill veta tre saker om framtiden. Svaren förändrar inte handlingen, men hans sista replik i akt 3 beror på dem.
+**Sidouppdrag – Vinamans frågor.** Vinaman vill veta tre saker om framtiden. Svaren förändrar inte handlingen, men hans sista replik i 2.4 beror på dem.
 
 > **VINAMAN** Finns det fortfarande svalor?
 >
+> Svarsval: **De bor i tornen.**
+
+> **VINAMAN** Är det någon som ringer i klockan?
+>
+> Svarsval: **En lärarinna. Två korta och ett långt.**
+>
+> **VINAMAN** *[quietly, pleased]* Då är det någon som lyssnar.
+
 > **VINAMAN** Kommer folk ihåg oss?
 >
 > Svarsval: **Ni finns i stiftets vapen.**
@@ -400,7 +432,26 @@ Gunnar stannar i dörren och ser på sin far. Med fel par går han utan att se s
 
 ### 2.4 Namnen i lågan
 
-Sent på kvällen i träkyrkan. Barnen sover på bänkarna inför gryningssången. Spelaren berättar vad lyktan visade, eller så har Unaman redan förstått.
+Sent på kvällen i träkyrkan. Barnen sover på bänkarna inför gryningssången. Vinaman har slutat fråga om framtiden. Han ser på spelaren, länge.
+
+> **VINAMAN** Du skrattar inte längre när jag gör det.
+
+Svarsval:
+
+- **Berätta om karet.**
+  > **SUNAMAN** Hur många ljus?
+  >
+  > **LYKTBÄRAREN** Tre.
+- **Ni måste härifrån.**
+  > **SUNAMAN** Alla tre?
+  >
+  > Spelaren svarar inte.
+
+Sunaman ser på sina bröder. För en gångs skull skämtar han inte.
+
+> **UNAMAN** Jag såg det också. Vid sjön, förra natten. Ni hinner undan om ni går nu.
+
+Vinaman reser sig först. Sedan Sunaman. Han går fram till lyktan i takbjälken och putsar veken, som varje kväll.
 
 > **SUNAMAN** *[laughs softly]* Fly? Vart då? Sigfrid sa: håll ljuset tänt. Han sa inte: håll det tänt om det är lugnt.
 >
@@ -418,9 +469,11 @@ Innan spelaren väljer håller bröderna sina händer runt spelarens lykta, en i
 >
 > **VINAMAN** *[trying to sound brave]* Vinaman. Och säg det rätt.
 
-Lågan flammar upp. Namnen ekar, tre gånger, som de blå lågorna vid kyrkan i kapitel 1.
+Fick Vinaman veta att bröderna finns i stiftets vapen säger han i stället:
 
-> **LYKTBÄRAREN** *(tanke)* *[whispering]* Det var deras röster. Vid kyrkan, 1959.
+> **VINAMAN** *[trying to sound brave]* Vinaman. Han som är snyggast.
+
+Lågan flammar upp och blir blå. Namnen ekar tre gånger, med samma klang som lågorna vid kyrkan i kapitel 1. Ingen förklarar det. Den som följde lågorna 1959 hör vems röster det var.
 
 ### 2.5 Valet
 
@@ -453,7 +506,7 @@ Uppe på en ås hör de klockan bakom sig, över skogen. Två korta och ett lån
 
 > **TYKE** *[very quietly]* Det är pojken. Han ringer efter hjälp.
 
-> **LYKTBÄRAREN** *(tanke)* *[shaken]* Samma slag som i tornet. Det var det här vi hörde efter Elsas tre.
+> **LYKTBÄRAREN** *(tanke)* *[shaken]* Tre slag var Elsas. Det här är resten.
 
 Svarsval:
 
@@ -487,12 +540,19 @@ Midsommarvakan. Barnen sover. Genom tidsskimret syns facklor i skogsbrynet innan
 Ute på vattnet börjar klockan ringa bakom dem. Två korta och ett långt, om och om igen. Gunnar lägger ner årorna.
 
 > **GUNNAR** *[quiet, decided]* Ta årorna. Ro dem till Tiutursby. Jag måste tillbaka.
->
-> **LYKTBÄRAREN** Gunnar, nej!
->
-> **GUNNAR** Det är min kyrka också nu. Säg till Ylva att jag kommer.
 
-Han glider ner i vattnet och simmar mot stranden. Klockan tystnar. Ylva ser det. Hon säger ingenting förrän de når land.
+Svarsval:
+
+- **Stanna. De behöver dig här.**
+  > **GUNNAR** Du kan signalen. Vad betyder den?
+  >
+  > Spelaren vet svaret. *Kom.*
+- **Jag ror dem.**
+  > **GUNNAR** *[softly]* Jag visste väl att du inte bara kunde stå i vassen.
+
+> **GUNNAR** *[quiet, decided]* Det är min kyrka också nu. Sjung tills jag kommer, Ylva.
+
+Han glider ner i vattnet och simmar mot stranden. Spelaren tar årorna. Tills dess driver ekan tillbaka mot facklorna. Ylva sjunger, och årtagen följer hennes takt. Sedan tystnar klockan. Hon fortsätter ensam, ton för ton, ända in till land.
 
 > **YLVA** *[trembling]* De ropade ”Gunnar, hit!” Men det var inte till min bror. Det var till honom med kroken.
 
@@ -556,7 +616,7 @@ I skymningen ser Sigfrid något.
 
 Håller spelaren upp lyktan syns ställningen från 1959 som ett skimmer. Ljuset är lyktan i tornet, 28 meter upp. Samma ljus som arkitekten såg innan han hörde ”Fel namn”.
 
-> **LYKTBÄRAREN** *(tanke)* *[awed, whispering]* Det är lyktan i tornet. Från min tid.
+> **LYKTBÄRAREN** *[quietly]* Det är inget träd.
 
 Ute på sjön visslar någon. Fyra toner, svaga.
 
@@ -736,6 +796,7 @@ Samma ord som står på avritningens baksida i kapitel 1. Kapitlet slutar med ti
 | Sjunga igen eller ställa sig framför altaret | 1.4 | Gröpes replik på tinget i 2.3 och om Ylva tar första tonen på sjön i väg B |
 | Visa karet eller ljuga för Unaman | 1.6 | Unamans repliker i 2.4 |
 | Vinamans tre frågor | 2.2 | Vinamans sista replik i 2.4 |
+| Vilka spår som hinner granskas | 2.2 | Vad som kan läggas fram på midsommartinget |
 | Bevispar på midsommartinget | 2.3 | Om Grim behåller budkaveln eller bränner den, Grims ord till Gunnar, Grim i 4.1 och början av kungens ting |
 | **Väg A eller B** | 2.5 | Vilka bevis spelaren har, Kåres och Ylvas roller, vem som ger Ylva klockan |
 | Vända eller rida vidare | Väg A | Om dimrodden börjar med en riktning, och om ryktet eller sanningen når Sigfrid först |
@@ -801,6 +862,9 @@ Samma format som i [kyrkbacken.md](kyrkbacken.md). Ljudtaggarna är skrivna för
 | ylva-grope | Ylva | [whispering] Han heter också Gunnar. Men alla säger Gröpe. Fast aldrig när han hör det. |
 | tyke-england | Tyke | [gruff, low] Jag har varit i England. Där brann deras kyrkor lika bra som våra hov. |
 | uno-mor | Uno, 7 år | [small, uncertain, distant] Mor? Är det du som ropar på mig? |
+| tyke-fisk | Tyke | [gruff, dry] Fisk. [pause] [low] Den andra la jag i sjön när jag kom hem. |
+| unaman-stanna | Unaman | [calm, thoughtful] Vi skulle kunna vara långt inne i skogen före gryningen. [pause] [quietly] Men vem tänder ljuset då? |
+| hjalp-sent | Lyktbäraren | [uneasy, quietly] I sägnen kommer Sigfrid hem för sent. |
 | unaman-uno | Unaman | [gently] Nej, lille vän. Men säg mitt namn, så finns det någon som minns det. Unaman. |
 | ylva-budkavle | Ylva | [worried] Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg … |
 | grim-sten | Grim | [stunned, then quietly] Mitt namn? … Så jag står där också. |
@@ -810,11 +874,13 @@ Samma format som i [kyrkbacken.md](kyrkbacken.md). Ljudtaggarna är skrivna för
 | sunaman-fly | Sunaman | [laughs softly] Fly? Vart då? Sigfrid sa: håll ljuset tänt. Han sa inte: håll det tänt om det är lugnt. |
 | unaman-namn | Unaman | [quietly, resolute] Om ingen annan minns oss, så minns ljuset. Unaman. |
 | sunaman-namn | Sunaman | [softly, almost singing] Sunaman. |
+| unaman-sag | Unaman | [quietly, ashamed] Jag såg det också. Vid sjön, förra natten. Ni hinner undan om ni går nu. |
 | vinaman-namn | Vinaman | [trying to sound brave] Vinaman. Och säg det rätt. |
+| vinaman-vapen | Vinaman | [trying to sound brave] Vinaman. Han som är snyggast. |
 | tyke-pojken | Tyke | [very quietly] Det är pojken. Han ringer efter hjälp. |
 | tyke-vander | Tyke | [tense] Då vänder vi. Men vi kommer inte fram i tid, och det vet du. |
 | tyke-hamta | Tyke | Pojken ringer för att någon ska komma. Vi hämtar den som kan. |
-| gunnar-tillbaka | Gunnar | [quiet, decided] Det är min kyrka också nu. Säg till Ylva att jag kommer. |
+| gunnar-tillbaka | Gunnar | [quiet, decided] Det är min kyrka också nu. Sjung tills jag kommer, Ylva. |
 | sigfrid-lykta | Sigfrid | [old, gentle] Det där är min lykta. Den har brunnit länge, ser jag. Längre än jag kommer att leva. |
 | sigfrid-aska | Sigfrid | [broken, quiet] Jag lämnade dem ett ljus. Jag borde ha lämnat dem fler. |
 | grim-vilken | Grim | [hard, tired] Vilken Gunnar? |
@@ -852,7 +918,7 @@ Till ElevenLabs röstdesign, med svenska som språk.
 
 ### Inspelat för akt 1
 
-18 repliker med `eleven_v4` i flödet `SMsiVuuC3tlOvzPfUEGX`. Två tagningar per replik kostade totalt 1 172 krediter. Berättaren har samma röst som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`), Tyke spelas av Bertil (`1YQIr4lPAfxMwOCTwqAb`) och lyktbärarens tankar av Filip (`ISDDl0xPNLMD73L5PQj4`). Berättarens sista rad är delad i `k2-berattare-10a` och `k2-berattare-10b`, eftersom filmen visar dem i olika bilder.
+19 repliker med `eleven_v4` i flödet `SMsiVuuC3tlOvzPfUEGX`. Första omgången kostade 1 172 krediter för två tagningar per replik. När manuset polerades från början togs fyra av dem om och fyra nya repliker till akt 1 kom till. Berättaren har samma röst som i kapitel 1 (`fiBRSxpuB9VRZSuD2Mna`), Tyke spelas av Bertil (`1YQIr4lPAfxMwOCTwqAb`) och lyktbärarens tankar av Filip (`ISDDl0xPNLMD73L5PQj4`). Berättarens sista rad är delad i `k2-berattare-10a` och `k2-berattare-10b`, eftersom filmen visar dem i olika bilder.
 
 Tagningarna transkriberades automatiskt. Där de skilde sig åt valdes den som följde manus bäst. De valda tagningarna har jämnats till omkring −23 LUFS med ren förstärkning och kodats som mono-MP3 i 112 kbit/s, samma format som replikerna i kapitel 1. `tyke-ansikte` begränsades av toppnivån och ligger på −24,8 LUFS. Inledningsfilmen väntar in varje berättarklipp innan nästa rad börjar.
 
@@ -861,25 +927,26 @@ Tagningarna transkriberades automatiskt. Där de skilde sig åt valdes den som f
 | k2-berattare-01 | `294ETWMwccbAzHktYLpG` |
 | k2-berattare-02 | `dyudBhOSh252udirHku0` |
 | k2-berattare-03 | `kEG0ER5SGMh8qPbV0iol` |
-| k2-berattare-04 | `esTOiIjEU1hRsKbHiUlh` |
-| k2-berattare-05 | `Rq25ok8Pz4bDTILl5mO1` |
 | k2-berattare-06 | `9lVbDPC31jPSrD1lPQEc` |
 | k2-berattare-07 | `pGXi0OWkQh2bjXdU64fd` |
 | k2-berattare-08 | `6gH4mv2fd991b2wYjyOf` |
 | k2-berattare-09 | `mS5bDeSvJ5twwNpBAgqE` |
-| k2-berattare-10a | `gIV80RoV7YhO8tnrkcXZ` |
-| k2-berattare-10b | `mfWffO1HLE3FlDtXPvo8` |
+| k2-berattare-10a | `cMjX8VJ96DJfpMzrBx2a`, omtagen |
+| k2-berattare-10b | `xeQsgZ6uCjLe9ZbmHtIe`, omtagen |
 | tyke-england | `CkRdNCTWHzOVHku7ygtf` |
 | tyke-kande | `Vdi6lYTIOnLM2cN03kDu` |
 | tyke-ansikte | `pQoxDwyEiP9Imzx4Q0k6` |
 | hjalp-gunnar | `mRIuNBhatvrVVaGfjr8R` |
-| hjalp-signal | `LKrxcPbJ4VA9lWymO4p3` |
+| hjalp-signal | `H7Gg4keZyH9Lz5QqKksj`, omtagen |
 | hjalp-elsa | `0WXEMuAOYV1ZY0e1CWcY` |
-| hjalp-uno | `mKyx0SPo7GjhK2KB3cU1` |
+| hjalp-uno | `48l38WeBgLEhdUy7TZLR`, omtagen |
+| hjalp-gammal | `3vlFsASdNTFDA5O9Oacq` |
+| hjalp-sent | `IshEV0XusNIyheLfnMXo` |
+| tyke-fisk | `82tuVn8HCsOr3vllmhJd` |
 
 #### Gunnar, bröderna, Ylva och Uno
 
-27 repliker till, i samma flöde och med samma format. Två tagningar per replik kostade 2 300 krediter.
+28 repliker till, i samma flöde och med samma format. Två tagningar per replik kostade 2 300 krediter för de första 27.
 
 Gunnar, Unaman och Sunaman har egna röster gjorda med röstdesign. Tre förslag togs fram per roll och mättes med Praat: grundton, hur mycket tonhöjden varierar och hur hes rösten är. Gunnar fick det hesaste och mest levande förslaget, Unaman det mörkaste och lugnaste och Sunaman det med mest melodi i rösten.
 
@@ -916,6 +983,7 @@ Utöver manusets regianvisningar fick sex repliker en egen ton: viskande i `unam
 | unaman-hordu | `g9pg5v5piIdx1ea6yD5M` |
 | unaman-davetjag | `ACVamO5yBzVmpMP2IlyX` |
 | unaman-ljuger | `WXiljGsADAWPRn3BcV5d` |
+| unaman-stanna | `7KosH14kHh8Wnc5jhPjw` |
 | sunaman-psalm | `yKiluE33BzD67YA79CkH` |
 | sunaman-toner | `ZqXdOvLz7nbsD9xiFwPf` |
 | sunaman-sjung | `DgJjYFzp5yAo7bCHf4m0`, omtagen när flickan fick namnet Ylva |

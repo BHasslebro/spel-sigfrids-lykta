@@ -41,7 +41,7 @@ const Inquiry=(()=>{
     return why+(c.choice==='class'?'Hennes klass ska få läsa den rättade skylten först.':'Jag lovade att hålla hennes namn utanför tidningen.');
   }
 
-  function create({state,save,ui,release,stop,scene,player,items,verbs,figure,texture,renderer,canvas,resize,notice,say}){
+  function create({state,save,ui,release,stop,scene,player,items,verbs,figure,texture,renderer,canvas,resize,notice,say,chime}){
     const $=id=>document.getElementById(id);
     const data=()=>state().inquiry||{};
     const write=patch=>{
@@ -312,7 +312,10 @@ const Inquiry=(()=>{
         'Då tar jag med mina elever hit efter rasten. De ska få se vad deras fråga ledde till.':
         'Tack. Jag vill gärna lägga några blommor vid skylten i lugn och ro.'):
         spoken(choice==='class'?'elsa-klass':'elsa-tyst','',bell);
-      say('Elsa Lind',[reply,help?spoken('elsa-koren','',keys):spoken('elsa-slag')]);
+      if(help)return say('Elsa Lind',[reply,spoken('elsa-koren','',keys)]);
+      // Slagen hörs innan Elsa säger att de inte är hennes.
+      say('Elsa Lind',[reply,'<i>Långt borta slår en klocka. Två korta slag och ett långt. Elsas handklocka hänger alldeles stilla.</i>',
+        spoken('elsa-slag')],null,i=>{if(i===1)chime()});
     }
     function speak(){
       const c=data();

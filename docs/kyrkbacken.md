@@ -192,7 +192,7 @@ Vid första mötet med Uno är originalet `arch-namn.mp3` delat i pausen vid 8,9
 | elsa-rytm | `BstQInk6luZTKi6R2dDx` |
 | elsa-elev | `3LYjkharSHHDcm3hLzxZ` |
 | elsa-spik | `Cmlnoa0Eti7MByY7xvAB` |
-| elsa-ljus | `yhOyIVriE5KqIjo3oNOz` |
+| elsa-ljus | `03AXPUr3tUZWqDNwEy47`, omtagen med ny text |
 | arch-efter | `yPB7CNrJmIi3dLdEbwWh` |
 | arch-gunnar | `sW9ZjWVT1o9YHYnkmraz` |
 | arch-rad | `2wY0KMlOgBbJQZwo67VM` |

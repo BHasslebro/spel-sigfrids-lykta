@@ -639,7 +639,7 @@ function inspectTrace(id,title,object,offset,lines){
 function shoreYlva(){
   talk([
     ['ylva','Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger.'],
-    ['ylva','Till slut ritade han en liten fisk. Han kan ju inte rista en enda runa.'],
+    ['ylva','Till slut ritade han en liten fisk. ”Där står det Ylva”, sa han.'],
     ['ylva','Titta på hans eget märke. Det sitter längst fram på båten.']
   ],[[K.spar.ylva?'Tillbaka':'Anteckna',()=>note('ylva','Ylvas ord')]]);
 }
@@ -911,7 +911,7 @@ function signal(){
     K.klocka=true;save();
     talk([
       ['vinaman','Inte illa för en främling!'],
-      ['tanke',L('hjalp-signal','Två korta och ett långt. Samma signal som Elsa använder i skolan.')],
+      ['tanke',L('hjalp-signal','Samma slag som i tornet. Innan allt började.')],
       ...(elsa?[['tanke',L('hjalp-elsa','Elsa ringde tre slag. Men någon fortsatte att ringa.')]]:[]),
       ['unaman','Nu kommer barnen. Sunaman ska lära dem en psalm till midsommarvakan.']
     ],[['Fortsätt',()=>startStep(4)]]);
@@ -963,7 +963,7 @@ function sunaman(){
       ['scen','Barnen sjunger. Ylva sjunger falskt och högst.'],
       ['sunaman',L('sunaman-sjung','Sjung inte vackert, Ylva. Sjung så att Gud hör dig. Han sitter långt bak.')],
       ['ylva','Fiskarna hör oss också. Gunnar säger det.'],
-      ['tanke','Fyra toner. Samma som Gunnar visslade från sjön 1959.']
+      ['tanke','De fyra tonerna. De hördes från sjön, morgonen när skylten var klar.']
     ],[['Fortsätt',()=>startStep(5)]]);
   });
 }
@@ -1023,16 +1023,25 @@ function tykeLater(){talk([['tyke','Jag slipar. Du tittar. Gå och titta på nå
 // 1.5 Tyke
 function meetTyke(){
   const met=!!S.reply;
+  let asked=false;
+  const hub=()=>{
+    const knife=['Vad ska du med kniven till?',()=>{
+      asked=true;
+      talk([['du','Vad ska du med kniven till?'],['tyke',L('tyke-fisk','Fisk. Den andra la jag i sjön när jag kom hem.')]],hub());
+    }];
+    return (asked?[]:[knife]).concat(farewell);
+  };
+  const farewell=met?[['Jag har mött dig förut.',()=>talk([
+      ['du','Jag har mött dig förut.'],
+      ['tyke',L('tyke-ansikte','Det har du inte. Jag glömmer aldrig ett ansikte. Men jag glömmer ibland vad jag har lovat.')],
+      ['tanke',L('hjalp-gammal','Vid stenen var han gammal. Och han hade inte glömt.')]
+    ],[['Fortsätt',nightFalls]])]]:
+    [['Vem är du?',()=>talk([['du','Vem är du?'],['tyke','Tyke. Gunnars fosterbror. Det räcker att du vet det.']],[['Fortsätt',nightFalls]])]];
   talk([
     ['scen','Ett ärr går tvärs över handen som håller kniven.'],
     ['tyke',L('tyke-england','Gunnar har fått för sig att deras gud lyssnar bättre än våra. Jag har varit i England. Där brann deras kyrkor lika bra som våra hov.')],
     ...(met?[['tyke',L('tyke-kande','Varför ser du på mig så? Som om du kände mig.')]]:[])
-  ],met?[['Jag har mött dig förut.',()=>talk([
-      ['du','Jag har mött dig förut.'],
-      ['tyke',L('tyke-ansikte','Det har du inte. Jag glömmer aldrig ett ansikte. Men jag glömmer ibland vad jag har lovat.')],
-      ['tanke','Vid stenen var han gammal. Här har han ännu inte lovat Gunnar något.']
-    ],[['Fortsätt',nightFalls]])]]:
-    [['Vem är du?',()=>talk([['du','Vem är du?'],['tyke','Tyke. Gunnars fosterbror. Det räcker att du vet det.']],[['Fortsätt',nightFalls]])]]);
+  ],hub());
 }
 function nightFalls(){
   passage.start('dusk');
@@ -1077,10 +1086,11 @@ function vision(answer){
   const lines=answer==='ja'?[
     ['scen','Unaman ser karet. Han är tyst länge.'],
     ['unaman',L('unaman-davetjag','Då vet jag. Säg inget till mina bröder. Inte än.')]
-  ]:[['unaman',L('unaman-ljuger','Du ljuger dåligt. Det är en god egenskap hos en vän.')],['scen','Han ser ut över vattnet ändå. Han har redan förstått.']];
+  ]:[['unaman',L('unaman-ljuger','Du ljuger dåligt. Det är en god egenskap hos en vän.')],['scen','Han ser ut över vattnet, där karet nyss flöt.']];
   talk(lines.concat([
-    ['tanke',L('hjalp-uno','Det var Unamans röst arkitekten hörde. Uno Lind, sju år gammal.')],
-    ['tanke','Unaman tänker stanna. Det här är natten sägnen talar om, eller natten därpå.']
+    ['tanke',L('hjalp-uno','Den rösten … Det är arkitekten. Sju år gammal.')],
+    ['unaman',L('unaman-stanna','Vi skulle kunna vara långt inne i skogen före gryningen. Men vem tänder ljuset då?')],
+    ['tanke',L('hjalp-sent','I sägnen kommer Sigfrid hem för sent.')]
   ]),[['Fortsätt',()=>{ghostWant=0;$('shimmer').hidden=true;tubFade=true;cam.shot=null;startStep(7);
     $('endText').textContent=entry();
     setTimeout(()=>{
@@ -1090,7 +1100,7 @@ function vision(answer){
 let tubT=-1,tubFade=false;
 function slab(){
   talk([['scen',K.steg>=6?'Stenen är kall av daggen. Ingen har ristat i den än.':'En slät, grå sten ligger i gräset vid stranden. Ingen har ristat i den än.'],
-    ...(S.painted?[['tanke','Samma form som Sm 10. Men utan en enda runa.']]:[])]);
+    ...(S.painted?[['tanke','Jag har målat den här stenen.']]:[])]);
 }
 
 // ---------- uppdrag, etiketter och dagbok ----------
@@ -1158,8 +1168,8 @@ const film=(()=>{
       {d:4.5,from:[-28,1,22],to:[-27,1,24],look:[-7,1,55],card:'<div><em>Värend</em><small>Midsommar, omkring år 1008</small></div>'},
       {d:11,from:[-40,30,-60],to:[-30,34,-90],look:[-10,26,-260],night:.2,line:N('k2-berattare-06','I Västergötland döper en engelsk biskop en kung.'),line2:N('k2-berattare-07','Han heter Sigfrid. Hemma i Värend har han lämnat sina tre systersöner.')},
       {d:9,from:[door.x-7,door.y+1.8,door.z+5],to:[door.x-4.5,door.y+1.6,door.z+2.6],look:[door.x+.5,door.y+1.5,door.z],brothers:true,night:.1,line:N('k2-berattare-08','Unaman. Sunaman. Vinaman.'),line2:N('k2-berattare-09','Och en lykta som aldrig får slockna.')},
-      {d:9,from:[30,6,8],to:[22,4,2],look:[40,3,-26],torches:true,night:.5,line:'Sägnen minns en Gunnar.'},
-      {d:6,from:[SP.slab.x+3,SP.slab.y+1.4,SP.slab.z+3],to:[SP.slab.x+1.6,SP.slab.y+.9,SP.slab.z+1.8],look:[SP.slab.x,SP.slab.y,SP.slab.z],night:.3,line:'Stenen minns en Gunnar. Var det samma man?'},
+      {d:9,from:[30,6,8],to:[22,4,2],look:[40,3,-26],torches:true,night:.5,line:N('k2-berattare-10a','Sägnen minns en Gunnar.')},
+      {d:6,from:[SP.slab.x+3,SP.slab.y+1.4,SP.slab.z+3],to:[SP.slab.x+1.6,SP.slab.y+.9,SP.slab.z+1.8],look:[SP.slab.x,SP.slab.y,SP.slab.z],night:.3,line:N('k2-berattare-10b','Stenen minns en Gunnar. Var det samma man?')},
       {d:7,from:[-23,.6,21],to:[-24.5,1.3,19.4],look:[-25,1,17.6],night:0,card:'<div><h1>Ljuset över sjön</h1><small>Kapitel 2</small></div>',cardAt:1.5}
     ];
   }
