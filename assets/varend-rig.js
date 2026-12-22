@@ -178,6 +178,7 @@ const Rig=(()=>{
     function update(dt,t){
       const sp=state.speed;
       phase+=dt*(sp>.05?Math.min(sp,6)*2.15+1.2:0);
+      state.foot=Math.floor(phase/Math.PI+.5);// ökar med ett vid varje isättning
       blend+=((sp>.1?1:0)-blend)*Math.min(1,dt*6);
       sit+=(((state.pose==='sit'||state.pose==='row')?1:0)-sit)*Math.min(1,dt*4);
       kneel+=((state.pose==='kneel'?1:0)-kneel)*Math.min(1,dt*3);

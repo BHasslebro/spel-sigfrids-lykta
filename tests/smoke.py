@@ -307,7 +307,7 @@ def investigation(page, url):
             assert page.evaluate("!g.IT.ledger && !g.IT.bell.obj.visible && !g.IT.bell.show()")
             assert "Handklocka" in page.text_content("#inv")
             assert "Vaktmästaren" in page.inner_text("#who")
-            page.get_by_text("Får jag se lånekortet?", exact=True).tap()
+            page.get_by_text("Vem har lånat K 17?", exact=True).tap()
             assert "anteckningsbok" in page.inner_text("#caseCaption")
         else:
             assert "gräset" in page.inner_text("#caseCaption")
@@ -486,8 +486,15 @@ def investigation(page, url):
     finish_sign(found_keys=True)
     assert page.evaluate("g.S.reply==='whisper' && g.S.st===8")
 
+    # The loan card can only be asked for once the bell or the keeper has mentioned it.
+    page.evaluate("g.S.inquiry={};g.S.st=1;g.S.loan=false;g.ui();g.act('vakt')")
+    assert page.get_by_text("Får jag se lånekortet?", exact=True).count() == 0
+    assert page.get_by_text("Vem har lånat K 17?", exact=True).count() == 0
+    page.evaluate("document.querySelector('#dlg').hidden=true;g.S.st=0;g.act('vakt')")
+    assert "lånekortet" in page.inner_text("#txt") and page.evaluate("g.S.loan")
+
     # Asking for the card first must not advance the keeper's key quest.
-    page.evaluate("g.S.inquiry={};g.S.st=1;g.ui();g.act('vakt')")
+    page.evaluate("document.querySelector('#dlg').hidden=true;g.S.st=1;g.ui();g.act('vakt')")
     page.get_by_text("Får jag se lånekortet?", exact=True).tap()
     page.tap("#flipMark")
     page.tap("#readMark")
@@ -785,6 +792,53 @@ def chapter(page, url):
             && sigfrid1959.IT.stone.obj.children[1].material.map?.image?.width===600;
     }""", polling=100, timeout=10000)
     page.evaluate((ROOT / "tests/chapter.js").read_text())
+
+
+def strollers(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(url + "1959.html")
+    page.wait_for_function("!!window.sigfrid1959?.player.userData.poseModel", polling=100)
+    report = page.evaluate("""() => {
+        const g=sigfrid1959, mother=g.scene.children.find(o=>o.userData.pose);
+        const pram=g.scene.children.find(o=>o.userData.roll);
+        document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+        let time=performance.now();
+        const gap=()=>Math.min(...[-.3,0,.3].map(a=>Math.hypot(
+            g.player.position.x-pram.position.x-Math.sin(pram.rotation.y)*a,
+            g.player.position.z-pram.position.z-Math.cos(pram.rotation.y)*a)),
+            Math.hypot(g.player.position.x-mother.position.x,g.player.position.z-mother.position.z));
+        const tick=n=>{let least=9;for(let i=0;i<n;i++){nextFrame(time+=50);least=Math.min(least,gap())}return least};
+        const out={rolled:pram.children.at(-1).rotation.x};
+        g.player.position.set(-10,0,26);tick(40);
+        out.rolled=pram.children.at(-1).rotation.x-out.rolled;
+        out.walked=mother.position.x+30;
+
+        // Hon väjer för den som står på gången.
+        g.player.position.set(mother.position.x+7,0,15);
+        out.dodge=tick(200);out.passed=mother.position.x-g.player.position.x;
+
+        // Ställ dig tätt framför vagnen: hon väntar, och går vidare när vägen är fri.
+        const s=Math.sin(mother.rotation.y),c=Math.cos(mother.rotation.y),p=mother.position;
+        g.player.position.set(p.x+s*2.3,0,p.z+c*2.3);
+        const from=p.clone();tick(60);out.waited=p.distanceTo(from);
+        g.player.position.set(-10,0,26);tick(60);out.resumed=p.distanceTo(from);
+
+        // Spring rakt mot vagnen från sidan, framifrån och bakifrån.
+        out.through=[[2.6,0],[-1.5,0],[1,1.6],[1,-1.6]].map(([ahead,side])=>{
+            const s=Math.sin(mother.rotation.y),c=Math.cos(mother.rotation.y);
+            g.player.position.set(p.x+s*ahead+c*side,0,p.z+c*ahead-s*side);
+            g.camS.yaw=Math.atan2(g.player.position.x-pram.position.x,g.player.position.z-pram.position.z);
+            g.keys.w=1;const least=tick(30);g.keys.w=0;
+            return least;
+        });
+        return out;
+    }""")
+    print("  ", report)
+    assert report["rolled"] > 3 and report["walked"] > 1.5
+    assert report["dodge"] > .7 and report["passed"] > 1
+    assert report["waited"] < .5 and report["resumed"] > 1.5
+    assert min(report["through"]) > .7, report
 
 
 def churchyard_audio(page, url):
@@ -1784,7 +1838,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, vakan, neighbours, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, strollers, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, vakan, neighbours, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
             touch = test in (shore_resume, rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)

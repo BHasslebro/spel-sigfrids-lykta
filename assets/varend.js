@@ -531,6 +531,11 @@ const Audio=(()=>{
     v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.025,t+.3);v.gain.linearRampToValueAtTime(.02,t+1.8);v.gain.linearRampToValueAtTime(0,t+2.3);
     o.connect(v).connect(master);o.start(t);o.stop(t+2.4);
   }
+  let tread=null;
+  function step(surface,speed,side){
+    if(!Lykta.sound||!ac||ac.state!=='running')return;
+    (tread||(tread=footsteps(ac,master)))(surface,speed,side);
+  }
   function oar(volume=1){
     const a=ctx();if(!a)return;const t=a.currentTime;
     const n=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=n.getChannelData(0);
@@ -566,7 +571,7 @@ const Audio=(()=>{
       osc.start(start);osc.stop(start+1.65);
     }
   }
-  return {ctx,bell,sing,tone,ambience,hush,loon,oar,scrape,horn};
+  return {ctx,bell,sing,tone,ambience,hush,loon,oar,scrape,horn,step};
 })();
 const whistle=new window.Audio('assets/gunnars-vissling.mp3');whistle.preload='auto';
 addEventListener('ljud',()=>{if(!Lykta.sound)whistle.pause()});
@@ -1413,6 +1418,17 @@ function frame(now){
   if(now-lastShadow>=30){lastShadow=now;sun.shadow.needsUpdate=true}
   renderer.render(scene,camera);
 }
+// Trä på bryggan och i kyrkan, blöt sand vid vattnet och gräs uppe på backen.
+let lastFoot=0;
+function footfall(p){
+  const foot=p.state.foot||0;
+  if(foot===lastFoot)return;
+  lastFoot=foot;
+  if(p.state.speed<.3||film.active)return;
+  const {x,z}=p.root.position,plank=vaka.active||world.groundAt(x,z)>world.height(x,z)+.05;
+  const sand=1-THREE.MathUtils.smoothstep(world.height(x,z),.15,.75);
+  Audio.step(plank?{tra:1}:{grus:sand*.55,gras:1-sand*.6},p.state.speed,foot%2?1:-1);
+}
 function updatePlayer(dt){
   const p=player();if(!p)return;
   const pos=p.root.position;
@@ -1477,6 +1493,7 @@ function updatePlayer(dt){
 }
 function posePlayer(p,dt){
   p.update(dt,clock);
+  footfall(p);
   p.root.updateMatrixWorld(true);
   p.handPoint(handP);
   swingLamp(handP,p.root.rotation.y,dt);

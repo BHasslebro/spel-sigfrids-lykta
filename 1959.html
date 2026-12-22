@@ -434,11 +434,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="vendor/GLTFLoader.js"></script>
 <script src="models/modeller1959.js?v=3"></script>
 <script src="models/elsa.js"></script>
-<script src="models/murare.js"></script>
-<script src="models/kyrkbacken.js?v=2"></script>
+<script src="models/murare.js?v=2"></script>
+<script src="models/kyrkbacken.js?v=3"></script>
+<script src="models/mamma.js"></script>
 <script src="models/hero.js"></script>
 <script src="models/tyke.js"></script>
-<script src="assets/mixamo.js?v=5"></script>
+<script src="assets/mixamo.js?v=6"></script>
+<script src="assets/promenad.js"></script>
 <script src="assets/ytor1959.js"></script>
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
@@ -450,7 +452,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/trowel.js"></script>
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=9"></script>
-<script src="assets/kyrkbacken.js"></script>
+<script src="assets/steg.js"></script>
+<script src="assets/kyrkbacken.js?v=2"></script>
 <script src="assets/characters.js?v=8"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
@@ -470,7 +473,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/explore.js"></script>
 <script src="assets/press.js?v=2"></script>
 <script src="assets/repliker.js?v=10"></script>
-<script src="assets/inquiry.js?v=11"></script>
+<script src="assets/inquiry.js?v=12"></script>
 <script src="assets/quests.js?v=5"></script>
 <script src="assets/mystery.js?v=2"></script>
 <script>
@@ -888,18 +891,16 @@ const murare=figure({role:"murare",build:{h:1.01,w:1.14,d:1.08},acc:["keps","for
   balja.add(pail,rim,bruk);scene.add(balja)}
 CIR.push([-7,16.5,.6],[14,-21,.6]);
 // folk som promenerar: en mamma med barnvagn runt kyrkan och en herre på trottoaren
-const pram=new THREE.Group();{const bl=lam("#26344a"),wh=lam("#1b1b1b"),ch=lam("#c9c9c9");const body=new THREE.Mesh(new THREE.BoxGeometry(.55,.45,1),bl);body.position.y=.65;pram.add(body);
-  const hood=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.55,10,1,false,0,Math.PI),bl);hood.rotation.z=Math.PI/2;hood.position.set(0,.85,.3);pram.add(hood);
-  for(const sx of[-.3,.3])for(const sz of[-.35,.35]){const w=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,6,14),wh);w.rotation.y=Math.PI/2;w.position.set(sx,.18,sz);pram.add(w)}
-  const h=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.6,6),ch);h.rotation.z=Math.PI/2;h.position.set(0,1.05,-.75);pram.add(h);pram.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(pram)}
+const pram=createPram(software);scene.add(pram);
 const WALKERS=[
- {f:figure({build:{h:.93,w:.9,d:.92},acc:["kjol","har_knut"],col:{rock:"#7a8fa6",kjol:"#5b6b82",byxor:"#c49a80",slips:"#7a8fa6",har:"#c8a05a",skjorta:"#f1ece0"}}),path:[[-30,15],[40,15],[40,-15],[-30,-15]],i:0,v:1.1,pram:true},
- {f:figure({build:{h:1.03,w:1.06,d:1.15},acc:["hatt","har_kort","slips"],col:{rock:"#5a4f45",slips:"#2c3a52",byxor:"#3f3a35",hatt:"#3a332c"}}),path:[[-90,-44.8],[90,-44.8]],i:0,v:1.3}];
-for(const w of WALKERS){w.f.position.set(w.path[0][0],0,w.path[0][1]);w.t=0}
-function walkers(dt){for(const w of WALKERS){const [tx,tz]=w.path[(w.i+1)%w.path.length],p=w.f.position,dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);
-  if(d<.3){w.i=(w.i+1)%w.path.length;continue}const sp=Math.min(d,w.v*dt);p.x+=dx/d*sp;p.z+=dz/d*sp;let da=Math.atan2(dx,dz)-w.f.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));w.f.rotation.y+=da*Math.min(1,dt*4);
-  w.t+=dt*6.5;swing(w.f,Math.sin(w.t)*.45,w.pram?-.9:-Math.sin(w.t)*.35);if(w.pram&&w.f.userData.arms.length){w.f.userData.arms[0].rotation.x=w.f.userData.arms[1].rotation.x=-.75;w.f.userData.elbows[0].rotation.x=w.f.userData.elbows[1].rotation.x=-.55}
-  if(w.pram){pram.position.set(p.x+Math.sin(w.f.rotation.y)*1.25,0,p.z+Math.cos(w.f.rotation.y)*1.25);pram.rotation.y=w.f.rotation.y}}
+ {f:figure({build:{h:.93,w:.9,d:.92},acc:["kjol","har_knut"],col:{rock:"#7a8fa6",kjol:"#5b6b82",byxor:"#c49a80",slips:"#7a8fa6",har:"#c8a05a",skjorta:"#f1ece0"}}),path:[[-30,15],[40,15],[40,-15],[-30,-15]],inside:1,v:1.1,pram:true},
+ {f:figure({build:{h:1.03,w:1.06,d:1.15},acc:["hatt","har_kort","slips"],col:{rock:"#5a4f45",slips:"#2c3a52",byxor:"#3f3a35",hatt:"#3a332c"}}),path:[[-90,-44.8],[90,-44.8]],inside:1,v:1.3}];
+for(const w of WALKERS)w.animate=(w,amount)=>{
+  if(w.f.userData.pose)w.f.userData.pose(w.phase,amount,w.look);
+  else swing(w.f,Math.sin(w.phase)*.45*amount,-Math.sin(w.phase)*.35*amount);
+};
+const strollers=createWalkers({people:WALKERS,pram,avoid:()=>IT.elsa?[player.position,IT.elsa.obj.position]:[player.position]});
+function walkers(dt){strollers.update(dt);
   if(movingCar){movingCar.position.x+=7*dt;if(movingCar.position.x>130)movingCar.position.x=-130}}
 
 const ladderHit=mesh(new THREE.BoxGeometry(1.2,5,.6),new THREE.MeshBasicMaterial({visible:false}),-21.4,2.5,10.9,false);
@@ -961,12 +962,12 @@ loadGLB("bil.glb",sc=>{const car=(col,x,z,r)=>{const c=sc.clone(true);c.traverse
 let tykeModel;
 loadGLB("tyke.glb",sc=>{tykeModel=sc},{add:false});
 const castModels={};
-for(const role of ["elsa","murare","arch","vakt","hero"]){
+for(const role of ["elsa","murare","arch","vakt","hero","mamma"]){
   loadGLB(role+".glb",sc=>{castModels[role]=sc},{add:false});
 }
 let loaded=false;
 async function ready(){await sm10.ready;
-  for(const [role,model] of Object.entries(castModels))bindMixamo(role==="hero"?player:IT[role].obj,model,role,carried);
+  for(const [role,model] of Object.entries(castModels))if(role==="mamma")bindMother(WALKERS[0].f,model,1.7);else bindMixamo(role==="hero"?player:IT[role].obj,model,role,carried);
   loaded=true;const l=$("load");l.style.opacity=0;setTimeout(()=>l.remove(),900)}
 if(!pending)ready();
 
@@ -1070,9 +1071,21 @@ function click(e){if(e.target!==cv)return;if(!$("dlg").hidden&&!dlgOpen.free)ret
   if(hit){let o=hit.object;while(o&&!o.userData.it)o=o.parent;if(o){visit(o.userData.it);return}}
   if(!preferences.tapWalk)return;
   const p=new THREE.Vector3();if(ray.ray.intersectPlane(groundP,p))walkTo(p)}
+// Ingen går igenom folk. Knuffen är lite sned, så att man glider runt den man möter rakt framifrån.
+function avoidPeople(p,r){
+  // En sparad position prövas redan innan Elsa har kommit in i spelet.
+  const teacher=IT.elsa?.obj.position,solids=teacher?[...strollers.solids,[teacher.x,teacher.z,.28]]:strollers.solids;
+  for(const [cx,cz,cr] of solids){
+    const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=cr+r;
+    if(d>=m||d<1e-4)continue;
+    const a=Math.atan2(dz,dx)+.12;
+    p.x=cx+Math.cos(a)*m;p.z=cz+Math.sin(a)*m;
+  }
+}
 function collide(p){const r=.45;
   for(const box of COL)slideAroundBox(p,box,r);
   for(const [cx,cz,cr] of CIR){const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),m=cr+r;if(d<m&&d>1e-4){p.x=cx+dx/d*m;p.z=cz+dz/d*m}}
+  avoidPeople(p,r);
   p.x=Math.max(-100,Math.min(100,p.x));p.z=Math.max(-80,Math.min(44,p.z))}
 
 // ---------- dialog ----------
@@ -1159,8 +1172,10 @@ function say(who,lines,end,onLine,view="",cues={}){
       });
       opts.append(look);
     }
-    if(talkTo==="vakt"&&!S.inquiry?.ledger){
-      opts.append(btn("Får jag se lånekortet?",()=>{
+    // Fråga bara om det man känner till: numret på klockan eller kortet han själv har nämnt.
+    if(dlgOpen.clip==="vakt-kort"&&!S.loan){S.loan=true;save()}
+    if(talkTo==="vakt"&&!S.inquiry?.ledger&&(S.loan||S.inquiry?.bell)){
+      opts.append(btn(S.inquiry?.bell?"Vem har lånat K 17?":"Får jag se lånekortet?",()=>{
         close();
         inquiry.inspect("ledger");
       }));
@@ -1608,7 +1623,7 @@ function afterBell(){
 afterBell();
 function spreadMortar(t){
   const {arms,elbows}=murare.userData;
-  arms[0].rotation.x=-.85+Math.sin(t*2.2)*.12;
+  arms[0].rotation.x=-.75+Math.sin(t*2.2)*.12;
   arms[0].rotation.z=Math.cos(t*2.2)*.22;
   elbows[0].rotation.x=-.55+Math.sin(t*2.2+.6)*.2;
 }
@@ -1848,8 +1863,9 @@ const rain=(()=>{const N=9000,pos=new Float32Array(N*6),seed=new Float32Array(N*
     fragmentShader:"uniform float uRain;varying float vK;void main(){if(vK>uRain)discard;gl_FragColor=vec4(.74,.78,.82,.33);}"});
   const l=new THREE.LineSegments(g,m);l.frustumCulled=false;l.renderOrder=5;scene.add(l);return l})();
 // paraplyer till fotgängarna
-for(const w of WALKERS){const u=new THREE.Group(),blk=lam(w.pram?"#5b2a2a":"#1d1d1f");const c=new THREE.Mesh(new THREE.ConeGeometry(.62,.32,10,1,true),blk);c.material.side=THREE.DoubleSide;c.position.y=.18;c.castShadow=true;u.add(c);
-  const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.85,5),lam("#3a3026"));st.position.y=-.2;u.add(st);u.position.set(w.pram?-.05:.22,1.98,.12);u.visible=false;w.f.add(u);w.umb=u}
+// Mamman har sjalett och båda händerna på vagnen. Bara herren fäller upp ett paraply.
+for(const w of WALKERS.filter(w=>!w.pram)){const u=new THREE.Group(),blk=lam("#1d1d1f");const c=new THREE.Mesh(new THREE.ConeGeometry(.62,.32,10,1,true),blk);c.material.side=THREE.DoubleSide;c.position.y=.18;c.castShadow=true;u.add(c);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.85,5),lam("#3a3026"));st.position.y=-.2;u.add(st);u.position.set(.22,1.98,.12);u.visible=false;w.f.add(u);w.umb=u}
 // ljud: brus som filtreras till regn och vind (startas först när man slår på det)
 let AUD=null;function startAudio(){if(AUD||!(window.AudioContext||window.webkitAudioContext))return;const ac=new (window.AudioContext||window.webkitAudioContext)(),n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<n;i++){const wv=Math.random()*2-1;b=(b+.02*wv)/1.02;d[i]=wv*.5+b*3}
   const mk=(type,f,q)=>{const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=ac.createGain();gn.gain.value=0;src.connect(fl).connect(gn).connect(ac.destination);src.start();return gn};
@@ -1875,7 +1891,7 @@ function updateWeather(dt,now){const t=now/1000;if(WX.mode==="auto"){WX.next-=dt
     sp.userData.a+=dt*c.w*.004;sp.position.x=Math.cos(sp.userData.a)*sp.userData.d;sp.position.z=Math.sin(sp.userData.a)*sp.userData.d});
   water.material.color.copy(wxCol("#538197","#3d4d55","#36444b",cov,rr));water.material.shininess=60-cov*35;
   rain.material.uniforms.uRain.value=rr;rain.material.uniforms.uWindR.value=c.w;rain.material.uniforms.uCam.value.copy(camera.position);rain.visible=rr>.01;
-  for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];if(!w.pram){a.rotation.x=-.55;e.rotation.x=-1.3}}}
+  for(const w of WALKERS){if(!w.umb)continue;const up=rr>.2;w.umb.visible=up;if(up&&w.f.userData.arms.length){const a=w.f.userData.arms[0],e=w.f.userData.elbows[0];a.rotation.x=-.55;e.rotation.x=-1.3}}
   twilight(dt,t,!!S.dusk,mystery.count()===3);
   if(lantern.visible){
     flicker(Summer.reduced.matches?0:t);
@@ -2301,8 +2317,10 @@ function loop(now){
     walkT+=prog*(speed>4?2.45:3.3);
     const foot=Math.floor(walkT/Math.PI+.5);
     if(AUD&&foot!==previous){
-      const [gravel]=splatAt(player.position.x,player.position.z);
-      AUD.yard.step(gravel,speed,foot%2?1:-1);
+      const {x,z}=player.position,[gravel]=splatAt(x,z);
+      // Stenplanen framför tornet, gatan med trottoarer och gången i öster är stenlagda.
+      const paved=x<-32&&x>-60&&Math.abs(z)<14||z<-43.5||x>63&&x<66.5;
+      AUD.yard.step(gravel,speed*Math.min(1,stride*1.4),foot%2?1:-1,paved);
     }
   }
   carried.visible=S.st===8||!!S.reply;
@@ -2351,7 +2369,7 @@ function loop(now){
   // fyren över nästa mål
   const nx=mystery.target();if(nx&&(!IT[nx].show||IT[nx].show())){const o=IT[nx].obj;beacon.visible=true;beacon.position.set(o.position.x,o.position.y+(nx==="flame"?.88:nx==="key"||nx==="bell"?1.2:nx==="stone"?1.64:nx==="door"?3.6:nx==="ladder"?5.6:3.1)+Math.sin(now/300)*.15,o.position.z)}else beacon.visible=false;
   mystery.tick(dt,now/1000,!blocked);
-  walkers(dt);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=lantern.visible?1.4+Math.sin(now/170)*.25:0;
+  walkers(dt);if(!blocked&&freeRoam())collide(player.position);updateWeather(dt,now);keyRing.rotation.y+=dt*1.5;halo.material.opacity=.75+Math.sin(now/240)*.2;lLight.intensity=lantern.visible?1.4+Math.sin(now/170)*.25:0;
   // kamera
   if(window.__cam){const c=window.__cam;camera.position.set(...c.pos);camera.lookAt(...c.look);renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop);return}
   camT.lerp(player.position,1-Math.exp(-dt*13));

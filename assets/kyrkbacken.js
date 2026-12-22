@@ -24,31 +24,9 @@ function churchyardSound(ac){
     src.start(time);
   }
 
-  // Hälen tar i först. Småsten rullar till när sulan skjuter ifrån.
-  const steps=Array.from({length:6},()=>sample(.26,d=>{
-    let low=0;
-    for(let i=0;i<d.length;i++){
-      const t=i/rate;
-      low+=.075*(random(-1,1)-low);
-      d[i]=(low+.054*Math.sin(2*Math.PI*(116-180*t)*t))*Math.exp(-25*t)*Math.min(1,t*240);
-    }
-  }));
-  const crunch=steps.map(()=>sample(.26,d=>{
-    for(let n=0;n<115;n++){
-      const at=Math.floor(rate*((n<80 ? .01 : .115)+Math.random()**2*.09));
-      const decay=random(180,580),f=random(700,5600),amp=random(.015,.095);
-      for(let i=0;i<rate*.045;i++){
-        const t=i/rate;
-        d[at+i]+=amp*Math.exp(-decay*t)*(.6*Math.sin(6.283*f*t)+random(-1,1));
-      }
-    }
-  }));
-  function step(gravel,speed,side){
-    if(!active)return;
-    const i=Math.floor(Math.random()*steps.length),pitch=random(.9,1.1);
-    const strength=speed>4 ? .37 : .27;
-    play(steps[i],ac.currentTime,strength,side*.1,pitch);
-    if(gravel>.02)play(crunch[i],ac.currentTime,strength*.78*gravel,side*.13,pitch);
+  const tread=footsteps(ac,bus);
+  function step(gravel,speed,side,paved=false){
+    if(active)tread(paved?{sten:1}:{grus:gravel,gras:1-gravel},speed,side);
   }
 
   // Två oberoende lövkronor med långsamma vindbyar.
