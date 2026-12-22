@@ -24,14 +24,16 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 
 ## Byggstatus
 
-[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Hela akt 1 är byggd. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
+[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Hela akt 1 är byggd. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. Det slutar med ett kort som sammanfattar vad spelaren bär med sig till tinget.
 
 - **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Bär lyktan till runstenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
 - **Figurer.** Gunnar, Unaman, Sunaman, Vinaman, Ylva och Gröpe har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
-- **Röster.** Filmen och huvudreplikerna i akt 1 är röstsatta. Några korta mellanrepliker visas bara som text. Inspelade är berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno, Gröpe och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
+- **Röster.** Filmen och alla namngivna figurers repliker fram till hornet är röstsatta. Barnens korta svar vid brasan, Sunamans påminnelse om vilka toner som saknas och spelarens egna repliker visas bara som text. Inspelade är berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno, Gröpe och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
 - **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,vaka,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
 - **Akt 2.** Steg 8 är gryningen. `runor` räknar rätt avlästa runor (0–10). Steg 9 börjar när orden är tolkade och Unaman tagit hand om käppen. I `spar` markeras fynd med `kavel`, `ylva`, `bat`, `kniv` och `kalk`. `bevis` är det spår (`ylva` eller `bat`) spelaren har valt att jämföra med budkaveln. Vid steg 10 har Gunnar sett avritningen. Hornet har ljudit och det går att samla återstående spår. Nästa scen bör erbjuda färden till Hov även vid omladdning på steg 10.
 - **Vakan.** `assets/vakan.js` styr Gröpes besök i 1.4. Valet sparas i `vaka` som `'sjung'` eller `'altare'` och ändrar dagboken och vad Unaman säger vid kyrkan dagen efter. Sparningar från före vakan saknar fältet och får det gamla samtalet om kalken. Gröpes replik på tinget i 2.3 återstår.
+- **Folket mellan scenerna.** Alla som syns går att prata med, och de minns vakan. Barnen från vakan står kring brasan i steg 4 och 5. Tyke heter *Mannen med kniven* tills Gunnar presenterar honom vid bryggan eller han själv gör det i 1.5. Det sparas i `tyke`. I steg 8 är Gunnar och båten ute på sjön, som han säger i 2.2. `hornEnd()` öppnar slutkortet på steg 10.
+- **Ljus och prestanda.** Brasan är en låga ritad i en shader, ett glödsken, en glödbädd och 16 gnistor. Solens skuggkarta ritas om högst 30 gånger per sekund, både här och på Kyrkbacken. Granarna kastar ingen skugga i skuggkartan, eftersom deras skuggor redan är bakade i marken. Slumptalen i `assets/varend-world.js` styr var träd och stenar hamnar. Lägger man till nya slumpade detaljer ska de ha en egen följd, annars flyttas hela landskapet.
 
 ### Lyktan och rodden i scen 1.1
 
@@ -43,11 +45,11 @@ Mobiltestet `rowing` i `tests/smoke.py` kontrollerar grepp och lyft, båda händ
 
 ### Vakan i scen 1.4
 
-Scenen spelas inne i träkyrkan med egna kameravinklar. Samtalets sidor driver handlingen: varje sida ställer figurerna och kameran på rätt plats, så den som bläddrar snabbt eller går bakåt hamnar ändå rätt. Gröpe och tre barn hämtas när steg 4 börjar och syns bara under vakan. Barnen är Ylvas och Vinamans modeller med annan längd och andra kläder.
+Scenen spelas inne i träkyrkan med egna kameravinklar. Samtalets sidor driver handlingen: varje sida ställer figurerna och kameran på rätt plats, så den som bläddrar snabbt eller går bakåt hamnar ändå rätt. Gröpe och tre barn hämtas när steg 4 börjar. Gröpe syns bara under vakan, barnen även vid brasan före och efter. Barnen är Ylvas och Vinamans modeller med annan längd och andra kläder.
 
 Kalken byggs av `chalice()` i `assets/varend-world.js` och är samma föremål som i 2.2. `cup` i `assets/varend-rig.js` lyfter Gröpes högra arm och sluter fingrarna om skaftet, `heft` väger kalken upp och ner. Brasans ljuskälla lyser från altaret under scenen, så inga nya ljus behövs.
 
-Testet `vakan` i `tests/smoke.py` spelar tonerna och båda valen, kontrollerar att kalken följer handen, att valet sparas och att Unaman minns det i 2.2. Det prövar även en sparning från före vakan.
+Testet `vakan` i `tests/smoke.py` spelar tonerna och båda valen, kontrollerar att kalken följer handen, att valet sparas och att Unaman minns det i 2.2. Det prövar även en sparning från före vakan. Testet `neighbours` pratar med barnen vid brasan, följer när Tyke får sitt namn, kontrollerar att Gunnar är borta i gryningen och läser slutkortet.
 
 ### Figurernas modeller
 
@@ -245,6 +247,8 @@ Barnen från gårdarna har samlats till midsommarvaka i träkyrkan. Kyrkan firar
 >
 > **YLVA** Gunnar visslar den när han ror. Han säger att det är det enda som fisken lyssnar på.
 
+Barnen väntar kring brasan medan spelaren letar. Fler repliker före och efter vakan står i [inspelningslistan](#samtalen-mellan-scenerna-och-akt-2).
+
 **Gästen.** Barnen sjunger psalmen hela vägen för första gången. Mitt i sista versen tystnar de, en röst i taget. En man har stått i dörren och lyssnat. Han går fram till altaret, lyfter silverkalken och väger den i handen.
 
 > **GRÖPE** *[smooth, friendly]* Vacker sång. Och ett vackert kärl. Vad tror ni att det väger?
@@ -278,8 +282,12 @@ Tyke sitter på en stock vid båtlänningen. Kniven vilar över knäna. När spe
 
 > **TYKE** *[gruff, low]* Gunnar har fått för sig att deras gud lyssnar bättre än våra. Jag har varit i England. Där brann deras kyrkor lika bra som våra hov.
 
-Om spelaren mötte Tyke vid stenen i kapitel 1:
+Om spelaren mötte Tyke vid stenen i kapitel 1 börjar samtalet i stället så här, och slutar med frågan sist:
 
+> **LYKTBÄRAREN** *(tanke)* Den blicken känner jag igen. Den var äldre sist.
+>
+> **TYKE** *[dry]* Du är den som Gunnar fiskade upp ur vassen. Jag är Tyke, hans fosterbror. Jag får alltid höra om fångsten sist.
+>
 > **TYKE** Varför ser du på mig så? Som om du kände mig.
 
 Svarsval:
@@ -333,6 +341,10 @@ Unaman ser mot skogen bakom kyrkan. Där går stigen norrut.
 På morgonen sitter en runkäpp fastkilad i kyrkdörren. Ylva hittar den. Spelaren läser runorna med runradskortet från kapitel 1: `ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ`, *kunar kalar*, Gunnar kallar. Under runorna är en krok ristad.
 
 > **YLVA** *[worried]* Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …
+
+Har spelaren träffat Gröpe på vakan:
+
+> **LYKTBÄRAREN** *(tanke)* Gunnar. Jag har träffat två som heter så.
 
 Spelaren ritar av orden och kroken på baksidan av runradskortet. Unaman tar med originalet till tinget. Ylva springer före till båtlänningen. Där visar hon sitt metspö.
 
@@ -1019,6 +1031,83 @@ Sju repliker i samma flöde och format. Gröpe spelas av Henrik (`SrEXuatZsaPiMU
 | sunaman-lagom | `hRADhX75WGDUhV4hCuKe` |
 | ylva-grope | `dafPzFe7O34AguTXkVbY` |
 | hjalp-grope | `KiRghMZZpeuSJ54PDZvh` |
+
+#### Samtalen mellan scenerna och akt 2
+
+61 repliker i samma flöde och format. Varje figur spelades in i en enda tagning, som sedan delades vid pauserna. Det gör tonläget jämnt inom rollen och kostade 2 675 krediter.
+
+| Figur | Tagning | Repliker |
+|---|---|---|
+| Ylva | `pGKHTDAU5KjzPhXHwWmD` | 13 |
+| Unaman | `WUwIl63gEiiAiJXWZ9Ms` | 17 |
+| Gunnar | `UosmzBbOADgXZdGI1x6s` | 13 |
+| Tyke | `WYgqG4fdrQrAmupqjJh8` | 7 |
+| Sunaman | `ZW0eDAakC4TmZs9jVrKD` | 4 |
+| Vinaman | `5zxdFoDQFr98lZ7aPsb6` | 7 |
+
+| Fil | Vem | Text |
+|---|---|---|
+| ylva-kapp | Ylva | Här! Någon har kilat in en käpp mellan brädorna. |
+| ylva-froken | Ylva | Kan du lära mig läsa, som din fröken gör? Vad står det? |
+| ylva-krok | Ylva | Kan du läsa det? Vad är det för konstig krok på slutet? |
+| ylva-minbror | Ylva | Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg … |
+| ylva-kom | Ylva | Kom ner till båten. Det är något jag vill visa dig. |
+| ylva-metspo | Ylva | Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger. |
+| ylva-fisk | Ylva | Till slut ritade han en liten fisk. ”Där står det Ylva”, sa han. |
+| ylva-marke | Ylva | Titta på hans eget märke. Det sitter längst fram på båten. |
+| ylva-konstigt | Ylva | Är du en sådan som Sigfrid? Från andra sidan havet? Du talar konstigt. |
+| ylva-hogst | Ylva | Sunaman säger att Gud sitter långt bak. Därför sjunger jag högst. |
+| ylva-imorgon | Ylva | Gunnar har lovat att ta med mig ut på sjön i morgon. Han har lovat det förut också. |
+| ylva-runor | Ylva | Kan du läsa runor? Lär mig! Jag vill kunna läsa vad som står på stenarna. |
+| ylva-fiskarna | Ylva | Fiskarna hör oss också. Gunnar säger det. |
+| unaman-grim | Unaman | Grim måste få se den här. Jag tar med den till tinget. |
+| unaman-skamt | Unaman | Sunaman berättade det. Han skämtade inte en enda gång. |
+| unaman-silver | Unaman | För det silvret får man en hel gård. Gröpe behövde inte fråga vad det väger. |
+| unaman-minhand | Unaman | Grim ska få budkaveln ur min hand, inte ur någon annans. |
+| unaman-integlomt | Unaman | Jag har inte glömt vad du visade mig. Inte ett ord till mina bröder än. |
+| unaman-fragainte | Unaman | Jag ska inte fråga igen vad du såg. Men du vet var jag finns. |
+| unaman-sjong | Unaman | Barnen säger att du började sjunga när alla andra hade tystnat. De tänker göra likadant nästa gång. |
+| unaman-altaret | Unaman | Du ställde dig mellan Gröpe och altaret. Nästa gång kommer han kanske inte ensam. |
+| unaman-vila | Unaman | Gå och vila. Jag vakar. Det är det minsta jag kan göra. |
+| unaman-var | Unaman | Var har du hört dem? |
+| unaman-barnen | Unaman | Nu kommer barnen. Sunaman ska lära dem en psalm till midsommarvakan. |
+| unaman-raknat | Unaman | Jag har räknat altarsilvret två gånger sedan gästen gick. Inget saknas. Ändå räknar jag. |
+| unaman-vakaover | Unaman | Lyktan i taket har brunnit sedan Sigfrid red. Vi turas om att vaka över den. Nu har vi en till att vaka över. |
+| unaman-sova | Unaman | Du kan inte heller sova. |
+| unaman-ennatt | Unaman | Sigfrid säger att man ska vaka en natt om året för att minnas vad ljuset är till för. |
+| unaman-ljushus | Unaman | Vad är det där? Ett hus av ljus … där kyrkan står. |
+| unaman-kappen | Unaman | Käppen satt där när jag öppnade för morgonbönen. Jag har inte rört den. |
+| gunnar-hov | Gunnar | Vi ses på Hov. Ta med dig det du ritat av. |
+| gunnar-naten | Gunnar | En budkavle? I mitt namn? Ylva såg mig ge mig ut med näten före gryningen. |
+| gunnar-batmarke | Gunnar | Den där båten lärde far mig att rista innan jag fick gå ut själv. |
+| gunnar-lovade | Gunnar | Hon lovade att aldrig berätta det för någon. |
+| gunnar-visa | Gunnar | Visa mig kroken. |
+| gunnar-dorr | Gunnar | Den har jag sett förut. Ovanför en dörr. |
+| gunnar-ting | Gunnar | Far kallar till ting på Hov. Skynda dig. |
+| gunnar-porten | Gunnar | Porten är däruppe, där det lyser. Följ stigen. Jag har nät att lägga i ordning. |
+| gunnar-fosterbror | Gunnar | Han på stocken är Tyke, min fosterbror. Han biter inte. Han slipar bara. |
+| gunnar-behalla | Gunnar | Har de låtit dig behålla den? Då tycker Vinaman om dig. Det är början. |
+| gunnar-artag | Gunnar | Sunamans psalm? Jag visslar den, men orden får du ta av honom. Mitt årtag kan du få gratis. |
+| gunnar-grope | Gunnar | Var Gröpe på vakan? Honom har jag aldrig hört sjunga. |
+| gunnar-tyke | Gunnar | Tyke tycker inte om prästerna. Men han tycker om mig, så han står ut med dem. |
+| tyke-gadda | Tyke | Vad stirrar du på? Har du aldrig sett någon rensa en gädda? |
+| tyke-prasterna | Tyke | Jag tycker inte om prästerna. Men Gunnar tycker om dem. Det räcker för mig. |
+| tyke-slipar | Tyke | Jag slipar. Du tittar. Gå och titta på något annat. |
+| tyke-racker | Tyke | Tyke. Gunnars fosterbror. Det räcker att du vet det. |
+| tyke-fangst | Tyke | Du är den som Gunnar fiskade upp ur vassen. Jag får alltid höra om fångsten sist. |
+| tyke-fangst-namn | Tyke | Du är den som Gunnar fiskade upp ur vassen. Jag är Tyke, hans fosterbror. Jag får alltid höra om fångsten sist. |
+| tyke-inte-mig | Tyke | Gäddan är min. Ylva ropade på dig, inte på mig. |
+| sunaman-somnar | Sunaman | Barnen somnar snart. Sedan sjunger vi igen i gryningen, om Gud vill. |
+| sunaman-glomt | Sunaman | Barnen ska sjunga i natt, och de har glömt psalmen. Jag har också glömt den. Nästan. |
+| sunaman-byte | Sunaman | En käpp i dörren och inget bröd till morgonmålet. Det är en dålig byteshandel. |
+| sunaman-vers | Sunaman | Jag har försökt skriva en vers om käppen. Ingenting rimmar på budkavel. Det är ett dåligt tecken. |
+| vinaman-forsok | Vinaman | Försök du! Dra kort två gånger. Sedan länge. |
+| vinaman-inteilla | Vinaman | Inte illa för en främling! |
+| vinaman-gasten | Vinaman | Gästen hälsade när han gick förbi klockan. Han sa våra namn rätt, alla tre. Det gör ingen annan här. |
+| vinaman-isomnen | Vinaman | Två korta, ett långt. Jag kan ringa det i sömnen. Sunaman säger att jag gör det också. |
+| vinaman-hem | Vinaman | Sigfrid kommer hem från kungen om några dagar. Han kommer att vilja veta var du fick lyktan ifrån. Det vill jag också. |
+| vinaman-ingenting | Vinaman | Jag hörde ingenting i natt. Och jag sover bredvid klockan. |
+| vinaman-hord | Vinaman | Den som ristade käppen vill bli hörd men inte sedd. Annars hade han ringt i klockan. |
 
 ## Ljud och musik
 

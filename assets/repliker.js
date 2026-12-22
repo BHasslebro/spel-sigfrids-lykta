@@ -419,6 +419,250 @@ const repliker={
   "hjalp-grope": {
     "text": "Gunnar Gröpe. Det var det namnet vaktmästaren sa.",
     "levels": "0000567544653200355565400465433000000000000000003398896999999888735885426862077653265432000000"
+  },
+  "ylva-kapp": {
+    "text": "Här! Någon har kilat in en käpp mellan brädorna.",
+    "levels": "0359557743300000000699958796288966666630008400067776589666365654200000"
+  },
+  "ylva-froken": {
+    "text": "Kan du lära mig läsa, som din fröken gör? Vad står det?",
+    "levels": "0069799998876778986420586430006678428850376565542000000006602867774300000"
+  },
+  "ylva-krok": {
+    "text": "Kan du läsa det? Vad är det för konstig krok på slutet?",
+    "levels": "006979979850788874000000000000099837203797208200208985020462376305530000"
+  },
+  "ylva-minbror": {
+    "text": "Min bror? Det är ju far som kallar männen till Hov. Om han tror att Gunnar har gjort det bakom hans rygg …",
+    "levels": "04666266876334430000000000006897300999993773799978977874653287887343000000000000054347752277862237988887888400648625455302446743000000"
+  },
+  "ylva-kom": {
+    "text": "Kom ner till båten. Det är något jag vill visa dig.",
+    "levels": "0268999738458740355430000000000000699973096986983058665420000"
+  },
+  "ylva-metspo": {
+    "text": "Jag bad Gunnar rista mitt namn på mitt metspö en gång. Han fick börja om tre gånger.",
+    "levels": "00789983896447976785730765503667665405562366564000077764565332000000000087464599887965300066767964984555533200000"
+  },
+  "ylva-fisk": {
+    "text": "Till slut ritade han en liten fisk. ”Där står det Ylva”, sa han.",
+    "levels": "00832997457972899676667457405840000000000000000029860089875987759740000000775543300000"
+  },
+  "ylva-marke": {
+    "text": "Titta på hans eget märke. Det sitter längst fram på båten.",
+    "levels": "03838908873468976836865006530000000007386598999875000876464597404643300000"
+  },
+  "ylva-konstigt": {
+    "text": "Är du en sådan som Sigfrid? Från andra sidan havet? Du talar konstigt.",
+    "levels": "0995989753986476308994006654300000005869997937989758685764000000000000004502066767600664203440000"
+  },
+  "ylva-hogst": {
+    "text": "Sunaman säger att Gud sitter långt bak. Därför sjunger jag högst.",
+    "levels": "00009999877764098978333077754006257787797653007954200000000037976065276555664007300000000"
+  },
+  "ylva-imorgon": {
+    "text": "Gunnar har lovat att ta med mig ut på sjön i morgon. Han har lovat det förut också.",
+    "levels": "0688988897996727405676666565005226977776664434300000000000669899785462089877607600054300000"
+  },
+  "ylva-runor": {
+    "text": "Kan du läsa runor? Lär mig! Jag vill kunna läsa vad som står på stenarna.",
+    "levels": "026769998535867966788653300000048975786665553000000009783577889965238450540077425006576666642200000"
+  },
+  "ylva-fiskarna": {
+    "text": "Fiskarna hör oss också. Gunnar säger det.",
+    "levels": "04830008788899970670006653000000023988977268886555300000"
+  },
+  "unaman-grim": {
+    "text": "Grim måste få se den här. Jag tar med den till tinget.",
+    "levels": "0339798764434688420037035025553435533320000000000088289999776364257643300000000"
+  },
+  "unaman-skamt": {
+    "text": "Sunaman berättade det. Han skämtade inte en enda gång.",
+    "levels": "0000499999887759674027443334200000000025755698644868339850870088887407655465376432200000"
+  },
+  "unaman-silver": {
+    "text": "För det silvret får man en hel gård. Gröpe behövde inte fråga vad det väger.",
+    "levels": "0094998029998577400098677775324767654369555320200000000003499986079598957863600398674674656366554332200000"
+  },
+  "unaman-minhand": {
+    "text": "Grim ska få budkaveln ur min hand, inte ur någon annans.",
+    "levels": "0338899884079068547974224786576559789998654442220000000699750058656678875376554332000000000"
+  },
+  "unaman-integlomt": {
+    "text": "Jag har inte glömt vad du visade mig. Inte ett ord till mina bröder än.",
+    "levels": "07988885483689864023757548523565544332000000000000998399323987734402689677589773744653320000"
+  },
+  "unaman-fragainte": {
+    "text": "Jag ska inte fråga igen vad du såg. Men du vet var jag finns.",
+    "levels": "0894397999609802998578875975443645400654320000000000000027677489740576500553000000000"
+  },
+  "unaman-sjong": {
+    "text": "Barnen säger att du började sjunga när alla andra hade tystnat. De tänker göra likadant nästa gång.",
+    "levels": "04499988870088887757078579867544597666655547856987867765565564027400036430000000000000984895799998787369479765306730075543200000"
+  },
+  "unaman-altaret": {
+    "text": "Du ställde dig mellan Gröpe och altaret. Nästa gång kommer han kanske inte ensam.",
+    "levels": "03995208997597887899877888847998540056535958653036543200000000000004995009948654320026966774366347642646553004543200000"
+  },
+  "unaman-vila": {
+    "text": "Gå och vila. Jag vakar. Det är det minsta jag kan göra.",
+    "levels": "039999579554444200000000007994974004443200000000003986778875320765235554443430000"
+  },
+  "unaman-var": {
+    "text": "Var har du hört dem?",
+    "levels": "0479978897687600453200000"
+  },
+  "unaman-barnen": {
+    "text": "Nu kommer barnen. Sunaman ska lära dem en psalm till midsommarvakan.",
+    "levels": "079938999599776532000000000000089999888506888777576763006765433304577303666657630332000000"
+  },
+  "unaman-raknat": {
+    "text": "Jag har räknat altarsilvret två gånger sedan gästen gick. Inget saknas. Ändå räknar jag.",
+    "levels": "0998979985269744886047402665476000020899954986667644205656630045535400000000000005987783006740045320000000000000776656766752006543220000"
+  },
+  "unaman-vakaover": {
+    "text": "Lyktan i taket har brunnit sedan Sigfrid red. Vi turas om att vaka över den. Nu har vi en till att vaka över.",
+    "levels": "0899220999802787500750376489976677400475006984204654466432020000000000870799950998665049963047654243322000000000006888989856663027643320054277402543302200000"
+  },
+  "unaman-sova": {
+    "text": "Du kan inte heller sova.",
+    "levels": "079548997387788666434765345420000"
+  },
+  "unaman-ennatt": {
+    "text": "Sigfrid säger att man ska vaka en natt om året för att minnas vad ljuset är till för.",
+    "levels": "00269952398205877777506278508849985006730089888777400578778886432000000048709998767753005874696400540602575300332000000"
+  },
+  "unaman-ljushus": {
+    "text": "Vad är det där? Ett hus av ljus … där kyrkan står.",
+    "levels": "0597036676670078776665320000000000089233449986633368765449974332222200000000079754459964027974206555420000"
+  },
+  "unaman-kappen": {
+    "text": "Käppen satt där när jag öppnade för morgonbönen. Jag har inte rört den.",
+    "levels": "0234970079842784006766547888789300598834899976776887654322000000000087899729679750043200000"
+  },
+  "gunnar-hov": {
+    "text": "Vi ses på Hov. Ta med dig det du ritat av.",
+    "levels": "04962794088799743300000000079899886998977727657763000000"
+  },
+  "gunnar-naten": {
+    "text": "En budkavle? I mitt namn? Ylva såg mig ge mig ut med näten före gryningen.",
+    "levels": "0565420597553305798854443000000998886005889885455200000000000099998960997888998899850788898207628976678767654200000"
+  },
+  "gunnar-batmarke": {
+    "text": "Den där båten lärde far mig att rista innan jag fick gå ut själv.",
+    "levels": "04789995898307779875059986678676200079765666346056653477532000000"
+  },
+  "gunnar-lovade": {
+    "text": "Hon lovade att aldrig berätta det för någon.",
+    "levels": "0227777899797973000766767785987400887256666554200000"
+  },
+  "gunnar-visa": {
+    "text": "Visa mig kroken.",
+    "levels": "047972988724872054300000"
+  },
+  "gunnar-dorr": {
+    "text": "Den har jag sett förut. Ovanför en dörr.",
+    "levels": "0587886338522286854200200000000000699994498883866332000"
+  },
+  "gunnar-ting": {
+    "text": "Far kallar till ting på Hov. Skynda dig.",
+    "levels": "000699835877375057774676887320000578769874300000"
+  },
+  "gunnar-porten": {
+    "text": "Porten är däruppe, där det lyser. Följ stigen. Jag har nät att lägga i ordning.",
+    "levels": "049609788799970059520048998887205400000008965008855430000000698978882665766666533300000"
+  },
+  "gunnar-fosterbror": {
+    "text": "Han på stocken är Tyke, min fosterbror. Han biter inte. Han slipar bara.",
+    "levels": "05559974694079800788840697600695200068745840086697540000000398688725865304300000009825786097796530000"
+  },
+  "gunnar-behalla": {
+    "text": "Har de låtit dig behålla den? Då tycker Vinaman om dig. Det är början.",
+    "levels": "05988896473875847977775432000000000546736627668989899788667753000000047959999997420000"
+  },
+  "gunnar-artag": {
+    "text": "Sunamans psalm? Jag visslar den, men orden får du ta av honom. Mitt årtag kan du få gratis.",
+    "levels": "0004988988973009787544000000008968722699754300588878698859746883798658656742000000007970889639974777357589942420000000"
+  },
+  "gunnar-grope": {
+    "text": "Var Gröpe på vakan? Honom har jag aldrig hört sjunga.",
+    "levels": "0277328787630682874397652007552000000000269768898989985578794379534400000"
+  },
+  "gunnar-tyke": {
+    "text": "Tyke tycker inte om prästerna. Men han tycker om mig, så han står ut med dem.",
+    "levels": "008994097385797787600987543872007654200000000699778848649997688753000003888409998246655300000"
+  },
+  "tyke-gadda": {
+    "text": "Vad stirrar du på? Har du aldrig sett någon rensa en gädda?",
+    "levels": "04630006673389794054433000000008877994374007600577559953066553795033973200000"
+  },
+  "tyke-prasterna": {
+    "text": "Jag tycker inte om prästerna. Men Gunnar tycker om dem. Det räcker för mig.",
+    "levels": "05706627600488650098866435530037653200000000005996699979645067754454300000000399773005035554300000"
+  },
+  "tyke-slipar": {
+    "text": "Jag slipar. Du tittar. Gå och titta på något annat.",
+    "levels": "035998400345400089632000000324653300430005862000000000059960650533654076444300000000"
+  },
+  "tyke-racker": {
+    "text": "Tyke. Gunnars fosterbror. Det räcker att du vet det.",
+    "levels": "0278520069430000000037987993206620064575430000000007899306860455653033300000"
+  },
+  "tyke-fangst": {
+    "text": "Du är den som Gunnar fiskade upp ur vassen. Jag får alltid höra om fångsten sist.",
+    "levels": "025977969875367558776784055007675205649520055320000000007939923985200866996864207542035300430000000000"
+  },
+  "tyke-fangst-namn": {
+    "text": "Du är den som Gunnar fiskade upp ur vassen. Jag är Tyke, hans fosterbror. Jag får alltid höra om fångsten sist.",
+    "levels": "022897878986356636866687305300756400556940025320000000000599860255420057420000794005500053464330000000006948940996300675897785306542005400430000000000"
+  },
+  "tyke-inte-mig": {
+    "text": "Gäddan är min. Ylva ropade på dig, inte på mig.",
+    "levels": "00235883398676678753333300000005886499895089607638975320000059750592776863200000"
+  },
+  "sunaman-somnar": {
+    "text": "Barnen somnar snart. Sedan sjunger vi igen i gryningen, om Gud vill.",
+    "levels": "055999978874027766665323533302200000000000098946988867878789778784778677766443000008988667643543200000"
+  },
+  "sunaman-glomt": {
+    "text": "Barnen ska sjunga i natt, och de har glömt psalmen. Jag har också glömt den. Nästan.",
+    "levels": "04559998888259555877778666775520022000788978764777876750009678776564000000000068999999332596687650776420000000025678622009434300000"
+  },
+  "sunaman-byte": {
+    "text": "En käpp i dörren och inget bröd till morgonmålet. Det är en dålig byteshandel.",
+    "levels": "048997333997003797599996899876458700389988870447899962688877576788675540033200000002787668642897676785586047246665543300000"
+  },
+  "sunaman-vers": {
+    "text": "Jag har försökt skriva en vers om käppen. Ingenting rimmar på budkavel. Det är ett dåligt tecken.",
+    "levels": "0699947848972023779889889759743358753740027553200000000069988888822388989879988846864796564345977854653200000000006888525399678684036400455330000"
+  },
+  "vinaman-forsok": {
+    "text": "Försök du! Dra kort två gånger. Sedan länge.",
+    "levels": "03957993087500000003489944872202079958655540000000000786768975555320000"
+  },
+  "vinaman-inteilla": {
+    "text": "Inte illa för en främling!",
+    "levels": "00200500000000000255402665665682599957996667874300000"
+  },
+  "vinaman-gasten": {
+    "text": "Gästen hälsade när han gick förbi klockan. Han sa våra namn rätt, alla tre. Det gör ingen annan här.",
+    "levels": "03399300996558760069487665666304636503560005543000000000003632995998669976557730000000986840358543000000000000366740655655555555334320000"
+  },
+  "vinaman-isomnen": {
+    "text": "Två korta, ett långt. Jag kan ringa det i sömnen. Sunaman säger att jag gör det också.",
+    "levels": "02320020997099406997005870068753200000007658679667699300799565442200000000089889787508876736767998665003320000"
+  },
+  "vinaman-hem": {
+    "text": "Sigfrid kommer hem från kungen om några dagar. Han kommer att vilja veta var du fick lyktan ifrån. Det vill jag också.",
+    "levels": "000099630794259785775275349966756566554665355430000000006448797298993898307486506304770007774045332000000004769787760204300000"
+  },
+  "vinaman-ingenting": {
+    "text": "Jag hörde ingenting i natt. Och jag sover bredvid klockan.",
+    "levels": "0455589849707666663336556554200200000000068795323999688587862338000254420000"
+  },
+  "vinaman-hord": {
+    "text": "Den som ristade käppen vill bli hörd men inte sedd. Annars hade han ringt i klockan.",
+    "levels": "02996298888202969523960008766575474337976533465555305200654000000000000576773596867567624336400454300000"
   }
 };
 function spoken(clip,extra="",before=""){

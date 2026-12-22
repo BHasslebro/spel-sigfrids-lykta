@@ -84,9 +84,9 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     const photos=Object.keys(requests).filter(key=>s.photos?.includes(key));
     const key=Object.keys(requests).find(id=>!photos.includes(id));
     const press={
-      id:'press',title:'Morgondagens tidning',step:photos.length,done:!key,key,
+      id:'press',title:s.st===8&&key?'Lördagens tidning':'Morgondagens tidning',step:photos.length,done:!key,key,
       goal:key?'Fotografera '+requests[key].toLowerCase()+' · '+photos.length+'/3':'Förstasidan är klar',
-      text:key?'Ett brev från redaktionen ligger i väskan. ”Vår fotograf har fått punktering! Kan du fånga arkitekten, vaktmästaren och stenen vid koret? Vi går i tryck i kväll.”':
+      text:key?s.st===8?'Tidningen kom ut utan mina bilder. ”Skicka dem ändå”, hälsar redaktionen. ”Vi sparar plats på lördagens förstasida.”':'Ett brev från redaktionen ligger i väskan. ”Vår fotograf har fått punktering! Kan du fånga arkitekten, vaktmästaren och stenen vid koret? Vi går i tryck i kväll.”':
         'Tre bilder i tryck. Läs tidningen i fotoalbumet och hämta din egen förstasida.',
       tip:{arch:'Arkitekten arbetar vid byggnadsställningen. Ställ dig ett par steg ifrån honom och öppna kameran.',
         vakt:'Vaktmästaren brukar dröja sig kvar på sidan mot biblioteket. Zooma tills sökaren visar hans namn.',

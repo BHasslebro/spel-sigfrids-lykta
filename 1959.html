@@ -118,7 +118,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/quest.css">
 <link rel="stylesheet" href="assets/explore.css">
 <link rel="stylesheet" href="assets/inquiry.css">
-<link rel="stylesheet" href="assets/drawer.css">
+<link rel="stylesheet" href="assets/drawer.css?v=2">
 <link rel="stylesheet" href="assets/tracing.css">
 </head>
 <body class="chapter">
@@ -276,7 +276,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
       <button id="mapCase" data-quest="case">Vem ringde?<small></small></button>
       <button id="mapSide" data-quest="flame">De tre lågorna<small></small></button>
       <button id="mapBeam" data-quest="beam">Svalans märke<small></small></button>
-      <button id="mapPress" data-quest="press">Morgondagens tidning<small></small></button>
+      <button id="mapPress" data-quest="press">Bilder till tidningen<small></small></button>
       <small id="nextChapter" hidden>Kapitel 2</small>
       <button id="mapK2" data-quest="k2" hidden>Ljuset över sjön<small></small></button>
     </div>
@@ -464,10 +464,10 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/scaffold.js?v=2"></script>
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
-<script src="assets/press.js"></script>
-<script src="assets/repliker.js?v=9"></script>
+<script src="assets/press.js?v=2"></script>
+<script src="assets/repliker.js?v=10"></script>
 <script src="assets/inquiry.js?v=10"></script>
-<script src="assets/quests.js?v=4"></script>
+<script src="assets/quests.js?v=5"></script>
 <script src="assets/mystery.js?v=2"></script>
 <script>
 "use strict";
@@ -654,6 +654,28 @@ const HOUSES=[["bibliotek",8.5,-35,0]],HTYPES=["putshus2","putshus3","trahus"];
 for(let x=-70;x<=90;x+=17)HOUSES.push([HTYPES[(rnd()*3)|0],x,-62,0]);
 for(let z=-40;z<=30;z+=16)HOUSES.push([HTYPES[(rnd()*3)|0],72,z,-Math.PI/2]);
 for(const [t,x,z,r] of HOUSES){let [w,d]=HT[t];if(r)[w,d]=[d,w];COL.push([x-w/2-.3,x+w/2+.3,z-d/2-(r?0:1.6),z+d/2])}
+// bibliotekets port: spegeldörrar med överljus, omfattning av sandsten och en trappa ner till gången
+{let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; // egen följd, annars flyttas träden
+  const port=ctex(320,512,(g,w,h)=>{
+    g.fillStyle="#b9ad98";g.fillRect(0,0,w,h);
+    for(let i=0;i<2600;i++){g.fillStyle=i%2?"#8f847022":"#e6dcc822";g.fillRect(rnd()*w,rnd()*h,2,2)}
+    g.strokeStyle="#6f665688";g.lineWidth=2;for(let y=0;y<h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    g.fillStyle="#0d0907";g.fillRect(34,34,w-68,h-34);
+    // överljuset speglar himlen
+    const glass=g.createLinearGradient(0,44,0,120);glass.addColorStop(0,"#8ea3ad");glass.addColorStop(1,"#2b3942");
+    g.fillStyle=glass;for(let i=0;i<4;i++)g.fillRect(44+i*59,44,54,72);
+    for(const x of[42,163]){const c=g.createLinearGradient(x,0,x+115,0);
+      c.addColorStop(0,"#6b4022");c.addColorStop(.5,"#59331a");c.addColorStop(1,"#442512");g.fillStyle=c;g.fillRect(x,130,115,h-130);
+      for(let i=0;i<70;i++){g.fillStyle=i%2?"#24110844":"#a9703a22";g.fillRect(x+rnd()*113,130+rnd()*300,1.4,40+rnd()*140)}
+      for(const [y,k] of[[146,96],[258,132],[406,88]]){
+        g.fillStyle="#1e0f07";g.fillRect(x+15,y,85,k);g.fillStyle="#875430";g.fillRect(x+18,y+4,82,k-4);
+        const q=g.createLinearGradient(0,y,0,y+k);q.addColorStop(0,"#3c2010");q.addColorStop(1,"#5f381d");g.fillStyle=q;g.fillRect(x+21,y+7,73,k-14)}}
+    g.fillStyle="#d2a452";for(const x of[150,170]){g.beginPath();g.arc(x,322,5,0,7);g.fill()}
+  },false);
+  const front=mesh(new THREE.PlaneGeometry(2.5,3.5),new THREE.MeshLambertMaterial({map:port}),8.5,2.75,-29.035,false);front.name="Bibliotekets port";
+  const steps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({map:TX.granit}),5);
+  for(let i=0;i<5;i++){const h=.84-i*.167;steps.setMatrixAt(i,new THREE.Matrix4().makeScale(2.9+i*.12,h,.34).setPosition(8.5,h/2,-27.83+i*.32))}
+  steps.castShadow=steps.receiveShadow=true;scene.add(steps);COL.push([6.9,10.1,-30,-26.4])}
 // gatlyktor och bänkar
 {const pm=lam("#2f3a33"),gl=new THREE.MeshBasicMaterial({color:"#f3e7c2"}),wood=lam("#7a5a3a");
   for(const [x,z] of [[-30,18],[0,18],[30,18],[44,0],[44,30],[-30,-18],[16,-18],[44,-30]]){mesh(new THREE.CylinderGeometry(.07,.1,4,8),pm,x,2,z);mesh(new THREE.BoxGeometry(.4,.5,.4),gl,x,4.2,z,false);mesh(new THREE.ConeGeometry(.36,.3,4),pm,x,4.6,z).rotation.y=Math.PI/4;CIR.push([x,z,.25])}
@@ -752,17 +774,16 @@ function behindNave(eye,bounds){
     (eye.x< -14&&covered("x","z",-13.9,-8.9,8.9))||
     (Math.abs(eye.z)>9&&covered("z","x",Math.sign(eye.z)*8.9,-13.9,21.9));
 }
-// Solens läge är fast. På mobil räcker det att uppdatera utomhusskuggor
-// 20 gånger per sekund, medan figuren och kameran följer varje bildruta.
+// Solens läge är fast. Skuggkartan ritas om 30 gånger per sekund på dator och
+// 20 på mobil, medan figuren och kameran följer varje bildruta.
 let lastShadow=-Infinity;
-if(compact)sun.shadow.autoUpdate=false;
+const shadowEvery=compact?50:30;
+sun.shadow.autoUpdate=false;
 scene.onBeforeRender=(_renderer,_scene,cam)=>{
-  if(compact){
-    const now=performance.now();
-    if(now-lastShadow>=50||cam!==camera){
-      sun.shadow.needsUpdate=true;
-      lastShadow=now;
-    }
+  const now=performance.now();
+  if(now-lastShadow>=shadowEvery||cam!==camera){
+    sun.shadow.needsUpdate=true;
+    lastShadow=now;
   }
   const eye=cam.position;
   for(const {group,bounds} of treeGroups)group.visible=!behindNave(eye,bounds);
@@ -917,7 +938,7 @@ function finish(root,painted){root.traverse(o=>{if(!o.isMesh)return;const m=o.ma
   if(software)o.material=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,name:m.name});
   surface(o.material);
   if(painted)applyChurchMaterial(o);
-  if(!software&&m.name==="glas"){m.roughness=.06;m.metalness=.3;m.envMapIntensity=1.6;m.color.set("#1d262e")}})}
+  if(!software&&m.name==="glas"){m.roughness=.08;m.metalness=.72;m.envMapIntensity=2;m.color.set("#7690a0")}})}
 // omgivningsljus och reflexer från en enkel himmel
 if(!software){const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();const sk=sky.clone();es.add(sk);
   const gr=new THREE.Mesh(new THREE.CircleGeometry(800,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:"#4c5a36"}));gr.position.y=-2;es.add(gr);
@@ -1242,17 +1263,20 @@ function liftLantern(){
   document.body.append(veil);requestAnimationFrame(()=>veil.style.opacity=1);
   setTimeout(()=>location.assign(chapterTwo),Summer.reduced.matches?200:1500);
 }
+let called=false;
 function lanternCall(){
-  const again=S.k2?.steg>0;
+  const again=S.k2?.steg>0,waiting=called||again;
+  called=true;
   S.dusk=true;save();ui();lightCarried();
-  const elsa=S.inquiry?.choice&&!again;
+  const elsa=S.inquiry?.choice;
   say("Runstenen",[
     again?"Runorna glöder röda i skymningen. Lyktans låga lutar mot sjön igen.":
+      waiting?"Lågan lutar fortfarande mot sjön. Klockan i tornet har tystnat.":
       "Det har hunnit skymma. Runorna är röda, och Gunnars namn går att läsa ända från grinden.",
-    ...(again?[]:["<i>Då ringer det i tornet. Två korta slag och ett långt.</i><br><br>Men kläppen ligger ju kvar på verkstan.",
+    ...(waiting?[]:["<i>Då ringer det i tornet. Två korta slag och ett långt.</i><br><br>Men kläppen ligger ju kvar på verkstan.",
       ...(elsa?["Från skolans trappa hörs Elsa på avstånd. ”Det där var inte jag!”"]:[]),
       "<i>Lyktan i din hand tänds av sig själv. Lågan lutar mot sjön, fast det är vindstilla.</i>"])
-  ],[["Inte än",null],["Lyft lyktan",liftLantern]],i=>{if(i===1&&!again)towerBells()});
+  ],[["Inte än",null],["Lyft lyktan",liftLantern]],i=>{if(i===1&&!waiting)towerBells()});
 }
 function correctSign(){
   const ending=S.inquiry?.choice==="class"?"arch-elever":

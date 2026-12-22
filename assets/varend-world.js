@@ -56,7 +56,17 @@ const Varend=(()=>{
     // ---------- marken ----------
     const groundTex=canvasTexture(512,512,(g,w,h)=>{
       g.fillStyle='#7d8a4a';g.fillRect(0,0,w,h);
-      speckle(g,w,h,['#6c7a3c','#8f9a55','#76803f','#a3a462','#5e6a35','#8a7f4a'],9000,3,R);
+      speckle(g,w,h,['#6c7a3c'],9000,3,R);
+      // Täck rutorna med mjuka korn i två storlekar. Slumptalen ovan styr var träd och
+      // stenar hamnar längre ner, så de ska fortsätta att förbrukas i samma takt.
+      const grain=random(77),tones=['#6c7a3c','#8f9a55','#76803f','#a3a462','#5e6a35','#8a7f4a'];
+      g.fillStyle='#7d8a4a';g.fillRect(0,0,w,h);
+      for(let i=0;i<9000;i++){
+        const r=i<700?3+grain()*5:.5+grain()*1.3;
+        g.globalAlpha=i<700?.22:.8;g.fillStyle=tones[(grain()*tones.length)|0];
+        g.beginPath();g.ellipse(grain()*w,grain()*h,r,r*(.5+grain()*.5),grain()*3,0,7);g.fill();
+      }
+      g.globalAlpha=1;
       for(let i=0;i<900;i++){g.strokeStyle=R()<.5?'#9aa75c88':'#56632f88';g.lineWidth=1;const x=R()*w,y=R()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+R()*3-1.5,y-4-R()*6);g.stroke()}
     },[22,18]);
     const groundGeo=new THREE.PlaneGeometry(170,130,compact?136:204,compact?104:156).rotateX(-Math.PI/2);
@@ -221,6 +231,9 @@ const Varend=(()=>{
           const x=cx+flora()*3-1.5,z=cz+flora()*3-1.5,y=height(x,z);
           if(y<.26||Math.hypot(x,z+6)<7||Math.hypot(x+9.5,z+1.5)<2)continue;
           if(z>-6&&z<16&&Math.abs(x-13+19*THREE.MathUtils.clamp((14-z)/18,0,1))<1.12)continue;
+          // Inga strån genom bryggans plankor eller i brasans aska.
+          if(Math.abs(x-14)<1.35&&z>SHORE-3.1)continue;
+          if(Math.hypot(x+9.5,z+1.5)<2.3)continue;
           patches.push([x,y,z]);
         }
       }
@@ -380,7 +393,8 @@ const Varend=(()=>{
       spruceMesh.setColorAt(i,c.setHSL(.31+shade()*.05,.18+shade()*.1,.26+shade()*.18));
       if(i<distant&&Math.hypot(x,z)<60)circles.push([x,z,h*.22]);
     });
-    spruceMesh.castShadow=!compact;group.add(spruceMesh);
+    // Skogen står utanför solens skuggkarta. Dess skuggor är redan bakade i marken.
+    group.add(spruceMesh);
 
     // ---------- stenar ----------
     const rockGeo=new THREE.IcosahedronGeometry(1,3);
@@ -402,6 +416,11 @@ const Varend=(()=>{
     const rockList=[];
     for(let i=0;i<70;i++){const x=(R()-.5)*90,z=10+R()*8;rockList.push([x,height(x,z),z,.2+R()*.5])}
     for(let i=0;i<30;i++){const x=(R()-.5)*90,z=-30+R()*36;if(Math.hypot(x,z+6)>9)rockList.push([x,height(x,z),z,.2+R()*.7])}
+    // Flytta undan stenar som annars skär genom bryggans plankor.
+    for(const rock of rockList){
+      const side=rock[0]-14,room=1.1+rock[3]*1.4;
+      if(rock[2]>13&&Math.abs(side)<room){rock[0]=14+(side<0?-room:room);rock[1]=height(rock[0],rock[2])}
+    }
     const rocks=new THREE.InstancedMesh(rockGeo,lam(0xdcdad3,{vertexColors:true}),rockList.length);
     rockList.forEach(([x,y,z,r],i)=>{
       stain(x,z,r*2.35,r*1.85,'#141814f8');
@@ -591,11 +610,15 @@ const Varend=(()=>{
     colliders.push([-L/2-.1,L/2+2.6,-6-W/2-.1,-6+W/2+.1]);
 
     // Klockstapeln vid dörren med Sigfrids bronsklocka
+    const timber=lam(0xb29a83,{map:planks});
     const belfry=new THREE.Group();belfry.name='Klockstapeln';
     const bx=-L/2-1.9,bz=-6-W/2-1.3;
     belfry.position.set(bx,height(bx,bz)-.05,bz);group.add(belfry);
-    for(const x of [-.7,.7]){const post=add(new THREE.Mesh(new THREE.BoxGeometry(.18,2.6,.18),beam),x,1.3,0,belfry);post.rotation.z=x>0?-.08:.08}
-    add(new THREE.Mesh(new THREE.BoxGeometry(1.8,.18,.22),beam),0,2.55,0,belfry);
+    for(const x of [-.7,.7]){const post=add(new THREE.Mesh(new THREE.BoxGeometry(.18,2.6,.18),timber),x,1.3,0,belfry);post.rotation.z=x>0?-.08:.08}
+    add(new THREE.Mesh(new THREE.BoxGeometry(1.8,.18,.22),timber),0,2.55,0,belfry);
+    // Snedsträvor bär upp klockans tyngd, ett litet spåntak skyddar den.
+    for(const x of [-.5,.5]){const brace=add(new THREE.Mesh(new THREE.BoxGeometry(.09,.8,.1),timber),x,2.22,0,belfry);brace.rotation.z=x>0?-.78:.78}
+    for(const side of [-1,1]){const lid=add(new THREE.Mesh(new THREE.PlaneGeometry(2.2,.62),roof),0,2.82,side*.24,belfry);lid.rotation.x=-side*Math.PI/2+side*.72}
     const bronze=new THREE.MeshPhongMaterial({color:0x9a6b34,specular:0xffd08a,shininess:60,emissive:0x1c0f04});
     const bell=new THREE.Mesh(new THREE.LatheGeometry([[0,.42],[.09,.42],[.13,.36],[.15,.2],[.2,.05],[.25,0],[.24,-.02],[0,-.02]].map(([x,y])=>new THREE.Vector2(x,y)),24),bronze);
     bell.castShadow=true;
@@ -606,18 +629,27 @@ const Varend=(()=>{
     spots.bell=new V(bx+.2,height(bx,bz),bz+.9);
     colliders.push([bx-.85,bx+.85,bz-.2,bz+.2]);
 
+    const endgrain=canvasTexture(128,128,g=>{
+      g.fillStyle='#cc9559';g.fillRect(0,0,128,128);
+      for(let i=1;i<=21;i++){
+        g.strokeStyle=i>18?'#452616':'#8c49167a';g.lineWidth=i>18?5:1.6;
+        g.beginPath();g.ellipse(62,67,i*3.2,i*3.15,.12,0,7);g.stroke();
+      }
+    });
     // Midsommarbrasa och bänkar framför kyrkan
     const fireX=-9.5,fireZ=-1.5,fy=height(fireX,fireZ);
+    const charred=lam(0x1c1411);
     for(let i=0;i<7;i++){
-      const a=i/7*Math.PI*2;const log=add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.9,6),beam),fireX+Math.cos(a)*.3,fy+.12,fireZ+Math.sin(a)*.3);
+      const a=i/7*Math.PI*2;const log=add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.9,7),charred),fireX+Math.cos(a)*.3,fy+.12,fireZ+Math.sin(a)*.3);
       log.rotation.set(Math.PI/2.4,a,0,'YXZ');
     }
-    const ring=new THREE.InstancedMesh(rockGeo,lam(0x7d776f),12);
+    const ring=new THREE.InstancedMesh(rockGeo,lam(0x5a5149,{vertexColors:true}),12);
     for(let i=0;i<12;i++){const a=i/12*Math.PI*2;m4.compose(new V(fireX+Math.cos(a)*.75,fy,fireZ+Math.sin(a)*.75),q.identity(),s.set(.2,.15,.18));ring.setMatrixAt(i,m4)}
     group.add(ring);
+    const trunkWood=lam(0xb39a86,{map:planks}),cutEnd=lam(0xffffff,{map:endgrain});
     const benches=[[-12.5,-3.4,.6],[-12.2,.9,-.5],[-7,1.6,.25]];
     for(const [x,z,r] of benches){
-      const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,2.2,8),beam),x,height(x,z)+.22,z);
+      const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,2.2,12),[trunkWood,cutEnd,cutEnd]),x,height(x,z)+.2,z);
       b.rotation.set(0,r,Math.PI/2);circles.push([x,z,.6]);
     }
     spots.fire=new V(fireX,fy,fireZ);
@@ -790,14 +822,7 @@ const Varend=(()=>{
     // Tykes sittstock ligger kvar när han har gått hem.
     spots.tyke=new V(11.2,height(11.2,13.6),13.6);
     const logGeo=new THREE.CylinderGeometry(.209,.227,1.56,14).rotateZ(Math.PI/2);
-    const endgrain=canvasTexture(128,128,g=>{
-      g.fillStyle='#cc9559';g.fillRect(0,0,128,128);
-      for(let i=1;i<=21;i++){
-        g.strokeStyle=i>18?'#452616':'#8c49167a';g.lineWidth=i>18?5:1.6;
-        g.beginPath();g.ellipse(62,67,i*3.2,i*3.15,.12,0,7);g.stroke();
-      }
-    });
-    const cut=lam(0xffffff,{map:endgrain});
+    const cut=cutEnd;
     const log=add(new THREE.Mesh(logGeo,[wood,cut,cut]),11.15,spots.tyke.y+.177,13.51);
     log.rotation.set(0,.52,.064,'YXZ');
     stain(11.15,13.51,1.25,.84,'#141914f2');
@@ -879,7 +904,7 @@ const Varend=(()=>{
         }
       });
       const block=add(new THREE.Group(),11.2,height(11.2,14.6),14.6);
-      add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.43,12),beam),0,.21,0,block);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.43,12),[trunkWood,cutEnd,cutEnd]),0,.21,0,block);
       add(new THREE.Mesh(new THREE.BoxGeometry(.74,.04,.39),lam(0xffffff,{map:board})),0,.45,0,block);
       const knife=add(makeKnife(true),0,.49,0,block);knife.rotation.y=.27;
       for(let i=0;i<8;i++){
