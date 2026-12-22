@@ -68,6 +68,9 @@ Från bryggan kan du klicka på **Kyrkporten** för att följa stigen. Du kan av
 När Unaman har bestämt sig för att stanna, välj **Vila till gryningen**. Knappen finns också under målet om du sparat efter akt 1. Läs käppen vid kyrkdörren och undersök spår vid kyrkan och båtlänningen. Öppna dagboken, jämför två spår, spara din slutsats och tala med Gunnar. Den spelbara delen slutar vid hornsignalen från Hov. Det går att leta vidare efter fynd.
 
 - `assets/runrad.js` innehåller runorna på kortet för båda kapitlen. `assets/budkavel.js` hanterar närbilden, runläsningen och jämförelser i dagboken.
+- `assets/ristning.js` ritar runorna i sten och trä under ett ljus som följer musen, i båda kapitlen.
+- `assets/sparvav.js` ritar spårtavlan med teckningar och tråd för *Vem ringde?* och *Vilken Gunnar?*.
+- `assets/varend-spel.js` styr klockan och Sunamans psalm, som spelas i 3D-världen.
 - `assets/varend-world.js` bygger stranden, träkyrkan, klockstapeln, bryggan och Gunnars båt.
 - `assets/vassen.js` styr öppningen i vassen, dimman och roddarens svar på lyktans signal.
 - `assets/tva-lyktor.js` styr mötet i porten, brödernas reaktioner och hur de går vidare till klockan och elden.

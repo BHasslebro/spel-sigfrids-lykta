@@ -16,8 +16,7 @@ const Budkavel=(()=>{
   const x=i=>140+i*88+(i>=5?60:0);
 
   // Samma snidade yta på käppen i kyrkdörren och i spelarens närbild.
-  function carve(canvas){
-    const c=canvas.getContext('2d');
+  function wood(c){
     let seed=1057;
     const random=()=>(seed=seed*16807%2147483647)/2147483647;
     const wood=c.createLinearGradient(0,0,0,264);
@@ -36,23 +35,19 @@ const Budkavel=(()=>{
         c.lineWidth=w;c.strokeStyle=col;c.stroke();
       }
     }
-    c.font='124px "Noto Sans Runic"';c.textAlign='center';c.textBaseline='middle';
-    for(const [dy,col] of [[4,'#ffe0a2'],[0,'#452312']]){
-      c.fillStyle=col;c.strokeStyle=col;c.lineWidth=3;
-      [...inscription].forEach((r,i)=>{
-        c.fillText(r,x(i),128+dy);
-        c.strokeText(r,x(i),128+dy);
-      });
-      c.beginPath();c.moveTo(1126,64+dy);c.lineTo(1126,161+dy);
-      c.bezierCurveTo(1126,209+dy,1055,209+dy,1055,151+dy);
-      c.lineTo(1074,169+dy);c.lineWidth=11;c.stroke();
-    }
+  }
+  // Kroken under orden. Den ristas med samma ljus och skugga som runorna.
+  function hook(g,cut){
+    cut((ox,oy,col)=>{
+      g.beginPath();g.moveTo(1126+ox,64+oy);g.lineTo(1126+ox,161+oy);
+      g.bezierCurveTo(1126+ox,209+oy,1055+ox,209+oy,1055+ox,151+oy);
+      g.lineTo(1074+ox,169+oy);g.strokeStyle=col;g.lineWidth=11;g.stroke();
+    },1090,136,0);
   }
 
   function create({K,save,ui,release,read,tone}){
     const panel=$('staff'),canvas=$('carving');
-    carve(canvas);
-    document.fonts.load('124px "Noto Sans Runic"','ᚴ').then(()=>carve(canvas));
+    const board=Ristning.create(canvas,{look:'tra',base:wood,extra:hook});
     const progress=()=>K.runor||0;
     function draw(){
       const i=progress(),done=i===inscription.length;
@@ -67,6 +62,7 @@ const Budkavel=(()=>{
         if(i===n)slot.className='current';
         return slot;
       }));
+      board.read(i);
     }
     for(const [r,letter] of FUTH){
       const key=document.createElement('button');
@@ -74,9 +70,10 @@ const Budkavel=(()=>{
       key.setAttribute('aria-label','Runan '+letter);
       key.onclick=()=>{
         if(inscription[progress()]!==r){
-          $('runeHelp').textContent='Titta på streckens riktning. Försök igen med '+inscription[progress()]+'.';
-          tone(146,.2);return;
+          $('runeHelp').textContent='Titta på hur strecken lutar. Försök igen med '+inscription[progress()]+'.';
+          Ristning.nudge(key);tone(146,.2);return;
         }
+        Ristning.fly(key,$('letters').children[progress()],letter);
         K.runor=progress()+1;save();draw();tone(K.runor===5?587:392,.13);
         if(!$('meaning').hidden)$('meaning').firstElementChild.focus();
       };
@@ -89,11 +86,19 @@ const Budkavel=(()=>{
       }
       panel.close();tone(587,.55);read();
     };
+    // På dator går det att skriva bokstäverna direkt.
+    panel.onkeydown=e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('runeCard').hidden)return;
+      const i=FUTH.findIndex(([,l])=>l===(e.key==='R'?'R':e.key.toLowerCase()));
+      if(i>=0){e.preventDefault();$('runes').children[i].click()}
+    };
     function inspect(){
+      board.word([...inscription].map((r,i)=>({r,x:x(i),y:128,size:124})),progress());
       release();draw();panel.showModal();
       if(!$('meaning').hidden)$('meaning').firstElementChild.focus();
     }
 
+    const web=Sparvav.board($('traces'));
     function journal(){
       const board=$('inquiry');
       board.hidden=!K.spar?.kavel;
@@ -109,12 +114,13 @@ const Budkavel=(()=>{
           match|| (pair.includes('kniv')?'Kniven berättar vad Tyke åt till frukost. Vems märke sitter under runorna?':
           pair.includes('kalk')?'Silvret kan förklara ett motiv. Men vem kunde rista orden?':
           'Båda spåren gäller Gunnar. Jämför ett av dem med det som stod i dörren.');
+        web.refresh(match?'match':pair.length===2?'no':'');
       }
       list.replaceChildren();
       for(const [id,[title,text]] of Object.entries(traces)){
         if(!K.spar[id])continue;
         const b=document.createElement('button');
-        b.value=id;b.innerHTML='<b>'+title+'</b>'+text;
+        b.value=id;b.innerHTML=Sparvav.sketch(id)+'<b>'+title+'</b>'+text;
         b.onclick=()=>{
           pair=pair.includes(id)?pair.filter(k=>k!==id):[...pair.slice(-1),id];
           update();
@@ -123,7 +129,7 @@ const Budkavel=(()=>{
         list.append(b);
       }
       $('caseTip').textContent=K.bevis?'Mitt försvar inför tinget · '+reasons[K.bevis]:
-        list.children.length<2?'Leta efter ett andra spår vid sjön.':'Välj två spår som talar för Gunnar, Grims son.';
+        list.children.length<2?'Leta efter ett andra spår vid sjön.':'Vilka två spår talar för Gunnar, Grims son? Klicka på dem eller dra en tråd mellan dem.';
       keep.onclick=()=>{
         K.bevis=pair.find(id=>id!=='kavel');
         save();tone(493,.4);ui();journal();

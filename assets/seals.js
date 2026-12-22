@@ -17,6 +17,26 @@ function makeSeals(onSolve){
     timers.forEach(clearTimeout);timers=[];pointer=null;
   }
   panel.addEventListener('close',clear);
+  const still=matchMedia('(prefers-reduced-motion:reduce)');
+  // Ljuset i skivan följer pekaren.
+  panel.addEventListener('pointermove',e=>{
+    const r=disc.getBoundingClientRect();
+    disc.style.setProperty('--lx',(e.clientX-r.left)/r.width*100+'%');
+    disc.style.setProperty('--ly',(e.clientY-r.top)/r.height*100+'%');
+  });
+  const place=e=>{const r=disc.getBoundingClientRect();return [(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]};
+  // Gnistor och en ring på vattnet. De tas bort när rörelsen är klar.
+  function burst(x,y,count=10,ring=true){
+    if(still.matches||!disc.animate)return;
+    for(let i=0;i<count+(ring?1:0);i++){
+      const el=document.createElement('i'),wave=ring&&i===count;
+      el.className=wave?'wave':'glint';el.style.left=x/3+'%';el.style.top=y/3+'%';disc.append(el);
+      const a=Math.random()*6.28,d=22+Math.random()*48;
+      el.animate(wave?[{transform:'translate(-50%,-50%) scale(.2)',opacity:.9},{transform:'translate(-50%,-50%) scale(1)',opacity:0}]:
+        [{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],
+        {duration:wave?900:420+Math.random()*420,easing:'ease-out'}).onfinish=()=>el.remove();
+    }
+  }
   function node(x,y,label,hit){
     const button=document.createElement('button');
     button.type='button';
@@ -40,6 +60,7 @@ function makeSeals(onSolve){
     Lykta.play([notes[0],notes[2],notes[3],notes[4]],.055);
     disc.classList.add('kindled');
     disc.innerHTML=pattern()+'<span class="litRune">'+runes[stage]+'</span>';
+    burst(150,150,26);
     $('sealTitle').textContent=names[stage];
     hint.textContent=clues[stage];
     done.hidden=false;
@@ -51,7 +72,7 @@ function makeSeals(onSolve){
   function trace(){
     const coords=[[96,223],[96,74],[168,104],[204,160],[204,223]];
     const paths=coords.map(p=>p.join(','));
-    disc.insertAdjacentHTML('beforeend','<svg class="rim trace" viewBox="0 0 300 300" aria-hidden="true"><polyline points="'+paths.join(' ')+'"/><polyline id="engraved"/></svg>');
+    disc.insertAdjacentHTML('beforeend','<svg class="rim trace" viewBox="0 0 300 300" aria-hidden="true"><polyline points="'+paths.join(' ')+'"/><polyline id="engraved"/><line id="lightTrail"/></svg>');
     const buttons=coords.map(([x,y],i)=>node(x,y,'Punkt '+(i+1),()=>choose(i)));
     buttons[0].classList.add('light');
     hint.textContent='Börja vid ljuset. Dra längs linjen eller tryck på punkterna i tur och ordning.';
@@ -59,14 +80,22 @@ function makeSeals(onSolve){
       if(solved||i!==index)return;
       buttons[i].classList.add('set');buttons[i].classList.remove('light');
       $('engraved').setAttribute('points',paths.slice(0,++index).join(' '));
+      buttons[index]?.classList.add('light');
+      burst(...coords[i],8);trail();
       Lykta.play([notes[i]],.035);
       if(index===coords.length){pointer=null;timer(finish,260)}
 
     }
+    // Ljuset hänger kvar i senaste punkten och sträcker sig mot pekaren.
+    function trail(at){
+      const line=$('lightTrail'),from=coords[index-1];
+      line.style.display=at&&from&&coords[index]?'':'none';
+      if(at&&from){const p=[...from,...at];['x1','y1','x2','y2'].forEach((k,i)=>line.setAttribute(k,p[i]))}
+    }
+    trail();
     const sample=e=>{
       if(pointer!==e.pointerId||!coords[index])return;
-      const r=disc.getBoundingClientRect();
-      const x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*300/r.height;
+      const [x,y]=place(e);trail([x,y]);
       if(Math.hypot(x-coords[index][0],y-coords[index][1])<31)choose(index);
     };
     disc.onpointerdown=e=>{
@@ -74,29 +103,56 @@ function makeSeals(onSolve){
       pointer=e.pointerId;disc.setPointerCapture(pointer);sample(e);
     };
     disc.onpointermove=sample;
-    disc.onpointerup=disc.onpointercancel=()=>{pointer=null};
+    disc.onpointerup=disc.onpointercancel=()=>{pointer=null;trail()};
   }
   function rotate(){
-    hint.textContent='Vrid de tre delarna med ett tryck i taget. Bind ihop punkterna överst och nederst.';
+    hint.textContent='Vrid de tre delarna så att linjen binder ihop punkterna. Dra runt dem eller tryck.';
     const pieces=['M100 48V116','M100 116L200 184','M200 184V252'];
     const angles=[1,3,2];
     disc.insertAdjacentHTML('beforeend','<svg class="rim trace" viewBox="0 0 300 300" aria-hidden="true"><path stroke-dasharray="4 7" d="'+pieces.join(' ')+'"/><circle cx="100" cy="48" r="6"/><circle cx="200" cy="252" r="6"/></svg>');
     let complete=false;
     pieces.forEach((path,i)=>{
       const x=[100,150,200][i],y=82+68*i;
-      const b=node(x,y,'Vrid del '+(i+1),()=>{
+      let grab=null,turned=false;
+      const fits=()=>((angles[i]%4)+4)%4===0;
+      function set(value){
         if(solved||complete)return;
-        angles[i]++;sync();
-        Lykta.play([angles[i]%4===0?notes[i+1]:196],.034);
+        const was=fits();angles[i]=value;sync();
+        if(fits()&&!was)burst(x,y,12);
+        Lykta.play([fits()?notes[i+1]:196],.034);
         if(angles.every(a=>a%4===0)){complete=true;timer(finish,340)}
+      }
+      const b=node(x,y,'Vrid del '+(i+1),()=>{
+        if(turned){turned=false;return}
+        set(angles[i]+1);
       });
+      const bearing=e=>{const [px,py]=place(e);return Math.atan2(py-y,px-x)*180/Math.PI};
+      b.onpointerdown=e=>{
+        if(!e.isPrimary||e.button||solved||complete)return;
+        turned=false;grab={last:bearing(e),sum:0};b.setPointerCapture(e.pointerId);
+      };
+      b.onpointermove=e=>{
+        if(!grab)return;
+        const now=bearing(e);let d=now-grab.last;d=((d+540)%360)-180;grab.last=now;grab.sum+=d;
+        if(!turned&&Math.abs(grab.sum)<9)return;
+        turned=true;b.classList.add('held');b.style.setProperty('--turn',angles[i]*45+grab.sum+'deg');
+      };
+      b.onpointerup=b.onpointercancel=()=>{
+        if(!grab)return;
+        const sum=grab.sum;grab=null;b.classList.remove('held');
+        if(turned){set(angles[i]+Math.round(sum/45));setTimeout(()=>turned=false,0)}
+      };
+      b.onkeydown=e=>{
+        const step={ArrowLeft:-1,ArrowRight:1}[e.key];
+        if(step){e.preventDefault();set(angles[i]+step)}
+      };
       b.className='stoneWheel';
       b.innerHTML='<svg viewBox="0 0 300 300" aria-hidden="true"><path d="'+path+'"/><circle cx="'+x+'" cy="'+y+'" r="5"/></svg>';
       function sync(){
         b.style.setProperty('--turn',angles[i]*45+'deg');
         b.firstElementChild.style.left=-x/300*100/.30+50+'%';
         b.firstElementChild.style.top=-y/300*100/.30+50+'%';
-        b.setAttribute('aria-pressed',String(angles[i]%4===0));
+        b.setAttribute('aria-pressed',String(fits()));
       }
       sync();
     });
@@ -115,7 +171,7 @@ function makeSeals(onSolve){
     }
     $('assist').onclick=()=>{help=true;$('assist').hidden=true;suggest()};
     function pulse(i){
-      const b=buttons[i];b.classList.add('light');Lykta.play([notes[i*2]],.06);
+      const b=buttons[i];b.classList.add('light');burst(...coords[i],7);Lykta.play([notes[i*2]],.06);
       timer(()=>b.classList.remove('light'),410);
     }
     function play(){
@@ -141,6 +197,7 @@ function makeSeals(onSolve){
       if(index===4){ready=false;suggest();$('again').hidden=$('assist').hidden=true;timer(finish,350)}
       else suggest();
     }
+    disc.onkeydown=e=>{const i=['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key);if(i>=0){e.preventDefault();buttons[i].focus();press(i)}};
     $('again').onclick=play;$('again').hidden=false;play();
   }
   function open(which){
@@ -149,7 +206,7 @@ function makeSeals(onSolve){
     $('sealTitle').textContent=titles[stage];
     done.hidden=$('again').hidden=$('assist').hidden=true;
     disc.classList.remove('kindled');
-    disc.onpointerdown=disc.onpointermove=disc.onpointerup=disc.onpointercancel=null;
+    disc.onkeydown=disc.onpointerdown=disc.onpointermove=disc.onpointerup=disc.onpointercancel=null;
     disc.innerHTML=pattern();
     [trace,rotate,echo][stage]();
     panel.showModal();

@@ -617,15 +617,20 @@ const Varend=(()=>{
     for(const x of [-.7,.7]){const post=add(new THREE.Mesh(new THREE.BoxGeometry(.18,2.6,.18),timber),x,1.3,0,belfry);post.rotation.z=x>0?-.08:.08}
     add(new THREE.Mesh(new THREE.BoxGeometry(1.8,.18,.22),timber),0,2.55,0,belfry);
     // Snedsträvor bär upp klockans tyngd, ett litet spåntak skyddar den.
-    for(const x of [-.5,.5]){const brace=add(new THREE.Mesh(new THREE.BoxGeometry(.09,.8,.1),timber),x,2.22,0,belfry);brace.rotation.z=x>0?-.78:.78}
+    for(const x of [-.5,.5]){const brace=add(new THREE.Mesh(new THREE.BoxGeometry(.09,.8,.1),timber),x,2.22,0,belfry);brace.rotation.z=x>0?.78:-.78}
     for(const side of [-1,1]){const lid=add(new THREE.Mesh(new THREE.PlaneGeometry(2.2,.62),roof),0,2.82,side*.24,belfry);lid.rotation.x=-side*Math.PI/2+side*.72}
-    const bronze=new THREE.MeshPhongMaterial({color:0x9a6b34,specular:0xffd08a,shininess:60,emissive:0x1c0f04});
+    const bronze=new THREE.MeshPhongMaterial({color:0x7d5223,specular:0x8a6430,shininess:46,emissive:0x140a02,side:THREE.DoubleSide});
     const bell=new THREE.Mesh(new THREE.LatheGeometry([[0,.42],[.09,.42],[.13,.36],[.15,.2],[.2,.05],[.25,0],[.24,-.02],[0,-.02]].map(([x,y])=>new THREE.Vector2(x,y)),24),bronze);
     bell.castShadow=true;
     const bellPivot=new THREE.Group();bellPivot.position.y=2.45;belfry.add(bellPivot);
     bell.position.y=-.45;bellPivot.add(bell);
-    const rope=add(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,1.5,5),lam(0xb59c6a)),.12,-1.2,0,bellPivot);
+    const rope=add(new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,1.7,6),lam(0xc9ae78)),.12,-1.1,0,bellPivot);
     rope.castShadow=false;
+    // Greppet på repet och kläppen i klockan
+    const grip=add(new THREE.Mesh(new THREE.CylinderGeometry(.032,.026,.3,8),lam(0x9a3328)),0,-.36,0,rope);
+    const knot=add(new THREE.Mesh(new THREE.SphereGeometry(.038,8,6),lam(0xb59c6a)),0,-.7,0,rope);
+    grip.castShadow=knot.castShadow=false;
+    const clapper=add(new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),bronze),0,-.5,0,bellPivot);clapper.castShadow=false;
     spots.bell=new V(bx+.2,height(bx,bz),bz+.9);
     colliders.push([bx-.85,bx+.85,bz-.2,bz+.2]);
 
@@ -946,7 +951,7 @@ const Varend=(()=>{
       }
 
     }
-    return {group,shaft,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,chalice,church,bell:bellPivot,boat,water,waterMat,
+    return {group,shaft,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,chalice,church,bell:bellPivot,bellRope:rope,boat,water,waterMat,
       reeds,candles,update,uniforms,hull,SHORE};
   }
   return {build,height,random,canvasTexture};

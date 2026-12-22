@@ -18,8 +18,8 @@
 .chapter :is(#seal,#atlas) h2{margin:8px 0 10px;color:#ffedc5;font:700 clamp(26px,6.7vw,34px)/1.07 var(--serif)}
 #sealNumber,.legend{display:block;color:#ffcd7d;text-transform:uppercase;letter-spacing:.18em;font:750 11px/1.5 var(--sans)}
 #disc{
-  position:relative;width:min(100%,47dvh,350px);aspect-ratio:1;margin:18px auto;
-  background:radial-gradient(circle,#134453 0%,#091e2c 54%,#142e36 60%,#071a23 72%);
+  position:relative;width:min(100%,50dvh,410px);aspect-ratio:1;margin:18px auto;
+  background:radial-gradient(circle at var(--lx,40%) var(--ly,30%),#ffdf9c33,transparent 42%),radial-gradient(circle,#17505f 0%,#0a2331 54%,#173640 60%,#071a23 72%);
   border-radius:50%;box-shadow:0 0 32px #4bdcea27,inset 0 0 18px #000b;
   touch-action:none;user-select:none;-webkit-user-select:none
 }
@@ -27,6 +27,9 @@
 #disc .trace{fill:#fff6bc;stroke:#759599;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #disc .trace polyline{fill:none}
 #engraved{stroke:#9ffff4;filter:drop-shadow(0 0 5px #43ffff)}
+#lightTrail{stroke:#dcfff8;stroke-width:3;filter:drop-shadow(0 0 7px #43ffff)}
+#disc .glint{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 9px 2px #7dffee;pointer-events:none}
+#disc .wave{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;border:2px solid #a9fff2;pointer-events:none}
 #disc button{padding:0;position:absolute;transform:translate(-50%,-50%);border-radius:50%;height:auto;min-height:0;aspect-ratio:1}
 #disc .starNode{width:max(44px,17%);border:0;background:none;color:#b1bfbe}
 #disc .starNode:before{
@@ -36,13 +39,16 @@
 #disc .starNode.light:before,#disc .starNode.set:before{background:#d7ffec;border-color:#fff;box-shadow:0 0 10px 3px #6cffe9,0 0 35px #66f9f3}
 #disc .light:before{animation:invite 1s ease-in-out infinite alternate}
 @keyframes invite{to{transform:scale(1.37)}}
-#disc .echoNote{width:22%;font:400 34px 'Noto Sans Runic';color:#ffdc95;border:1px solid #ffdc95;background:#092536}
+#disc .echoNote{transition:background .2s,box-shadow .2s;width:22%;font:400 34px 'Noto Sans Runic';color:#ffdc95;border:1px solid #ffdc95;background:#092536}
 #disc .echoNote:before{display:none}
 #disc .echoNote.suggest,#disc .echoNote.light{background:#ffde9a;color:#092536;box-shadow:0 0 22px #ffc977}
 #disc .stoneWheel{
   width:30%;border:0;box-shadow:inset 0 0 0 1px #dea958bb,inset 0 0 0 5px #112929,inset 0 0 0 6px #dea95855;
-  background:#102f3c;transform:translate(-50%,-50%) rotate(var(--turn));transition:transform .28s ease-out
+  background:#102f3c;transform:translate(-50%,-50%) rotate(var(--turn));transition:transform .28s cubic-bezier(.3,1.5,.6,1),box-shadow .3s;cursor:grab;touch-action:none
 }
+#disc .stoneWheel.held{transition:none;cursor:grabbing;box-shadow:inset 0 0 0 1px #ffdc91,0 0 22px #ffc97766}
+#disc .stoneWheel[aria-pressed=true]{z-index:1;background:none;box-shadow:inset 0 0 0 1px #9ffff4,0 0 24px #43ffff55}
+#disc .stoneWheel[aria-pressed=true] svg{stroke:#b9fff6;filter:drop-shadow(0 0 5px #43ffff)}
 .stoneWheel svg{width:333.333%;height:333.333%;position:absolute;pointer-events:none;stroke:#ffcf74;stroke-width:5;stroke-linecap:round;fill:#fff4b0}
 .litRune{position:absolute;inset:0;display:grid;place-items:center;color:#fff4c2;text-shadow:0 0 15px #f6b454,0 0 46px #f4a037;font:400 min(34vw,21dvh,151px)/1 "Noto Sans Runic"}
 #disc.kindled{box-shadow:0 0 60px #ffc15c42,inset 0 0 34px #ffb15566;animation:kindle .85s ease-out}

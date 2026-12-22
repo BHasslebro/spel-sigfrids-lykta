@@ -210,13 +210,14 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
   }
   function update(dt,clock){
     if(!active&&gathered){
+      song=Math.max(0,song-dt);
       const p=people.player.root.position;
       barn.forEach((a,i)=>{
         // De tittar på Sunaman och på främlingen när någon kommer nära.
         const target=a.root.position.distanceTo(p)<3.2?p:people.sunaman.root.position;
         const want=angle(Math.atan2(target.x-a.root.position.x,target.z-a.root.position.z)-a.home.ry);
         a.state.look+=(clamp(want,-.9,.9)-a.state.look)*(1-Math.exp(-dt*2.5));
-        a.state.talk=0;a.update(dt,clock+i*1.7);
+        a.state.talk=song>0?Math.max(0,.4+.4*Math.sin(clock*6+i)):0;a.update(dt,clock+i*1.7);
       });
       return;
     }
@@ -258,5 +259,5 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
     else cam.target.lerp(aim,1-Math.exp(-dt*5));
     cut=false;camera.lookAt(cam.target);
   }
-  return {load,gather,circles,nearest,start,pose,player,update,view:see,get active(){return active},get busy(){return busy}};
+  return {load,sing(sec){song=sec},gather,circles,nearest,start,pose,player,update,view:see,get active(){return active},get busy(){return busy}};
 }

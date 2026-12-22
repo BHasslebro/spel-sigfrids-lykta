@@ -714,6 +714,20 @@ def flames(page, url):
     for i, count in enumerate([3, 1, 2]):
         for _ in range(count):
             page.locator(".stoneWheel").nth(i).tap()
+        if i:
+            continue
+        # Hjulet går också att vrida för hand, ett halvt varv åt varje håll.
+        wheel = page.locator(".stoneWheel").first.bounding_box()
+        x, y = wheel["x"] + wheel["width"]/2, wheel["y"] + wheel["height"]/2
+        for turn in [1, -1]:
+            page.mouse.move(x + 25, y)
+            page.mouse.down()
+            page.mouse.move(x, y + 25*turn)
+            page.mouse.move(x - 25, y)
+            page.mouse.up()
+            assert page.locator(".stoneWheel").first.get_attribute("aria-pressed") == "true"
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowLeft")
     page.tap("#sealDone")
     assert page.evaluate("game.S.flames===2")
     walk()
@@ -1397,7 +1411,7 @@ def vakan(page, url):
         page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
         for key in range(4):
             tone = page.evaluate("i=>[0,1,2,1][i]", key)
-            page.locator("#toneKeys button").nth(tone).click()
+            page.locator("#toneKeys button").nth([2, 3, 0, 1][tone]).click()
         page.wait_for_selector("#dlg:not([hidden])", timeout=20000)
         assert page.evaluate("g.vaka.active && !g.interactables().length")
         seen = []
@@ -1625,15 +1639,27 @@ def vassen(page, url):
     assert page.evaluate("g.K.steg===3 && g.people.vinaman.state.speed>0")
     page.evaluate("step(95);visit('unaman')")
     assert page.is_visible("#bellPanel")
+    assert page.evaluate("!g.people.player.root.visible")
     page.keyboard.press("Space")
-    page.keyboard.press("Space")
+    # Repet går att dra med musen. Släpps det sent räknas slaget som långt.
+    page.mouse.move(495, 260)
+    page.mouse.down()
+    page.mouse.move(495, 380, steps=3)
+    page.evaluate("step(4)")
+    assert page.evaluate("Math.abs(g.world.bell.rotation.x)>.05")
+    page.mouse.up()
     page.keyboard.press("Space", delay=600)
     page.wait_for_selector("#dlg")
     page.evaluate("""finishTalk();visit('sunaman');
         for(const sound of ['artag','svala','klocka','vind'])visit('ton-'+sound);
         visit('sunaman')""")
     page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
-    page.evaluate("document.querySelectorAll('#toneKeys button').forEach(b=>b.click())")
+    # En fel ton börjar om sången. Siffertangenterna spelar den rätta följden.
+    page.keyboard.press("1")
+    assert "börjar om" in page.inner_text("#toneHint")
+    page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
+    for key in "3412":
+        page.keyboard.press(key)
     page.wait_for_selector("#dlg")
     assert page.evaluate("g.K.steg===4 && g.vaka.active")
     page.evaluate("finishTalk()")
@@ -1653,8 +1679,10 @@ def vassen(page, url):
     page.wait_for_function("g.K.steg===9 && document.querySelector('#fade').hidden", polling=100)
     page.evaluate("visit('ylva')")
     page.click("#compare")
-    page.click("#traces [value=kavel]")
-    page.click("#traces [value=ylva]")
+    # Dra tråden från det ena papperet till det andra.
+    page.locator("#traces [value=kavel]").drag_to(page.locator("#traces [value=ylva]"), steps=5)
+    assert page.locator("#traces [aria-pressed=true]").count() == 2
+    assert page.get_attribute(".clueBoard .yarn", "d").startswith("M")
     page.click("#keepPair")
     page.keyboard.press("Escape")
     page.evaluate("visit('gunnar')")
