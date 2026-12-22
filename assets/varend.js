@@ -473,12 +473,13 @@ const Audio=(()=>{
   addEventListener('ljud',()=>{if(master)master.gain.value=Lykta.sound?1:0});
   // Bronsklockan: icke-harmoniska deltoner som klingar av.
   function bell(len=1.2,vol=.22,f=440){
-    const a=ctx();if(!a)return;const t=a.currentTime;
+    const a=ctx();if(!a)return null;const t=a.currentTime,out=a.createGain();out.connect(master);
     [[.5,1],[1,.8],[1.19,.5],[1.56,.35],[2,.45],[2.51,.2],[3.01,.12]].forEach(([r,g])=>{
       const o=a.createOscillator(),v=a.createGain();o.frequency.value=f*r;o.type='sine';
       v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol*g,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+len*(1.6-r*.25));
-      o.connect(v).connect(master);o.start(t);o.stop(t+len*2);
+      o.connect(v).connect(out);o.start(t);o.stop(t+len*2);
     });
+    return {damp(){out.gain.setTargetAtTime(.0001,a.currentTime+.05,.13)}};
   }
   // En sjungande röst: sågtand genom formantfilter för ett öppet a.
   function sing(freqs,{dur=.6,gap=.08,voices=1,vol=.09,start=0}={}){
@@ -996,7 +997,7 @@ function signal(){
     ['unaman',L('unaman-signal','Två korta och ett långt. Det betyder kom. Till mässan, till maten eller när det brinner. Vinaman ringer. Han har de snabbaste händerna.')],
     ['vinaman',L('vinaman-oron','Och de bästa öronen.')],
     ['vinaman',L('vinaman-forsok','Försök du! Dra kort två gånger. Sedan länge.')]
-  ],[['Ring i klockan',()=>bellGame(()=>{
+  ],[['Ring i klockan',()=>games.bell(()=>{
     K.klocka=true;save();
     talk([
       ['vinaman',L('vinaman-inteilla','Inte illa för en främling!')],
@@ -1007,30 +1008,7 @@ function signal(){
   })]]);
 }
 function bellLater(){Audio.bell(1.4);swingBell();toast('Klockan klingar ut över sjön.')}
-let bellSwing=0;
-function swingBell(){bellSwing=1}
-function bellGame(done){
-  const panel=$('bellPanel'),rope=$('bellRope'),beats=[...$('bellBeats').children];
-  let seq=[],down=0;
-  const reset=msg=>{seq=[];beats.forEach(b=>b.className=b.classList.contains('long')?'long':'');if(msg)$('bellHint').textContent=msg};
-  reset('Två korta och ett långt. Tryck kort två gånger och håll sedan kvar.');
-  const press=()=>{down=performance.now();rope.classList.add('down')};
-  const release=()=>{
-    if(!down)return;const d=performance.now()-down;down=0;rope.classList.remove('down');
-    const long=d>520;
-    Audio.bell(long?2.4:.7,long?.26:.18);swingBell();
-    const want=seq.length<2?'short':'long',got=long?'long':'short';
-    const b=beats[seq.length];
-    if(want!==got){b?.classList.add('bad');setTimeout(()=>reset(got==='long'?'För långt. Börja om med två korta slag.':'Håll kvar längre på det sista slaget.'),700);return}
-    b?.classList.add('on');seq.push(got);
-    if(seq.length===3){rope.disabled=true;setTimeout(()=>{panel.close();rope.disabled=false;done()},1200)}
-  };
-  rope.onpointerdown=e=>{e.preventDefault();press()};
-  rope.onpointerup=rope.onpointerleave=rope.onpointercancel=release;
-  rope.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}};
-  rope.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release()}};
-  panel.showModal();rope.focus();
-}
+function swingBell(){games.swing()}
 
 // 1.4 Sunamans sång
 function sunaman(){
@@ -1046,10 +1024,13 @@ function sunaman(){
     const left=Object.keys(SOURCES).filter(k=>!K.toner.includes(k)).map(k=>SOURCES[k].name.toLowerCase()+' '+SOURCES[k].where);
     talk([['sunaman','Jag saknar fortfarande '+left.join(' och ')+'.']]);return;
   }
-  toneGame(vaka.start);
+  games.tones(vaka.start);
 }
 // Vakan i träkyrkan. Gröpe kommer dit och väger silverkalken.
 const vaka=createVaka({scene,world,people,camera,cam,K,S,audio:Audio,hymn:HYMN,L,talk,fade,reduced,save,finish(){startStep(5)}});
+const games=createGames({scene,world,people,camera,cam,vaka,audio:Audio,hymn:HYMN,sources:SOURCES,reduced,
+  // Man ser genom spelarens ögon medan händerna är upptagna.
+  hide(on){player().root.visible=lamp.visible=lampHalo.visible=!on;cam.ready=!on;cam.manual=performance.now()}});
 function listen(id){
   const s=SOURCES[id];
   if(id==='artag'){Audio.oar();setTimeout(()=>Audio.tone(s.f,1.4,.08,'triangle'),350);gunnarStroke=1}
@@ -1063,33 +1044,6 @@ function listen(id){
   if(K.toner.length===4)setTimeout(()=>toast('Gå tillbaka till Sunaman vid brasan'),3800);
 }
 let gunnarStroke=0;
-function toneGame(done){
-  const panel=$('tonePanel'),keysEl=$('toneKeys'),dots=$('toneDots');
-  keysEl.replaceChildren();dots.replaceChildren();
-  const ids=['artag','svala','klocka','vind'];
-  const btns=ids.map(id=>{const b=document.createElement('button');b.innerHTML='<b>'+SOURCES[id].glyph+'</b>'+SOURCES[id].name;b.onclick=()=>press(id,b);keysEl.append(b);return b});
-  for(let i=0;i<4;i++)dots.append(document.createElement('i'));
-  let idx=0,ready=false,help=false,timers=[];
-  const clear=()=>{timers.forEach(clearTimeout);timers=[]};
-  function light(b){b.classList.add('light');timers.push(setTimeout(()=>b.classList.remove('light'),420))}
-  function suggest(){btns.forEach((b,i)=>b.classList.toggle('suggest',help&&ready&&Math.abs(SOURCES[ids[i]].f-HYMN[idx])<1))}
-  function play(){
-    clear();idx=0;ready=false;suggest();[...dots.children].forEach(d=>d.className='');
-    $('toneHint').textContent='Sunaman sjunger. Lyssna.';
-    Audio.sing(HYMN,{dur:.55,gap:.12,vol:.1});
-    timers.push(setTimeout(()=>{ready=true;$('toneHint').textContent='Svara med kvällens ljud i samma ordning.';suggest()},2900));
-  }
-  function press(id,b){
-    const f=SOURCES[id].f;Audio.tone(f,.6,.08,'triangle');light(b);
-    if(!ready)return;
-    if(Math.abs(f-HYMN[idx])>1){ready=false;suggest();$('toneHint').textContent='Barnen tystnar. Sunaman börjar om.';$('toneHelp').hidden=help;timers.push(setTimeout(play,1400));return}
-    dots.children[idx].className='on';idx++;suggest();
-    if(idx===4){ready=false;timers.push(setTimeout(()=>{panel.close();done()},700))}
-  }
-  $('toneAgain').onclick=play;$('toneHelp').hidden=true;$('toneHelp').onclick=()=>{help=true;$('toneHelp').hidden=true;suggest()};
-  panel.onclose=clear;
-  panel.showModal();timers.push(setTimeout(play,400));
-}
 function ylva(){
   const lines=K.steg<4?[['ylva',L('ylva-konstigt','Är du en sådan som Sigfrid? Från andra sidan havet? Du talar konstigt.')]]:
     K.steg===4?[['ylva',L('ylva-hogst','Sunaman säger att Gud sitter långt bak. Därför sjunger jag högst.')]]:
@@ -1435,7 +1389,7 @@ function frame(now){
     b.rotation.y=-a+Math.PI;b.rotation.z=.4*Math.sin(clock*12+i);b.visible=n<.6;
   });
   // Klockan svänger
-  if(bellSwing>0){bellSwing=Math.max(0,bellSwing-dt*.6);world.bell.rotation.x=.35*bellSwing*Math.sin(clock*7)}
+  games.update(dt);
   // Facklor i skogsbrynet under filmen
   torches.forEach((t,i)=>{t.visible=filmTorches;if(filmTorches)t.position.set(34+i*2.2+Math.sin(clock*.6+i)*1.5,world.height(34+i*2,-18+i)+1.6+.1*Math.sin(clock*9+i),-18+i*1.4+clock*.4%4)});
   if(loaded&&!film.active&&!passage.active&&now-ambT>21000&&Math.random()<.004){ambT=now;Audio.loon()}
@@ -1583,6 +1537,7 @@ function updateCast(dt){
 function updateCamera(dt){
   if(film.active){if(!film.camera(camera))camera.position.set(0,-100,0);return}
   if(vaka.active){vaka.view(dt);return}
+  if(games.active){games.view(dt);return}
   if(cam.shot){
     camera.position.lerp(cam.shot.pos,Math.min(1,dt*1.4));
     cam.look.lerp(cam.shot.look,Math.min(1,dt*1.6));camera.lookAt(cam.look);

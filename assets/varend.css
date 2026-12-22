@@ -88,26 +88,48 @@ dialog .src a{color:var(--gold);text-decoration:underline}
 #journal{width:min(560px,94vw)}
 #entry{font:600 22px/1.3 var(--serif)}
 #journalGoal{color:var(--gold)}
-.bellRope{display:grid;place-items:center;width:min(220px,60vw);aspect-ratio:1;margin:18px auto 10px;border-radius:50%;
-  background:radial-gradient(circle at 40% 35%,#d4a35a,#8a5a26 55%,#3a240f);border:3px solid #ffdc94;color:#2a1708;font:800 17px var(--sans);
-  box-shadow:inset 0 -10px 24px #0007,0 10px 40px #0008;transition:transform .08s}
-.bellRope.down{transform:translateY(6px) scale(.97);box-shadow:inset 0 -4px 14px #0007,0 0 40px #ffd46f88}
-.bellRope span{background:#fff3d6cc;border-radius:20px;padding:4px 12px}
-#bellBeats{display:flex;gap:12px;justify-content:center;margin-top:8px}
-#bellBeats i{width:22px;height:22px;border-radius:50%;border:2px solid var(--gold)}
-#bellBeats i.long{width:60px;border-radius:12px}
-#bellBeats i.on{background:var(--gold)}
-#bellBeats i.bad{background:#c4523f;border-color:#c4523f}
-#toneKeys{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
-#toneKeys button{min-height:74px;border-radius:12px;border:1px solid #f5d08a70;background:#0c2b38;font:700 15px var(--sans);display:grid;place-items:center;gap:2px;padding:8px}
-#toneKeys button b{font-size:26px;color:var(--gold)}
-#toneKeys button.light{background:#ffdf92;color:#2a1b0b;box-shadow:0 0 30px #ffd46f99}
-#toneKeys button.light b{color:#2a1b0b}
+/* Minispel i den levande scenen. Panelen är genomskinlig, bara kontrollerna syns. */
+dialog.scene[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,transparent 34%,#020b12c4 115%),linear-gradient(#04141d99,transparent 16% 50%,#04141ddb 92%)}
+dialog.scene::backdrop{background:none;backdrop-filter:none}
+.scene .hud{position:relative;width:min(720px,94vw);padding:0 0 max(22px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 2px 10px #000c}
+.scene .hud>*{pointer-events:none}
+.scene .hud button{pointer-events:auto}
+dialog.scene h2{position:fixed;top:max(18px,env(safe-area-inset-top));left:0;right:0;margin:0;text-align:center;font-size:clamp(25px,3.2vw,38px);text-shadow:0 2px 12px #000c;pointer-events:none}
+.scene .hud p{margin:10px 0 6px;font:600 clamp(16px,1.5vw,19px)/1.4 var(--sans);min-height:1.4em}
+.scene .keyHint{color:#d8e3e4;font-size:13px}
+.scene .close{z-index:3;top:max(18px,env(safe-area-inset-top));right:20px;background:#061b26d6;border:1px solid #ffdc9459}
+.playing :is(#labels,#tracker,.era,#center,#raise,#prompt,#stick,#toast,#bearing,header){visibility:hidden}
+.bellRope{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.bellRope.down{cursor:grabbing}
+.bellRope:focus-visible{outline:none}
+.bellRope:focus-visible~.hud .keyHint{color:var(--gold)}
+#bellBeats{display:flex;gap:14px;justify-content:center;align-items:center;min-height:34px}
+#bellBeats i{--p:0;position:relative;width:28px;height:28px;border-radius:14px;border:2px solid #ffdc9488;background:#061b2699;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+#bellBeats i.long{width:min(210px,42vw)}
+#bellBeats i::before{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p));background:linear-gradient(90deg,#f0b150,#ffe9b0)}
+#bellBeats i.next,#bellBeats i.held{border-color:#ffe9b8;box-shadow:0 0 18px #ffce7066}
+#bellBeats i.on{border-color:#ffe9b8;box-shadow:0 0 26px #ffc45c99}
+#bellBeats i.bad{border-color:#f0775c}
+#bellBeats i.bad::before{background:#c4523f}
+#toneLine{display:block;width:100%;height:auto;max-height:24dvh;object-fit:contain}
+#toneKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+#toneKeys button{position:relative;min-height:104px;border-radius:14px;border:1px solid #f5d08a66;background:linear-gradient(160deg,#103442e6,#06202be6);font:700 14px/1.25 var(--sans);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;transition:transform .16s,box-shadow .2s,background .2s,border-color .2s}
+#toneKeys svg{width:36px;height:36px;color:var(--gold)}
+#toneKeys kbd{position:absolute;right:9px;top:7px;font:700 12px var(--sans);color:#c1d0d5}
+/* Pricken sitter lika högt som tonen på melodilinjen. */
+#toneKeys .pitch{position:absolute;left:10px;top:12px;bottom:12px;width:4px;border-radius:2px;background:#ffffff1f}
+#toneKeys .pitch::after{content:"";position:absolute;left:-3px;bottom:calc(var(--h)*(100% - 10px));width:10px;height:10px;border-radius:50%;background:var(--gold)}
+#toneKeys button:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 8px 24px #0008}
+#toneKeys button.light{transform:scale(.97);background:linear-gradient(#ffe9b4,#f2b95a);color:#2a1b0b;box-shadow:0 0 38px #ffd46faa}
+#toneKeys button.light :is(svg,kbd){color:#5a3512}
 #toneKeys button.suggest{outline:3px dashed var(--gold);outline-offset:3px}
-#toneDots{display:flex;gap:10px;justify-content:center;margin:14px 0 4px}
-#toneDots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}
-#toneDots i.on{background:var(--gold)}
 .toneRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(hover:none){.keyHint,#toneKeys kbd{display:none}}
+@media(max-width:560px){#toneKeys{grid-template-columns:repeat(2,1fr)}#toneKeys button{min-height:74px}#toneKeys svg{width:26px;height:26px}}
+@media(max-height:520px){#toneKeys button{min-height:58px;padding:6px}#toneKeys svg{width:22px;height:22px}#toneLine{max-height:26dvh}}
 @media (max-width:640px){
   .txt{font-size:16px}
   .who{font-size:21px}

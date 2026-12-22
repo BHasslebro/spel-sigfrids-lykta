@@ -7,7 +7,7 @@
 <meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Sägnen minns en Gunnar. Stenen minns en Gunnar. Var det samma man?">
 <link rel="icon" href="assets/lykta.svg">
 <link rel="stylesheet" href="assets/ui.css">
-<link rel="stylesheet" href="assets/varend.css?v=5">
+<link rel="stylesheet" href="assets/varend.css?v=6">
 </head>
 <body class="varend opening">
 <header>
@@ -52,21 +52,26 @@
   <div class="load" id="load"><div><b>Ljuset över sjön</b><span>Dimman lättar …</span></div></div>
 </main>
 
-<dialog id="bellPanel" aria-labelledby="bellTitle">
+<dialog id="bellPanel" class="scene" aria-labelledby="bellTitle">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
-  <h2 id="bellTitle">Sigfrids klocka</h2>
-  <p id="bellHint">Två korta och ett långt. Tryck kort två gånger och håll sedan kvar.</p>
-  <button id="bellRope" class="bellRope" aria-describedby="bellHint"><span>Dra i repet</span></button>
-  <div id="bellBeats" aria-live="polite"><i></i><i></i><i class="long"></i></div>
+  <button id="bellRope" class="bellRope" aria-label="Dra i klockrepet" aria-describedby="bellHint"></button>
+  <div class="hud">
+    <h2 id="bellTitle">Sigfrids klocka</h2>
+    <div id="bellBeats" aria-hidden="true"><i></i><i></i><i class="long"></i></div>
+    <p id="bellHint" role="status"></p>
+    <small class="keyHint">Dra nedåt med musen eller använd mellanslag</small>
+  </div>
 </dialog>
 
-<dialog id="tonePanel" aria-labelledby="toneTitle">
+<dialog id="tonePanel" class="scene" aria-labelledby="toneTitle">
   <button class="close" data-icon="close" aria-label="Stäng"></button>
-  <h2 id="toneTitle">Sunamans psalm</h2>
-  <p id="toneHint">Lyssna. Svara sedan med kvällens ljud i samma ordning.</p>
-  <div id="toneKeys"></div>
-  <div id="toneDots" aria-hidden="true"></div>
-  <div class="toneRow"><button class="action" id="toneAgain">Sjung igen</button><button class="action" id="toneHelp" hidden>Visa nästa ton</button></div>
+  <div class="hud">
+    <h2 id="toneTitle">Sunamans psalm</h2>
+    <canvas id="toneLine" width="960" height="250" aria-hidden="true"></canvas>
+    <p id="toneHint" role="status">Lyssna. Svara sedan med kvällens ljud i samma ordning.</p>
+    <div id="toneKeys"></div>
+    <div class="toneRow"><button class="action" id="toneAgain">Sjung igen</button><button class="action" id="toneHelp" hidden>Visa nästa ton</button></div>
+  </div>
 </dialog>
 
 <dialog id="journal" aria-label="Dagbok">
@@ -146,14 +151,15 @@
 <script src="assets/lantern.js?v=3"></script>
 <script src="assets/summer.js?v=7"></script>
 <script src="assets/repliker.js?v=10"></script>
-<script src="assets/varend-world.js?v=8"></script>
+<script src="assets/varend-world.js?v=9"></script>
 <script src="assets/varend-rig.js?v=6"></script>
 <script src="assets/runrad.js"></script>
 <script src="assets/budkavel.js?v=2"></script>
 <script src="assets/varend-scenes.js"></script>
 <script src="assets/vassen.js"></script>
 <script src="assets/tva-lyktor.js?v=2"></script>
-<script src="assets/vakan.js?v=2"></script>
-<script src="assets/varend.js?v=12"></script>
+<script src="assets/vakan.js?v=3"></script>
+<script src="assets/varend-spel.js"></script>
+<script src="assets/varend.js?v=13"></script>
 </body>
 </html>

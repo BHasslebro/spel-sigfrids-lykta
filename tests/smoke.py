@@ -1397,7 +1397,7 @@ def vakan(page, url):
         page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
         for key in range(4):
             tone = page.evaluate("i=>[0,1,2,1][i]", key)
-            page.locator("#toneKeys button").nth(tone).click()
+            page.locator("#toneKeys button").nth([2, 3, 0, 1][tone]).click()
         page.wait_for_selector("#dlg:not([hidden])", timeout=20000)
         assert page.evaluate("g.vaka.active && !g.interactables().length")
         seen = []
@@ -1625,15 +1625,27 @@ def vassen(page, url):
     assert page.evaluate("g.K.steg===3 && g.people.vinaman.state.speed>0")
     page.evaluate("step(95);visit('unaman')")
     assert page.is_visible("#bellPanel")
+    assert page.evaluate("!g.people.player.root.visible")
     page.keyboard.press("Space")
-    page.keyboard.press("Space")
+    # Repet går att dra med musen. Släpps det sent räknas slaget som långt.
+    page.mouse.move(495, 260)
+    page.mouse.down()
+    page.mouse.move(495, 380, steps=3)
+    page.evaluate("step(4)")
+    assert page.evaluate("Math.abs(g.world.bell.rotation.x)>.05")
+    page.mouse.up()
     page.keyboard.press("Space", delay=600)
     page.wait_for_selector("#dlg")
     page.evaluate("""finishTalk();visit('sunaman');
         for(const sound of ['artag','svala','klocka','vind'])visit('ton-'+sound);
         visit('sunaman')""")
     page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
-    page.evaluate("document.querySelectorAll('#toneKeys button').forEach(b=>b.click())")
+    # En fel ton börjar om sången. Siffertangenterna spelar den rätta följden.
+    page.keyboard.press("1")
+    assert "börjar om" in page.inner_text("#toneHint")
+    page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
+    for key in "3412":
+        page.keyboard.press(key)
     page.wait_for_selector("#dlg")
     assert page.evaluate("g.K.steg===4 && g.vaka.active")
     page.evaluate("finishTalk()")
