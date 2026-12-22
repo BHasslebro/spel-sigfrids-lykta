@@ -895,7 +895,12 @@ def controls(page, url):
     page.evaluate("tick()")
     assert page.locator("#stick.active").count() == 0
     assert page.locator("#prompt.walk").count() == 0
+    # A flick must not make the browser swallow the next tap.
+    send("Start", (126, 633))
+    send("Move", (128, 565))
+    send("End")
     page.tap("#inventory")
+    assert page.locator("#journal").is_visible()
     page.tap("#steering summary")
     page.tap("#mirror")
     page.tap("#tapWalk")

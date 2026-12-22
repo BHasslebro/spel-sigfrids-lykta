@@ -67,6 +67,13 @@ const Lykta = (() => {
     play([330,494]);
     document.getElementById(btn.dataset.open).showModal();
   });
+  // Efter ett snabbt svep sväljer Chromium nästa tryck. Avbryt draget där touch-action redan stänger av rullningen.
+  document.addEventListener('touchmove',e=>{
+    if(!e.cancelable)return;
+    let el=e.target,action='auto';
+    for(;el instanceof Element&&action==='auto';el=el.parentElement)action=getComputedStyle(el).touchAction;
+    if(action==='none')e.preventDefault();
+  },{passive:false});
   document.querySelectorAll('dialog').forEach(d=>{
     d.querySelector('.close').onclick=()=>d.close();
     d.addEventListener('click',e=>{if(e.target===d){
