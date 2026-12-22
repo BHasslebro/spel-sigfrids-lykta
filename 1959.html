@@ -435,7 +435,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="models/modeller1959.js?v=3"></script>
 <script src="models/elsa.js"></script>
 <script src="models/murare.js"></script>
-<script src="models/kyrkbacken.js"></script>
+<script src="models/kyrkbacken.js?v=2"></script>
 <script src="models/hero.js"></script>
 <script src="models/tyke.js"></script>
 <script src="assets/mixamo.js?v=5"></script>
@@ -1701,7 +1701,7 @@ function stageBell(shot,t,cam,speech=null){
     const pos=first?arch:vakt;
     const x=pos.position.x+(first ? .14 : -.14);
     const close=shot==="question"||shot==="wonder";
-    const eye=first?1.69:1.5;
+    const eye=first?1.69:1.59;
     // Låt svaret höras över Unos reaktion. I tystnaden ryms båda igen.
     const realization=shot==="deny"&&t>=3.9;
     const silence=shot==="wonder"&&t>=2.6;
@@ -1728,7 +1728,7 @@ function stageBell(shot,t,cam,speech=null){
       const r=actor.userData.rig;
       if(!r)continue;
       const direction=actor===arch?1:-1;
-      r.head.rotation.x+=direction*.14;
+      r.head.rotation.x+=direction*.08;
       if(actor!==pos&&!Summer.reduced.matches){
         const reaction=THREE.MathUtils.smoothstep(t,.45,1.1)-THREE.MathUtils.smoothstep(t,1.1,1.95);
         r.head.rotation.z+=direction*.09*reaction;
@@ -2386,7 +2386,7 @@ function loop(now){
     }
     const angle=person===murare?.1:Math.atan2(player.position.x-pos.x,player.position.z-pos.z)+.32-.24*push;
     const dist=camera.aspect<.8?1.55:1.82-.72*push;
-    const eye=pos.y+(person===arch?1.78:person===vakt?1.62:1.7);
+    const eye=pos.y+(person===arch?1.78:person===vakt?1.71:1.7);
     head.set(pos.x,eye-.265+.14*push,pos.z);
     camera.position.set(pos.x+Math.sin(angle)*dist,eye-.06,pos.z+Math.cos(angle)*dist);
   }

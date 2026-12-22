@@ -142,9 +142,13 @@ Båda modellerna är riggade med Mixamo och fingerben. Referensbilderna skapades
 | Riggkontroll | `01a289a0-fd2c-7274-b23d-5ce54a4ae676` | `01a289a1-5b11-7139-bc30-fc2c8bbcba95` |
 | Riggning | `01a289a1-3d5d-7421-aa1f-6d879064955e` | `01a289a1-d227-74dc-8f96-c78389e7708b` |
 | Modell i spelet | `models/arch.glb`, 13 749 trianglar | `models/vakt.glb`, 13 929 trianglar |
-| Höjd med huvudbonad | 1,88 m | 1,71 m |
+| Höjd med huvudbonad | 1,88 m | 1,75 m |
 
-Spelfilerna använder JPEG i 2048 × 2048 med kvalitet 92 och full färgupplösning. Geometrin och skeletten är oförändrade. Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
+Spelfilerna använder JPEG i 2048 × 2048 med kvalitet 92 och full färgupplösning. Arkitektens geometri och skelett är oförändrade.
+
+Vaktmästaren kom från Meshy med stort huvud och korta ben och såg ut som en seriefigur bredvid arkitekten. `blender/proportioner.py` förlänger benen och överarmarna och gör huvudet, händerna, axlarna och ärmarna mindre, i både geometri och skelett. Skriptet utgår från originalet i commit `3ca312b` och får inte köras två gånger på samma fil. Ögonhöjden i spelet är 1,59 m, och kamerorna i grälet och samtalen följer den.
+
+Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
 
 `attachPlans` fäster ritningsrullen i arkitektens högra hand. Under grälet styr `stageBell` blickar och gester. `churchDialogue` i `assets/mixamo.js` innehåller ljudstyrkan för varje klipp i 50 ms steg från klippstarten i `assets/summer.js`. Uppdatera tabellen vid ny ljudmix eller ändrade klipptider. Talpauserna följer replikernas tidsgränser. Detta är förenklad mimik utan fonemanalys.
 
