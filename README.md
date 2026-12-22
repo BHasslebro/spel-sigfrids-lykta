@@ -55,7 +55,7 @@ Pausa med pausknappen eller Escape. Där kan du fortsätta, börja om, välja en
 
 ## Kapitel 2 · Ljuset över sjön
 
-I `1008.html` kan du spela hela *Främlingen med lyktan* och inledningen av akt 2, *Vilken Gunnar?*. Kapitlet låses upp när namnet i stenen är räddat. Då leder delmålet *Följ ljuset till stenen* tillbaka till runstenen. Där slår tornklockan två korta och ett långt, lyktan tänds och spelaren kan lyfta den till stranden vid Östrabo, år 1008. Kapitlet finns också under *Fler äventyr* i menyn och använder samma spelomgång (`?spel=N`) som kapitel 1. Framstegen sparas i `S.k2`.
+I `1008.html` kan du spela hela *Främlingen med lyktan* och inledningen av akt 2, *Vilken Gunnar?*. Kapitlet låses upp när namnet i stenen är räddat. Då leder delmålet *Bär lyktan till runstenen* tillbaka till runstenen. Där slår tornklockan två korta och ett långt, lyktan tänds och spelaren kan lyfta den till stranden vid Östrabo, år 1008. Kapitlet finns också under *Fler äventyr* i menyn och använder samma spelomgång (`?spel=N`) som kapitel 1. Framstegen sparas i `S.k2`.
 
 I vassen kan du gå och vrida kameran direkt. Lyssna efter fyra toner och leta efter det randiga seglet i dimman. Tryck på båten eller välj **Ge tecken med lyktan** med E eller L. Roddaren väntar tills du svarar. Den längre prologen finns under **Dagbok → Se prologen**.
 
@@ -72,7 +72,7 @@ När Unaman har bestämt sig för att stanna, välj **Vila till gryningen**. Kna
 - `assets/vassen.js` styr öppningen i vassen, dimman och roddarens svar på lyktans signal.
 - `assets/tva-lyktor.js` styr mötet i porten, brödernas reaktioner och hur de går vidare till klockan och elden.
 - `assets/varend-scenes.js` samordnar kameran, båten och figurerna under färden och skymningen.
-- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Åsa är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
+- `assets/varend-rig.js` poserar de riggade figurerna och ger dem talrörelser. Gunnar, Unaman, Sunaman, Vinaman och Ylva är egna Meshy-modeller i `models/varend.js`, se [kapitel 2](docs/kapitel-2.md#figurernas-modeller).
 - `assets/varend.js` styr berättelsen, dialogerna, inledningsfilmen och ljudet. Den nya delen av akt 2 har textdialog och miljöljud. För inspelningarna i akt 1, se [kapitel 2](docs/kapitel-2.md#inspelat-för-akt-1).
 
 ## Fler äventyr

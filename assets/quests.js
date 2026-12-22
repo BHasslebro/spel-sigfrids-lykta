@@ -97,9 +97,10 @@ function createQuests({state,count,save,ui,release,stop,player,items,path,sites,
     const went=s.k2?.steg>0;
     const lantern=s.st===8?{
       id:'k2',title:'Ljuset över sjön',step:Number(went),done:went,key:went?null:'stone',
-      goal:went?'Lyktan har varit i Värend':'Följ ljuset till stenen',
+      goal:went?'Lyktan har varit i Värend':'Bär lyktan till runstenen',
       text:went?'Lyktan förde mig till stranden vid Östrabo, år 1008. Där väntade Gunnar i sin båt. Jag kan lyfta lyktan vid stenen igen.':
-        'Vaktmästaren sa att mördarnas ledare i Sigfridslegenden också hette Gunnar. Gunnar Gröpe. Nu brinner lyktan i min hand igen, fast ingen har tänt den. Lågan lutar mot runstenen.',
+        'Fyra toner hördes från sjön, och lyktans handtag blev varmt. Det blir varmare ju närmare runstenen jag kommer. '+
+        (s.grope?'Vaktmästaren sa att mördarnas ledare i Sigfridslegenden också hette Gunnar. Gunnar Gröpe.':'Vaktmästaren står och grubblar på något.'),
       tip:'Runstenen står vid korets östra vägg. Gå dit med lyktan.',
       log:went?['Lyft lyktan vid stenen']:[]
     }:null;

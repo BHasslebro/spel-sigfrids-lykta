@@ -447,7 +447,7 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/lantern.js"></script>
 <script src="assets/summer.js?v=9"></script>
 <script src="assets/kyrkbacken.js"></script>
-<script src="assets/characters.js?v=7"></script>
+<script src="assets/characters.js?v=8"></script>
 <script src="assets/sm10-data.js"></script>
 <script src="assets/sm10.js"></script>
 <script src="assets/choir.js"></script>
@@ -465,9 +465,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js"></script>
-<script src="assets/repliker.js?v=7"></script>
-<script src="assets/inquiry.js?v=9"></script>
-<script src="assets/quests.js?v=3"></script>
+<script src="assets/repliker.js?v=8"></script>
+<script src="assets/inquiry.js?v=10"></script>
+<script src="assets/quests.js?v=4"></script>
 <script src="assets/mystery.js?v=2"></script>
 <script>
 "use strict";
@@ -1164,7 +1164,7 @@ const mystery=createMystery({
   stop:stopWalking,texture:ctex,path:goal=>walkingPath(player.position,goal,COL,CIR)
 });
 const inquiry=Inquiry.create({state:()=>S,save,ui,release:releaseKeys,stop:stopWalking,scene,player,
-  items:IT,verbs:VERB,figure,texture:ctex,renderer,canvas:cv,resize,notice:mystery.notice,say});
+  items:IT,verbs:VERB,figure,texture:ctex,renderer,canvas:cv,resize,notice:mystery.notice,say,chime:()=>towerBells(.13)});
 let talkTo=null,vision=null,remembering=false;
 function remember(){
   if(!vision)vision=createVision({stone,grooves:sm10.glow,tyke:tykeModel,water,glow:glowTex,wood:DT.tra});
@@ -1210,11 +1210,11 @@ function morning(){
 }
 // ---------- övergången till kapitel 2 ----------
 // Tornklockan slår två korta och ett långt fast kläppen ligger på verkstan.
-function towerBells(){
+function towerBells(volume=.5){
   if(!Lykta.sound)return;
   startAudio();const a=AUD?.ac;if(!a)return;
   if(a.state==="suspended")a.resume();
-  const out=a.createGain();out.gain.value=.5;out.connect(a.destination);
+  const out=a.createGain();out.gain.value=volume;out.connect(a.destination);
   for(const [at,len] of [[0,1.1],[.8,1.1],[1.75,3.4]]){
     const t=a.currentTime+.15+at;
     for(const [r,g] of [[.5,1],[1,.8],[1.19,.5],[1.56,.35],[2,.45],[2.51,.2],[3.01,.12]]){
@@ -1325,8 +1325,9 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
         "Jaså, du har körens nyckel? Då kommer du in i sakristian.",
       spoken("vakt-tid")]);
     else if(st===4)say("Vaktmästaren",[spoken("vakt-tid"),"Och är det mörkt där inne, så har elektrikerna brutit strömmen igen. Släpp in lite dagsljus."]);
-    else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Tänk att den fick sitta där så länge."]);
-    else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."].concat(st===8?[spoken("vakt-gunnar")]:[]))}
+    else if(st<7)say("Vaktmästaren",["Stenen satt inmurad i östra väggen, gömd under putsen, ända till 1813. Någon satte dit den. Men ingen skrev upp varför."]);
+    else say("Vaktmästaren",["Så fin den blev! Röd som på vikingatiden, säger arkitekten."].concat(st===8?[spoken("vakt-gunnar")]:[]),null,
+      i=>{if(i===1&&!S.grope){S.grope=true;save();ui()}})}
   else if(k==="murare"){
     const witnesses=options=>S.inquiry?.mason?options:[inquiry.mason,...options];
     const clue=st===2?spoken("murare-grus"):spoken("murare-sommar");
@@ -1378,7 +1379,7 @@ function act(k){target=null;pendingAct=null;talkTo=k;const st=S.st;
 function paint(){S.painted=true;S.st=7;save();drawRunes();
   say("Vid koret",[`När du tar ett steg tillbaka kan du för första gången läsa hela raden utan avritningen.`,
     spoken("tyke-igen","”","Du läser högt. ”Tyke reste denna sten efter Gunnar, Grims son.”<br><br>Från ställningen hörs en mansröst. ”")],
-    [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. "+(S.inquiry?.helpFrom===0?"Vem bad dig läsa en gång till?":"Det var härifrån arkitekten hörde rösten.")],
+    [["Titta upp",()=>say("Västra tornet",["Du säger ”Gunnar” en gång till. Högt över de tomma plankorna tänds en lykta. "+(S.inquiry?.helpFrom===0?"Vem bad dig läsa en gång till?":"Det var därifrån arkitekten hörde rösten.")],
       [["Tillbaka vid stenen",null]],null,"tower")]],null,"inscription")}
 
 // ---------- målning ----------
@@ -1987,7 +1988,7 @@ function sakUse(i){const h=SAK.hot[i];if(!h||!inSak||!$("dlg").hidden||!$("lock"
     else if(f.open)showCard();
     else cofferLock.open();
     break;
-  case "portratt":say("Porträttet",["Ett gammalt porträtt av en präst i svart kappa och vit krage. Namnplåten har mörknat så att den inte går att läsa."]);break;
+  case "portratt":say("Porträttet",["En präst i svart kappa och vit krage. Namnplåten har mörknat. Ingen kan längre läsa vem han var."]);break;
   case "lampa":say("Glödlampan",["En naken glödlampa. Elektrikerna har brutit strömmen medan kyrkan renoveras, så den lyser inte."]);break}}
 const tracing=tracingView(sm10.sketch,
   ()=>{if(!S.sak.readBack){S.sak.readBack=1;save()}},

@@ -304,7 +304,7 @@ const Characters=(()=>{
           tilt-=.1*beat(t,7.6,11);
         }
         if(line.clip==='elsa-spik')pitch+=.23*beat(t,5.55,7.85);
-        if(line.clip==='elsa-ljus')pitch-=.23*beat(t,2.1,4.7);
+        if(line.clip==='elsa-ljus')pitch-=.23*beat(t,.4,3.5);
         if(line.clip==='elsa-koren')arm+=.72*beat(t,1.55,3.8);
         if(line.clip==='elsa-slag'){
           tilt-=.08*beat(t,2.1,4.7);

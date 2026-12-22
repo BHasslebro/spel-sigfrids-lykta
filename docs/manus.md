@@ -26,7 +26,7 @@ Lyktan har ingen början. Spelaren ger den till Sigfrid år 1008. Den hänger i 
 
 | Motiv | Kapitel 1 (1959) | Kapitel 2 (ca 1008) | Senare |
 |---|---|---|---|
-| **Två korta, ett långt** | Elsas skolsignal och huvudtemat. Elsa ringde bara tre slag, resten kom någon annanstans ifrån. | Vinamans klocksignal, *kom*. Han ringer efter hjälp natten då kyrkan anfalls. Åsa lovar att ringa den varje midsommar. | Signalen har gått i arv i Åsas släkt till Elsa. |
+| **Två korta, ett långt** | Elsas skolsignal och huvudtemat. Elsa ringde bara tre slag, resten kom någon annanstans ifrån. | Vinamans klocksignal, *kom*. Han ringer efter hjälp natten då kyrkan anfalls. Ylva lovar att ringa den varje midsommar. | Signalen har gått i arv i Ylvas släkt till Elsa. |
 | **Fyra toner** | Sjögåtan och visslingen från sjön på slutet | Sunamans psalm som Gunnar visslar när han ror | Nutid: någon nynnar dem utan att veta varifrån de kommer |
 | **Tre ljus** | De blå lågorna och båten i skymningen. Arkitektens barnteckning. | Ljusen över karet vid Gunnars båt | Tre huvuden i stiftets vapen |
 | **Sotringen** | Under lyktan på nocken och på avritningens baksida | Lyktan i träkyrkans takbjälke | 1813: spelaren ställer lyktan på avritningen |
@@ -122,6 +122,18 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 
 *Spelaren kan ta på sig uppdraget eller fråga vidare. Det är fortfarande Uno som återger rösten. Tyke ska inte höras här.*
 
+### När Elsa har berättat
+
+*Spelaren har lagt ihop två spår. Elsa förklarar varför hon ringde. Spelaren väljer om hennes namn ska nämnas eller om klassen ska få visa vad den hittade.*
+
+**ELSA**  Men ljuset i tornet… det tände inte jag. Vad ska vi säga till tidningen?
+
+*Hon tar emot spelarens svar. Hon står med handklockan i handen. Då hörs två korta slag och ett långt, långt bortifrån. Klockan i Elsas hand hänger alldeles stilla. Låt spelaren se det innan hon säger något.*
+
+**ELSA**  Jag ringde bara tre slag. Det du hörde efteråt kom någon annanstans ifrån.
+
+*Slagen hörs på riktigt först här. I kapitel 2 får spelaren veta vem som ringde. Har Elsa i stället lånat ut körens nyckel hoppas ögonblicket över.*
+
 ### Trådar som kapitel 1 lämnar öppna
 
 | Tråd | Var i kapitel 1 | Svar |
@@ -130,7 +142,7 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 | Vem sa ”Fel namn” och ”En gång till”? | Arkitekten, `tyke-igen` | Tyke, som lovade att Gunnars namn skulle höras (kapitel 2, 4.5) |
 | Varför hörde arkitekten ”Unaman” som barn? | Arkitektens samtal om lågorna | Unaman svarade honom genom tiden (kapitel 2, 1.6) |
 | Vad föreställer arkitektens teckning? | `S.sketch` | Gunnars båt med karet och tre ljus (kapitel 2, 4.4) |
-| Vad lovade Tyke Gunnar? | `tyke-lofte` | Kapitel 2, 4.5 och E.4 |
+| Vad lovade Tyke Gunnar? | `tyke-lofte` | Kapitel 2, 4.5 och E.3 |
 | Är stenens Gunnar samma som legendens Gunnar Gröpe? | Vaktmästaren efter rättningen och faktarutan | Nej, i spelets tolkning (kapitel 2) |
 | Vem skrev på avritningen 1813: *Jag svarade att vi hade hittat honom*? | Avritningens baksida | Kapitel 4 |
 | Vem tog fotografiet i skrivbordslådan, där tornen redan är färdiga, och skrev *Varför lyser den än?* | Skrivbordslådan i sakristian | Kapitel 5 |
@@ -141,7 +153,7 @@ Spelaren kan gå till Uno eller fråga om hon är lärarinna, även direkt efter
 - **Tyke** säger vid sjön att han lovade Gunnar att hans och faderns namn skulle höras, *så att ingen tar fel på honom*. `tyke-lofte` är omtagen.
 - **Arkitekten** säger att mor kallade honom Uno när han berättar om rösten som sa ”Unaman”.
 - **Nästa morgon** blir lyktans handtag varmt igen efter visslingen från sjön.
-- **Efter rättningen** dyker delmålet *Följ ljuset till stenen* upp. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, lyktan tänds och spelaren kan välja *Lyft lyktan*.
+- **Efter rättningen** dyker delmålet *Bär lyktan till runstenen* upp. Handtaget blir varmare ju närmare stenen man kommer. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, lyktan tänds och spelaren kan välja *Lyft lyktan*.
 - **Faktarutan** *Så var det på riktigt* nämner att legenden kallar mördarnas ledare Gunnar Gröpe, och att inget samband med stenen är känt.
 
 ## Kapitel 2 – Ljuset över sjön
@@ -155,7 +167,7 @@ Lyktan för spelaren till Värend omkring år 1008. Sigfrid är i Västergötlan
 *Växjö, slutet av 1100-talet.* Stiftet är nytt och en stenkyrka ska byggas där träkyrkan stod. En ung munk ska skriva ner berättelsen om Sigfrid. Alla vet att mördaren hette Gunnar. Runstenen vid stranden med Gunnars namn och en kristen bön håller på att bli ett mål för folks vrede.
 
 - Spelaren försöker rädda stenen utan att kunna stoppa legenden, som ska skrivas ner med Gunnar Gröpes namn.
-- En kvinna i Åsas släkt ringer två korta och ett långt varje midsommar. Ingen minns längre varför.
+- En kvinna i Ylvas släkt ringer två korta och ett långt varje midsommar. Ingen minns längre varför.
 - Lösningen blir att mura in stenen i kyrkans östra vägg, med runorna inåt, så att den ”väntar”. Det förklarar varför den hittades i muren 1813.
 - Arbetsfråga: kontrollera vad som är känt om när de äldsta delarna av domkyrkan byggdes innan detaljer skrivs.
 

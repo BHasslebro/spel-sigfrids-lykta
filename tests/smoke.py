@@ -1201,7 +1201,7 @@ def rowing(page, url):
     page.emulate_media(reduced_motion="reduce")
     page.add_init_script("""localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
     page.goto(url + "1008.html")
-    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
     # Mät mot den rörliga bygeln och båda årskaften under ett helt årtag.
     page.evaluate("""() => {
       const g=window.g=sigfrid1008, p=g.people.player, a=g.people.gunnar, b=g.world.boat;
@@ -1249,7 +1249,7 @@ def passage(page, url):
     page.add_init_script("""localStorage.setItem('lykta-ljud','false');
         localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
     page.goto(url + "1008.html")
-    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
     page.evaluate("""() => {
       const g=window.g=sigfrid1008;
       let t=performance.now();
@@ -1308,7 +1308,7 @@ def shore_resume(page, url):
         localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
 
     def ready():
-        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
         page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
             window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};step(5)""")
 
@@ -1345,7 +1345,7 @@ def two_lanterns(page, url):
         localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:2,signal:true}}))""")
 
     def ready():
-        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
         page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
             window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};step(5)""")
 
@@ -1394,7 +1394,7 @@ def vassen(page, url):
     page.add_init_script("""localStorage.setItem('lykta-ljud','false');
         localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,inv:['card'],reply:'school'}))""")
     page.goto(url + "1008.html")
-    page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
     page.evaluate("""() => {
       const g=window.g=sigfrid1008, p=g.people.player.root.position, frame=nextFrame;
       let t=performance.now();
@@ -1479,20 +1479,20 @@ def vassen(page, url):
     page.wait_for_selector("#nextDay")
     page.click("#nextDay")
     page.wait_for_function("g.K.steg===8 && document.querySelector('#fade').hidden", polling=100)
-    page.evaluate("visit('asa')")
+    page.evaluate("visit('ylva')")
     for letter in "kunarkalar":
         page.click(f'#runes [aria-label="Runan {letter}"]')
     page.click("#meaning button:nth-child(2)")
     page.evaluate("finishTalk()")
     page.wait_for_function("g.K.steg===9 && document.querySelector('#fade').hidden", polling=100)
-    page.evaluate("visit('asa')")
+    page.evaluate("visit('ylva')")
     page.click("#compare")
     page.click("#traces [value=kavel]")
-    page.click("#traces [value=asa]")
+    page.click("#traces [value=ylva]")
     page.click("#keepPair")
     page.keyboard.press("Escape")
     page.evaluate("visit('gunnar')")
-    assert page.evaluate("g.K.steg===10 && g.S.reply==='school' && g.K.bevis==='asa'")
+    assert page.evaluate("g.K.steg===10 && g.S.reply==='school' && g.K.bevis==='ylva'")
     assert "Hov" in page.inner_text("#goal")
 
 
@@ -1509,7 +1509,7 @@ def budkavel(page, url):
     """)
 
     def ready():
-        page.wait_for_function("!!window.sigfrid1008?.people.asa", polling=100)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
         page.evaluate("""window.g=sigfrid1008;window.time=performance.now();
             window.tick=()=>nextFrame(time+=50);tick();
             window.visit=id=>{
@@ -1535,12 +1535,12 @@ def budkavel(page, url):
         for letter in letters:
             page.tap(f'#runes [aria-label="Runan {letter}"]')
 
-    for slot, proof in [(2, "bat"), (3, "asa")]:
+    for slot, proof in [(2, "bat"), (3, "ylva")]:
         page.goto(url + "1008.html?spel=" + str(slot))
         ready()
         page.tap("#daybreak")
-        assert page.evaluate("g.K.steg===8 && g.people.asa.root.visible")
-        visit("asa")
+        assert page.evaluate("g.K.steg===8 && g.people.ylva.root.visible")
+        visit("ylva")
         advance()
         runes("fkunar")
         assert page.evaluate("g.K.runor===5")
