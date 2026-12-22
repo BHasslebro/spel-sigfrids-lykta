@@ -831,6 +831,27 @@ const Varend=(()=>{
     function sharpen(u){
       whetstone.position.set(.103-.086*u,.601,.254+.045*u);
     }
+    // Silverkalken behövs på vakan och vid gryningen. Den byggs en gång.
+    let silver,cup;
+    function chalice(){
+      if(cup)return cup;
+      const sheen=canvasTexture(512,128,(g,w,h)=>{
+        const light=g.createLinearGradient(0,0,w,0);
+        ['#72747c','#fff0c8','#6b6365','#313645','#b9beca','#ffffea','#8d909e',
+          '#383442','#c1cbd4','#fffff7','#49404a','#938475','#ffffff','#72747c']
+          .forEach((col,i,a)=>light.addColorStop(i/(a.length-1),col));
+        g.fillStyle=light;g.fillRect(0,0,w,h);
+        speckle(g,w,h,['#f5f2d52a','#13162420'],5000,2,R);
+      });
+      silver=new THREE.MeshPhongMaterial({map:sheen,shininess:38,specular:0xfff0cf,side:THREE.DoubleSide});
+      const profile=[[0,0],[.083,0],[.081,.013],[.031,.037],[.02,.08],[.032,.094],[.019,.11],
+        [.018,.14],[.067,.16],[.09,.205],[.102,.267],[.097,.267],[.083,.208],[.063,.17],[0,.148]];
+      cup=add(new THREE.Mesh(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),28),silver),0,.5,0,altar);
+      cup.name='Silverkalken';
+      for(const y of [.021,.249])add(new THREE.Mesh(new THREE.TorusGeometry(y>.2?.099:.061,.004,6,28),bronze),
+        0,y,0,cup).rotation.x=Math.PI/2;
+      return cup;
+    }
     // Akt 2. Föremålen byggs först vid gryningen.
     function morningProps(canvas){
       const texture=new THREE.CanvasTexture(canvas);texture.encoding=THREE.sRGBEncoding;
@@ -841,22 +862,7 @@ const Varend=(()=>{
       add(new THREE.Mesh(new THREE.BoxGeometry(.78,.15,.062),beam),0,0,0,staff);
       add(new THREE.Mesh(new THREE.PlaneGeometry(.78,.15),lam(0xffffff,{map:texture})),0,0,.033,staff);
 
-      const sheen=canvasTexture(512,128,(g,w,h)=>{
-        const light=g.createLinearGradient(0,0,w,0);
-        ['#72747c','#fff0c8','#6b6365','#313645','#b9beca','#ffffea','#8d909e',
-          '#383442','#c1cbd4','#fffff7','#49404a','#938475','#ffffff','#72747c']
-          .forEach((col,i,a)=>light.addColorStop(i/(a.length-1),col));
-        g.fillStyle=light;g.fillRect(0,0,w,h);
-        speckle(g,w,h,['#f5f2d52a','#13162420'],5000,2,R);
-      });
-      const silver=new THREE.MeshPhongMaterial({map:sheen,shininess:38,specular:0xfff0cf,side:THREE.DoubleSide});
-      altar.material=wood;
-      const profile=[[0,0],[.083,0],[.081,.013],[.031,.037],[.02,.08],[.032,.094],[.019,.11],
-        [.018,.14],[.067,.16],[.09,.205],[.102,.267],[.097,.267],[.083,.208],[.063,.17],[0,.148]];
-      const cup=add(new THREE.Mesh(new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),28),silver),0,.5,0,altar);
-      cup.name='Silverkalken';
-      for(const y of [.021,.249])add(new THREE.Mesh(new THREE.TorusGeometry(y>.2?.099:.061,.004,6,28),bronze),
-        0,y,0,cup).rotation.x=Math.PI/2;
+      altar.material=wood;chalice();
 
       // Rensbrädan ligger på en kort stock bredvid Tyke.
       circles.push([11.2,14.6,.31]);
@@ -915,7 +921,7 @@ const Varend=(()=>{
       }
 
     }
-    return {group,shaft,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,church,bell:bellPivot,boat,water,waterMat,
+    return {group,shaft,height,groundAt,walkable,tykeTools,sharpen,colliders,circles,spots,morningProps,chalice,church,bell:bellPivot,boat,water,waterMat,
       reeds,candles,update,uniforms,hull,SHORE};
   }
   return {build,height,random,canvasTexture};
