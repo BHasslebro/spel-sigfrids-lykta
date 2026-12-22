@@ -11,7 +11,8 @@ function createGames({scene,world,people,camera,cam,vaka,audio,hymn,sources,redu
     active=name;time=0;cut=reduced.matches;
     want.copy(from);look.copy(to);aim.copy(cam.target);eye.copy(camera.position);
     document.body.classList.add('playing');hide(true);
-    panel.showModal();
+    // Fokus på hela rutan. Annars hamnar markeringen på stängknappen.
+    panel.showModal();panel.tabIndex=-1;panel.focus({preventScroll:true});
   }
   function leave(){
     if(!active)return;
@@ -169,7 +170,7 @@ function createGames({scene,world,people,camera,cam,vaka,audio,hymn,sources,redu
         later(play,1400);return;
       }
       song.notes[idx].hit=1;burst(idx,'#ffd98a',22);
-      point.copy(world.spots.fire);point.y+=1;ring(point,{size:1.3+idx*.5,span:1});
+      point.copy(world.spots.fire);point.y+=1;ring(point,{size:.6+idx*.18,span:.9,strength:.4});
       idx++;suggest();
       if(idx===4){
         ready=false;hint.textContent='Barnen tar över sången.';
