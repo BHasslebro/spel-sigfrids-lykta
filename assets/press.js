@@ -19,7 +19,7 @@ function createPressCamera({storeKey,state,save,ui,release,stop,renderer,scene,c
   const title=()=>found().length+' / 3';
   if(stored||state().photos)state().photos=found();
   function sync(){
-    $('filmStatus').textContent=complete()?'Dina bilder är med i morgondagens tidning.':title()+' bilder till tidningen';
+    $('filmStatus').textContent=complete()?'Alla tre bilderna är skickade till tidningen.':title()+' bilder till tidningen';
     $('exposures').textContent=title();
   }
   function reset(){

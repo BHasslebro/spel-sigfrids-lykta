@@ -1301,6 +1301,77 @@ def passage(page, url):
     assert page.is_hidden("#skipPassage") and page.evaluate("g.K.steg===6")
 
 
+def neighbours(page, url):
+    """Folket på Östrabo: barnen vid brasan, Tykes namn, morgonens frånvaro och hornets slutkort."""
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""
+        localStorage.setItem('lykta-ljud','false');
+        const met={st:8,reply:'name',grope:true},base={klocka:true,signal:true,fragat:[],toner:[]};
+        for(const [key,save] of Object.entries({
+            '':{...met,k2:{...base,steg:4}},'-2':{...met,k2:{...base,steg:8,sag:'ja',vaka:'sjung'}}
+        }))localStorage.getItem('sigfrid-1959-v1'+key)||localStorage.setItem('sigfrid-1959-v1'+key,JSON.stringify(save));
+    """)
+
+    def ready(slot):
+        page.goto(url + "1008.html" + slot)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
+            window.step=n=>{g.scene.visible=false;for(let i=0;i<n;i++)nextFrame(t+=50);g.scene.visible=true};step(3)""")
+
+    def ask(who):
+        page.evaluate("""id=>{const it=g.interactables().find(i=>i.id===id);
+            if(!it)throw Error('Ingen att prata med: '+id);it.act()}""", who)
+        said = []
+        for _ in range(12):
+            if page.is_hidden("#dlg"):
+                break
+            said.append((page.inner_text("#who"), page.inner_text("#txt")))
+            page.locator("#opts button").last.click()
+        return said
+
+    ready("")
+    # Barnen som Unaman ropade på står kring brasan och går att prata med.
+    page.evaluate("g.vaka.load()")
+    page.wait_for_function("g.vaka.circles().length===3", polling=100)
+    assert page.evaluate("g.vaka.circles().every(([x,z])=>Math.hypot(x-g.world.spots.fire.x,z-g.world.spots.fire.z)<3)")
+    assert ask("barn")[0][0] == "Ett av barnen"
+    assert "Vi turas om" in ask("unaman")[0][1]
+    # Tyke är en främling tills Gunnar eller han själv säger namnet.
+    assert ask("tyke")[0][0] == "Mannen med kniven"
+    page.evaluate("g.startStep(2)")
+    assert "min fosterbror" in ask("gunnar")[1][1]
+    assert page.evaluate("g.interactables().find(i=>i.id==='tyke').name==='Tyke' && !g.vaka.circles().length")
+    page.evaluate("g.K.tyke=false;g.K.vaka='altare';g.startStep(5)")
+    page.wait_for_function("g.vaka.circles().length===3", polling=100)
+    assert "Ändå räknar jag" in ask("unaman")[0][1]
+    assert "våra namn rätt" in ask("vinaman")[0][1]
+    assert "Gröpe" in ask("gunnar")[0][1]
+    page.evaluate("g.interactables().find(i=>i.id==='tyke').act()")
+    names = []
+    for _ in range(3):
+        names.append(page.inner_text("#who"))
+        page.locator("#opts button").last.click()
+    assert names == ["", "Du tänker", "Tyke"], names
+
+    ready("?spel=2")
+    # Före gryningen är Gunnar ute på sjön. Alla andra har något att säga.
+    assert page.evaluate("g.K.steg===8 && !g.people.gunnar.root.visible && !g.world.boat.visible")
+    for who in ("unaman", "sunaman", "vinaman", "tyke"):
+        assert ask(who)
+    page.evaluate("g.K.runor=10;g.K.spar={kavel:true};g.K.bevis='bat';g.startStep(9);step(2)")
+    assert page.evaluate("g.people.gunnar.root.visible && g.world.boat.visible")
+    for who in ("sunaman", "vinaman"):
+        assert ask(who)
+    assert "Skynda dig" in ask("gunnar")[-1][1]
+    assert page.evaluate("g.K.steg===10 && document.querySelector('#hornEnd').open")
+    card = page.inner_text("#hornEnd")
+    assert "en båt" in card and "barnen sjöng" in card, card
+    page.click("#stayDay")
+    assert page.evaluate("!document.querySelector('dialog[open]')")
+    assert "ur min hand" in ask("unaman")[0][1]
+
+
 def vakan(page, url):
     """1.4: tonerna, Gröpes besök, båda valen och vad Unaman säger nästa dag."""
     fixed_clock(page)
@@ -1669,6 +1740,8 @@ def budkavel(page, url):
         assert page.evaluate("g.K.steg===10 && g.S.reply==='school' && g.S.inv.includes('card')")
         assert page.evaluate("g.K.sag") == ("ja" if slot == 2 else "nej")
         assert "Hov" in page.inner_text("#goal")
+        page.tap("#stayDay")
+        assert page.is_hidden("#hornEnd")
     page.tap("#journalBtn")
     page.once("dialog", lambda dialog: dialog.accept())
     with page.expect_navigation():
@@ -1683,7 +1756,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, vakan, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, vakan, neighbours, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
             touch = test in (shore_resume, rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)

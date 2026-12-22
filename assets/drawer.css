@@ -20,7 +20,7 @@
 #deskPhoto.back span{display:inline}
 #deskPencil{width:54%;height:18%;bottom:3%;right:4%;transform:rotate(-6deg);box-shadow:none}
 #deskPencil:before{content:"";position:absolute;inset:36% 0;background:linear-gradient(90deg,#222 3%,#deb382 3% 12%,transparent 12% 93%,#998b72 93% 96%,#442e21 96%),linear-gradient(#7a3418,#ecaa48 35%,#9a491d 52%,#5f270f);clip-path:polygon(0 50%,12% 0,100% 0,100% 100%,12% 100%)}
-#deskPencil.aside{transform:translate(-72%,-350%) rotate(84deg)}
+#deskPencil.aside{transform:translate(-68%,28%) rotate(3deg)}
 .deskFront{position:absolute;inset:0;display:grid;place-items:center;transform:translateY(100%)}
 .deskFront:before{content:"";width:13%;aspect-ratio:.8;border-radius:50%;background:radial-gradient(ellipse,#191008 12%,#c2924d 15%,#775027 53%,#ffd484 62%,#69431c 68%);box-shadow:0 4px 9px #241002}
 .deskFront svg{position:absolute;left:48%;width:43%;height:auto;transform-origin:5% 50%;filter:drop-shadow(2px 4px 3px #210e04)}

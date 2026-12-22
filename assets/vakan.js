@@ -35,6 +35,27 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
     a.root.visible=true;a.root.position.copy(at(x,y,z));a.root.rotation.set(0,yaw,0);
     a.path=null;a.target=null;a.home={pos:a.root.position.clone(),ry:yaw};a.state.speed=0;a.snapPose('stand');
   }
+  // Före och efter vakan sitter barnen inte i kyrkan utan står samlade kring brasan.
+  const RING=[[-1.75,-.55],[-.75,-1.65],[1.25,1.3]];
+  let gathered=false;
+  function gather(on){
+    gathered=on;
+    if(active||!barn.length)return;
+    const f=world.spots.fire;
+    barn.forEach((a,i)=>{
+      a.root.visible=on;if(!on)return;
+      const [x,z]=RING[i];
+      a.root.position.set(f.x+x,world.groundAt(f.x+x,f.z+z),f.z+z);a.root.rotation.set(0,Math.atan2(-x,-z),0);
+      a.home={pos:a.root.position.clone(),ry:a.root.rotation.y};a.state.speed=a.state.talk=0;a.snapPose('stand');
+    });
+  }
+  const circles=()=>gathered&&!active?barn.map(a=>[a.root.position.x,a.root.position.z,.36]):[];
+  function nearest(p){
+    if(!gathered||active)return null;
+    let best=null,d=1e9;
+    for(const a of barn){const e=a.root.position.distanceToSquared(p);if(e<d){d=e;best=a.root.position}}
+    return best;
+  }
   const west=-pi/2,east=pi/2;
   function stage(){
     active=true;time=0;held=0;holding=false;goal=null;cut=true;
@@ -105,7 +126,7 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
     talk([
       ['scen',cue('Barnen sjunger. Ylva sjunger falskt och högst.',()=>{views.kor();song=4.2;audio.sing(hymn,{voices:5,vol:.1,dur:.7})})],
       ['sunaman',cue(L('sunaman-sjung','Sjung inte vackert, Ylva. Sjung så att Gud hör dig. Han sitter långt bak.'),views.sunaman)],
-      ['ylva',cue('Fiskarna hör oss också. Gunnar säger det.',views.ylva)],
+      ['ylva',cue(L('ylva-fiskarna','Fiskarna hör oss också. Gunnar säger det.'),views.ylva)],
       ['tanke',cue('De fyra tonerna. De hördes från sjön, morgonen när skylten var klar.',()=>{people.grope.root.visible=false;views.kor()})],
       ['scen',cue('De sjunger psalmen från början till slut för första gången. Mitt i sista versen tystnar de, en röst i taget.',()=>{
         grope(-4.75,east);holding=false;held=0;tystna();views.dorr();
@@ -188,6 +209,17 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
     p.state.lift=K.vaka==='altare'&&Math.abs(r.position.z-center.z)<.2;
   }
   function update(dt,clock){
+    if(!active&&gathered){
+      const p=people.player.root.position;
+      barn.forEach((a,i)=>{
+        // De tittar på Sunaman och på främlingen när någon kommer nära.
+        const target=a.root.position.distanceTo(p)<3.2?p:people.sunaman.root.position;
+        const want=angle(Math.atan2(target.x-a.root.position.x,target.z-a.root.position.z)-a.home.ry);
+        a.state.look+=(clamp(want,-.9,.9)-a.state.look)*(1-Math.exp(-dt*2.5));
+        a.state.talk=0;a.update(dt,clock+i*1.7);
+      });
+      return;
+    }
     if(!active)return;
     time+=dt;song=Math.max(0,song-dt);
     const g=people.grope;
@@ -226,5 +258,5 @@ function createVaka({scene,world,people,camera,cam,K,S,audio,hymn,L,talk,fade,re
     else cam.target.lerp(aim,1-Math.exp(-dt*5));
     cut=false;camera.lookAt(cam.target);
   }
-  return {load,start,pose,player,update,view:see,get active(){return active},get busy(){return busy}};
+  return {load,gather,circles,nearest,start,pose,player,update,view:see,get active(){return active},get busy(){return busy}};
 }
