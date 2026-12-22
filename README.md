@@ -21,7 +21,7 @@ Startknappen öppnar **Runorna vid koret**. Kameran rör sig från Växjösjön 
 - I sakristian kan du svepa åt sidan eller växla mellan föremålen med pilarna. *Alla föremål* visar alla åtta vyerna och vilka fynd du har tagit. Tryck på *Undersök* eller direkt på föremålet. I moraklockans närbild kan du trycka direkt på fyndet eller använda knappen. Med nyckeln kan du öppna skrivbordslådan. Tryck på föremålen eller välj med pilarna och Enter. Välj *Stäng*, tryck Esc eller använd B för att stänga närbilden. *Gå ut* finns uppe till vänster.
 - På dator går du med WASD eller piltangenterna. Håll ned Skift för att springa. Kameran följer svängarna och håller riktningen när du backar. Under *Dagbok → Styrning* kan du stänga av följningen. Med minskad rörelse är den avstängd från början. Vrid kameran med Z och X eller centrera den med R. Använd E för att prata och mellanslag för att hoppa på ställningen. Flytta mellan runorna med pilarna och välj med Enter.
 - Tryck på marken eller på ett föremål för att gå dit. Tryck på *Stanna* eller Escape för att avbryta promenaden. I samtal kan du trycka på texten för att gå vidare och på bakåtpilen för att läsa om en replik. Öppna *Dagbok* för att se ledtrådar, föremål, väder och lugn klättring. När du har avslutat huvuduppdraget kan du lyfta lyktan igen i dagboken.
-- Under spelet börjar bakgrundsmusik och steg efter första inmatningen i spelet. På kyrkbacken knastrar gruset i takt med stegen. Vid björkarna hörs lövsus och fågelsång. Hammarslagen tilltar nära ställningen och tystnar vid kraftigt regn och i skymning. Miljöljuden skapas lokalt med Web Audio och dämpas under samtal. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
+- Under spelet börjar bakgrundsmusik och steg efter första inmatningen i spelet. Stegen låter olika på grus, gräs, sten och trä och följer farten. Vid björkarna hörs lövsus och fågelsång. Hammarslagen tilltar nära ställningen och tystnar vid kraftigt regn och i skymning. Miljöljuden skapas lokalt med Web Audio och dämpas under samtal. Högtalaren styr ljudet. Väderljud kan också väljas i dagboken.
 
 Öppna fönsterluckan i sakristian och undersök avritningen. Välj *Mot solen* för att läsa blekt bläck och *Vänd bladet* för att undersöka baksidan. Zooma in och rulla över bladet för att följa runorna. När du har tagit avritningen kan du undersöka den igen vid den tomma ramen.
 
@@ -93,6 +93,7 @@ Kommunens kartor och fotografier tillhör Växjö kommun (Samhällsbyggnadsförv
 - `assets/tidsresan.js` innehåller kartdata, gåtor, 3D-modell och styrning. De övriga äventyrens logik finns i respektive HTML-fil. I 1959 beräknar `assets/walk.js` gångvägar. `assets/characters.js` bygger ansiktsdrag, kläddetaljer, gester och gångcykler för huvudpersonerna. `assets/threshold.js` bygger dörren och animerar stegen över tröskeln. `assets/sacristy.js` styr sakristians kameravinklar och navigering. `assets/sacristy-interior.js` bygger möbler och fönsterljus. `assets/mora.js` bygger moraklockan och animerar pendelluckan. `assets/summer.js` innehåller kamerasekvens, styrspak, figurens kläder, miljödetaljer och musik. `assets/vision.js` gestaltar lyktans minne i en separat scen. Träkyrkan och mötet med Tyke är fiktion.
 - `assets/ytor1959.js` innehåller fyra AI-genererade WebP-texturer för västtornets tegel, kalkputs, furu och grus. De är inbäddade för att fungera även utan webbserver. `assets/materials.js` följer träets riktning och lägger teglet i samma höjd på alla väggar. Regnet påverkar både fasader och gångar. Om en bild saknas behåller spelet det procedurgenererade materialet.
 - `assets/explore.js` hanterar kameran, tryck på marken och sparad position. `assets/press.js` sköter fotograferingen, albumet och tidningens förstasida.
+- `assets/promenad.js` bygger barnvagnen och styr dem som promenerar på kyrkbacken. `assets/steg.js` skapar stegljuden i båda kapitlen.
 - `assets/ascent.js` hanterar actionbanans inmatning och fysik i steg om 1/120 sekund. `assets/scaffold.js` ritar tornet och figuren utifrån samma plattformskoordinater som används vid landning.
 - `assets/inquiry.js` hanterar vittnena, fynden, dagbokens jämförelse av spår och slutscenen vid runstenen. Skolklockan, läraren och hennes klass är påhittade.
 - `assets/quests.js` styr uppdragen och vägvisningen. `assets/mystery.js` ritar kartan och hanterar lågorna. `assets/seals.js` innehåller gåtorna och `assets/twilight.js` bygger himlen, skymningsljuset och båten. Sigillen och båten är fritt gestaltade.
@@ -122,6 +123,7 @@ python blender/packa.py modeller1959.js domkyrkan_spiror.glb stallning.glb putsh
 python blender/packa.py elsa.js elsa.glb
 python blender/packa.py murare.js murare.glb
 python blender/packa.py kyrkbacken.js arch.glb vakt.glb
+python blender/packa.py mamma.js mamma.glb
 python blender/packa.py hero.js hero.glb
 ```
 

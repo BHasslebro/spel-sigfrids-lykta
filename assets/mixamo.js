@@ -32,9 +32,9 @@ function bindMixamo(actor,model,role,carried){
   const [mouth,eye,brow,scale]={
     hero:[.861,.901,.91,1.71/.999512],
     elsa:[.827,.8735,.885,1.74/.950684],
-    murare:[.813,.861,.875,1.82/.946289],
+    murare:[.8725,.917,.926,1.84],
     arch:[.862,.902,.915,1.88/.999512],
-    vakt:[.748,.805,.824,1.71/.91748]
+    vakt:[.861,.9085,.92,1.76]
   }[role];
   const teacher=role==='elsa',keeper=role==='vakt';
   const geometry=skin.geometry,vertices=geometry.attributes.position;
@@ -51,7 +51,7 @@ function bindMixamo(actor,model,role,carried){
   geometry.morphAttributes.position=[
     shape((x,y)=>!teacher?-.006*bell(x/(keeper?.025:.019))*bell((y-mouth+.004)/.012):
       -.006*bell(x/.014)*bell((y-.829)/.013)*THREE.MathUtils.smoothstep(.834-y,0,.003)),
-    shape((x,y)=>!teacher?(eye-y)*.83*bell((x-(keeper?.027:.019))/.014)*bell((y-eye)/.009):0),
+    shape((x,y)=>!teacher?(eye-y)*.83*bell((x-(keeper?.023:.02))/.014)*bell((y-eye)/.009):0),
     shape((x,y)=>.003*bell((x-.02)/.016)*bell((y-brow)/.007))
   ];
   skin.updateMorphTargets();

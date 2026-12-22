@@ -110,18 +110,26 @@ Exporten saknar animationsklipp och ansiktsrigg. `assets/mixamo.js` överför g�
 
 Elsas pupiller, ögonlock och munöppning ritas i figurens material. Talrörelserna för hälsningen följer en tabell med ljudstyrkan i talbandet i 50 ms steg. Vid ny inspelning av `elsa-halsning.mp3` behöver även `elsaSpeech` uppdateras. Övriga repliker har förenklad mimik.
 
+## Folk på gångarna
+
+`assets/promenad.js` bygger barnvagnen, håller mammans händer på handtaget och flyttar dem som promenerar. Vagnen är ritad efter en referensbild från Nano Banana 2 (`01a29e8a-2eed-73b7-b8b1-1aefbcc62d6f`, 6 krediter), och hjulen rullar lika långt som vagnen.
+
+Den som promenerar väjer när spelaren eller Elsa står i vägen, stannar om det blir för trångt och går vidare när vägen är fri. `avoidPeople` i `1959.html` hindrar spelaren från att gå igenom mamman, vagnen, herren på trottoaren och Elsa. `strollers` i `tests/smoke.py` prövar vagnen från fyra håll.
+
+## Stegljud
+
+`assets/steg.js` skapar stegen med Web Audio i båda kapitlen. Hälen och tån är två ljud med eget mellanrum, som blir kortare i löpning. Varje underlag har sju varianter av vardera, och samma variant spelas aldrig två gånger i rad.
+
+| Underlag | Kapitel 1 | Kapitel 2 |
+|---|---|---|
+| Grus | Gångarna | Blandat med gräs i strandkanten |
+| Gräs | Gräsmattan | Backen |
+| Sten | Planen framför tornet, gatan och trottoarerna | |
+| Trä | | Bryggan och kyrkan |
+
 ## Murarens 3D-modell
 
-`models/murare.glb` är en riggad export med 13 746 trianglar, en färgtextur på 2048 × 2048 pixlar och ett Mixamo-skelett med fingerben. I spelet är muraren 1,82 m hög med keps. Kör `python blender/packa.py murare.js murare.glb` för att uppdatera den inbäddade filen för 1959.
-
-| Steg | Meshy-ID | Krediter |
-|---|---|---:|
-| Referensbild med Nano Banana 2 Lite | `01a2887e-a1db-7605-a853-da4f176abbea` | 3 |
-| T3 Preview, 15 000 trianglar som mål, N1 | `01a2887f-b0fd-7009-bcfd-97048d7f4210` | 20 |
-| Riggkontroll | `01a28881-f725-75af-851d-7872ffd48948` | 1 |
-| Riggning | `01a28882-3e79-74e3-8fa1-350340c8a670` | 5 |
-
-Ett tidigare T2.5-utkast kostade ytterligare 15 krediter och används inte i spelet.
+`models/murare.glb` är en riggad figur med Mixamo-skelett, fingerben och en färgtextur på 2048 × 2048 pixlar. I spelet är muraren 1,84 m hög med keps. Modellen är omgjord i samma stil som arkitekten och spelaren. Se [figurerna i samma stil](#figurerna-i-samma-stil) för ID:n och arbetsgång. Kör `python blender/packa.py murare.js murare.glb` för att uppdatera den inbäddade filen för 1959.
 
 `assets/mixamo.js` fäster sleven i vänster hand och kompenserar för figurens skala. När fingrarna öppnas tar `assets/trowel.js` över rörelsen från handtagets aktuella position och vinkel. Kontrollera särskilt övergången vid 60 sekunder efter byte av rigg.
 
@@ -133,18 +141,40 @@ Arbetsytan ligger vid z = 9,77 i spelet. `attachTrowel` i `assets/mixamo.js` vin
 
 ## Arkitekten och vaktmästaren
 
-Båda modellerna är riggade med Mixamo och fingerben. Referensbilderna skapades med Nano Banana 2 Lite. Meshy T3 Preview använde 15 000 trianglar som mål och N1 skapade färgtexturerna. Kostnaden var 29 Meshy-krediter per figur, inklusive referensbild, kontroll och riggning.
+Arkitekten är riggad med Mixamo och fingerben. Referensbilden skapades med Nano Banana 2 Lite. Meshy T3 Preview använde 15 000 trianglar som mål och N1 skapade färgtexturen. Kostnaden var 29 Meshy-krediter, inklusive referensbild, kontroll och riggning.
 
-| Steg | Arkitekten | Vaktmästaren |
-|---|---|---|
-| Referens | `01a2899f-9661-73b6-acd5-e07e1298de71` | `01a2899f-bc37-75a6-8350-5b8d3b22ddf6` |
-| Modell | `01a289a0-4077-7554-a3e7-e8332e1b3641` | `01a289a0-6358-70d5-928d-448c2ae95160` |
-| Riggkontroll | `01a289a0-fd2c-7274-b23d-5ce54a4ae676` | `01a289a1-5b11-7139-bc30-fc2c8bbcba95` |
-| Riggning | `01a289a1-3d5d-7421-aa1f-6d879064955e` | `01a289a1-d227-74dc-8f96-c78389e7708b` |
-| Modell i spelet | `models/arch.glb`, 13 749 trianglar | `models/vakt.glb`, 13 929 trianglar |
-| Höjd med huvudbonad | 1,88 m | 1,71 m |
+| Steg | Arkitekten |
+|---|---|
+| Referens | `01a2899f-9661-73b6-acd5-e07e1298de71` |
+| Modell | `01a289a0-4077-7554-a3e7-e8332e1b3641` |
+| Riggkontroll | `01a289a0-fd2c-7274-b23d-5ce54a4ae676` |
+| Riggning | `01a289a1-3d5d-7421-aa1f-6d879064955e` |
+| Modell i spelet | `models/arch.glb`, 13 749 trianglar |
+| Höjd med hatt | 1,88 m |
 
-Spelfilerna använder JPEG i 2048 × 2048 med kvalitet 92 och full färgupplösning. Geometrin och skeletten är oförändrade. Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
+Vaktmästaren är 1,76 m hög med keps och har ögonen 1,60 m över marken. Kamerorna i grälet och samtalen följer den höjden.
+
+### Figurerna i samma stil
+
+De första versionerna av vaktmästaren och muraren var tecknade som seriefigurer med stora huvuden och händer. De nya referensbilderna gjordes med Nano Banana 2 från bilderna av arkitekten och spelaren, så att proportioner och målningssätt stämmer. Mamman med barnvagnen togs fram på samma sätt.
+
+| Steg | Vaktmästaren | Muraren | Mamman | Krediter var |
+|---|---|---|---|---:|
+| Referens | `01a29e8a-2f1c-7036-94a7-55114a70d2a3` | `01a29e8a-2eec-7618-a72a-442e89d2539f` | `01a29e8a-2f12-7268-9998-e1a1c89d78c0` | 6 |
+| Modell, T-pose | `01a29e8b-cf65-7653-8298-4d1db7b8bef7` | `01a29e8b-cf78-7438-971f-91066636aa28` | `01a29e8b-cf83-76a1-a4fd-b8d0a6777fef` | 20 |
+| Riggning | `01a29e8d-8717-711a-9e08-792bd123097b` | `01a29e8d-871e-7636-9dba-a766ec29e2ac` | `01a29e8d-872d-7781-a30e-843d89754a8b` | 5 |
+| Trianglar | 28 660 | 29 230 | 27 328 | |
+
+Meshys nya modeller är fyrkantsnät, och de får inga fingerben om riggningen utgår från modellens ID. Ladda därför upp GLB-filen med `--model-url`. Kör sedan den riggade filen genom `blender/figur.py`, som svetsar hörnen, räknar om normalerna, skalar figuren till längden 1 och packar texturen:
+
+```bash
+python blender/figur.py vakt-riggad.glb models/vakt.glb 2048
+python blender/figur.py murare-riggad.glb models/murare.glb 2048
+python blender/figur.py mamma-riggad.glb models/mamma.glb 1024
+python blender/packa.py mamma.js mamma.glb
+```
+
+Kör `python blender/packa.py kyrkbacken.js arch.glb vakt.glb` för att uppdatera den inbäddade versionen.
 
 `attachPlans` fäster ritningsrullen i arkitektens högra hand. Under grälet styr `stageBell` blickar och gester. `churchDialogue` i `assets/mixamo.js` innehåller ljudstyrkan för varje klipp i 50 ms steg från klippstarten i `assets/summer.js`. Uppdatera tabellen vid ny ljudmix eller ändrade klipptider. Talpauserna följer replikernas tidsgränser. Detta är förenklad mimik utan fonemanalys.
 
@@ -211,7 +241,7 @@ Vid första mötet med Uno är originalet `arch-namn.mp3` delat i pausen vid 8,9
 
 Handklockan ligger i gräskanten vid södra gången efter att mursleven har fallit. Antecknar spelaren K 17 visas klockan i väskan tills den lämnas tillbaka till Elsa. Detta använder befintliga sparfält för klockan och spelarens val. Om spelaren löser gåtan enbart via vittnena berättar Elsa var hon tappade klockan.
 
-Vaktmästaren visar lånekortet ur sin anteckningsbok på begäran. Samtalsvalet är oberoende av nyckeluppdraget. Repliken `vakt-kort` är klippt från den dokumenterade tagningen för att ta bort den gamla platshänvisningen. Tabellen för munrörelser är ombyggd efter klippet.
+Vaktmästaren visar lånekortet ur sin anteckningsbok på begäran. Frågan syns först när spelaren har något att fråga om. Med handklockan i väskan lyder den *Vem har lånat K 17?*. Har han själv nämnt kortet i `vakt-kort` lyder den *Får jag se lånekortet?*, och det sparas som `S.loan`. Samtalsvalet är oberoende av nyckeluppdraget. Repliken `vakt-kort` är klippt från den dokumenterade tagningen för att ta bort den gamla platshänvisningen. Tabellen för munrörelser är ombyggd efter klippet.
 
 ### Fler samtal om skolklockan, nycklarna och svalan
 

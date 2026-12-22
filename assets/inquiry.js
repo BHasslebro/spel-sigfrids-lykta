@@ -20,7 +20,7 @@ const Inquiry=(()=>{
     return {
       id:'case',title:'Vem ringde?',key,done:!!c.choice,
       step:c.choice?6:c.proof?5:found.length,
-      goal:c.choice?'Klockans gåta är löst':c.proof?'Fråga Elsa om signalen':ready?'Jämför dina spår i dagboken':key==='vakt'?'Be vaktmästaren visa lånekortet':'Undersök klockslagen',
+      goal:c.choice?'Klockans gåta är löst':c.proof?'Fråga Elsa om signalen':ready?'Jämför dina spår i dagboken':key==='vakt'?'Fråga vaktmästaren om K 17':'Undersök klockslagen',
       text:c.choice?conclusion(c):c.proof?'Jag vill höra Elsa berätta det själv.':
         ready?'Det är något jag känner igen. Jag ska lägga anteckningarna bredvid varandra.':
         c.lesson?'Två korta och ett långt. Tänk om någon på ställningen har gått i hennes klass?':
