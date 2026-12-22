@@ -24,16 +24,14 @@ Kapitel 2 leker med tanken att det var två olika män. Den ena ledde överfalle
 
 ## Byggstatus
 
-[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Akt 1 följer manuset utom Gröpes besök på vakan, se *Ändringar som inte är byggda* nedan. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
+[1008.html](../1008.html) är spelbar från vassen till hornsignalen från Hov. Hela akt 1 är byggd. I akt 2 finns 2.1 och den del av 2.2 som utspelar sig vid kyrkan och sjön. Hov, Gröpes gård, Vinamans frågor, tinget och resten av kapitlet återstår. De nya samtalen i akt 2 är än så länge textdialoger.
 
 - **Övergången.** Efter rättningen i kapitel 1 visas delmålet *Bär lyktan till runstenen* under rubriken Kapitel 2 i uppdragslistan. Vid stenen faller skymningen, tornklockan slår två korta och ett långt, Elsa ropar om spelaren har löst *Vem ringde?*, och lyktan tänds av sig själv. *Lyft lyktan* öppnar `1008.html` i samma spelomgång.
-- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman och Ylva har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
-- **Röster.** Filmen och huvudreplikerna i akt 1 är röstsatta. Några korta mellanrepliker visas bara som text. Inspelade är berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
-- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
+- **Figurer.** Gunnar, Unaman, Sunaman, Vinaman, Ylva och Gröpe har egna Meshy-modeller, se [Figurernas modeller](#figurernas-modeller). Tyke använder modellen från kapitel 1 och spelaren sommarhjälpens.
+- **Röster.** Filmen och huvudreplikerna i akt 1 är röstsatta. Några korta mellanrepliker visas bara som text. Inspelade är berättaren, Gunnar, Tyke, Unaman, Sunaman, Vinaman, Ylva, Uno, Gröpe och lyktbärarens tankar. Se [Inspelat för akt 1](#inspelat-för-akt-1).
+- **Sparning.** Akt 1 sparar `S.k2={steg,fragat,toner,sag,klocka,slut,sunamanTalat,vaka,syn}`. `steg` går från 0 (filmen) till 7 (akten är slut). `sag` är svaret till Unaman i 1.6, `'ja'` eller `'nej'`. Båda varianterna av steg 7 kan gå vidare med *Vila till gryningen* oavsett `slut`. Unaman minns svaret vid kyrkan nästa dag.
 - **Akt 2.** Steg 8 är gryningen. `runor` räknar rätt avlästa runor (0–10). Steg 9 börjar när orden är tolkade och Unaman tagit hand om käppen. I `spar` markeras fynd med `kavel`, `ylva`, `bat`, `kniv` och `kalk`. `bevis` är det spår (`ylva` eller `bat`) spelaren har valt att jämföra med budkaveln. Vid steg 10 har Gunnar sett avritningen. Hornet har ljudit och det går att samla återstående spår. Nästa scen bör erbjuda färden till Hov även vid omladdning på steg 10.
-- **Ändringar som inte är byggda.** Manuset har skrivits om efter att akt 1 byggdes:
-  - Gröpe kommer till vakan i 1.4. Han behöver en egen modell, valet sparas i ett nytt fält `vaka` och sex nya repliker ska spelas in.
-  - I spåret Silverkalken i 2.2 berättar Unaman om Gröpes besök. Nu har spelaren sett besöket själv, så samtalet vid kyrkan ska ändras.
+- **Vakan.** `assets/vakan.js` styr Gröpes besök i 1.4. Valet sparas i `vaka` som `'sjung'` eller `'altare'` och ändrar dagboken och vad Unaman säger vid kyrkan dagen efter. Sparningar från före vakan saknar fältet och får det gamla samtalet om kalken. Gröpes replik på tinget i 2.3 återstår.
 
 ### Lyktan och rodden i scen 1.1
 
@@ -43,16 +41,24 @@ Gunnar ror med seglet beslått. I `assets/varend.js` följer kroppen båtens rö
 
 Mobiltestet `rowing` i `tests/smoke.py` kontrollerar grepp och lyft, båda händerna under rodd, kamerans utsnitt, samtalet med Gunnar och ankomsten till bryggan. Testet `passage` följer hela färden med kamerastyrning, kontrollerar att sparningen ligger kvar på steg 1 ute på sjön och testar skymningen både med och utan överhopp.
 
+### Vakan i scen 1.4
+
+Scenen spelas inne i träkyrkan med egna kameravinklar. Samtalets sidor driver handlingen: varje sida ställer figurerna och kameran på rätt plats, så den som bläddrar snabbt eller går bakåt hamnar ändå rätt. Gröpe och tre barn hämtas när steg 4 börjar och syns bara under vakan. Barnen är Ylvas och Vinamans modeller med annan längd och andra kläder.
+
+Kalken byggs av `chalice()` i `assets/varend-world.js` och är samma föremål som i 2.2. `cup` i `assets/varend-rig.js` lyfter Gröpes högra arm och sluter fingrarna om skaftet, `heft` väger kalken upp och ner. Brasans ljuskälla lyser från altaret under scenen, så inga nya ljus behövs.
+
+Testet `vakan` i `tests/smoke.py` spelar tonerna och båda valen, kontrollerar att kalken följer handen, att valet sparas och att Unaman minns det i 2.2. Det prövar även en sparning från före vakan.
+
 ### Figurernas modeller
 
-De fem figurerna togs fram som Tyke i kapitel 1, men med fingerben:
+De sex figurerna togs fram som Tyke i kapitel 1, men med fingerben:
 
 - en referensbild i T-pose med Nano Banana 2 Lite
 - en modell med T3 Preview, 15 000 trianglar som mål, och textur med N1
 - en riggkontroll
 - riggning med Mixamo-skelettet och fingerben
 
-Varje figur kostade 29 Meshy-krediter, totalt 145. Riggningen fick figurens längd i meter, så modellerna är i meter och står i T-pose.
+Gröpe riggades direkt, utan separat riggkontroll. Han kostade 28 Meshy-krediter och de andra 29 var, totalt 173. Riggningen fick figurens längd i meter, så modellerna är i meter och står i T-pose.
 
 `models/*.glb` är Meshys riggade export med 13 600–14 600 trianglar. Texturen är krympt till 1024 × 1024 pixlar, JPEG med kvalitet 92. De inbäddade versionerna ligger i `models/varend.js`, som bara `1008.html` laddar.
 
@@ -63,11 +69,12 @@ Varje figur kostade 29 Meshy-krediter, totalt 145. Riggningen fick figurens län
 | Sunaman | 1,76 m | `01a28f8b-c85f-7723-b586-cfe7f7180938` | `01a28f8c-a19e-762d-9629-36bdaca21a31` | `01a28f8d-e0ee-7279-b49d-e667044822cf` | `01a28f8e-e74a-709b-9be4-c0be33ecee4b` |
 | Vinaman | 1,60 m | `01a28f8b-ceb7-73c1-8eb2-c050004464c5` | `01a28f8c-a978-7304-839e-5cbd182b40ff` | `01a28f8d-e444-73d9-9d95-7d296edd32d0` | `01a28f8e-fa28-76eb-b6a6-acad9199c030` |
 | Ylva | 1,38 m | `01a28f8b-d647-741c-abaf-3e753b36d00e` | `01a28f8c-b1ec-7669-b671-da535206bf7d` | `01a28f8d-e793-7579-be94-a138d7ce0223` | `01a28f8f-0dd4-774b-b064-428b9d1d7af2` |
+| Gröpe | 1,84 m | `01a29d0e-0ba7-7740-8e31-6ad2cf00cffc` | `01a29d0f-8864-7330-a432-b6c2868fe69f` | – | `01a29d10-5369-72fb-9122-a0f131addc13` |
 
 Rollistan `CAST` i `assets/varend.js` anger modellens höjd (`rest`), munnens höjd (`mouth`) och hur långt fram i ansiktet käken börjar (`mouthZ`). Alla mått är i meter. `face` skalar käkrörelsen från Tykes modellenheter till meter. Unamans skelett har några extra ben för korset, som spelet inte använder. Byter du en modell måste munnens läge mätas om. Kör sedan:
 
 ```bash
-python3 blender/packa.py varend.js gunnar.glb unaman.glb sunaman.glb vinaman.glb ylva.glb
+python3 blender/packa.py varend.js gunnar.glb unaman.glb sunaman.glb vinaman.glb ylva.glb grope.glb
 ```
 
 ## Lyktans regler
@@ -238,7 +245,7 @@ Barnen från gårdarna har samlats till midsommarvaka i träkyrkan. Kyrkan firar
 >
 > **YLVA** Gunnar visslar den när han ror. Han säger att det är det enda som fisken lyssnar på.
 
-**Gästen.** Barnen sjunger psalmen hela vägen för första gången. Mitt i sista versen öppnas dörren och sången dör ut. En man står i öppningen. Han går fram till altaret, lyfter silverkalken och väger den i handen.
+**Gästen.** Barnen sjunger psalmen hela vägen för första gången. Mitt i sista versen tystnar de, en röst i taget. En man har stått i dörren och lyssnat. Han går fram till altaret, lyfter silverkalken och väger den i handen.
 
 > **GRÖPE** *[smooth, friendly]* Vacker sång. Och ett vackert kärl. Vad tror ni att det väger?
 >
@@ -259,7 +266,11 @@ Ylva har gömt sig bakom Sunaman.
 
 > **YLVA** *[whispering]* Han heter också Gunnar. Men alla säger Gröpe. Fast aldrig när han hör det.
 
-Valet sparas. Gröpe tar upp det på tinget i 2.3, och sången kommer tillbaka på sjön i väg B.
+Har vaktmästaren nämnt namnet i kapitel 1 känner spelaren igen det:
+
+> **LYKTBÄRAREN** *(tanke)* Gunnar Gröpe. Det var det namnet vaktmästaren sa.
+
+Valet sparas. Unaman nämner det vid kyrkan i 2.2. Gröpe tar upp det på tinget i 2.3, och sången kommer tillbaka på sjön i väg B.
 
 ### 1.5 Tyke
 
@@ -344,7 +355,7 @@ Uppdraget *Vilken Gunnar?* fungerar som *Vem ringde?* i kapitel 1. Spelaren saml
 | **Båtens märke** | Gunnars båt | Gunnars eget märke är en båt, inte en krok |
 | **Kroken över dörren** | Gröpes gård | Gröpes märke är en krok |
 | **Skulden** | Grim på Hov | Gröpe är skyldig Grim tre marker silver |
-| **Silverkalken** | Träkyrkan | Spelaren såg Gröpe väga den på vakan i 1.4. Unaman vet vad den är värd: en hel gård. |
+| **Silverkalken** | Träkyrkan | Spelaren såg Gröpe väga den på vakan i 1.4. Sunaman har berättat det för Unaman, som vet vad silvret är värt: en hel gård. |
 | **Tykes kniv** | Båtlänningen | Blod på bladet. Ett villospår: det är fiskblod. |
 | **Grims förbud** | Hov | Grim förbjuder Gunnar att döpas. Ett villospår: han vill inte ha blod. |
 
@@ -860,6 +871,7 @@ Samma format som i [kyrkbacken.md](kyrkbacken.md). Ljudtaggarna är skrivna för
 | grope-lanat | Gröpe | [amused] Främlingen med prästernas lykta vaktar prästernas silver. Vi får se vem av oss som har lånat mest. |
 | grope-bara | Gröpe | [quiet] Allt går att bära. Om man är tillräckligt många. |
 | ylva-grope | Ylva | [whispering] Han heter också Gunnar. Men alla säger Gröpe. Fast aldrig när han hör det. |
+| hjalp-grope | Lyktbäraren | Gunnar Gröpe. Det var det namnet vaktmästaren sa. |
 | tyke-england | Tyke | [gruff, low] Jag har varit i England. Där brann deras kyrkor lika bra som våra hov. |
 | uno-mor | Uno, 7 år | [small, uncertain, distant] Mor? Är det du som ropar på mig? |
 | tyke-fisk | Tyke | [gruff, dry] Fisk. [pause] [low] Den andra la jag i sjön när jag kom hem. |
@@ -993,6 +1005,20 @@ Utöver manusets regianvisningar fick sex repliker en egen ton: viskande i `unam
 | vinaman-oron | `O4aGpWk9NSFZ5mwdNiVW` |
 | ylva-visslar | `XpN6HefoBNHEZrbbHVRu` |
 | uno-mor | `zCm8sf26U9mPirOLoDrI` |
+
+#### Gröpes besök
+
+Sju repliker i samma flöde och format. Gröpe spelas av Henrik (`SrEXuatZsaPiMUKtNYnc`) ur ElevenLabs bibliotek. `grope-vaga` togs om med lägre röstläge, eftersom de första tagningarna låg klart ljusare än hans övriga repliker.
+
+| Fil | Vald tagning |
+|---|---|
+| grope-vaga | `B72icLyXLA2w2ZpAy4VT` |
+| grope-sjung | `XXnn8aj2FQ1zhFGxIVCw` |
+| grope-lanat | `PaeNDkCs3l0hksWpVpSP` |
+| grope-bara | `UyZv1lRl8fC9wE65nJwA` |
+| sunaman-lagom | `hRADhX75WGDUhV4hCuKe` |
+| ylva-grope | `dafPzFe7O34AguTXkVbY` |
+| hjalp-grope | `KiRghMZZpeuSJ54PDZvh` |
 
 ## Ljud och musik
 

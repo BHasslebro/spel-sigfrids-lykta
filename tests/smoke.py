@@ -1301,6 +1301,97 @@ def passage(page, url):
     assert page.is_hidden("#skipPassage") and page.evaluate("g.K.steg===6")
 
 
+def vakan(page, url):
+    """1.4: tonerna, Gröpes besök, båda valen och vad Unaman säger nästa dag."""
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""
+        localStorage.setItem('lykta-ljud','false');
+        const vigil={steg:4,toner:['artag','svala','klocka','vind'],klocka:true,signal:true,sunamanTalat:true};
+        for(const [key,save] of Object.entries({
+            '':{st:8,grope:true,k2:vigil},'-2':{st:8,k2:vigil},'-3':{st:8,k2:{steg:9,sag:'ja',runor:10}}
+        }))localStorage.getItem('sigfrid-1959-v1'+key)||localStorage.setItem('sigfrid-1959-v1'+key,JSON.stringify(save));
+    """)
+
+    def ready(slot):
+        page.goto(url + "1008.html" + slot)
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
+            window.step=n=>{g.scene.visible=false;for(let i=1;i<n;i++)nextFrame(t+=50);
+                g.scene.visible=true;nextFrame(t+=50)};
+            window.x=a=>a.root.position.x-g.world.church.position.x;step(3)""")
+
+    def visit(choice):
+        page.evaluate("g.interactables().find(i=>i.id==='sunaman').act()")
+        page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
+        for key in range(4):
+            tone = page.evaluate("i=>[0,1,2,1][i]", key)
+            page.locator("#toneKeys button").nth(tone).click()
+        page.wait_for_selector("#dlg:not([hidden])", timeout=20000)
+        assert page.evaluate("g.vaka.active && !g.interactables().length")
+        seen = []
+        for _ in range(20):
+            if page.is_hidden("#dlg"):
+                break
+            page.evaluate("step(60)")
+            who, text = page.inner_text("#who"), page.inner_text("#txt")
+            seen.append((who, text))
+            if "tystnar de" in text:
+                assert page.evaluate("g.people.grope.root.visible && x(g.people.grope)<-4")
+            if "Vacker sång" in text:
+                # Kalken följer handen, inte duken.
+                assert page.evaluate("""() => {
+                    const cup=g.scene.getObjectByName('Silverkalken').getWorldPosition(new THREE.Vector3());
+                    return cup.distanceTo(g.people.grope.handPoint(new THREE.Vector3()))<.2 &&
+                        g.people.grope.state.cup>.9;
+                }""")
+            if "Allt går att bära" in text:
+                assert page.evaluate("g.scene.getObjectByName('Silverkalken').position.y<.51")
+            options = page.locator("#opts button")
+            (page.locator("#opts button", has_text=choice) if options.count() > 1 else options.last).click()
+        assert ("Gästen", "Vacker sång. Och ett vackert kärl. Vad tror ni att det väger?") in seen
+        assert any("alla säger Gröpe" in text for _, text in seen)
+        assert not any(who == "Gröpe" for who, _ in seen)
+        page.evaluate("step(5)")
+        return [text for _, text in seen]
+
+    def day_two(expected, trace):
+        page.evaluate("g.K.spar??={kavel:true};g.startStep(9);step(3)")
+        page.evaluate("g.interactables().find(i=>i.id==='kalk').act()")
+        page.locator("#opts button").last.click()
+        assert trace in page.inner_text("#txt"), page.inner_text("#txt")
+        page.evaluate("""() => {for(let i=0;i<9&&!document.querySelector('#dlg').hidden;i++)
+            document.querySelector('#opts button:last-child').click()}""")
+        if expected:
+            page.evaluate("g.interactables().find(i=>i.id==='unaman').act()")
+            said = []
+            for _ in range(9):
+                if page.is_hidden("#dlg"):
+                    break
+                said.append(page.inner_text("#txt"))
+                page.locator("#opts button").last.click()
+            assert any(expected in text for text in said), said
+
+    ready("")
+    seen = visit("altaret")
+    assert any("vem av oss som har lånat mest" in text for text in seen)
+    assert "Gunnar Gröpe. Det var det namnet vaktmästaren sa." in seen
+    assert page.evaluate("""g.K.steg===5 && g.K.vaka==='altare' && !g.vaka.active && !g.people.grope.root.visible
+        && JSON.parse(localStorage.getItem('sigfrid-1959-v1')).k2.vaka==='altare'""")
+    day_two("mellan Gröpe och altaret", "Gröpe vägde den")
+
+    ready("?spel=2")
+    seen = visit("sjunga")
+    assert "Sjung ni. Det låter fint härifrån." in seen
+    assert not any("vaktmästaren sa" in text for text in seen)
+    assert page.evaluate("g.K.steg===5 && g.K.vaka==='sjung'")
+    day_two("började sjunga", "Gröpe vägde den")
+
+    # En sparning från före vakan får det gamla samtalet.
+    ready("?spel=3")
+    day_two(None, "Gröpe kom hit i går")
+
+
 def shore_resume(page, url):
     fixed_clock(page)
     page.emulate_media(reduced_motion="reduce")
@@ -1473,7 +1564,11 @@ def vassen(page, url):
     page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
     page.evaluate("document.querySelectorAll('#toneKeys button').forEach(b=>b.click())")
     page.wait_for_selector("#dlg")
-    page.evaluate("finishTalk();visit('tyke');step(200);visit('unaman')")
+    assert page.evaluate("g.K.steg===4 && g.vaka.active")
+    page.evaluate("finishTalk()")
+    page.wait_for_function("g.K.steg===5 && document.querySelector('#fade').hidden", polling=100)
+    assert page.evaluate("g.K.vaka==='altare' && !g.vaka.active")
+    page.evaluate("visit('tyke');step(200);visit('unaman')")
     page.wait_for_selector("#dlg")
     page.evaluate("finishTalk()")
     page.wait_for_selector("#nextDay")
@@ -1588,7 +1683,7 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, vakan, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
             touch = test in (shore_resume, rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)

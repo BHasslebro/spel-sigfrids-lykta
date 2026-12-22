@@ -153,7 +153,7 @@ const Rig=(()=>{
     }
     if(opts.extra)opts.extra({root,model,find,scale,attach});
 
-    const state={speed:0,stepOver:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,reach:0,pose:'stand',gesture:0,row:0};
+    const state={speed:0,stepOver:0,talk:0,look:0,lookUp:0,lantern:false,lift:false,reach:0,pose:'stand',gesture:0,row:0,cup:0,heft:0};
     let lift=0,phase=0,blend=0,sit=opts.startsRowing?1:0,row=sit,kneel=0,t0=Math.random()*10,lastVoice=0;
     const arms=opts.rower?[-1,1].map(side=>rowingArm(find,joint,side)):null;
     // Vid omspelning och överhopp finns ingen tid för övergången mellan två poser.
@@ -220,8 +220,14 @@ const Rig=(()=>{
         fingers.forEach((curl,i)=>curl(0,0,i%3===0?1.26:1.04));
         thumb(0,-.45,.16);
       }else{
-        J.RightArm?.(rightX-.98*right,0,1.36-.06*Math.abs(s)*blend-.25*row-.42*right);
-        J.RightForeArm?.(0,.25+.4*run*blend+.92*row+.5*right,0);
+        // cup: handen håller ett skaft framför kroppen. heft: väg det upp och ner.
+        const cup=state.cup;
+        J.RightArm?.(rightX-.98*right-(.3+.05*state.heft)*cup,0,1.36-.06*Math.abs(s)*blend-.25*row-.42*right-.06*cup);
+        J.RightForeArm?.(0,.25+.4*run*blend+.92*row+.5*right+(1.12+.1*state.heft)*cup,0);
+        if(wrist){
+          fingers.forEach((curl,i)=>curl(0,0,.14+(i%3===0?1.05:.86)*cup));
+          thumb(0,-.4*cup,.12*cup);
+        }
       }
       if(skin.morphTargetInfluences)skin.morphTargetInfluences[0]=lastVoice;
     }
