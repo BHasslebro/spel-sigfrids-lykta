@@ -111,6 +111,7 @@ def fixed_clock(page, *, live_time=False):
                 this.render = (scene, camera) => {
                     scene.updateMatrixWorld();
                     window.renderedScene=scene;
+                    window.renderedCamera=camera;
                     camera.updateMatrixWorld();
                 };
             }
@@ -202,7 +203,8 @@ def investigation(page, url):
     resume()
     for seconds, shot in [(6, "water"), (9.28, "worker"), (10, "worker"), (10.54, "worker"), (15, "towers"), (24, "wall"),
                           (31, "stone"), (37, "lantern"), (42, "title"), (48, "light"),
-                          (50, "bell"), (52, "listen"), (55, "ring"), (58, "startle"),
+                          (50, "bell"), (51, "bell"), (52, "listen"), (54, "listen"),
+                          (55, "ring"), (55.5, "ring"), (58, "startle"),
                           (59.99, "drop"), (60, "fall"), (61, "fall"), (62.5, "fall"),
                           (63, "accuse"), (63.45, "accuse"), (65.8, "accuse"), (67, "accuse"), (69.4, "deny"), (72, "deny"), (75, "question"),
                           (78.5, "wonder"), (80.5, "wonder"), (81.1, "call"), (82, "call"), (82.5, "call"), (83.4, "call")]:
@@ -230,7 +232,11 @@ def investigation(page, url):
             }""")
             assert (arch > .2) == (seconds == 63.45)
             assert (keeper > .2) == (seconds == 69.4)
+        if seconds == 80.5:
+            assert page.evaluate("""['arch','vakt'].every(k=>
+                g.IT[k].obj.userData.rig.head.rotation.x < -.3)""")
         if shot == "call":
+            assert page.evaluate("!g.IT.flame.obj.visible")
             assert "Hallå! Du i rött! Vänta!" in page.inner_text("#film p")
             frame = page.eval_on_selector("#film", "el=>Number(getComputedStyle(el).getPropertyValue('--frame'))")
             assert frame == 1 if seconds <= 82.5 else 0 < frame < 1
@@ -249,7 +255,20 @@ def investigation(page, url):
                 assert x == stopped
             else:
                 assert x < stopped and turn > -1.6 and abs(head) < .1
+        if seconds == 51:
+            assert "Hm?" in page.inner_text("#film p")
+            assert page.evaluate("""g.IT.murare.obj.rotation.y>1.6 &&
+                g.IT.murare.obj.rotation.y<Math.PI && renderedCamera.position.y<14""")
+        if seconds == 54:
+            assert page.evaluate("""g.IT.murare.obj.rotation.y===0 &&
+                g.IT.murare.obj.userData.rig.head.rotation.x<-.3 && renderedCamera.position.z<12.5""")
+        if seconds == 55:
+            page.evaluate("window.bellLight=g.scene.getObjectByName('Lyktans sken')")
+            assert page.evaluate("bellLight.intensity===1.8")
+        if seconds == 55.5:
+            assert page.evaluate("bellLight.intensity>4")
         if seconds == 58:
+            assert page.evaluate("bellLight.intensity===1.8")
             assert "all sin dar" in page.inner_text("#film p")
         subtitles = {67: "Varför ringde du", 72: "Kläppen", 75: "Hur kan det", 78.5: "Det undrar jag också."}
         if seconds in subtitles:
@@ -275,6 +294,8 @@ def investigation(page, url):
     page.evaluate("time+=84100;tick();tick()")
     assert page.locator("#film").is_hidden()
     assert page.evaluate("g.IT.vakt.obj.position.z===-21")
+    assert page.evaluate("g.IT.flame.obj.visible")
+    assert "Hon hörde mig" in page.inner_text("#whisper")
     assert page.evaluate("g.IT.elsa.reach[0]===g.IT.elsa.obj.position.x")
     assert x-2 < page.evaluate("g.IT.elsa.obj.position.x") < x
     page.tap("#tracker")
@@ -486,6 +507,20 @@ def investigation(page, url):
         clip(name)
         advance()
     assert page.evaluate("g.S.beam===3")
+
+    # The mason's account changes the first question without giving away Elsa's name.
+    page.evaluate("g.S.inquiry={mason:true};g.act('elsa')")
+    page.get_by_text("Jag vågar visst. Var är arkitekten?", exact=True).tap()
+    clip("elsa-bror")
+    assert "Kvinnan i rött" in page.inner_text("#who")
+    page.get_by_text("Två korta och ett långt… Är det en skolsignal?", exact=True).tap()
+    clip("elsa-signal")
+    advance()
+    page.evaluate("g.act('elsa')")
+    assert "Elsa Lind" in page.inner_text("#who")
+    page.get_by_text("Hur gick signalen nu igen?", exact=True).tap()
+    assert "sätta punkt" in page.inner_text("#txt")
+    advance()
 
     # The bell can be solved after the unveiling. The children have not been here yet.
     page.evaluate("""g.S.st=8;g.S.inquiry={proof:['bell','ledger'],bell:true,ledger:true};
@@ -704,6 +739,9 @@ def flames(page, url):
     page.tap("#speechBack")
     assert page.locator("#txt").inner_text() == first
     page.tap("#opts .main")
+    assert "Fel namn" not in page.inner_text("#txt")
+    page.get_by_text("Vad sa han?", exact=True).tap()
+    assert page.inner_text("#txt") == "”Fel namn.”"
     page.tap("#opts .main")
     page.get_by_text("Jag såg en båt på sjön.", exact=True).tap()
     assert "tre ljus" in page.locator("#txt").inner_text()
@@ -772,6 +810,26 @@ def churchyard_audio(page, url):
             return steps;
         }""", z)
         assert surface and all((value > .5) == gravel for value in surface), surface
+    page.evaluate("g.player.position.set(-7,0,18.6);g.act('arch');tick()")
+    assert "TYKE" in page.inner_text("#txt").upper()
+    page.keyboard.press("Enter")
+    assert "Fel namn" not in page.inner_text("#txt")
+    page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#lineVoice').currentTime > .1", polling=50)
+    assert page.eval_on_selector("#lineVoice", "a=>a.src.endsWith('/arch-fel.mp3')")
+    page.evaluate("tick()")
+    assert page.evaluate("!outdoors && renderedCamera.position.z<18")
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press("Enter")
+    page.evaluate("tick()")
+    assert page.evaluate("renderedCamera.getWorldDirection(new THREE.Vector3()).y>.8 && g.S.st===0")
+    page.keyboard.press("ArrowLeft")
+    page.evaluate("tick()")
+    assert page.evaluate("outdoors && renderedCamera.position.z<19")
+    assert "Fel namn" not in page.inner_text("#txt")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+    assert page.evaluate("g.S.st===1")
     page.evaluate("g.act('murare');tick()")
     assert page.evaluate("outdoors && quiet")
     page.evaluate("document.querySelector('#audio').click();tick()")
@@ -1130,7 +1188,7 @@ def chapter_two(page, url):
     page.evaluate("sigfrid1008.arrive()")
     page.wait_for_function("sigfrid1008.interactables().some(o=>o.id==='gunnar')", polling=100, timeout=20000)
     page.evaluate("sigfrid1008.interactables().find(o=>o.id==='gunnar').act()")
-    assert page.locator("#who").inner_text() == "Gunnar"
+    assert page.locator("#who").inner_text() == "Roddaren"
     # Repliken ska spelas från sin inspelning, inte bara visas som text.
     assert page.evaluate("document.getElementById('lineVoice').src").endswith("/assets/repliker/gunnar-hager.mp3")
     assert page.get_attribute("#back1959", "href") == "1959.html"
@@ -1183,6 +1241,259 @@ def rowing(page, url):
     assert page.evaluate("""!g.people.gunnar.boat && g.people.gunnar.state.pose==='stand'
         && g.world.boat.position.distanceTo(g.world.spots.mooring)<.001
         && g.world.boat.userData.oars.every(o=>Math.abs(o.position.x)<.4)""")
+
+
+def passage(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""localStorage.setItem('lykta-ljud','false');
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
+    page.goto(url + "1008.html")
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+    page.evaluate("""() => {
+      const g=window.g=sigfrid1008;
+      let t=performance.now();
+      window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};
+      window.finishTalk=()=>{
+        for(let i=0;i<20&&!document.getElementById('dlg').hidden;i++)
+          document.querySelector('#opts button').click();
+      };
+      g.arrive();step(30);g.near.act();step(25);finishTalk();step(140);
+    }""")
+    assert page.is_visible("#skipPassage") and page.is_hidden("#fade")
+    assert page.evaluate("""g.K.steg===1 && g.people.player.state.pose==='sit'
+        && g.people.gunnar.state.pose==='row' && g.world.uniforms.wake.value>.8
+        && g.world.boat.position.x<-15 && g.people.tyke.root.position.x>10""")
+    page.keyboard.down("ArrowLeft")
+    page.evaluate("step(12)")
+    page.keyboard.up("ArrowLeft")
+    assert page.is_hidden("#lookAround")
+    page.evaluate("step(128)")
+    assert page.evaluate("""g.world.uniforms.embers.value>.9 && g.K.steg===1
+        && Math.abs(g.world.boat.position.x)<6 && g.people.player.state.look<0
+        && JSON.parse(localStorage.getItem('sigfrid-1959-v1')).k2.steg===1""")
+    page.evaluate("step(259)")
+    assert page.evaluate("""g.K.steg===1 && g.people.gunnar.root.position.x<14.2
+        && g.people.player.root.position.x>15 && g.world.boat.userData.oars.every(o=>Math.abs(o.position.x)<.4)""")
+    page.evaluate("step(100)")
+    assert page.is_hidden("#skipPassage")
+    assert page.evaluate("""g.K.steg===2 && g.people.player.state.pose==='stand'
+        && g.people.player.root.position.z>21 && !g.world.uniforms.wake.value
+        && g.world.boat.position.distanceTo(g.world.spots.mooring)<.001""")
+    assert page.evaluate("""() => {
+      const t=g.people.tyke, wrist=()=>t.leftHand.getWorldPosition(new THREE.Vector3());
+      const start=wrist();step(20);
+      return g.world.tykeTools.visible && t.state.sharpening && start.distanceTo(wrist())>.012;
+    }""")
+    page.evaluate("""() => {
+      window.tyke=()=>{
+        g.startStep(5);g.people.player.root.position.set(12.6,0,14.4);step(20);
+        g.interactables().find(i=>i.id==='tyke').act();step(20);finishTalk();
+      };
+      tyke();step(90);
+    }""")
+    assert page.is_visible("#skipPassage") and page.is_hidden("#fade")
+    assert page.evaluate("g.K.steg===5 && g.people.unaman.state.pose==='sit'")
+    page.evaluate("step(100)")
+    assert page.evaluate("g.K.steg===6 && !g.people.tyke.root.visible")
+    page.evaluate("tyke()")
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#skipPassage") and page.evaluate("g.K.steg===6")
+
+
+def shore_resume(page, url):
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""if(!localStorage.getItem('sigfrid-1959-v1'))
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:1}}))""")
+
+    def ready():
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
+            window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};step(5)""")
+
+    page.goto(url + "1008.html")
+    ready()
+    assert page.evaluate("g.near.id==='signal' && !g.film.active")
+    page.tap("#journalBtn")
+    page.tap("#replayFilm")
+    page.evaluate("step(20)")
+    assert page.is_visible("#skipFilm")
+    page.tap("#skipFilm")
+    page.evaluate("step(5)")
+    assert page.evaluate("g.near.id==='signal' && !g.K.signal")
+    x, y = page.evaluate("""() => {
+        const pos=g.world.boat.position.clone();pos.y+=1.55;pos.project(g.camera);
+        const box=document.querySelector('#cv').getBoundingClientRect();
+        return [box.x+(1+pos.x)*box.width/2,box.y+(1-pos.y)*box.height/2];
+    }""")
+    page.touchscreen.tap(x, y)
+    assert page.evaluate("g.K.signal")
+    page.reload()
+    ready()
+    assert page.evaluate("g.K.signal && !g.film.active && g.near?.id!=='signal'")
+    page.evaluate("step(210)")
+    page.tap("#prompt")
+    assert "häger" in page.inner_text("#txt")
+
+
+def two_lanterns(page, url):
+    """Äldre sparning, omtag vid porten och de två andra dialogvalen med mus."""
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""if(!localStorage.getItem('sigfrid-1959-v1'))
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,k2:{steg:2,signal:true}}))""")
+
+    def ready():
+        page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+        page.evaluate("""window.g=sigfrid1008;window.t=performance.now();
+            window.step=n=>{for(let i=0;i<n;i++)nextFrame(t+=50)};step(5)""")
+
+    page.goto(url + "1008.html")
+    ready()
+    page.evaluate("g.people.player.root.position.set(-6.48,2.75,-4.16);step(6)")
+    page.click("#prompt")
+    page.evaluate("step(43)")
+    assert page.evaluate("g.people.player.state.lift && !g.K.paired")
+    page.click("#journalBtn")
+    page.evaluate("step(60)")
+    assert page.evaluate("!g.K.paired")
+    page.keyboard.press("Escape")
+    page.evaluate("step(54)")
+    assert page.evaluate("g.K.paired")
+    for choice, answer, memory in [(2, "hjalp", "erbjöd"), (3, "namn", "två tornen")]:
+        page.reload()
+        ready()
+        assert "Tala med bröderna" in page.inner_text("#prompt")
+        page.click("#prompt")
+        assert page.inner_text("#who") == "Unaman"
+        for _ in range(2):
+            page.click("#opts .main")
+        page.click(f"#opts button:nth-child({choice})")
+        for _ in range(10):
+            if "Låt främlingen" in page.inner_text("#txt"):
+                break
+            page.click("#opts .main")
+        page.evaluate("step(22)")
+        assert page.evaluate("g.people.unaman.state.reach>.8 && g.people.vinaman.state.gesture>.8")
+        page.click("#opts .main")
+        page.click("#opts .main")
+        page.evaluate("step(95)")
+        assert page.evaluate("g.K.steg===3 && g.K.svarVidPorten") == answer
+        page.click("#journalBtn")
+        assert memory in page.inner_text("#entry")
+        if choice == 2:
+            page.evaluate("""const key='sigfrid-1959-v1',s=JSON.parse(localStorage.getItem(key));
+                s.k2={steg:2,signal:true,paired:true};localStorage.setItem(key,JSON.stringify(s))""")
+
+
+def vassen(page, url):
+    """Från vassen till hornsignalen utan att hoppa över en scen eller byta sparning."""
+    fixed_clock(page)
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""localStorage.setItem('lykta-ljud','false');
+        localStorage.setItem('sigfrid-1959-v1',JSON.stringify({st:8,inv:['card'],reply:'school'}))""")
+    page.goto(url + "1008.html")
+    page.wait_for_function("!!window.sigfrid1008?.people.ylva", polling=100)
+    page.evaluate("""() => {
+      const g=window.g=sigfrid1008, p=g.people.player.root.position, frame=nextFrame;
+      let t=performance.now();
+      window.step=n=>{for(let i=0;i<n;i++)frame(t+=50)};
+      window.finishTalk=()=>{
+        for(let i=0;i<20&&!document.getElementById('dlg').hidden;i++)
+          document.querySelector('#opts button').click();
+      };
+      // Flytta bara mellan platserna. Använd spelets vanliga interaktion på varje plats.
+      window.visit=id=>{
+        const item=g.interactables().find(i=>i.id===id);
+        if(!item)throw Error('Saknas i steg '+g.K.steg+': '+id);
+        p.copy(item.pos());step(3);
+        if(g.near?.id!==id)throw Error('Vid '+id+' hittades '+g.near?.id);
+        g.use();finishTalk();
+      };
+      step(10);window.start=p.clone();
+    }""")
+    assert page.evaluate("g.K.steg===1 && !g.film.active && !g.world.boat.visible")
+    page.keyboard.down("s")
+    page.evaluate("step(3)")
+    page.keyboard.up("s")
+    assert page.evaluate("g.people.player.root.position.distanceTo(start)>.05 && !g.people.gunnar.root.visible")
+    page.evaluate("step(165);window.waiting=g.world.boat.position.clone();step(160)")
+    assert page.evaluate("""g.near?.id==='signal' && g.world.boat.visible &&
+        waiting.distanceTo(g.world.boat.position)<.05 && !g.K.signal""")
+    page.keyboard.press("e")
+    page.evaluate("step(25)")
+    assert page.evaluate("""g.people.player.state.lift && JSON.parse(localStorage.getItem('sigfrid-1959-v1')).k2.signal""")
+    page.evaluate("step(185)")
+    assert page.evaluate("g.near?.id==='gunnar' && g.world.boat.position.distanceTo(waiting)>10")
+    page.keyboard.press("e")
+    assert "häger" in page.inner_text("#txt")
+    page.evaluate("""() => {
+        for(let i=0;i<4;i++)document.querySelector('#opts button').click();
+    }""")
+    assert page.inner_text("#who") == "Gunnar" and "Jag heter Gunnar" in page.inner_text("#txt")
+    page.evaluate("finishTalk();step(650)")
+    assert page.evaluate("g.K.steg===2")
+    # Bröderna väntar tills spelaren har hunnit se lågorna svara varandra.
+    page.evaluate("step(35)")
+    marker = page.get_by_text("Kyrkporten", exact=True).bounding_box()
+    page.mouse.click(marker["x"] + marker["width"]/2, marker["y"] + marker["height"]/2)
+    page.evaluate("step(480)")
+    assert page.evaluate("!g.K.paired")
+    assert page.evaluate("g.near?.id==='threshold'")
+    page.keyboard.press("l")
+    page.evaluate("step(29)")
+    assert page.is_hidden("#dlg") and page.evaluate("""() => {
+        const lamps=g.scene.children.filter(c=>c.name==='Sigfrids lykta');
+        const flame=l=>l.children.find(c=>c.isSprite);
+        return g.people.player.state.lift && lamps.length===2 &&
+            lamps.every(l=>flame(l).scale.y>.74 && Math.abs(l.position.clone().project(g.camera).x)<.95) &&
+            Math.abs(flame(lamps[0]).scale.y-flame(lamps[1]).scale.y)<.001;
+    }""")
+    page.evaluate("step(100)")
+    assert page.evaluate("g.camera.position.distanceTo(g.people.player.root.position)<3.35")
+    page.keyboard.down("x")
+    page.evaluate("step(8)")
+    page.keyboard.up("x")
+    assert page.evaluate("g.camera.position.distanceTo(g.people.player.root.position)>4")
+    assert page.is_hidden("#dlg") and page.evaluate("g.K.paired && g.near?.id==='threshold'")
+    page.keyboard.press("e")
+    assert page.inner_text("#who") == "Unaman"
+    page.evaluate("finishTalk();step(12)")
+    assert page.evaluate("g.K.steg===3 && g.people.vinaman.state.speed>0")
+    page.evaluate("step(95);visit('unaman')")
+    assert page.is_visible("#bellPanel")
+    page.keyboard.press("Space")
+    page.keyboard.press("Space")
+    page.keyboard.press("Space", delay=600)
+    page.wait_for_selector("#dlg")
+    page.evaluate("""finishTalk();visit('sunaman');
+        for(const sound of ['artag','svala','klocka','vind'])visit('ton-'+sound);
+        visit('sunaman')""")
+    page.wait_for_function("document.querySelector('#toneHint').textContent.startsWith('Svara')", polling=100)
+    page.evaluate("document.querySelectorAll('#toneKeys button').forEach(b=>b.click())")
+    page.wait_for_selector("#dlg")
+    page.evaluate("finishTalk();visit('tyke');step(200);visit('unaman')")
+    page.wait_for_selector("#dlg")
+    page.evaluate("finishTalk()")
+    page.wait_for_selector("#nextDay")
+    page.click("#nextDay")
+    page.wait_for_function("g.K.steg===8 && document.querySelector('#fade').hidden", polling=100)
+    page.evaluate("visit('ylva')")
+    for letter in "kunarkalar":
+        page.click(f'#runes [aria-label="Runan {letter}"]')
+    page.click("#meaning button:nth-child(2)")
+    page.evaluate("finishTalk()")
+    page.wait_for_function("g.K.steg===9 && document.querySelector('#fade').hidden", polling=100)
+    page.evaluate("visit('ylva')")
+    page.click("#compare")
+    page.click("#traces [value=kavel]")
+    page.click("#traces [value=ylva]")
+    page.click("#keepPair")
+    page.keyboard.press("Escape")
+    page.evaluate("visit('gunnar')")
+    assert page.evaluate("g.K.steg===10 && g.S.reply==='school' && g.K.bevis==='ylva'")
+    assert "Hov" in page.inner_text("#goal")
 
 
 def budkavel(page, url):
@@ -1243,6 +1554,7 @@ def budkavel(page, url):
         page.tap("#meaning button:nth-child(2)")
         advance()
         assert page.evaluate("g.K.steg===9 && g.K.spar.kavel")
+        assert page.evaluate("!g.world.tykeTools.visible && !g.people.tyke.state.sharpening")
         for item in ["kalk", "tyke", proof]:
             visit(item)
             advance()
@@ -1276,8 +1588,8 @@ if __name__ == "__main__":
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader"])
-        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, budkavel, mobile, time_travel, courier):
-            touch = test in (rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
+        for test in (menu_music, churchyard_audio, investigation, controls, photographer, scaffold, flames, doorway, sacristy, chapter, chapter_two, rowing, passage, vassen, shore_resume, two_lanterns, budkavel, mobile, time_travel, courier):
+            touch = test in (shore_resume, rowing, budkavel, investigation, controls, mobile, doorway, sacristy, flames, scaffold, photographer)
             viewport = {"width": 390, "height": 844} if touch else {"width": 990, "height": 720}
             page = browser.new_page(viewport=viewport, has_touch=touch)
             errors = []

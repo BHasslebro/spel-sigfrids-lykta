@@ -4,9 +4,13 @@ const repliker={
     "text": "Du är sommarhjälpen, va? Håll i skylten en stund. Jag hann slå i en enda spik. Sen ringde det.",
     "levels": "0233356657766653002257645655653055345542000000000557999865696336542043332000000009798429996404988750665453200763002000000000597475445432000000"
   },
-  "arch-namn": {
-    "text": "Jag fick fram ett namn på stenen. Tyke. Men när det blev tyst hörde jag en man uppe i tornet. Han sa bara två ord. ”Fel namn.”",
-    "levels": "0993954399968329999754430352354333222000000000003569530003743000000000000056664424400336433300320025985356655466533345206504543332032000000000000595358636754032079665065322330000000000000299997732578985433230000"
+  "arch-rosten": {
+    "text": "Jag fick fram ett namn på stenen. Tyke. Men när det blev tyst hörde jag en man uppe i tornet. Han sa bara två ord.",
+    "levels": "0993954399968329999855430352354333222000000000003569530003743000000000000056664434400336433300320025985356655566533445206504543332032000000000000595358636754032079665065322330000000"
+  },
+  "arch-fel": {
+    "text": "”Fel namn.”",
+    "levels": "0000000399986423669864333200000"
   },
   "arch-tidning": {
     "text": "I morgon kommer tidningen. Tänk om jag har satt fel namn på skylten! Vaktmästaren har en avritning och ett runradskort. Kan du läsa resten åt mig?",

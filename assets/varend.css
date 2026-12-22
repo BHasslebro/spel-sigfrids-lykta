@@ -155,3 +155,21 @@ dialog .src a{color:var(--gold);text-decoration:underline}
 }
 .varend:has(#fade:not([hidden])) header{visibility:hidden}
 #fade:not([hidden]){pointer-events:auto}
+
+/* Filmkanterna lämnar duken öppen för kamerarörelser under färden. */
+#fig::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 #020305,inset 0 0 #020305;transition:box-shadow .65s ease-in-out}
+.passage #fig::before{box-shadow:inset 0 10dvh #020305,inset 0 -10dvh #020305}
+#skipPassage,#lookAround{position:absolute;z-index:6;color:#ffefcf}
+#skipPassage{top:max(8px,env(safe-area-inset-top));right:var(--edge);background:#061924ba;border-radius:26px;min-height:40px}
+#lookAround{pointer-events:none;text-align:center;bottom:3.2dvh;left:8px;right:8px;font:500 14px var(--sans)}
+@media(max-height:500px){#lookAround{font-size:12px;bottom:2dvh}}
+@media(prefers-reduced-motion:reduce){#fig::before{transition:none}}
+
+/* Titeln ligger i himlen, utanför styrspaken och lyktans ljus. */
+#shoreTitle{position:absolute;top:15%;width:100%;text-align:center;pointer-events:none;color:#fff4d8;
+  font:600 clamp(26px,4.6vw,57px)/1.2 Cinzel,serif;text-shadow:0 2px 16px #091326,0 1px 3px #142135}
+#shoreTitle small{display:block;font:700 clamp(10px,1vw,13px) var(--sans);letter-spacing:.25em;text-transform:uppercase;margin-bottom:8px}
+.varend:has(#shoreTitle:not([hidden])) :is(.era,#tracker){visibility:hidden}
+.load{pointer-events:none}
+@media(max-height:460px){#shoreTitle{top:18%}}

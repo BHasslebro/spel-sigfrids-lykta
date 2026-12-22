@@ -49,7 +49,9 @@ De fyra inspelningarna hör till `assets/intro.mp3`. Undertexter och talpauser f
 
 ## Första samtalet med Elsa
 
-Kvinnan i rött är Elsa. Ropet i slutet av filmen riktas till henne. När spelaren pratar med henne innan bevisen är sammanställda spelas `assets/elsa-halsning.mp3` upp. Spelaren kan svara direkt.
+Kvinnan i rött är Elsa. Ropet i slutet av filmen riktas till henne. Innan spelaren har antecknat skolsignalen eller lagt ihop bevisen spelas `assets/elsa-halsning.mp3` upp. Spelaren kan svara direkt. Frågan om Uno leder till `elsa-bror` och kan följas av `elsa-signal` i samma samtal.
+
+Efter anteckningen och före bevisningen har Elsa två nya textrepliker i [manuset](manus.md). Återbesöket och påminnelsen om signalen saknar ännu inspelning.
 
 Karin (`2z4pujvcLHrr5ilDhLnD`), ElevenLabs eleven_v4, inspelning `761vpj623UglJ3vWZK1q`. Ljudnivån har höjts med 5 dB i spelet.
 
@@ -173,10 +175,12 @@ Elsas hälsning följer ljudets uppspelningstid när ljudet är på. Repliker ut
 
 Ändra undertexterna i [manus.json](../assets/repliker/manus.json). Spara ljudfilerna med motsvarande namn i samma katalog och kör `python3 tools/repliker.py` med ffmpeg installerat. Det bygger [repliker.js](../assets/repliker.js) för direkt laddning även från fil. Ljudet läses först när respektive replik visas. Munöppningen följer talenergin mellan 180 och 1 500 Hz i steg om 50 ms. Pauser, betoningar och replikspecifika gester använder samma ljudklocka. Vid omtagning behöver även tidpunkterna i `Characters.converse` kontrolleras.
 
+Vid första mötet med Uno är originalet `arch-namn.mp3` delat i pausen vid 8,95 sekunder. `arch-rosten` slutar efter ”två ord”. Först när spelaren frågar ”Vad sa han?” hörs `arch-fel`. Båda använder Kalles ursprungliga tagning. Musik och utomhusljud dämpas från 6,65 sekunder i första klippet och återkommer när spelaren lämnar citatet. Vid omtagning behöver även `listeningToTower` och kamerans tider i `1959.html` kontrolleras.
+
 | Fil utan ändelse | Vald tagning i ElevenLabs |
 |---|---|
 | arch-spik | `7H8LsLkNeb8TAnGQfWzd` |
-| arch-namn | `OUPPD1XHUoP4BOzvApvx` |
+| arch-rosten och arch-fel | `OUPPD1XHUoP4BOzvApvx` |
 | arch-tidning | `Kmv4zRYJjutUs3Gr4XRJ` |
 | vakt-kort | `JWIyha8clWoVssRPYwrA` |
 | vakt-sak | `aH4cIoEiYRvpOogc4V1u` |
