@@ -7,7 +7,9 @@
 <meta name="description" content="Kapitel 2 i Sigfrids lykta. Midsommar vid Växjösjön omkring år 1008. Sägnen minns en Gunnar. Stenen minns en Gunnar. Var det samma man?">
 <link rel="icon" href="assets/lykta.svg">
 <link rel="stylesheet" href="assets/ui.css">
+<link rel="stylesheet" href="assets/ristning.css">
 <link rel="stylesheet" href="assets/varend.css?v=6">
+<link rel="stylesheet" href="assets/sparvav.css">
 </head>
 <body class="varend opening">
 <header>
@@ -124,7 +126,7 @@
   <small>Östrabo &nbsp; / &nbsp; Kyrkdörren</small>
   <h2 id="staffTitle">Budkaveln</h2>
   <div class="stickWrap">
-    <canvas id="carving" width="1280" height="264" role="img" aria-label="Två ord, ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ, följda av en ristad krok"></canvas>
+    <canvas id="carving" class="carvedStone" width="1280" height="264" role="img" aria-label="Två ord, ᚴᚢᚾᛅᚱ ᚴᛅᛚᛅᚱ, följda av en ristad krok"></canvas>
     <div id="letters" aria-live="polite"></div>
   </div>
   <p id="runeHelp" role="status"></p>
@@ -132,6 +134,7 @@
     <small>Runradskortet &nbsp; · &nbsp; 1959</small>
     <div id="runes"></div>
   </div>
+  <p class="typeHint">Du kan också skriva bokstäverna på tangentbordet. Flytta musen över träet för att lysa med lyktan.</p>
   <div id="meaning" hidden>
     <button class="action">Gunnar väntar</button>
     <button class="action" value="kalar">Gunnar kallar</button>
@@ -154,7 +157,9 @@
 <script src="assets/varend-world.js?v=9"></script>
 <script src="assets/varend-rig.js?v=6"></script>
 <script src="assets/runrad.js"></script>
-<script src="assets/budkavel.js?v=2"></script>
+<script src="assets/ristning.js"></script>
+<script src="assets/sparvav.js"></script>
+<script src="assets/budkavel.js?v=3"></script>
 <script src="assets/varend-scenes.js"></script>
 <script src="assets/vassen.js"></script>
 <script src="assets/tva-lyktor.js?v=2"></script>

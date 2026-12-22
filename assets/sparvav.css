@@ -1,0 +1,35 @@
+/* Papper på en anslagstavla av trä, förbundna med rött ullgarn. */
+.clueBoard{position:relative;border-radius:10px;padding:18px 16px;margin-top:12px;
+  background:repeating-linear-gradient(91deg,#1a0c0533 0 2px,transparent 2px 9px,#ffd89a0d 10px 11px,transparent 12px 17px),linear-gradient(160deg,#6d4426,#4a2a16 60%,#372012);
+  box-shadow:inset 0 0 0 3px #2a170c,inset 0 6px 22px #0009}
+.clueBoard>:is(#traces,#caseCards){display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:16px 14px;margin:0}
+.clueBoard button{position:relative;display:block;text-align:left;cursor:grab;color:#382d26;padding:22px 12px 12px;border:0;border-radius:3px;
+  font:600 13.5px/1.42 var(--sans);background:linear-gradient(135deg,#fff4d8,#ead7b0);box-shadow:0 5px 12px #0008;transition:transform .2s,box-shadow .2s,background .2s;user-select:none;-webkit-user-select:none}
+.clueBoard button:nth-child(4n+1){transform:rotate(-1.3deg)}
+.clueBoard button:nth-child(4n+2){transform:rotate(.9deg)}
+.clueBoard button:nth-child(4n+3){transform:rotate(-.6deg)}
+.clueBoard button:nth-child(4n){transform:rotate(1.5deg)}
+.clueBoard button::before{content:"";position:absolute;top:5px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a8,#c98a34 55%,#6b4214);box-shadow:0 3px 4px #0007}
+.clueBoard .sketch{display:block;width:96px;height:62px;margin:0 auto 6px;mix-blend-mode:multiply}
+.clueBoard b{display:block;color:#703529;font:700 20px/1.05 var(--serif);margin:0 0 5px;padding:0 0 5px;border-bottom:1px solid #6b463b38}
+.clueBoard button:is(:hover,:focus-visible):not(:disabled){transform:translateY(-4px) rotate(0);box-shadow:0 12px 22px #0009}
+.clueBoard button[aria-pressed=true]{background:linear-gradient(135deg,#fffaf0,#ffe5a7);border:0;box-shadow:0 0 0 2px #ffcf74,0 10px 24px #0009}
+.clueBoard button[aria-pressed=true]::after{display:none}
+.clueBoard button[aria-pressed=true]::before{background:radial-gradient(circle at 35% 30%,#ffc4ae,#c23a26 55%,#701a10)}
+.clueBoard button.over{box-shadow:0 0 0 3px #ff8f6b,0 12px 24px #0009}
+.clueBoard button:disabled{cursor:default}
+.clueBoard.pulling,.clueBoard.pulling button{cursor:grabbing}
+.thread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.thread path{fill:none;stroke-linecap:round}
+.thread .cast{stroke:#0007;stroke-width:5;transform:translate(3px,7px)}
+.thread .yarn{stroke:#b8321f;stroke-width:4.5;transition:stroke .4s}
+.thread .twist{stroke:#ff9a7c;stroke-width:1.6;stroke-dasharray:3 6}
+[data-mood=match] .yarn{stroke:#e0a02d;filter:drop-shadow(0 0 7px #ffc85a)}
+[data-mood=match] .twist{stroke:#fff1bd}
+[data-mood=no] .thread{animation:slack .5s}
+[data-mood=no] .yarn{stroke:#7d4a41}
+@keyframes slack{20%{transform:translateY(5px)}45%{transform:translateY(-3px)}70%{transform:translateY(2px)}}
+#investigate:has(#caseBoard:not([hidden])){width:min(94vw,860px)}
+#journal:has(#inquiry:not([hidden])){width:min(780px,94vw)}
+@media(max-width:560px){.clueBoard{padding:14px 10px}.clueBoard>:is(#traces,#caseCards){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}.clueBoard button{font-size:12.5px;padding:20px 8px 9px}.clueBoard b{font-size:17px}.clueBoard .sketch{width:70px;height:46px}}
+@media(prefers-reduced-motion:reduce){[data-mood=no] .thread{animation:none}}

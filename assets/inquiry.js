@@ -239,6 +239,7 @@ const Inquiry=(()=>{
       if(!current||!back())return;
       showBoard(record(current));
     };
+    const web=Sparvav.board($('caseCards'));
     function showBoard(line){
       if(!line)stopThought();
       $('caseThought').hidden=!line;
@@ -253,7 +254,7 @@ const Inquiry=(()=>{
         const button=document.createElement('button');
         const title=document.createElement('b');
         title.textContent=notes[key][0];
-        button.append(title,document.createTextNode(notes[key][1]));
+        button.innerHTML=Sparvav.sketch(key);button.append(title,document.createTextNode(notes[key][1]));
         button.dataset.note=key;
         button.setAttribute('aria-pressed',String(!!c.proof?.includes(key)));
         button.disabled=!!c.proof;
@@ -265,6 +266,7 @@ const Inquiry=(()=>{
           const pair=selected.join(' ');
           const match=['bell ledger','ledger bell','lesson mason','mason lesson'].includes(pair);
           $('suspects').hidden=!match;
+          web.refresh(match?'match':selected.length===2?'no':'');
           $('caseResult').textContent=match?'Vems spår är det?':selected.length<2?'Välj ett spår till.':
             'De här uppgifterna räcker inte för att känna igen den som ringde. Prova ett annat par.';
           if(selected.length===2)$('caseResult').scrollIntoView({block:'nearest'});
@@ -273,9 +275,10 @@ const Inquiry=(()=>{
         $('caseCards').append(button);
       }
       $('caseResult').textContent=c.choice?conclusion(c):c.proof?'Spåren leder till Elsa. Varför behövde hon få allas uppmärksamhet?':
-        keys.length>=2?'Välj två anteckningar som hör ihop.':keys.length?'En enda iakttagelse räcker inte. Vad har andra sett eller hört?':
+        keys.length>=2?'Välj två anteckningar som hör ihop, eller dra en tråd mellan dem.':keys.length?'En enda iakttagelse räcker inte. Vad har andra sett eller hört?':
         'Ingen kunde ringa i tornet. Ändå hörde alla slagen. Någon tappade ett verktyg på ställningen.';
       $('caseBack').textContent=c.proof?'Tillbaka till kyrkbacken':'Fortsätt leta';
+      web.refresh(c.proof?'match':'');
       $('caseCounter').textContent=c.choice?'Gåtan löst':c.proof?'Samband hittat':keys.length+' av 4 spår';
       open();
     }

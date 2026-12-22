@@ -714,6 +714,20 @@ def flames(page, url):
     for i, count in enumerate([3, 1, 2]):
         for _ in range(count):
             page.locator(".stoneWheel").nth(i).tap()
+        if i:
+            continue
+        # Hjulet går också att vrida för hand, ett halvt varv åt varje håll.
+        wheel = page.locator(".stoneWheel").first.bounding_box()
+        x, y = wheel["x"] + wheel["width"]/2, wheel["y"] + wheel["height"]/2
+        for turn in [1, -1]:
+            page.mouse.move(x + 25, y)
+            page.mouse.down()
+            page.mouse.move(x, y + 25*turn)
+            page.mouse.move(x - 25, y)
+            page.mouse.up()
+            assert page.locator(".stoneWheel").first.get_attribute("aria-pressed") == "true"
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowLeft")
     page.tap("#sealDone")
     assert page.evaluate("game.S.flames===2")
     walk()
@@ -1665,8 +1679,10 @@ def vassen(page, url):
     page.wait_for_function("g.K.steg===9 && document.querySelector('#fade').hidden", polling=100)
     page.evaluate("visit('ylva')")
     page.click("#compare")
-    page.click("#traces [value=kavel]")
-    page.click("#traces [value=ylva]")
+    # Dra tråden från det ena papperet till det andra.
+    page.locator("#traces [value=kavel]").drag_to(page.locator("#traces [value=ylva]"), steps=5)
+    assert page.locator("#traces [aria-pressed=true]").count() == 2
+    assert page.get_attribute(".clueBoard .yarn", "d").startswith("M")
     page.click("#keepPair")
     page.keyboard.press("Escape")
     page.evaluate("visit('gunnar')")

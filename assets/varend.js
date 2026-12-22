@@ -1300,6 +1300,7 @@ function resize(){
 addEventListener('resize',resize);resize();
 const tmp=new V(),tmp2=new V(),handP=new V();
 const swingLamp=Rig.lanternSwing(lamp);
+let lastWorld=0;
 function frame(now){
   requestAnimationFrame(frame);
   const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.05,elapsed);last=now;clock+=dt;
@@ -1390,6 +1391,7 @@ function frame(now){
   });
   // Klockan svänger
   games.update(dt);
+  Ristning.tick(dt);
   // Facklor i skogsbrynet under filmen
   torches.forEach((t,i)=>{t.visible=filmTorches;if(filmTorches)t.position.set(34+i*2.2+Math.sin(clock*.6+i)*1.5,world.height(34+i*2,-18+i)+1.6+.1*Math.sin(clock*9+i),-18+i*1.4+clock*.4%4)});
   if(loaded&&!film.active&&!passage.active&&now-ambT>21000&&Math.random()<.004){ambT=now;Audio.loon()}
@@ -1403,8 +1405,11 @@ function frame(now){
   if(shore)reeds.view();
   if(loaded){
     if(passage.active)camera.updateMatrixWorld();else updateHud();
-    lake.render();
   }
+  // Bakom dagboken och andra täckande rutor räcker det att rita världen några gånger i sekunden.
+  if(now-lastWorld<240&&document.querySelector('dialog[open]:not(.scene)'))return;
+  lastWorld=now;
+  if(loaded)lake.render();
   if(now-lastShadow>=30){lastShadow=now;sun.shadow.needsUpdate=true}
   renderer.render(scene,camera);
 }

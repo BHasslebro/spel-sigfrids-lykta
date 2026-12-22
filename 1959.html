@@ -82,9 +82,9 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 .why{margin-top:10px;padding:10px 12px;border-left:4px solid var(--gold);background:light-dark(#efe5cc,#17140f)}
 .prog{display:flex;gap:6px;margin:0 0 6px}.prog span{flex:1;height:5px;border-radius:3px;background:var(--line)}.prog span.ok{background:var(--gold)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-.pbox{max-width:820px}
+.pbox{max-width:680px}
 .pgrid{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
-#pcv{height:min(66vh,620px);width:auto;aspect-ratio:600/1120;touch-action:none;cursor:crosshair;border-radius:8px;background:radial-gradient(ellipse at 45% 45%,#344b51,#071923);box-shadow:inset 0 0 0 1px #ffdc9455}
+#pcv{height:min(74vh,760px);width:auto;aspect-ratio:600/1120;touch-action:none;cursor:none;border-radius:8px;background:radial-gradient(ellipse at 45% 45%,#344b51,#071923);box-shadow:inset 0 0 0 1px #ffdc9455}
 .pside{display:flex;flex-direction:column;gap:10px}
 .pmeter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.pmeter span{display:block;height:100%;width:0;background:#c0392b;transition:width .2s}
 #pstat{margin:0;font-size:18px}.pfact{margin:0;color:var(--mute)}
@@ -114,12 +114,14 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <link rel="stylesheet" href="assets/ui.css">
 <link rel="stylesheet" href="assets/adventures.css">
 <link rel="stylesheet" href="assets/chapter.css?v=3">
-<link rel="stylesheet" href="assets/mystery.css?v=2">
+<link rel="stylesheet" href="assets/mystery.css?v=3">
 <link rel="stylesheet" href="assets/quest.css">
 <link rel="stylesheet" href="assets/explore.css">
-<link rel="stylesheet" href="assets/inquiry.css">
+<link rel="stylesheet" href="assets/inquiry.css?v=2">
 <link rel="stylesheet" href="assets/drawer.css?v=2">
 <link rel="stylesheet" href="assets/tracing.css">
+<link rel="stylesheet" href="assets/ristning.css">
+<link rel="stylesheet" href="assets/sparvav.css">
 </head>
 <body class="chapter">
 <header><a class="action" href="index.html" data-icon="back" aria-label="Meny">Meny</a>
@@ -402,19 +404,19 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
   <div class="box">
     <div class="prog" id="prog"><span></span><span></span><span></span></div>
     <h2 id="puzH">Tyd runorna</h2>
-    <p class="lead" id="puzLead">Vi läser tre delar av inskriften. Jämför med runradskortet och skriv av en runa i taget.</p>
-    <div class="word run" id="pword"></div>
+    <p class="lead" id="puzLead">Vi läser tre delar av inskriften. Hitta den lysande runan på runradskortet.</p>
+    <div class="stoneWrap"><canvas id="pword" class="carvedStone" width="1280" height="264" role="img"></canvas></div>
     <div class="slots" id="pslots"></div>
     <div class="keys" id="pkeys"></div>
     <div class="q" id="pq"></div>
-    <div class="row"><span class="serif" style="color:var(--mute)">Runradskortet: den yngre runraden, 16 runor</span><button id="pclose">Stäng</button></div>
+    <div class="row"><span class="typeHint">Du kan skriva bokstäverna på tangentbordet. Musen flyttar ljuset över stenen.</span><button id="pclose">Stäng</button></div>
   </div>
 </div>
 
 <div class="modal" id="pnt" hidden role="dialog" aria-modal="true" aria-labelledby="pntH">
   <div class="box pbox">
     <h2 id="pntH">Måla runorna</h2>
-    <p class="lead">Följ spåren med fingret eller musen. Med tangentbord håller du ned mellanslag och styr med pilarna.</p>
+    <p class="lead">Följ de slitna spåren med penseln. Med tangentbord håller du ned mellanslag och styr med pilarna.</p>
     <div class="pgrid">
       <canvas id="pcv" width="600" height="1120" aria-label="Runstenen. Måla över runorna."></canvas>
       <div class="pside">
@@ -441,6 +443,8 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/materials.js?v=3"></script>
 <script src="assets/walk.js"></script>
 <script src="assets/runrad.js"></script>
+<script src="assets/ristning.js"></script>
+<script src="assets/sparvav.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/saves.js"></script>
 <script src="assets/trowel.js"></script>
@@ -460,13 +464,13 @@ footer{padding:0 max(3vw,14px) 24px;color:var(--mute);font-size:13px;max-width:1
 <script src="assets/sacristy.js"></script>
 <script src="assets/threshold.js?v=2"></script>
 <script src="assets/twilight.js"></script>
-<script src="assets/seals.js"></script>
+<script src="assets/seals.js?v=2"></script>
 <script src="assets/scaffold.js?v=2"></script>
 <script src="assets/ascent.js"></script>
 <script src="assets/explore.js"></script>
 <script src="assets/press.js?v=2"></script>
 <script src="assets/repliker.js?v=10"></script>
-<script src="assets/inquiry.js?v=10"></script>
+<script src="assets/inquiry.js?v=11"></script>
 <script src="assets/quests.js?v=5"></script>
 <script src="assets/mystery.js?v=2"></script>
 <script>
@@ -1016,7 +1020,10 @@ addEventListener("keydown",e=>{if($("tracing").open||$("deskDrawer").open||inqui
   if(inSak&&$("dlg").hidden){if(k==="arrowleft"||k==="a"){roomControls.cycle(-1);e.preventDefault()}else if(k==="arrowright"||k==="d"){roomControls.cycle(1);e.preventDefault()}else if(k==="escape")exitSak();
     else if(k==="e"||((k===" "||k==="enter")&&!(document.activeElement&&document.activeElement.tagName==="BUTTON"))){e.preventDefault();sakUse(SAK.sel)}return}
   if(!$("pnt").hidden){if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," ","e"].includes(k)){keys[k]=1;e.preventDefault()}if(k==="escape")closePaint();return}
-  if(!$("puz").hidden){if(moveRuneFocus(k))e.preventDefault();return}
+  if(!$("puz").hidden){
+    const typed=pz.done||e.ctrlKey||e.metaKey||e.repeat?-1:FUTH.findIndex(([,l])=>l===(e.key==="R"?"R":k));
+    if(typed>=0){e.preventDefault();$("pkeys").children[typed].click()}
+    else if(moveRuneFocus(k))e.preventDefault();return}
   if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=1;stopWalking();e.preventDefault();return}
   const onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
   if(k==="e"||((k===" "||k==="enter")&&!onBtn)){e.preventDefault();if(!e.repeat)useKey()}});
@@ -1412,7 +1419,7 @@ function openPaint(){const W=600,H=1120,mk=()=>{const c=document.createElement("
   const base=sm10.worn,mask=sm10.mask,paintC=mk(),tmp=mk();
   const sm=document.createElement("canvas");sm.width=100;sm.height=187;const sg=sm.getContext("2d",{willReadFrequently:true});sg.drawImage(mask,0,0,100,187);
   const md=sg.getImageData(0,0,100,187).data,cells=[];for(let i=0;i<md.length;i+=4)if(md[i+3]>60)cells.push(i);
-  PT={base,mask,paintC,tmp,sm,sg,cells,radius:matchMedia("(pointer:coarse)").matches?25:15,cur:{x:300,y:600},last:null,down:false,pct:0,t:0};
+  PT={base,mask,paintC,tmp,sm,sg,cells,glow:1,wet:[],miss:[],sweep:0,tilt:.5,radius:matchMedia("(pointer:coarse)").matches?25:15,cur:{x:300,y:600},last:null,down:false,pct:0,t:0};
   $("pnt").hidden=false;$("pdone").disabled=true;renderPaint();measure();$("pclose2").focus({preventScroll:true})}
 function closePaint(){$("pnt").hidden=true;PT=null;ui()}
 function renderPaint(){if(!PT)return;const c=$("pcv").getContext("2d"),t=PT.tmp.getContext("2d");
@@ -1420,10 +1427,54 @@ function renderPaint(){if(!PT)return;const c=$("pcv").getContext("2d"),t=PT.tmp.
   t.globalCompositeOperation="copy";t.drawImage(PT.paintC,0,0);t.globalCompositeOperation="destination-in";t.drawImage(PT.mask,0,0);
   t.globalCompositeOperation="source-in";t.drawImage(sm10.red,0,0);t.globalCompositeOperation="source-over";
   c.drawImage(PT.tmp,0,0);
-  c.strokeStyle="#fff8ec";c.lineWidth=3;c.beginPath();c.arc(PT.cur.x,PT.cur.y,PT.radius,0,Math.PI*2);c.stroke();c.strokeStyle="#2a1f16";c.lineWidth=1.5;c.stroke()}
-function stroke(x,y){const g=PT.paintC.getContext("2d");g.lineWidth=2*PT.radius;g.lineCap=g.lineJoin="round";
+  // Färg som nyss lagts på blänker tills den har torkat.
+  if(PT.wet.length){
+    t.globalCompositeOperation="copy";t.fillStyle="#0000";t.fillRect(0,0,600,1120);t.globalCompositeOperation="source-over";
+    t.lineWidth=2*PT.radius;t.lineCap="round";
+    for(const w of PT.wet){t.strokeStyle=`rgba(255,196,150,${.62*w.t})`;t.beginPath();t.moveTo(w.x,w.y);t.lineTo(w.u+.01,w.v);t.stroke()}
+    t.globalCompositeOperation="destination-in";t.drawImage(PT.mask,0,0);t.globalCompositeOperation="source-over";
+    c.globalCompositeOperation="soft-light";c.drawImage(PT.tmp,0,0);c.drawImage(PT.tmp,0,0);c.globalCompositeOperation="source-over";
+    paintLayer();
+  }
+  // När lite återstår visar små ljus var färg saknas.
+  if(PT.pct>.6&&PT.pct<.9){
+    c.fillStyle="#ffe08a";
+    PT.miss.forEach((i,n)=>{if(n%5)return;const p=i/4;c.globalAlpha=.35+.3*Math.sin(PT.sweep*4+n);c.beginPath();c.arc(p%100*6+3,Math.floor(p/100)*6+3,3.4,0,7);c.fill()});
+    c.globalAlpha=1;
+  }
+  if(PT.pct>=.9&&PT.glow>0){
+    // Hela raden är målad. Ett ljus går över stenen.
+    const y=(1-PT.glow)*1500-190,g=c.createLinearGradient(0,y-190,0,y+190);
+    g.addColorStop(0,"#ffd48a00");g.addColorStop(.5,"#ffe6b0cc");g.addColorStop(1,"#ffd48a00");
+    c.globalCompositeOperation="soft-light";c.fillStyle=g;c.fillRect(0,0,600,1120);c.fillRect(0,0,600,1120);c.globalCompositeOperation="source-over";
+  }
+  paintBrush(c)}
+// Lägg tillbaka den torra färgen i mellanlagret, så att mätningen ser den.
+function paintLayer(){const t=PT.tmp.getContext("2d");t.globalCompositeOperation="copy";t.drawImage(PT.paintC,0,0);t.globalCompositeOperation="destination-in";t.drawImage(PT.mask,0,0);
+  t.globalCompositeOperation="source-in";t.drawImage(sm10.red,0,0);t.globalCompositeOperation="source-over"}
+function paintBrush(c){
+  const {x,y}=PT.cur,r=PT.radius;
+  c.lineWidth=2;c.strokeStyle="#fff8ec99";c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
+  c.save();c.translate(x,y);c.rotate(x>430?-PT.tilt:PT.tilt);c.shadowColor="#0008";c.shadowBlur=12;c.shadowOffsetX=9;c.shadowOffsetY=11;
+  const wood=c.createLinearGradient(-9,0,9,0);wood.addColorStop(0,"#8a5226");wood.addColorStop(.4,"#dca464");wood.addColorStop(1,"#6b3b1a");
+  c.fillStyle=wood;c.beginPath();c.moveTo(-8,-58);c.quadraticCurveTo(-11,-130,-4,-236);c.quadraticCurveTo(0,-246,4,-236);c.quadraticCurveTo(11,-130,8,-58);c.fill();
+  c.shadowColor="#0000";c.fillStyle="#c9a24f";c.fillRect(-10,-66,20,24);c.fillStyle="#7d5a22";c.fillRect(-10,-60,20,2);c.fillRect(-10,-50,20,2);
+  const hair=c.createLinearGradient(0,-42,0,6);hair.addColorStop(0,"#3a2417");hair.addColorStop(.5,"#7d2b1b");hair.addColorStop(1,"#c23a26");
+  c.fillStyle=hair;c.beginPath();c.moveTo(-10,-42);c.quadraticCurveTo(-15,-18,0,PT.down?3:7);c.quadraticCurveTo(15,-18,10,-42);c.fill();
+  c.restore()}
+// Blänk, lutning och ljus rör sig mellan penseldragen. Står allt stilla ritas inget.
+function paintFrame(dt){
+  if(!PT)return;
+  const calm=Summer.reduced.matches,hint=PT.pct>.6&&PT.pct<.9;
+  const before=PT.wet.length;
+  PT.wet=PT.wet.filter(w=>(w.t-=dt*(calm?9:.75))>0);
+  if(!calm)PT.sweep+=dt;
+  const lean=PT.down?.72:.5,moved=Math.abs(lean-PT.tilt)>.01;PT.tilt+=(lean-PT.tilt)*Math.min(1,dt*9);
+  const glow=PT.pct>=.9&&PT.glow>0;if(glow)PT.glow=Math.max(0,PT.glow-dt*(calm?9:.7));
+  if(before||moved||glow||hint&&!calm)renderPaint()}
+function stroke(x,y){const old=PT.last||{x,y};PT.wet.push({x:old.x,y:old.y,u:x,v:y,t:1});if(PT.wet.length>90)PT.wet.shift();const g=PT.paintC.getContext("2d");g.lineWidth=2*PT.radius;g.lineCap=g.lineJoin="round";
   g.beginPath();if(PT.last){g.moveTo(PT.last.x,PT.last.y);g.lineTo(x,y);g.stroke()}else{g.arc(x,y,PT.radius,0,Math.PI*2);g.fill()}PT.last={x,y};PT.cur={x,y}}
-function measure(){if(!PT)return;PT.sg.clearRect(0,0,100,187);PT.sg.drawImage(PT.tmp,0,0,100,187);const d=PT.sg.getImageData(0,0,100,187).data;let hit=0;for(const i of PT.cells)if(d[i+3]>40)hit++;
+function measure(){if(!PT)return;PT.sg.clearRect(0,0,100,187);PT.sg.drawImage(PT.tmp,0,0,100,187);const d=PT.sg.getImageData(0,0,100,187).data;let hit=0;PT.miss=[];for(const i of PT.cells)if(d[i+3]>40)hit++;else PT.miss.push(i);
   PT.pct=hit/PT.cells.length;const pc=PT.pct>=.9?100:Math.floor(PT.pct/.9*100);$("pbar").style.width=pc+"%";
   if(PT.pct>=.9){$("pstat").textContent="Alla runor syns igen!";$("pdone").disabled=false}else $("pstat").textContent=pc+" % av runorna är målade."}
 {const pc=$("pcv");const at=e=>{const r=pc.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*600,y:(e.clientY-r.top)/r.height*1120}};
@@ -1451,13 +1502,22 @@ function cmsg(text,d){mystery.notice("Kyrkplatsen",text,d)}
 
 // ---------- runpusslet ----------
 let pz={w:0,i:0,done:false};
-function openPuz(){releaseKeys();pz={w:Math.min(S.solved,2),i:0,done:false};$("puz").hidden=false;renderPuz();$("pclose").focus()}
+function openPuz(){releaseKeys();shownWord=null;pz={w:Math.min(S.solved,2),i:0,done:false};$("puz").hidden=false;renderPuz();$("pclose").focus()}
 function closePuz(){$("puz").hidden=true;ui()}
 $("pclose").onclick=closePuz;
+// Samma mått för runorna i stenen och bokstäverna under dem.
+const carved=Ristning.create($("pword"));let shownWord=null;
+const runeGap=n=>Math.min(158,1110/n),runeX=(n,i)=>640+(i-(n-1)/2)*runeGap(n);
+function showWord(w){
+  const all=[...w.r],read=pz.i;
+  if(shownWord!==w){shownWord=w;$("pword").setAttribute("aria-label","Runorna "+w.r);$("pword").textContent=w.r;
+    carved.word(all.map((r,i)=>({r,x:runeX(all.length,i),y:134,size:Math.min(172,runeGap(all.length)*1.16)})).filter(q=>q.r!==" "),read)}
+  carved.read(read);
+}
 function renderPuz(){const w=WORDS[pz.w],chars=[...w.r];
   [...$("prog").children].forEach((s,i)=>s.classList.toggle("ok",i<S.solved));
-  $("pword").textContent=w.r;
-  const sl=$("pslots");sl.innerHTML="";let n=0;chars.forEach(ch=>{const d=document.createElement("div");if(ch===" "){d.className="slot gap"}else{d.className="slot"+(n===pz.i&&!pz.done?" on":"");d.textContent=n<pz.i?R2L[ch]:"";n++}sl.append(d)});
+  showWord(w);
+  const sl=$("pslots");sl.innerHTML="";let n=0;chars.forEach(ch=>{const d=document.createElement("div");if(ch===" "){d.className="slot gap"}else{d.className="slot"+(n===pz.i&&!pz.done?" on":"");d.textContent=n<pz.i?R2L[ch]:"";n++}d.style.left=runeX(chars.length,sl.children.length)/12.8+"%";sl.append(d)});
   const kb=$("pkeys"),selected=Array.from(kb.children).indexOf(document.activeElement);
   kb.innerHTML="";FUTH.forEach(([r,l])=>{const b=document.createElement("button");b.innerHTML=`<span class="r run">${r}</span><span class="l">${l==="o"?"ą/o":l}</span>`;b.setAttribute("aria-label",`runan ${l}`);b.disabled=pz.done;b.onclick=()=>pick(r,b);kb.append(b)});
   const q=$("pq");q.innerHTML="";
@@ -1467,7 +1527,8 @@ function renderPuz(){const w=WORDS[pz.w],chars=[...w.r];
   }else if(selected>=0)kb.children[selected].focus();
 }
 function pick(r,b){const w=WORDS[pz.w],need=[...w.r].filter(c=>c!==" ")[pz.i];
-  if(r!==need){b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");return}
+  if(r!==need){Ristning.nudge(b);Lykta.play([146.83],.03);return}
+  Ristning.fly(b,$("pslots").querySelector(".on"),R2L[r]);Lykta.play([330+pz.i*55],.03);
   pz.i++;if(pz.i>=[...w.r].filter(c=>c!==" ").length)pz.done=true;renderPuz()}
 function answer(i,o){const w=WORDS[pz.w];const q=$("pq");q.querySelector(".why")?.remove();const d=document.createElement("div");d.className="why";
   if(i!==w.ok){d.innerHTML="Inte riktigt. Tänk på hur få runor det fanns – en runa fick ofta stå för flera ljud.";q.append(d);return}
@@ -2118,6 +2179,7 @@ const desktopLook=createDesktopLook(cv,$("lookSwitch"),freeRoam,(dx,dy)=>{
   keyboardFollow.reset();stopWalking();explore.cancel();explore.manualTurn();
 },releaseKeys);
 let last=performance.now(),walkT=0;
+let lastWorld=0;
 function loop(now){
   const elapsed=Math.max(0,(now-last)/1000);
   let dt=Math.min(.05,elapsed);last=now;
@@ -2260,6 +2322,7 @@ function loop(now){
     $("pkey").textContent=gp?"A":"E";
     $("ptxt").textContent=VERB[near];
   }
+  Ristning.tick(dt);paintFrame(dt);
   inquiry.dedication.animate(now);
   inquiry.walk(dt,blocked||pendingAct==="elsa"||mystery.target()==="elsa");
   const speaker=$("dlg").hidden?null:IT[talkTo]?.obj;
@@ -2343,7 +2406,10 @@ function loop(now){
   if(hb)camera.position.copy(head).addScaledVector(dir,Math.max(.55,hb.distance-.32));
   hideCrowns(head);camera.lookAt(head);
   player.visible=!inspect&&!morning&&(!person||player.position.distanceTo(camera.position)>1.9);
-  renderer.render(scene,camera);placeLabels();requestAnimationFrame(loop)}
+  // Bakom runpusslet och målningen räcker det att rita världen några gånger i sekunden.
+  const veiled=!$("puz").hidden||!$("pnt").hidden;
+  if(!veiled||now-lastWorld>240){lastWorld=now;renderer.render(scene,camera)}
+  placeLabels();requestAnimationFrame(loop)}
 ui();requestAnimationFrame(loop);
 if(S.st===0&&!S.inquiry&&!mystery.count()&&!S.beam&&!S.photos?.length&&!explore.resumed)intro();
 window.sigfrid1959={get S(){return S},act,IT,player,camS,ui,drawRunes,keys,get near(){return near},get climb(){return ascent.current},startClimb,openPaint,get PT(){return PT},stroke,measure,renderPaint,scene,WX,setWeather,enterSak,exitSak,sakUse,SAK,DIAL,lockTry,get inSak(){return inSak}};
